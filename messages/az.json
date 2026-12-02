@@ -19,12 +19,13 @@
     "book": "Qəbula Yazıl"
   },
   "hero": {
-    "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı",
+    "eyebrow": "MƏLHƏM BEYNƏLXALQ HOSPİTAL · BAKI",
     "primaryCta": "Qəbula yazıl",
     "secondaryCta": "İlk müayinə necə keçir?",
     "factExperience": "{years}+ il klinik təcrübə",
     "factHours": "Həftəiçi {hours} · Bakı",
-    "factRegional": "Həftəsonu regional qəbullar"
+    "factRegional": "Həftəsonu regional qəbullar",
+    "hoursBadge": "Qəbul saatları"
   },
   "home": {
     "specialtiesEyebrow": "Klinik İstiqamətlər",
@@ -65,9 +66,9 @@
     "faqEyebrow": "Hazırlıq və Suallar",
     "faqTitle": "Müayinə öncəsi tez-tez verilən suallar",
     "ctaTitle": "Sakit və dəqiq dermatoloji qəbul üçün müraciət edin",
-    "ctaBody": "20 saniyəyə qəbul sorğusu göndərin; istəsəniz sonrasında 2 dəqiqəlik istəyə bağlı ön anamnez anketini doldura bilərsiniz.",
+    "ctaBody": "Qəbul sorğunuzu göndərin; klinika koordinatoru tarix və saatı sizinlə təsdiqləyəcək. Ön müayinə anketi tamamilə könüllüdür.",
     "ctaPrimary": "Qəbula yazıl",
-    "ctaSecondary": "Ön anamnez anketini doldur"
+    "ctaSecondary": "Ön müayinə anketi"
   },
   "about": {
     "eyebrow": "Həkim Haqqında",
@@ -135,7 +136,7 @@
   },
   "booking": {
     "eyebrow": "Sürətli Qəbul Sorğusu",
-    "title": "20 saniyəyə qəbula yazılın",
+    "title": "Qəbula yazılın",
     "subtitle": "Məcburi anket yoxdur. Yalnız əsas əlaqə və tarix seçiminizi göndərin; klinika sizinlə əlaqə saxlayıb dəqiq saatı təsdiqləyəcək.",
     "patientName": "Ad və soyad",
     "patientNamePlaceholder": "Məsələn: Aysel Məmmədova",
@@ -166,7 +167,20 @@
     "optionalIntakeTitle": "İstəsəniz 2 dəqiqəlik ön anamnez anketini doldurun (məcburi deyil)",
     "optionalIntakeBody": "Şikayətlərinizi əvvəlcədən qeyd etmək həkimin müayinəyə daha yaxşı hazırlaşmasına kömək edir. İstəmirsinizsə bu mərhələni keçib çıxa bilərsiniz.",
     "startOptionalIntake": "Ön anamnez anketini doldur",
-    "skipOptionalIntake": "İndi lazım deyil, əsas səhifəyə qayıt"
+    "skipOptionalIntake": "İndi lazım deyil, əsas səhifəyə qayıt",
+    "reassurance": {
+      "panelTitle": "Klinika və qəbul məlumatı",
+      "addressLabel": "Ünvan",
+      "hoursLabel": "Qəbul saatları",
+      "bakuHours": "Bakı · Bazar ertəsi–Cümə {hours}",
+      "regionalHours": "Regionlar · Şənbə {saturday}; Bazar {sunday}",
+      "call": "Zəng et",
+      "whatsapp": "WhatsApp ilə yaz",
+      "nextTitle": "Sorğu göndərildikdən sonra nə baş verir?",
+      "step1": "Sorğunuz qeydə alınır və istinad kodunuz ekranda göstərilir.",
+      "step2": "Koordinator seçdiyiniz tarix və saatı telefonla təsdiqləyir.",
+      "step3": "İstəsəniz, qəbuldan əvvəl ön müayinə anketini doldurursunuz (məcburi deyil)."
+    }
   },
   "intake": {
     "eyebrow": "İstəyə Bağlı Ön Anamnez",
@@ -212,5 +226,16 @@
     "contactHeading": "Klinika və Əlaqə",
     "hoursHeading": "Qəbul Saatları",
     "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur."
+  },
+  "metrics": {
+    "label": "Klinik göstəricilər",
+    "experienceValue": "{years}+",
+    "experienceLabel": "il klinik təcrübə",
+    "specialtiesValue": "{count}",
+    "specialtiesLabel": "ixtisas istiqaməti",
+    "locationsValue": "Bakı + 4",
+    "locationsLabel": "regional mərkəz",
+    "membershipValue": "EADV",
+    "membershipLabel": "beynəlxalq üzvlük"
   }
 }

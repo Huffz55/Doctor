@@ -7,6 +7,7 @@ const AUDIT_SHOTS_DIR = path.resolve(process.cwd(), 'playwright-audit');
 
 const VIEWPORTS = [
   { name: 'desktop-1440', width: 1440, height: 900 },
+  { name: 'laptop-1280', width: 1280, height: 720 },
   { name: 'laptop-1024', width: 1024, height: 768 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
@@ -16,6 +17,7 @@ const VIEWPORTS = [
 const ROUTES = [
   { slug: 'home', path: '/' },
   { slug: 'about', path: '/about' },
+  { slug: 'guides', path: '/guides' },
   { slug: 'specialty-laser', path: '/specialties/lazer-dermatologiyasi' },
   { slug: 'contact', path: '/contact' },
   { slug: 'book', path: '/book' },
@@ -91,12 +93,16 @@ test.describe('Responsive Matrix, Swiss Clinical Visual Audit & Accessibility', 
           await expect(stickyBar).toBeHidden();
         }
 
-        // Capture visual audit screenshots at 1440px and 390px
+        // Capture visual audit screenshots at 1440px, 1280px, and 390px
         if (
-          (vp.name === 'desktop-1440' || vp.name === 'mobile-390') &&
-          (route.slug === 'home' || route.slug === 'book' || route.slug === 'specialty-laser')
+          (vp.name === 'desktop-1440' || vp.name === 'laptop-1280' || vp.name === 'mobile-390') &&
+          (route.slug === 'home' ||
+            route.slug === 'book' ||
+            route.slug === 'about' ||
+            route.slug === 'guides' ||
+            route.slug === 'specialty-laser')
         ) {
-          if (route.slug === 'home') {
+          if (route.slug === 'home' || route.slug === 'about' || route.slug === 'guides') {
             await page.waitForFunction(() => {
               const img = document.querySelector('main img') as HTMLImageElement | null;
               return !img || (img.complete && img.naturalWidth > 0);
@@ -106,7 +112,7 @@ test.describe('Responsive Matrix, Swiss Clinical Visual Audit & Accessibility', 
             path: path.join(AUDIT_SHOTS_DIR, `${route.slug}-${vp.name}-fold.png`),
             fullPage: false,
           });
-          if (route.slug === 'home') {
+          if (route.slug === 'home' && vp.name !== 'laptop-1280') {
             await page.screenshot({
               path: path.join(AUDIT_SHOTS_DIR, `${route.slug}-${vp.name}-full.png`),
               fullPage: true,

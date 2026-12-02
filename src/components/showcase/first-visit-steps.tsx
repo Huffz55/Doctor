@@ -14,9 +14,7 @@ export async function FirstVisitSteps({ locale }: { locale: Locale }) {
   return (
     <div className="space-y-10">
       <div className="max-w-2xl">
-        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.015em] text-ink md:text-[2.125rem]">
-          {t('firstVisitTitle')}
-        </h2>
+        <h2 className="type-h2">{t('firstVisitTitle')}</h2>
       </div>
 
       <ol className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">

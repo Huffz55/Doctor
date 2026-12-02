@@ -2,7 +2,7 @@
 
 > **Pilot Deployment:** Dr. Pərviz Dadaşov — Dermatologist, Baku, Azerbaijan (`dermatoloqparviz.az`)
 > **Scope:** Phase 1 Public Clinical Showcase, Frictionless Appointment Requests, Optional Pre-Visit Intake, and Clinician-Only AI Decision Support
-> **Vocabulary:** Domain terms follow [GLOSSARY.md](../GLOSSARY.md). Module boundaries follow the deep-module vocabulary (*Module*, *Interface*, *Implementation*, *Seam*, *Adapter*, *Depth*).
+> **Vocabulary:** Domain terms follow [GLOSSARY.md](../GLOSSARY.md). Module boundaries follow the deep-module vocabulary (_Module_, _Interface_, _Implementation_, _Seam_, _Adapter_, _Depth_).
 
 ---
 
@@ -25,16 +25,16 @@ Core routing, encryption, rate limiting, PII stripping, AI orchestration, and Pl
 
 ## 2. Technology Stack & Runtime Topology
 
-| Layer | Choice | Notes |
-| :--- | :--- | :--- |
-| **Framework** | Next.js 16 (App Router + Turbopack) | `output: "standalone"`, `src/proxy.ts` (replaces deprecated `middleware.ts`), `after()` from `next/server` |
-| **Language** | TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`) | End-to-end typed interfaces + runtime Zod validation at every external boundary |
-| **Styling & UI** | Tailwind CSS v4 + shadcn/ui (Radix primitives) | Strict Swiss Clinical White token architecture defined in [DESIGN.md](../DESIGN.md) |
-| **Localization** | `next-intl` + PostgreSQL JSONB `{ az, ru, en }` | Default locale `az`, full `ru` and `en` support with deterministic `az` fallback ([ADR-0005](./ADR/0005-jsonb-localized-clinical-content.md)) |
-| **Database** | PostgreSQL 16+ + Drizzle ORM (`drizzle-orm/node-postgres`, `pg.Pool`) | Portable across local Docker Compose, VPS/Coolify, and managed Postgres ([ADR-0006](./ADR/0006-portable-node-postgres-and-db-rate-limiting.md)) |
-| **Validation & Security** | Zod, Cloudflare Turnstile, PostgreSQL rate limiter, AES-256-GCM | Zero external Redis requirement; strict CSP/HSTS headers |
-| **AI Decision Support** | Provider-agnostic adapters (`gemini`, `groq`, `ollama`, `disabled`) | Non-blocking `after()`, structural PII stripping, clinician-only encrypted storage ([ADR-0004](./ADR/0004-async-pii-stripped-provider-agnostic-ai-assist.md)) |
-| **Package Manager & Testing** | `npm`, Vitest (unit/integration), Playwright (real browser E2E + visual audit) | Verified against Node v24.13.1 + Docker Compose PostgreSQL |
+| Layer                         | Choice                                                                         | Notes                                                                                                                                                         |
+| :---------------------------- | :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Framework**                 | Next.js 16 (App Router + Turbopack)                                            | `output: "standalone"`, `src/proxy.ts` (replaces deprecated `middleware.ts`), `after()` from `next/server`                                                    |
+| **Language**                  | TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)                  | End-to-end typed interfaces + runtime Zod validation at every external boundary                                                                               |
+| **Styling & UI**              | Tailwind CSS v4 + shadcn/ui (Radix primitives)                                 | Strict Swiss Clinical White token architecture defined in [DESIGN.md](../DESIGN.md)                                                                           |
+| **Localization**              | `next-intl` + PostgreSQL JSONB `{ az, ru, en }`                                | Default locale `az`, full `ru` and `en` support with deterministic `az` fallback ([ADR-0005](./ADR/0005-jsonb-localized-clinical-content.md))                 |
+| **Database**                  | PostgreSQL 16+ + Drizzle ORM (`drizzle-orm/node-postgres`, `pg.Pool`)          | Portable across local Docker Compose, VPS/Coolify, and managed Postgres ([ADR-0006](./ADR/0006-portable-node-postgres-and-db-rate-limiting.md))               |
+| **Validation & Security**     | Zod, Cloudflare Turnstile, PostgreSQL rate limiter, AES-256-GCM                | Zero external Redis requirement; strict CSP/HSTS headers                                                                                                      |
+| **AI Decision Support**       | Provider-agnostic adapters (`gemini`, `groq`, `ollama`, `disabled`)            | Non-blocking `after()`, structural PII stripping, clinician-only encrypted storage ([ADR-0004](./ADR/0004-async-pii-stripped-provider-agnostic-ai-assist.md)) |
+| **Package Manager & Testing** | `npm`, Vitest (unit/integration), Playwright (real browser E2E + visual audit) | Verified against Node v24.13.1 + Docker Compose PostgreSQL                                                                                                    |
 
 ### Deployment Topology
 
@@ -110,7 +110,7 @@ flowchart LR
     │   │   ├── guides/
     │   │   │   ├── page.tsx          # Patient Guides (articles) & Media Appearances (TV/YouTube)
     │   │   │   └── [slug]/page.tsx   # Article detail + JSON-LD Article + medical disclaimer
-    │   │   ├── book/page.tsx         # 20-second Appointment Request + Step 2 Optional Intake invitation
+    │   │   ├── book/page.tsx         # Qəbula yazılın: 2-column booking form + sticky clinic reassurance panel + Step 2 Optional Intake invitation
     │   │   ├── intake/page.tsx       # Standalone /intake multi-step pre-visit questionnaire
     │   │   ├── contact/page.tsx      # Multi-location schedule (Baku + Regional visits), map, direct contact
     │   │   └── privacy/page.tsx      # Versioned consent, data minimization, and medical disclaimer notice
@@ -180,6 +180,8 @@ Deep read-model module encapsulating all localized clinical queries, fallback re
   - `getArticleBySlug(slug: string, locale: Locale): Promise<ArticleDetailDTO | null>` — Single guide with related specialty and medical disclaimer.
   - `listActiveSpecialties(locale: Locale): Promise<SpecialtySummaryDTO[]>` — Lightweight list for navigation, booking form dropdown, and sitemap.
 - **Internal Seams:** Drizzle query repository (`repository.ts`) accepts `db` instance so integration tests run against an isolated test DB.
+- **Read Caching:** Every public read above (and `scheduling.getSchedulingOptions`) is wrapped with Next.js `unstable_cache` (`revalidate: 300`, tags `clinical-cms` / `scheduling-options`; see `src/lib/cache/public-read-cache.ts`). The cached path is used only when callers pass no overrides; injecting `db` / `config` / `now` (tests, scripts) bypasses the cache. Invalidate with `revalidateTag('clinical-cms')`.
+- **Production start:** `npm run build && npm run start:prod` (`scripts/start-prod.mjs`) copies `.next/static` and `public` into `.next/standalone` and runs `node .next/standalone/server.js`.
 
 ### 4.3 `src/modules/scheduling`
 
@@ -244,21 +246,30 @@ Provider-agnostic, structurally PII-stripped clinician decision support engine.
   ```typescript
   export const ClinicalBriefSchema = z.object({
     clinicalSummary: z.string().min(20).max(1200),
-    differentialConsiderations: z.array(z.object({
-      condition: z.string().min(2).max(160),
-      rationale: z.string().min(10).max(400),
-      likelihoodBand: z.enum(['primary_consideration', 'secondary_consideration', 'rule_out']),
-    })).min(1).max(6),
-    redFlags: z.array(z.object({
-      finding: z.string().min(5).max(200),
-      urgency: z.enum(['urgent_same_day', 'priority_review', 'monitor']),
-      reason: z.string().min(10).max(300),
-    })).max(6),
+    differentialConsiderations: z
+      .array(
+        z.object({
+          condition: z.string().min(2).max(160),
+          rationale: z.string().min(10).max(400),
+          likelihoodBand: z.enum(['primary_consideration', 'secondary_consideration', 'rule_out']),
+        })
+      )
+      .min(1)
+      .max(6),
+    redFlags: z
+      .array(
+        z.object({
+          finding: z.string().min(5).max(200),
+          urgency: z.enum(['urgent_same_day', 'priority_review', 'monitor']),
+          reason: z.string().min(10).max(300),
+        })
+      )
+      .max(6),
     suggestedFollowUpQuestions: z.array(z.string().min(5).max(240)).min(2).max(8),
     mandatoryDisclaimer: z.string().min(10),
   });
   ```
-  The system unconditionally overwrites/enforces `mandatoryDisclaimer` in `site-config.doctorWorkingLocale` (`az`: *"Tibbi diaqnoz deyil; yalnız həkimin müayinəöncəsi ilkin qiymətləndirmə dəstəyidir."*) so a hallucinating model can never omit the legal notice.
+  The system unconditionally overwrites/enforces `mandatoryDisclaimer` in `site-config.doctorWorkingLocale` (`az`: _"Tibbi diaqnoz deyil; yalnız həkimin müayinəöncəsi ilkin qiymətləndirmə dəstəyidir."_) so a hallucinating model can never omit the legal notice.
 - **Public Interface (`index.ts`):**
   - `processIntakeAssessmentAsync(intakeSubmissionId: string, snapshot: AnonymizedClinicalSnapshot): Promise<void>` — Invoked inside Next.js `after()` in `POST /api/intake`. Transitions `ai_assessments` (`queued -> processing -> completed | failed | skipped`), enforces a 12-second `AbortController` timeout, encrypts the validated JSON brief (`brief_enc`), extracts `red_flag_count`, and catches all errors so background failures never crash the server process.
 
@@ -393,13 +404,13 @@ Until Phase 2 ships `/admin` + 2FA, authorized operators with server/local env a
 
 Phase 2 is explicitly **out of scope for Phase 1 implementation**, but every Phase 1 table and seam is pre-aligned so Phase 2 is strictly additive:
 
-| Phase 2 Capability | Phase 1 Pre-Alignment | Refactor Needed in Phase 2 |
-| :--- | :--- | :--- |
-| **`/admin` Dashboard + Auth/2FA** | Every CMS table has `is_published`, `sort_order`, `updated_at`; `ai_assessments` has non-PII `red_flag_count` and `status`; `appointment_requests` has full `appointment_status` enum | **Zero** — add `admin_users`, `admin_sessions`, `admin_audit_logs` tables and `/admin` routes |
-| **Hard Calendar Slot Locking** | `appointment_requests` already has nullable `slot_id`, `confirmed_start_at`, `confirmed_end_at` | **Zero** — add `appointment_slots` table + unique partial index on confirmed `slot_id` |
-| **Automated Email / SMS Reminders** | `src/modules/notifications` defines `NotificationAdapter` seam already invoked by `scheduling` and `intake` | **Zero** — add Resend/SMTP + SMS adapters and reminder cron job |
-| **Multi-Doctor Clinic Suite** | `appointment_requests` already includes nullable `practitioner_id` | **Zero** — add `practitioners` table and optional join |
-| **Meta Pixel / GA4 Analytics** | Strict CSP header config centralized in `src/lib/security/headers.ts` + feature flags in `site-config` | **Zero** — add consent-gated analytics script loader behind feature flag |
+| Phase 2 Capability                  | Phase 1 Pre-Alignment                                                                                                                                                                 | Refactor Needed in Phase 2                                                                    |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
+| **`/admin` Dashboard + Auth/2FA**   | Every CMS table has `is_published`, `sort_order`, `updated_at`; `ai_assessments` has non-PII `red_flag_count` and `status`; `appointment_requests` has full `appointment_status` enum | **Zero** — add `admin_users`, `admin_sessions`, `admin_audit_logs` tables and `/admin` routes |
+| **Hard Calendar Slot Locking**      | `appointment_requests` already has nullable `slot_id`, `confirmed_start_at`, `confirmed_end_at`                                                                                       | **Zero** — add `appointment_slots` table + unique partial index on confirmed `slot_id`        |
+| **Automated Email / SMS Reminders** | `src/modules/notifications` defines `NotificationAdapter` seam already invoked by `scheduling` and `intake`                                                                           | **Zero** — add Resend/SMTP + SMS adapters and reminder cron job                               |
+| **Multi-Doctor Clinic Suite**       | `appointment_requests` already includes nullable `practitioner_id`                                                                                                                    | **Zero** — add `practitioners` table and optional join                                        |
+| **Meta Pixel / GA4 Analytics**      | Strict CSP header config centralized in `src/lib/security/headers.ts` + feature flags in `site-config`                                                                                | **Zero** — add consent-gated analytics script loader behind feature flag                      |
 
 ---
 

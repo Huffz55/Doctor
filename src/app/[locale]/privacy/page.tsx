@@ -20,12 +20,10 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   ]);
 
   return (
-    <section className="bg-canvas py-12 md:py-20">
+    <section className="bg-canvas py-10 md:py-14 lg:py-16">
       <div className="mx-auto w-full max-w-[820px] space-y-10 px-4 sm:px-6 lg:px-8">
         <header className="space-y-3 border-b border-hairline pb-6">
-          <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.5rem]">
-            {tPrivacy('title')}
-          </h1>
+          <h1 className="type-h1">{tPrivacy('title')}</h1>
           <p className="font-mono text-xs text-ink-muted">
             {tPrivacy('consentVersionLabel')}: {config.consent.currentVersion}
           </p>

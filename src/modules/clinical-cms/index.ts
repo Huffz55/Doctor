@@ -1,3 +1,4 @@
+import { CMS_CACHE_TAG, cachePublicRead, hasOverrides } from '@/lib/cache/public-read-cache';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized, resolveLocalizedArray } from '@/lib/i18n/localize';
@@ -46,7 +47,7 @@ function resolveCtx(opts: CmsQueryOptions = {}) {
   };
 }
 
-export async function listActiveSpecialties(
+async function loadListActiveSpecialties(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<SpecialtySummaryDTO[]> {
@@ -64,13 +65,13 @@ export async function listActiveSpecialties(
   }));
 }
 
-export async function listPublishedArticleSlugs(opts: CmsQueryOptions = {}): Promise<string[]> {
+async function loadListPublishedArticleSlugs(opts: CmsQueryOptions = {}): Promise<string[]> {
   const { db } = resolveCtx(opts);
   const rows = await queryPublishedArticles(db, false);
   return rows.map((row) => row.slug);
 }
 
-export async function getHomeShowcaseData(
+async function loadHomeShowcaseData(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<HomeShowcaseDTO> {
@@ -201,7 +202,7 @@ export async function getHomeShowcaseData(
   };
 }
 
-export async function getAboutProfileData(
+async function loadAboutProfileData(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<AboutProfileDTO> {
@@ -267,7 +268,7 @@ export async function getAboutProfileData(
   };
 }
 
-export async function getSpecialtyBySlug(
+async function loadSpecialtyBySlug(
   slug: string,
   locale: Locale,
   opts: CmsQueryOptions = {}
@@ -314,7 +315,7 @@ export async function getSpecialtyBySlug(
   };
 }
 
-export async function getBeforeAfterGallery(
+async function loadBeforeAfterGallery(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<BeforeAfterGalleryDTO> {
@@ -358,7 +359,7 @@ export async function getBeforeAfterGallery(
   };
 }
 
-export async function getGuidesAndMedia(
+async function loadGuidesAndMedia(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<GuidesAndMediaDTO> {
@@ -407,7 +408,7 @@ export async function getGuidesAndMedia(
   };
 }
 
-export async function getArticleBySlug(
+async function loadArticleBySlug(
   slug: string,
   locale: Locale,
   opts: CmsQueryOptions = {}
@@ -440,4 +441,88 @@ export async function getArticleBySlug(
     seoDescription: row.seoDescription ? resolveLocalized(row.seoDescription, locale) : excerpt,
     medicalDisclaimer: resolveLocalized(config.disclaimers.publicMedical, locale),
   };
+}
+
+const cached = {
+  specialties: cachePublicRead('cms:specialties', CMS_CACHE_TAG, (locale: Locale) =>
+    loadListActiveSpecialties(locale)
+  ),
+  articleSlugs: cachePublicRead('cms:article-slugs', CMS_CACHE_TAG, () =>
+    loadListPublishedArticleSlugs()
+  ),
+  home: cachePublicRead('cms:home', CMS_CACHE_TAG, (locale: Locale) =>
+    loadHomeShowcaseData(locale)
+  ),
+  about: cachePublicRead('cms:about', CMS_CACHE_TAG, (locale: Locale) =>
+    loadAboutProfileData(locale)
+  ),
+  specialty: cachePublicRead('cms:specialty', CMS_CACHE_TAG, (slug: string, locale: Locale) =>
+    loadSpecialtyBySlug(slug, locale)
+  ),
+  cases: cachePublicRead('cms:cases', CMS_CACHE_TAG, (locale: Locale) =>
+    loadBeforeAfterGallery(locale)
+  ),
+  guides: cachePublicRead('cms:guides', CMS_CACHE_TAG, (locale: Locale) =>
+    loadGuidesAndMedia(locale)
+  ),
+  article: cachePublicRead('cms:article', CMS_CACHE_TAG, (slug: string, locale: Locale) =>
+    loadArticleBySlug(slug, locale)
+  ),
+};
+
+export function listActiveSpecialties(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<SpecialtySummaryDTO[]> {
+  return hasOverrides(opts) ? loadListActiveSpecialties(locale, opts) : cached.specialties(locale);
+}
+
+export function listPublishedArticleSlugs(opts: CmsQueryOptions = {}): Promise<string[]> {
+  return hasOverrides(opts) ? loadListPublishedArticleSlugs(opts) : cached.articleSlugs();
+}
+
+export function getHomeShowcaseData(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<HomeShowcaseDTO> {
+  return hasOverrides(opts) ? loadHomeShowcaseData(locale, opts) : cached.home(locale);
+}
+
+export function getAboutProfileData(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<AboutProfileDTO> {
+  return hasOverrides(opts) ? loadAboutProfileData(locale, opts) : cached.about(locale);
+}
+
+export function getSpecialtyBySlug(
+  slug: string,
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<SpecialtyDetailDTO | null> {
+  return hasOverrides(opts)
+    ? loadSpecialtyBySlug(slug, locale, opts)
+    : cached.specialty(slug, locale);
+}
+
+export function getBeforeAfterGallery(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<BeforeAfterGalleryDTO> {
+  return hasOverrides(opts) ? loadBeforeAfterGallery(locale, opts) : cached.cases(locale);
+}
+
+export function getGuidesAndMedia(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<GuidesAndMediaDTO> {
+  return hasOverrides(opts) ? loadGuidesAndMedia(locale, opts) : cached.guides(locale);
+}
+
+export function getArticleBySlug(
+  slug: string,
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<ArticleDetailDTO | null> {
+  return hasOverrides(opts) ? loadArticleBySlug(slug, locale, opts) : cached.article(slug, locale);
 }

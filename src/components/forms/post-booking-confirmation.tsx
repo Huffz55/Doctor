@@ -24,9 +24,7 @@ export function PostBookingConfirmation({
           <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-bg text-success-fg">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           </div>
-          <h2 className="font-serif text-2xl font-medium text-ink md:text-3xl">
-            {t('confirmedTitle')}
-          </h2>
+          <h2 className="type-h2">{t('confirmedTitle')}</h2>
         </div>
         <p className="max-w-prose text-sm leading-relaxed text-ink-secondary">
           {t('confirmedBody')}

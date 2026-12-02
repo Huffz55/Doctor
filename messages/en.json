@@ -19,12 +19,13 @@
     "book": "Book Visit"
   },
   "hero": {
-    "eyebrow": "Məlhəm International Hospital · Baku",
+    "eyebrow": "MƏLHƏM INTERNATIONAL HOSPITAL · BAKU",
     "primaryCta": "Request an appointment",
     "secondaryCta": "What happens at the first visit?",
     "factExperience": "{years}+ years clinical experience",
     "factHours": "Weekdays {hours} · Baku",
-    "factRegional": "Weekend regional clinics"
+    "factRegional": "Weekend regional clinics",
+    "hoursBadge": "Clinic hours"
   },
   "home": {
     "specialtiesEyebrow": "Clinical Disciplines",
@@ -65,9 +66,9 @@
     "faqEyebrow": "Preparation & FAQ",
     "faqTitle": "Preparing for your consultation",
     "ctaTitle": "Request a calm, evidence-based dermatology consultation",
-    "ctaBody": "Leave an appointment request in 20 seconds; afterward you may optionally complete a 2-minute pre-visit health questionnaire.",
+    "ctaBody": "Send your request and our coordinator will confirm the date and time. The pre-visit questionnaire is entirely optional.",
     "ctaPrimary": "Request an appointment",
-    "ctaSecondary": "Complete pre-visit intake"
+    "ctaSecondary": "Pre-visit questionnaire"
   },
   "about": {
     "eyebrow": "Physician Profile",
@@ -135,7 +136,7 @@
   },
   "booking": {
     "eyebrow": "Quick Appointment Request",
-    "title": "Request your visit in 20 seconds",
+    "title": "Request an appointment",
     "subtitle": "No mandatory questionnaire. Share your contact details and preferred window — our clinic coordinator will confirm your exact time.",
     "patientName": "Full name",
     "patientNamePlaceholder": "e.g. Aysel Mammadova",
@@ -166,7 +167,20 @@
     "optionalIntakeTitle": "Optional 2-minute pre-visit questionnaire",
     "optionalIntakeBody": "Sharing brief background notes helps your physician prepare ahead of your visit. This step is completely optional — you may close this page safely.",
     "startOptionalIntake": "Complete optional intake",
-    "skipOptionalIntake": "Skip for now, return home"
+    "skipOptionalIntake": "Skip for now, return home",
+    "reassurance": {
+      "panelTitle": "Clinic & visit information",
+      "addressLabel": "Address",
+      "hoursLabel": "Opening hours",
+      "bakuHours": "Baku · Mon–Fri {hours}",
+      "regionalHours": "Regions · Sat {saturday}; Sun {sunday}",
+      "call": "Call the clinic",
+      "whatsapp": "Message on WhatsApp",
+      "nextTitle": "What happens after you send your request?",
+      "step1": "Your request is recorded and a reference code appears on screen.",
+      "step2": "Our coordinator phones you to confirm the date and time you chose.",
+      "step3": "If you wish, complete the pre-visit questionnaire before your visit (optional)."
+    }
   },
   "intake": {
     "eyebrow": "Optional Pre-Visit Intake",
@@ -212,5 +226,16 @@
     "contactHeading": "Clinic & Contact",
     "hoursHeading": "Clinic Hours",
     "rights": "© {year} {doctorName}. All rights reserved."
+  },
+  "metrics": {
+    "label": "Clinical credentials",
+    "experienceValue": "{years}+",
+    "experienceLabel": "years of clinical experience",
+    "specialtiesValue": "{count}",
+    "specialtiesLabel": "specialty areas",
+    "locationsValue": "Baku + 4",
+    "locationsLabel": "regional centres",
+    "membershipValue": "EADV",
+    "membershipLabel": "international membership"
   }
 }

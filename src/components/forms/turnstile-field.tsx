@@ -111,7 +111,7 @@ export function TurnstileField({
 
   return (
     <div className="space-y-1.5">
-      <div ref={containerRef} className="min-h-[65px]" />
+      <div ref={containerRef} className="h-[65px]" />
       {error && (
         <p role="alert" className="text-xs font-medium text-danger-fg">
           {error}

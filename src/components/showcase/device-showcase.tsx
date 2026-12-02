@@ -16,9 +16,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
   return (
     <div className="space-y-10">
       <div className="max-w-2xl space-y-3">
-        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.015em] text-ink md:text-[2.125rem]">
-          {t('devicesTitle')}
-        </h2>
+        <h2 className="type-h2">{t('devicesTitle')}</h2>
         <p className="text-base leading-relaxed text-ink-secondary">{t('devicesSubtitle')}</p>
       </div>
 

@@ -58,7 +58,7 @@ export default async function SpecialtyDetailPage({
 
   const config = getSiteConfig();
   const [detail, headerStore, tSpec, tAbout, tDisclaimer] = await Promise.all([
-    getSpecialtyBySlug(slug, locale, { config }),
+    getSpecialtyBySlug(slug, locale),
     headers(),
     getTranslations({ locale, namespace: 'specialty' }),
     getTranslations({ locale, namespace: 'about' }),
@@ -78,8 +78,8 @@ export default async function SpecialtyDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <section className="bg-canvas py-12 md:py-20">
-        <div className="mx-auto w-full max-w-[1200px] space-y-10 px-4 sm:px-6 lg:px-8">
+      <section className="bg-canvas py-10 md:py-14 lg:py-16">
+        <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
           <Link
             href="/specialties"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink-secondary transition-colors hover:text-primary"
@@ -90,9 +90,7 @@ export default async function SpecialtyDetailPage({
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
-              <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.75rem]">
-                {detail.title}
-              </h1>
+              <h1 className="type-h1">{detail.title}</h1>
               <p className="max-w-prose text-lg leading-relaxed text-ink-secondary">
                 {detail.shortSummary}
               </p>
@@ -132,11 +130,9 @@ export default async function SpecialtyDetailPage({
       </section>
 
       {detail.relatedItems.length > 0 && (
-        <section className="border-t border-hairline bg-surface-subtle py-14 md:py-20">
-          <div className="mx-auto w-full max-w-[1200px] space-y-8 px-4 sm:px-6 lg:px-8">
-            <h2 className="font-serif text-2xl font-medium text-ink md:text-3xl">
-              {tSpec('relatedConditions')}
-            </h2>
+        <section className="border-t border-hairline bg-surface-subtle py-14 lg:py-16">
+          <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
+            <h2 className="type-h2">{tSpec('relatedConditions')}</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {detail.relatedItems.map((item) => (
                 <div
@@ -157,14 +153,12 @@ export default async function SpecialtyDetailPage({
         </section>
       )}
 
-      <section className="border-t border-hairline bg-canvas py-14 md:py-20">
-        <div className="mx-auto w-full max-w-[1200px] space-y-12 px-4 sm:px-6 lg:px-8">
+      <section className="border-t border-hairline bg-canvas py-14 lg:py-16">
+        <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
           {detail.faqs.length > 0 && (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <h2 className="font-serif text-2xl font-medium text-ink md:text-3xl">
-                  {tSpec('faqTitle')}
-                </h2>
+                <h2 className="type-h2">{tSpec('faqTitle')}</h2>
               </div>
               <div className="lg:col-span-8">
                 <Accordion type="single" collapsible className="border-t border-hairline">

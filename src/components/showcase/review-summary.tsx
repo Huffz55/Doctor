@@ -14,9 +14,7 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
       <div className="space-y-4 lg:col-span-4">
-        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.015em] text-ink md:text-[2.125rem]">
-          {t('reviewsTitle')}
-        </h2>
+        <h2 className="type-h2">{t('reviewsTitle')}</h2>
         <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6">
           <p className="font-serif text-4xl font-medium text-ink tabular-nums">
             {reviews.summary.score.toFixed(1)}

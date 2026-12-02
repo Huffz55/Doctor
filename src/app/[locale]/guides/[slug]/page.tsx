@@ -43,7 +43,7 @@ export default async function ArticleDetailPage({
 
   const config = getSiteConfig();
   const [article, headerStore, tGuides, tHome, tNav, tDisclaimer] = await Promise.all([
-    getArticleBySlug(slug, locale, { config }),
+    getArticleBySlug(slug, locale),
     headers(),
     getTranslations({ locale, namespace: 'guides' }),
     getTranslations({ locale, namespace: 'home' }),
@@ -64,7 +64,7 @@ export default async function ArticleDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <article className="bg-canvas py-12 md:py-20">
+      <article className="bg-canvas py-10 md:py-14 lg:py-16">
         <div className="mx-auto w-full max-w-[820px] space-y-8 px-4 sm:px-6 lg:px-8">
           <Link
             href="/guides"
@@ -90,9 +90,7 @@ export default async function ArticleDetailPage({
               </span>
             </div>
 
-            <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.5rem]">
-              {article.title}
-            </h1>
+            <h1 className="type-h1">{article.title}</h1>
             <p className="text-lg leading-relaxed text-ink-secondary">{article.excerpt}</p>
           </header>
 

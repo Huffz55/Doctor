@@ -12,6 +12,10 @@ const buttonVariants = cva(
           'bg-primary text-on-primary hover:bg-primary-hover hover:-translate-y-[1px] active:bg-primary-active active:translate-y-0',
         secondary:
           'border border-border-strong bg-canvas text-primary hover:bg-primary-subtle hover:border-primary active:bg-primary-border',
+        inverse:
+          'bg-canvas text-primary hover:bg-surface-subtle hover:-translate-y-[1px] active:translate-y-0 focus-visible:outline-on-anchor',
+        'inverse-outline':
+          'border border-on-anchor/45 bg-transparent text-on-anchor hover:border-on-anchor hover:bg-on-anchor/10 active:bg-on-anchor/15 focus-visible:outline-on-anchor',
         link: 'text-primary underline-offset-4 hover:text-primary-hover hover:underline px-0 min-h-0 h-auto',
       },
       size: {

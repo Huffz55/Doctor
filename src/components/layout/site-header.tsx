@@ -35,7 +35,7 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-[2px]">
+    <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/95">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-md)] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
@@ -43,7 +43,7 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
         {t('skipToContent')}
       </a>
 
-      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 w-full lg:h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="font-serif text-lg font-medium tracking-tight text-ink transition-colors hover:text-primary sm:text-xl"
@@ -51,7 +51,7 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
           {doctorName}
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Main navigation" className="hidden h-full items-stretch gap-7 lg:flex">
           {navItems.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -60,10 +60,10 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'py-1 text-sm font-medium transition-colors',
+                  'inline-flex items-center border-b-2 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-primary',
                   active
-                    ? 'text-primary underline decoration-primary/50 underline-offset-8'
-                    : 'text-ink-secondary hover:text-ink'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
                 )}
               >
                 {item.label}

@@ -16,7 +16,7 @@ export function MobileStickyBar({ phoneHref, whatsappDigits }: MobileStickyBarPr
   return (
     <div
       data-testid="mobile-sticky-bar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas/96 px-3 py-2 shadow-[0_-2px_10px_rgba(17,24,39,0.05)] backdrop-blur-[2px] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas/96 px-3 py-2 shadow-[0_-2px_10px_rgba(17,24,39,0.05)] md:hidden"
       style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
       <div className="mx-auto grid max-w-md grid-cols-3 gap-2">

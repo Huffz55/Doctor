@@ -8,6 +8,7 @@ import {
   hashTokenSha256,
   normalizeAzPhone,
 } from '@/lib/crypto/blind-index';
+import { SCHEDULING_CACHE_TAG, cachePublicRead, hasOverrides } from '@/lib/cache/public-read-cache';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import {
   appointmentRequests,
@@ -118,9 +119,11 @@ const APPOINTMENT_RATE_LIMIT = {
   windowSeconds: 15 * 60,
 } as const;
 
-export async function getSchedulingOptions(
+type SchedulingOptionsQuery = { db?: DrizzleDb; config?: SiteConfig; now?: Date };
+
+async function loadSchedulingOptions(
   locale: Locale,
-  opts: { db?: DrizzleDb; config?: SiteConfig; now?: Date } = {}
+  opts: SchedulingOptionsQuery = {}
 ): Promise<SchedulingOptionsDTO> {
   const db = opts.db ?? getDb();
   const config = opts.config ?? getSiteConfig();
@@ -204,6 +207,20 @@ export async function getSchedulingOptions(
     onlineLocation,
     upcomingRegionalVisits,
   };
+}
+
+const cachedSchedulingOptions = cachePublicRead(
+  'scheduling:options',
+  SCHEDULING_CACHE_TAG,
+  (locale: Locale) => loadSchedulingOptions(locale)
+);
+
+/** Read-only public options; cached for 5 minutes unless dependencies are injected (tests). */
+export function getSchedulingOptions(
+  locale: Locale,
+  opts: SchedulingOptionsQuery = {}
+): Promise<SchedulingOptionsDTO> {
+  return hasOverrides(opts) ? loadSchedulingOptions(locale, opts) : cachedSchedulingOptions(locale);
 }
 
 function generateReferenceCode(prefix: string): string {

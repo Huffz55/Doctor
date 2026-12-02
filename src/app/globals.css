@@ -10,6 +10,8 @@
   --raw-slate-500: #5b6574;
   --raw-slate-600: #4b5563;
   --raw-slate-900: #111827;
+  --raw-stone-100: #f3f1ec;
+  --raw-stone-200: #eae6df;
   --raw-petrol-50: #edf3f7;
   --raw-petrol-100: #d7e5ee;
   --raw-petrol-700: #0f3d5e;
@@ -24,8 +26,12 @@
 
   /* Layer 2: Semantics */
   --color-canvas: var(--raw-white);
-  --color-surface-subtle: var(--raw-slate-25);
+  --color-surface-subtle: var(--raw-stone-100);
   --color-surface-muted: var(--raw-slate-50);
+  --color-surface-backdrop: var(--raw-stone-200);
+  --color-anchor: var(--raw-petrol-700);
+  --color-on-anchor: var(--raw-white);
+  --color-on-anchor-muted: var(--raw-petrol-100);
   --color-ink: var(--raw-slate-900);
   --color-ink-secondary: var(--raw-slate-600);
   --color-ink-muted: var(--raw-slate-500);
@@ -73,6 +79,10 @@
   --color-canvas: var(--color-canvas);
   --color-surface-subtle: var(--color-surface-subtle);
   --color-surface-muted: var(--color-surface-muted);
+  --color-surface-backdrop: var(--color-surface-backdrop);
+  --color-anchor: var(--color-anchor);
+  --color-on-anchor: var(--color-on-anchor);
+  --color-on-anchor-muted: var(--color-on-anchor-muted);
   --color-ink: var(--color-ink);
   --color-ink-secondary: var(--color-ink-secondary);
   --color-ink-muted: var(--color-ink-muted);
@@ -122,6 +132,33 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+/* Laptop-calibrated type scale (1280x720 / 1366x768 effective viewports) */
+@utility type-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+@utility type-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+@utility type-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 @keyframes clinical-hero-enter {

@@ -8,7 +8,6 @@ import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import { getBeforeAfterGallery } from '@/modules/clinical-cms';
-import { getSiteConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,17 +16,16 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const config = getSiteConfig();
   const [gallery, tCases, tNav, tDisclaimer] = await Promise.all([
-    getBeforeAfterGallery(locale, { config }),
+    getBeforeAfterGallery(locale),
     getTranslations({ locale, namespace: 'cases' }),
     getTranslations({ locale, namespace: 'nav' }),
     getTranslations({ locale, namespace: 'disclaimer' }),
   ]);
 
   return (
-    <section className="bg-canvas py-12 md:py-20">
-      <div className="mx-auto w-full max-w-[1200px] space-y-12 px-4 sm:px-6 lg:px-8">
+    <section className="bg-canvas py-10 md:py-14 lg:py-16">
+      <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
         {gallery.enabled ? (
           <>
             <h1 className="sr-only">{tCases('title')}</h1>

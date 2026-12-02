@@ -21,18 +21,16 @@ export default async function SpecialtiesIndexPage({
 
   const config = getSiteConfig();
   const [specialties, tHome, tDisclaimer] = await Promise.all([
-    listActiveSpecialties(locale, { config }),
+    listActiveSpecialties(locale),
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'disclaimer' }),
   ]);
 
   return (
-    <section className="bg-canvas py-12 md:py-20">
-      <div className="mx-auto w-full max-w-[1200px] space-y-12 px-4 sm:px-6 lg:px-8">
+    <section className="bg-canvas py-10 md:py-14 lg:py-16">
+      <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-3">
-          <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.75rem]">
-            {tHome('specialtiesTitle')}
-          </h1>
+          <h1 className="type-h1">{tHome('specialtiesTitle')}</h1>
           <p className="text-base leading-relaxed text-ink-secondary">
             {tHome('specialtiesSubtitle')}
           </p>

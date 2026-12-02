@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export type SurfaceTone = 'canvas' | 'surface-subtle';
@@ -53,11 +53,41 @@ export function SurfaceBand({
       className={cn(
         'border-t border-hairline',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface-subtle',
-        compact ? 'py-12 md:py-16' : 'py-16 md:py-24',
+        compact ? 'py-10 lg:py-12' : 'py-14 lg:py-16',
         className
       )}
     >
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">{children}</div>
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>
+    </section>
+  );
+}
+
+/** Deep petrol-navy anchor band; sits outside the white/stone alternation rhythm. */
+export function AnchorBand({
+  id,
+  compact = false,
+  className,
+  children,
+  ...rest
+}: {
+  id: string;
+  compact?: boolean;
+  className?: string;
+  children: ReactNode;
+} & Omit<HTMLAttributes<HTMLElement>, 'id' | 'className' | 'children'>) {
+  return (
+    <section
+      id={id}
+      data-band-id={id}
+      data-surface-tone="anchor"
+      className={cn(
+        'bg-anchor text-on-anchor',
+        compact ? 'py-8 lg:py-9' : 'py-14 lg:py-16',
+        className
+      )}
+      {...rest}
+    >
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
 }

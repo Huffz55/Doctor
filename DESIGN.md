@@ -23,45 +23,49 @@ Raw hex values are **never** scattered across components. All styling flows thro
 
 ### 2.1 Primitive Palette
 
-| Token | Hex | Visual Role |
-| :--- | :--- | :--- |
-| `--raw-white` | `#FFFFFF` | Pure clinical paper |
-| `--raw-slate-25` | `#F7F9FA` | Whispered alternating section ground |
-| `--raw-slate-50` | `#F1F5F9` | Subtle tag/chip fill, disabled surface |
-| `--raw-slate-200` | `#E2E8F0` | Structural hairline dividers & card borders |
-| `--raw-slate-300` | `#CBD5E1` | Interactive input resting border |
-| `--raw-slate-500` | `#5B6574` | Accessible metadata & secondary labels |
-| `--raw-slate-600` | `#4B5563` | Secondary body prose |
-| `--raw-slate-900` | `#111827` | Primary ink (headings & clinical text) |
-| `--raw-petrol-50` | `#EDF3F7` | Soft clinical accent tint (selected state, badges) |
-| `--raw-petrol-100` | `#D7E5EE` | Subtle accent border |
-| `--raw-petrol-700` | `#0F3D5E` | Primary clinical petrol-navy brand accent |
-| `--raw-petrol-800` | `#0B2E47` | Primary hover accent |
-| `--raw-petrol-900` | `#082236` | Primary active/pressed accent |
-| `--raw-emerald-50` / `800` | `#ECFDF5` / `#14532D` | Verified / confirmation semantic pair |
-| `--raw-amber-50` / `900` | `#FFFBEB` / `#78350F` | Preparation / legal disclaimer subtle pair |
-| `--raw-red-50` / `800` | `#FEF2F2` / `#991B1B` | Validation error / required alert pair |
+| Token                      | Hex                   | Visual Role                                                          |
+| :------------------------- | :-------------------- | :------------------------------------------------------------------- |
+| `--raw-white`              | `#FFFFFF`             | Pure clinical paper                                                  |
+| `--raw-slate-25`           | `#F7F9FA`             | Cool off-white utility ground (legacy; no longer a section band)     |
+| `--raw-stone-100`          | `#F3F1EC`             | Warm editorial stone — alternating section bands, reassurance panels |
+| `--raw-stone-200`          | `#EAE6DF`             | Architectural portrait/photo backdrop                                |
+| `--raw-slate-50`           | `#F1F5F9`             | Subtle tag/chip fill, disabled surface                               |
+| `--raw-slate-200`          | `#E2E8F0`             | Structural hairline dividers & card borders                          |
+| `--raw-slate-300`          | `#CBD5E1`             | Interactive input resting border                                     |
+| `--raw-slate-500`          | `#5B6574`             | Accessible metadata & secondary labels                               |
+| `--raw-slate-600`          | `#4B5563`             | Secondary body prose                                                 |
+| `--raw-slate-900`          | `#111827`             | Primary ink (headings & clinical text)                               |
+| `--raw-petrol-50`          | `#EDF3F7`             | Soft clinical accent tint (selected state, badges)                   |
+| `--raw-petrol-100`         | `#D7E5EE`             | Subtle accent border                                                 |
+| `--raw-petrol-700`         | `#0F3D5E`             | Primary clinical petrol-navy brand accent                            |
+| `--raw-petrol-800`         | `#0B2E47`             | Primary hover accent                                                 |
+| `--raw-petrol-900`         | `#082236`             | Primary active/pressed accent                                        |
+| `--raw-emerald-50` / `800` | `#ECFDF5` / `#14532D` | Verified / confirmation semantic pair                                |
+| `--raw-amber-50` / `900`   | `#FFFBEB` / `#78350F` | Preparation / legal disclaimer subtle pair                           |
+| `--raw-red-50` / `800`     | `#FEF2F2` / `#991B1B` | Validation error / required alert pair                               |
 
 ### 2.2 Semantic Tokens & WCAG AA Contrast Verification
 
-| Semantic Token | Value | Usage | Contrast vs Background |
-| :--- | :--- | :--- | :--- |
-| `--color-canvas` | `var(--raw-white)` | Default page background & primary cards | — |
-| `--color-surface-subtle` | `var(--raw-slate-25)` | Alternating section band & form wells | — |
-| `--color-surface-muted` | `var(--raw-slate-50)` | Disabled controls, subtle pills | — |
-| `--color-ink` | `var(--raw-slate-900)` | Headlines, primary body text, key facts | **17.7:1** on `#FFFFFF` (AAA) |
-| `--color-ink-secondary` | `var(--raw-slate-600)` | Supporting paragraphs, descriptions | **7.56:1** on `#FFFFFF` (AAA) |
-| `--color-ink-muted` | `var(--raw-slate-500)` | Timestamps, clinical metadata, placeholders | **5.9:1** on `#FFFFFF` (AA+) |
-| `--color-primary` | `var(--raw-petrol-700)` | Primary CTA buttons, active links, focus ring | **11.5:1** with `#FFFFFF` text (AAA) |
-| `--color-primary-hover` | `var(--raw-petrol-800)` | Primary button hover fill | **14.3:1** with `#FFFFFF` text (AAA) |
-| `--color-primary-active` | `var(--raw-petrol-900)` | Primary button pressed fill | **16.1:1** with `#FFFFFF` text (AAA) |
-| `--color-primary-subtle` | `var(--raw-petrol-50)` | Active filter pill, selected option tint | **10.2:1** with `#0F3D5E` ink (AAA) |
-| `--color-on-primary` | `var(--raw-white)` | Text/icon on primary fill | **11.5:1** (AAA) |
-| `--color-hairline` | `var(--raw-slate-200)` | Section dividers, table borders, card strokes | Subtle structural edge |
-| `--color-border-strong` | `var(--raw-slate-300)` | Form inputs, secondary button borders | Clear control outline |
-| `--color-semantic-success` | `var(--raw-emerald-800)` | Booking confirmed, verified badge text | **9.4:1** on `#ECFDF5` |
-| `--color-semantic-warning` | `var(--raw-amber-900)` | Medical disclaimer accent / clinical notice | **8.7:1** on `#FFFBEB` |
-| `--color-semantic-danger` | `var(--raw-red-800)` | Form validation error text & border | **7.6:1** on `#FEF2F2` |
+| Semantic Token                                                     | Value                                 | Usage                                                                     | Contrast vs Background               |
+| :----------------------------------------------------------------- | :------------------------------------ | :------------------------------------------------------------------------ | :----------------------------------- |
+| `--color-canvas`                                                   | `var(--raw-white)`                    | Default page background & primary cards                                   | —                                    |
+| `--color-surface-subtle`                                           | `var(--raw-stone-100)`                | Alternating warm-stone section band & reassurance panels                  | —                                    |
+| `--color-surface-backdrop`                                         | `var(--raw-stone-200)`                | Portrait / cover-photo backdrop                                           | —                                    |
+| `--color-anchor` / `--color-on-anchor` / `--color-on-anchor-muted` | `petrol-700` / `white` / `petrol-100` | Deep petrol anchor bands (Home metrics strip, final CTA) — 11.5:1 / 8.9:1 | AAA                                  |
+| `--color-surface-muted`                                            | `var(--raw-slate-50)`                 | Disabled controls, subtle pills                                           | —                                    |
+| `--color-ink`                                                      | `var(--raw-slate-900)`                | Headlines, primary body text, key facts                                   | **17.7:1** on `#FFFFFF` (AAA)        |
+| `--color-ink-secondary`                                            | `var(--raw-slate-600)`                | Supporting paragraphs, descriptions                                       | **7.56:1** on `#FFFFFF` (AAA)        |
+| `--color-ink-muted`                                                | `var(--raw-slate-500)`                | Timestamps, clinical metadata, placeholders                               | **5.9:1** on `#FFFFFF` (AA+)         |
+| `--color-primary`                                                  | `var(--raw-petrol-700)`               | Primary CTA buttons, active links, focus ring                             | **11.5:1** with `#FFFFFF` text (AAA) |
+| `--color-primary-hover`                                            | `var(--raw-petrol-800)`               | Primary button hover fill                                                 | **14.3:1** with `#FFFFFF` text (AAA) |
+| `--color-primary-active`                                           | `var(--raw-petrol-900)`               | Primary button pressed fill                                               | **16.1:1** with `#FFFFFF` text (AAA) |
+| `--color-primary-subtle`                                           | `var(--raw-petrol-50)`                | Active filter pill, selected option tint                                  | **10.2:1** with `#0F3D5E` ink (AAA)  |
+| `--color-on-primary`                                               | `var(--raw-white)`                    | Text/icon on primary fill                                                 | **11.5:1** (AAA)                     |
+| `--color-hairline`                                                 | `var(--raw-slate-200)`                | Section dividers, table borders, card strokes                             | Subtle structural edge               |
+| `--color-border-strong`                                            | `var(--raw-slate-300)`                | Form inputs, secondary button borders                                     | Clear control outline                |
+| `--color-semantic-success`                                         | `var(--raw-emerald-800)`              | Booking confirmed, verified badge text                                    | **9.4:1** on `#ECFDF5`               |
+| `--color-semantic-warning`                                         | `var(--raw-amber-900)`                | Medical disclaimer accent / clinical notice                               | **8.7:1** on `#FFFBEB`               |
+| `--color-semantic-danger`                                          | `var(--raw-red-800)`                  | Form validation error text & border                                       | **7.6:1** on `#FEF2F2`               |
 
 ### 2.3 Component Token Layer (Sample Mapping)
 
@@ -94,24 +98,24 @@ All fonts are loaded via `next/font/google` with explicit subsets `['latin', 'la
 
 ### 3.1 Font Pairing
 
-| Role | Font Family | CSS Variable | Rationale |
-| :--- | :--- | :--- | :--- |
-| **Display / Editorial Headings** | **Source Serif 4** (Variable, Optical Size) | `--font-serif` | European medical journal prestige (*The Lancet* / Swiss institute authority); verified native `Ə/ə` and Cyrillic glyphs |
-| **UI & Clinical Body** | **IBM Plex Sans** (`400`, `500`, `600`) | `--font-sans` | Crisp Swiss neo-grotesque legibility across Latin-Ext & Cyrillic; unambiguous numerals and form labels |
-| **Clinical Metadata / Codes** | **IBM Plex Mono** (`400`, `500`) | `--font-mono` | Monospace clarity for appointment reference codes (`PRV-482910`), clinic hours (`09:00–16:00`), and phone numbers |
+| Role                             | Font Family                                 | CSS Variable   | Rationale                                                                                                               |
+| :------------------------------- | :------------------------------------------ | :------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Display / Editorial Headings** | **Source Serif 4** (Variable, Optical Size) | `--font-serif` | European medical journal prestige (_The Lancet_ / Swiss institute authority); verified native `Ə/ə` and Cyrillic glyphs |
+| **UI & Clinical Body**           | **IBM Plex Sans** (`400`, `500`, `600`)     | `--font-sans`  | Crisp Swiss neo-grotesque legibility across Latin-Ext & Cyrillic; unambiguous numerals and form labels                  |
+| **Clinical Metadata / Codes**    | **IBM Plex Mono** (`400`, `500`)            | `--font-mono`  | Monospace clarity for appointment reference codes (`PRV-482910`), clinic hours (`09:00–16:00`), and phone numbers       |
 
 ### 3.2 Type Scale & Reading Discipline
 
-| Token | Element | Desktop Size | Mobile Size | Line Height | Tracking | Font / Weight |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `display` | Hero `h1` | `48px` (`3rem`) | `32px` (`2rem`) | `1.12` | `-0.02em` | Source Serif 4, `500` |
-| `h2` | Section heading | `34px` (`2.125rem`) | `26px` (`1.625rem`) | `1.20` | `-0.015em` | Source Serif 4, `500` |
-| `h3` | Card / subsection heading | `20px` (`1.25rem`) | `18px` (`1.125rem`) | `1.32` | `-0.01em` | IBM Plex Sans, `600` |
-| `lead` | Hero / section intro | `18px` (`1.125rem`) | `16px` (`1rem`) | `1.60` | `0` | IBM Plex Sans, `400` |
-| `body` | Running clinical prose | `16px` (`1rem`) | `16px` (`1rem`) | `1.65` | `0` | IBM Plex Sans, `400` |
-| `body-sm` | Card summary, form help | `14px` (`0.875rem`) | `14px` (`0.875rem`) | `1.55` | `0` | IBM Plex Sans, `400` |
-| `eyebrow` | Section category label | `12px` (`0.75rem`) | `12px` (`0.75rem`) | `1.30` | `+0.08em` | IBM Plex Sans, `600`, UPPERCASE |
-| `mono-meta` | Ref codes, hours, phones | `13px` (`0.8125rem`) | `13px` (`0.8125rem`) | `1.40` | `+0.02em` | IBM Plex Mono, `500`, `tabular-nums` |
+| Token       | Element                   | Desktop Size                                               | Mobile Size          | Line Height | Tracking   | Font / Weight                        |
+| :---------- | :------------------------ | :--------------------------------------------------------- | :------------------- | :---------- | :--------- | :----------------------------------- |
+| `display`   | Hero/page `h1`            | `clamp(2rem, 3vw, 2.75rem)` (hero up to `3rem` at ≥1440px) | `32px` (`2rem`)      | `1.12`      | `-0.02em`  | Source Serif 4, `500`                |
+| `h2`        | Section heading           | `clamp(1.5rem, 2.2vw, 2rem)`                               | `24px` (`1.5rem`)    | `1.20`      | `-0.015em` | Source Serif 4, `500`                |
+| `h3`        | Card / subsection heading | `20px` (`1.25rem`)                                         | `18px` (`1.125rem`)  | `1.32`      | `-0.01em`  | IBM Plex Sans, `600`                 |
+| `lead`      | Hero / section intro      | `18px` (`1.125rem`)                                        | `16px` (`1rem`)      | `1.60`      | `0`        | IBM Plex Sans, `400`                 |
+| `body`      | Running clinical prose    | `16px` (`1rem`)                                            | `16px` (`1rem`)      | `1.65`      | `0`        | IBM Plex Sans, `400`                 |
+| `body-sm`   | Card summary, form help   | `14px` (`0.875rem`)                                        | `14px` (`0.875rem`)  | `1.55`      | `0`        | IBM Plex Sans, `400`                 |
+| `eyebrow`   | Section category label    | `12px` (`0.75rem`)                                         | `12px` (`0.75rem`)   | `1.30`      | `+0.08em`  | IBM Plex Sans, `600`, UPPERCASE      |
+| `mono-meta` | Ref codes, hours, phones  | `13px` (`0.8125rem`)                                       | `13px` (`0.8125rem`) | `1.40`      | `+0.02em`  | IBM Plex Mono, `500`, `tabular-nums` |
 
 - **Max line length:** `62–68ch` (`max-w-prose`) for clinical articles, disclaimers, and biography copy.
 - **Tabular numerals:** Always apply `tabular-nums` on hours, dates, ratings (`4.9 / 5.0`), phone numbers, and step counters (`01`–`04`).
@@ -125,11 +129,11 @@ Every interactive control defines explicit **`default`**, **`hover`**, **`active
 
 ### 4.1 Buttons (Strict Two-Variant System + Subtle Text Link)
 
-| Variant | Default | Hover | Active / Pressed | Focus-Visible | Disabled |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Primary (`solid`)** | `bg: #0F3D5E`, `text: #FFFFFF`, `radius: 6px`, `min-h: 44px`, `px-5` | `bg: #0B2E47`, `translateY(-1px)` | `bg: #082236`, `translateY(0)` | `2px solid #0F3D5E`, `offset: 2px` | `bg: #F1F5F9`, `text: #5B6574`, `cursor-not-allowed` |
-| **Secondary (`outline`)** | `bg: #FFFFFF`, `text: #0F3D5E`, `border: 1px solid #CBD5E1`, `radius: 6px`, `min-h: 44px` | `bg: #EDF3F7`, `border: #0F3D5E` | `bg: #D7E5EE` | `2px solid #0F3D5E`, `offset: 2px` | `bg: #F7F9FA`, `text: #5B6574`, `border: #E2E8F0` |
-| **Tertiary (`link`)** | `text: #0F3D5E`, `font-medium`, underline draws on hover | `text: #0B2E47`, `1px` underline | `text: #082236` | `2px solid #0F3D5E`, `offset: 2px` | `text: #5B6574`, no underline |
+| Variant                   | Default                                                                                   | Hover                             | Active / Pressed               | Focus-Visible                      | Disabled                                             |
+| :------------------------ | :---------------------------------------------------------------------------------------- | :-------------------------------- | :----------------------------- | :--------------------------------- | :--------------------------------------------------- |
+| **Primary (`solid`)**     | `bg: #0F3D5E`, `text: #FFFFFF`, `radius: 6px`, `min-h: 44px`, `px-5`                      | `bg: #0B2E47`, `translateY(-1px)` | `bg: #082236`, `translateY(0)` | `2px solid #0F3D5E`, `offset: 2px` | `bg: #F1F5F9`, `text: #5B6574`, `cursor-not-allowed` |
+| **Secondary (`outline`)** | `bg: #FFFFFF`, `text: #0F3D5E`, `border: 1px solid #CBD5E1`, `radius: 6px`, `min-h: 44px` | `bg: #EDF3F7`, `border: #0F3D5E`  | `bg: #D7E5EE`                  | `2px solid #0F3D5E`, `offset: 2px` | `bg: #F7F9FA`, `text: #5B6574`, `border: #E2E8F0`    |
+| **Tertiary (`link`)**     | `text: #0F3D5E`, `font-medium`, underline draws on hover                                  | `text: #0B2E47`, `1px` underline  | `text: #082236`                | `2px solid #0F3D5E`, `offset: 2px` | `text: #5B6574`, no underline                        |
 
 - **Button copy rule:** Always verb + object (e.g., `Qəbula yazıl`, `Ətraflı oxu`, `Ön anketi doldur`). At most **two** actions in the Hero (`Primary: Qəbula yazıl`, `Secondary: Təcrübə və ixtisaslar` or phone call).
 
@@ -179,23 +183,24 @@ Every interactive control defines explicit **`default`**, **`hover`**, **`active
 
 ### 5.1 Spacing Scale (4px / 8px Base Grid)
 
-| Token | Value | Application |
-| :--- | :--- | :--- |
-| `--space-1` | `4px` | Icon-to-label micro gap |
-| `--space-2` | `8px` | Tight vertical spacing, form field label-to-input |
-| `--space-3` | `12px` | Inline button groups, compact badges |
-| `--space-4` | `16px` | Standard element gaps, mobile horizontal container padding (`px-4`) |
-| `--space-6` | `24px` | Card internal padding (`p-6`), grid gutters (`gap-6`) |
-| `--space-8` | `32px` | Tablet container padding (`px-8`), subsection separation |
-| `--space-12` | `48px` | Heading-to-grid breathing room |
-| `--space-16` | `64px` | Mobile vertical section rhythm (`py-16`) |
-| `--space-24` | `96px` | Desktop vertical section rhythm (`py-24`) |
+| Token                  | Value  | Application                                                         |
+| :--------------------- | :----- | :------------------------------------------------------------------ |
+| `--space-1`            | `4px`  | Icon-to-label micro gap                                             |
+| `--space-2`            | `8px`  | Tight vertical spacing, form field label-to-input                   |
+| `--space-3`            | `12px` | Inline button groups, compact badges                                |
+| `--space-4`            | `16px` | Standard element gaps, mobile horizontal container padding (`px-4`) |
+| `--space-6`            | `24px` | Card internal padding (`p-6`), grid gutters (`gap-6`)               |
+| `--space-8`            | `32px` | Tablet container padding (`px-8`), subsection separation            |
+| `--space-12`           | `48px` | Heading-to-grid breathing room                                      |
+| `--space-16`           | `64px` | Mobile vertical section rhythm (`py-16`)                            |
+| `--space-16` (desktop) | `64px` | Desktop vertical section rhythm (`lg:py-16`; `py-14` below `lg`)    |
 
 ### 5.2 Grid & Equal-Edge Alignment
 
-- **Container:** `max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8` — every section, navbar, hero, and footer locks onto the exact same left and right container edges.
+- **Container:** `max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8` — every section, navbar, hero, and footer locks onto the exact same left and right container edges.
+- **Three-Tone Rhythm:** pure `#FFFFFF` → warm stone `#F3F1EC` alternating bands, plus exactly **two** deep petrol anchor bands on Home: the Clinical Authority Metrics Strip (directly under the Hero) and the Final Appointment CTA band (above the footer). Anchor bands sit outside the white/stone alternation.
 - **Hero Screen Discipline:** On desktop (`1440×900`), the hero fills the opening viewport cleanly (split 7-col typography + key clinical facts + max 2 actions on the left; 5-col `aspect-[4/5]` `object-top` physician portrait on the right) with no next-section heading crowding the fold.
-- **Plug-and-Play Band Alternation:** `<SurfaceBand index={i}>` alternates `#FFFFFF` and `#F7F9FA` across *active* sections only (see [ADR-0007](./docs/ADR/0007-plug-and-play-sections-and-ethical-before-after-gate.md)).
+- **Plug-and-Play Band Alternation:** `<SurfaceBand index={i}>` alternates `#FFFFFF` and `#F7F9FA` across _active_ sections only (see [ADR-0007](./docs/ADR/0007-plug-and-play-sections-and-ethical-before-after-gate.md)).
 
 ### 5.3 Home Page Section Composition Order (Pilot)
 
@@ -203,10 +208,10 @@ Every interactive control defines explicit **`default`**, **`hover`**, **`active
 2. **Hero:** Physician authority headline, plain statement of dermatology/trichology/laser care at Məlhəm Beynəlxalq Hospital (Baku), key schedule/experience facts, primary CTA (`Qəbula yazıl`) + secondary link (`İlk müayinə necə keçir?`), crisp `object-top` physician portrait.
 3. **Medical Specialties (6-Card Structured Grid):** Clean 3×2 grid with subtle hairline borders: Dermatologiya, Trixologiya, Venerologiya, Dermatocərrahiyyə, Lazer dermatologiyası, Kosmetologiya — each linking to its dedicated page (`Ətraflı`).
 4. **First Visit Journey ("İlk Müayinə Necə Keçir?"):** 4 numbered horizontal steps (`01` Qəbul və ilkin söhbət → `02` Dermatoskopiya və müayinə → `03` Fərdi müalicə planı → `04` Müalicədən sonrakı izləmə).
-5. **Multi-Location & Regional Visit Summary *(Plug-and-Play: `enableRegionalSchedule`)***: Clean structured schedule showing Baku weekday clinic (`09:00–16:00`), Saturday regional visits (`Lənkəran / Şəki`), Sunday regional visits (`Gəncə / Salyan`), with next scheduled regional dates and direct booking link.
-6. **Clinical Devices & Technology *(Plug-and-Play: `enableDevices`)***: Clean 2- or 3-column showcase of diagnostic/laser platforms with clinical purpose and safety focus.
-7. **Ethical Before/After Showcase *(Plug-and-Play: `enableBeforeAfter` — default `false` in prod)***: Blur + Reveal Gate cards with patient consent statement.
-8. **Verified Patient Reviews & Google Rating Summary *(Plug-and-Play: `enableReviews`)***: Aggregate Google rating summary (`tabular-nums`) alongside 3 calm verified testimonial cards.
+5. **Multi-Location & Regional Visit Summary _(Plug-and-Play: `enableRegionalSchedule`)_**: Clean structured schedule showing Baku weekday clinic (`09:00–16:00`), Saturday regional visits (`Lənkəran / Şəki`), Sunday regional visits (`Gəncə / Salyan`), with next scheduled regional dates and direct booking link.
+6. **Clinical Devices & Technology _(Plug-and-Play: `enableDevices`)_**: Clean 2- or 3-column showcase of diagnostic/laser platforms with clinical purpose and safety focus.
+7. **Ethical Before/After Showcase _(Plug-and-Play: `enableBeforeAfter` — default `false` in prod)_**: Blur + Reveal Gate cards with patient consent statement.
+8. **Verified Patient Reviews & Google Rating Summary _(Plug-and-Play: `enableReviews`)_**: Aggregate Google rating summary (`tabular-nums`) alongside 3 calm verified testimonial cards.
 9. **Featured Patient Guides (Articles):** 3 clean editorial reading cards + link to `/guides` (including TV/YouTube interviews).
 10. **Pre-Visit Preparation & FAQ:** Accessible Radix Accordion (`İlk müayinəyə necə hazırlaşmalı?`) + calm bottom appointment CTA band + concise Medical Disclaimer.
 11. **Footer:** Structured 3-column layout (Practice Identity & Disclaimer, Navigation, Baku Clinic Address & Hours + Tel/Email).
@@ -217,10 +222,10 @@ Every interactive control defines explicit **`default`**, **`hover`**, **`active
 
 Swiss Clinical White favors **crisp hairlines over heavy drop shadows**:
 
-| Level | Shadow / Border | Usage |
-| :--- | :--- | :--- |
-| **Level 0 (Flat)** | `none`, `1px solid #E2E8F0` | Section dividers, tables, accordion rows, default cards |
-| **Level 1 (Subtle Lift)** | `0 4px 14px -4px rgba(17, 24, 39, 0.06)`, `1px solid #CBD5E1` | Hovered linked cards, sticky header after scroll |
+| Level                            | Shadow / Border                                                 | Usage                                                       |
+| :------------------------------- | :-------------------------------------------------------------- | :---------------------------------------------------------- |
+| **Level 0 (Flat)**               | `none`, `1px solid #E2E8F0`                                     | Section dividers, tables, accordion rows, default cards     |
+| **Level 1 (Subtle Lift)**        | `0 4px 14px -4px rgba(17, 24, 39, 0.06)`, `1px solid #CBD5E1`   | Hovered linked cards, sticky header after scroll            |
 | **Level 2 (Overlay / Lightbox)** | `0 16px 40px -12px rgba(17, 24, 39, 0.14)`, `1px solid #E2E8F0` | Certificate lightbox dialog, mobile drawer, select popovers |
 
 ---
@@ -228,6 +233,7 @@ Swiss Clinical White favors **crisp hairlines over heavy drop shadows**:
 ## 7. Do's and Don'ts (Non-Negotiable Guardrails)
 
 ### DO
+
 - Keep **> 80% of every viewport** clean white (`#FFFFFF`) or subtle off-white (`#F7F9FA`).
 - Use `#0F3D5E` sparingly so the eye lands immediately on `Qəbula Yazıl` and key navigation cues.
 - Apply `object-cover object-top` on every portrait image of Dr. Pərviz Dadaşov.
@@ -239,6 +245,7 @@ Swiss Clinical White favors **crisp hairlines over heavy drop shadows**:
   - Remove all duplicated/copy-pasted paragraphs from the legacy site.
 
 ### DON'T (Zero Tolerance — Automated Audit Failures)
+
 - **NO** violet, purple, indigo, or lavender anywhere (accents, tints, badges, borders, gradients).
 - **NO** neon glow effects, colored shadows, or dark-mode SaaS/AI hero sections.
 - **NO** multi-stop decorative gradients or glassmorphism floating bubbles (`backdrop-blur` blobs).
@@ -252,13 +259,13 @@ Swiss Clinical White favors **crisp hairlines over heavy drop shadows**:
 
 ## 8. Responsive Behavior & Breakpoints
 
-| Breakpoint | Width | Layout Rules |
-| :--- | :--- | :--- |
-| **Small Mobile** | `320px–389px` | Single-column stack; zero horizontal overflow (`overflow-x: clip`); buttons full-width; Sticky Action Bar active (`44px+` targets with `≥ 8px` gap) |
-| **Standard Mobile** | `390px–767px` | Single-column stack; hero text first then portrait (`aspect-[4/5]`); hamburger full-height navigation sheet; `pb-20` bottom clearance for Sticky Action Bar |
-| **Tablet** | `768px–1023px` | 2-column specialty/guide/review grids; Sticky Action Bar hidden (header CTA visible); split contact/schedule layout |
-| **Compact Desktop** | `1024px–1279px` | 3-column specialty grid; 2-column hero split (`58% / 42%`); full top navigation bar |
-| **Desktop** | `1280px–1440px+` | `max-w-[1200px]` centered container; generous `py-24` section rhythm; crisp aligned edges |
+| Breakpoint          | Width            | Layout Rules                                                                                                                                                |
+| :------------------ | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Small Mobile**    | `320px–389px`    | Single-column stack; zero horizontal overflow (`overflow-x: clip`); buttons full-width; Sticky Action Bar active (`44px+` targets with `≥ 8px` gap)         |
+| **Standard Mobile** | `390px–767px`    | Single-column stack; hero text first then portrait (`aspect-[4/5]`); hamburger full-height navigation sheet; `pb-20` bottom clearance for Sticky Action Bar |
+| **Tablet**          | `768px–1023px`   | 2-column specialty/guide/review grids; Sticky Action Bar hidden (header CTA visible); split contact/schedule layout                                         |
+| **Compact Desktop** | `1024px–1279px`  | 3-column specialty grid; 2-column hero split (`58% / 42%`); full top navigation bar                                                                         |
+| **Desktop**         | `1280px–1440px+` | `max-w-[1280px]` centered container; laptop-calibrated `py-14 lg:py-16` section rhythm (compact header `h-14 lg:h-16`, 42–44px inputs); crisp aligned edges |
 
 ---
 
@@ -267,7 +274,7 @@ Swiss Clinical White favors **crisp hairlines over heavy drop shadows**:
 Every agent implementing UI components MUST import tokens from `src/app/globals.css` rather than writing raw hex values. Copy this exact foundation into `src/app/globals.css`:
 
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   /* Layer 1: Primitives */
@@ -279,6 +286,8 @@ Every agent implementing UI components MUST import tokens from `src/app/globals.
   --raw-slate-500: #5b6574;
   --raw-slate-600: #4b5563;
   --raw-slate-900: #111827;
+  --raw-stone-100: #f3f1ec;
+  --raw-stone-200: #eae6df;
   --raw-petrol-50: #edf3f7;
   --raw-petrol-100: #d7e5ee;
   --raw-petrol-700: #0f3d5e;
@@ -293,8 +302,12 @@ Every agent implementing UI components MUST import tokens from `src/app/globals.
 
   /* Layer 2: Semantics */
   --color-canvas: var(--raw-white);
-  --color-surface-subtle: var(--raw-slate-25);
+  --color-surface-subtle: var(--raw-stone-100);
   --color-surface-muted: var(--raw-slate-50);
+  --color-surface-backdrop: var(--raw-stone-200);
+  --color-anchor: var(--raw-petrol-700);
+  --color-on-anchor: var(--raw-white);
+  --color-on-anchor-muted: var(--raw-petrol-100);
   --color-ink: var(--raw-slate-900);
   --color-ink-secondary: var(--raw-slate-600);
   --color-ink-muted: var(--raw-slate-500);
@@ -349,6 +362,7 @@ Every agent implementing UI components MUST import tokens from `src/app/globals.
 ```
 
 ### Quick Agent Checklist Before Marking Any UI Ticket Done
+
 - [ ] Zero raw hex colors in `src/components/` or `src/app/` (tokens only).
 - [ ] Azerbaijani `Ə/ə` and Cyrillic strings render cleanly in `Source Serif 4` and `IBM Plex Sans` at 1440, 1024, 768, 390, and 320px.
 - [ ] Every doctor portrait uses `object-cover object-top`.

@@ -22,20 +22,17 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const city = resolveLocalized(config.primaryClinic.city, locale);
 
   return (
-    <section className="bg-canvas py-12 md:py-20 lg:py-24">
-      <div className="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-        <div className="clinical-hero-enter space-y-6 lg:col-span-7">
-          <div className="space-y-4">
-            <h1 className="font-serif text-[2rem] font-medium leading-[1.12] tracking-[-0.02em] text-ink sm:text-[2.5rem] lg:text-[3rem]">
-              {doctorName}
-            </h1>
-            <p className="text-lg font-medium text-primary sm:text-xl">{doctorTitle}</p>
-            <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-              {subtitle}
-            </p>
+    <section className="bg-canvas py-8 lg:flex lg:min-h-[calc(100svh-4rem-7rem)] lg:items-center lg:py-6">
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="clinical-hero-enter space-y-5 lg:col-span-7">
+          <div className="space-y-3">
+            <p className="type-eyebrow text-primary">{t('eyebrow')}</p>
+            <h1 className="type-h1 lg:text-[clamp(2rem,3.4vw,3rem)]">{doctorName}</h1>
+            <p className="text-lg font-medium text-primary">{doctorTitle}</p>
+            <p className="max-w-[58ch] text-base leading-relaxed text-ink-secondary">{subtitle}</p>
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/book">
                 {t('primaryCta')}
@@ -47,7 +44,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
             </Button>
           </div>
 
-          <dl className="grid gap-4 border-t border-hairline pt-6 text-sm sm:grid-cols-3">
+          <dl className="grid gap-4 border-t border-hairline pt-5 text-sm sm:grid-cols-3">
             <div className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <div>
@@ -82,21 +79,36 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
         </div>
 
         <div className="lg:col-span-5">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle">
-            {portraitSrc ? (
-              <Image
-                src={portraitSrc}
-                alt={`${doctorName} — ${doctorTitle}`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover object-top"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center p-8 text-center">
-                <span className="font-serif text-2xl text-ink-muted">{doctorName}</span>
+          <div className="relative mx-auto w-full max-w-[360px] lg:ml-auto lg:mr-3 lg:w-[calc((100svh-17rem)*0.8)] lg:min-w-[280px] lg:max-w-[440px]">
+            <div
+              className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"
+              aria-hidden="true"
+            />
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
+              {portraitSrc ? (
+                <Image
+                  src={portraitSrc}
+                  alt={`${doctorName} — ${doctorTitle}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 360px, 440px"
+                  className="object-cover object-top"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-8 text-center">
+                  <span className="font-serif text-2xl text-ink-muted">{doctorName}</span>
+                </div>
+              )}
+              <div className="absolute bottom-3 left-3 flex items-center gap-2.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 py-2">
+                <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="leading-tight">
+                  <p className="text-[11px] font-medium text-ink-muted">{t('hoursBadge')}</p>
+                  <p className="font-mono text-[13px] font-medium text-ink tabular-nums">
+                    {config.primaryClinic.weekdayHours}
+                  </p>
+                </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

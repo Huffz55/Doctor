@@ -19,7 +19,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
 
   return (
     <footer className="border-t border-hairline bg-canvas pb-24 pt-14 md:pb-12">
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
             <p className="font-serif text-xl font-medium text-ink">{doctorName}</p>

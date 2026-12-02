@@ -34,6 +34,11 @@ interface QuickBookingFlowProps {
   initialDate?: string;
 }
 
+function splitWindowLabel(label: string): [string, string | null] {
+  const match = /^(.*?)\s*\((.+)\)$/.exec(label);
+  return match && match[1] && match[2] ? [match[1], match[2]] : [label, null];
+}
+
 function getNextWeekdayDate(allowedIsoWeekdays: number[]): string {
   const allowed = allowedIsoWeekdays.length > 0 ? allowedIsoWeekdays : [1, 2, 3, 4, 5];
   const cursor = new Date();
@@ -250,11 +255,11 @@ export function QuickBookingFlow({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-6 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8"
+      className="space-y-3.5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
     >
       {/* Consultation Type */}
       {options.enabledConsultationTypes.length > 1 && (
-        <fieldset className="space-y-2.5">
+        <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">{t('consultationType')}</legend>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {options.enabledConsultationTypes.map((type) => (
@@ -264,7 +269,7 @@ export function QuickBookingFlow({
                 aria-pressed={consultationType === type}
                 onClick={() => handleTypeChange(type)}
                 className={cn(
-                  'min-h-[48px] rounded-[var(--radius-md)] border px-4 py-2.5 text-left text-sm font-medium transition-colors cursor-pointer',
+                  'min-h-[44px] rounded-[var(--radius-md)] border px-4 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
                   consultationType === type
                     ? 'border-primary bg-primary-subtle text-primary'
                     : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
@@ -285,7 +290,7 @@ export function QuickBookingFlow({
             id="booking-location"
             value={locationId}
             onChange={(e) => handleRegionalLocationChange(e.target.value)}
-            className="flex min-h-[48px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
+            className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
           >
             {options.regionalLocations.map((loc) => (
               <option key={loc.id} value={loc.id}>
@@ -307,7 +312,7 @@ export function QuickBookingFlow({
             onChange={(e) => setPatientName(e.target.value)}
             placeholder={t('patientNamePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientName)}
-            className="min-h-[48px]"
+            className="min-h-[44px]"
             required
           />
           {fieldErrors.patientName && (
@@ -327,7 +332,7 @@ export function QuickBookingFlow({
             onChange={(e) => setPatientPhone(e.target.value)}
             placeholder={t('patientPhonePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientPhone)}
-            className="min-h-[48px] font-mono tabular-nums"
+            className="min-h-[44px] font-mono tabular-nums"
             required
           />
           {fieldErrors.patientPhone && (
@@ -352,7 +357,7 @@ export function QuickBookingFlow({
                 const matched = regionalDatesForSelectedCity.find((v) => v.visitDate === dateVal);
                 setRegionalVisitDateId(matched?.id ?? null);
               }}
-              className="flex min-h-[48px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 font-mono text-base text-ink tabular-nums"
+              className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 font-mono text-base text-ink tabular-nums"
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
@@ -371,7 +376,7 @@ export function QuickBookingFlow({
                 setRegionalVisitDateId(null);
               }}
               aria-invalid={Boolean(fieldErrors.preferredDate)}
-              className="min-h-[48px] font-mono tabular-nums"
+              className="min-h-[44px] font-mono tabular-nums"
               required
             />
           )}
@@ -388,7 +393,7 @@ export function QuickBookingFlow({
             id="booking-specialty"
             value={specialtyId}
             onChange={(e) => setSpecialtyId(e.target.value)}
-            className="flex min-h-[48px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
+            className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
           >
             <option value="">{t('specialtyAny')}</option>
             {specialties.map((spec) => (
@@ -401,9 +406,9 @@ export function QuickBookingFlow({
       </div>
 
       {/* Preferred Time Window */}
-      <fieldset className="space-y-2.5">
+      <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-ink">{t('preferredWindow')}</legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {timeWindows.map((win) => (
             <button
               key={win}
@@ -411,13 +416,25 @@ export function QuickBookingFlow({
               aria-pressed={preferredTimeWindow === win}
               onClick={() => setPreferredTimeWindow(win)}
               className={cn(
-                'min-h-[44px] rounded-[var(--radius-md)] border px-3.5 text-left text-sm font-medium transition-colors cursor-pointer',
+                'flex min-h-[52px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
                 preferredTimeWindow === win
                   ? 'border-primary bg-primary-subtle text-primary'
                   : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
               )}
             >
-              {t(`windows.${win}`)}
+              {(() => {
+                const [label, hours] = splitWindowLabel(t(`windows.${win}`));
+                return (
+                  <>
+                    <span>{label}</span>
+                    {hours && (
+                      <span className="mt-0.5 font-mono text-xs font-normal opacity-80 tabular-nums">
+                        {hours}
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
             </button>
           ))}
         </div>
@@ -441,7 +458,7 @@ export function QuickBookingFlow({
         </div>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
+      <Button type="submit" size="lg" disabled={submitting} className="w-full">
         {submitting ? t('submitting') : t('submit')}
       </Button>
     </form>

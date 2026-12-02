@@ -18,7 +18,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   const config = getSiteConfig();
   const [options, tContact, tHome, tNav] = await Promise.all([
-    getSchedulingOptions(locale, { config }),
+    getSchedulingOptions(locale),
     getTranslations({ locale, namespace: 'contact' }),
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'nav' }),
@@ -32,12 +32,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <section className="bg-canvas py-12 md:py-20">
-        <div className="mx-auto w-full max-w-[1200px] space-y-10 px-4 sm:px-6 lg:px-8">
+      <section className="bg-canvas py-10 md:py-14 lg:py-16">
+        <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3">
-            <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.75rem]">
-              {tContact('title')}
-            </h1>
+            <h1 className="type-h1">{tContact('title')}</h1>
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -137,12 +135,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       </section>
 
       {config.features.enableRegionalSchedule && (
-        <section className="border-t border-hairline bg-surface-subtle py-14 md:py-20">
-          <div className="mx-auto w-full max-w-[1200px] space-y-8 px-4 sm:px-6 lg:px-8">
+        <section className="border-t border-hairline bg-surface-subtle py-14 lg:py-16">
+          <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl space-y-2.5">
-              <h2 className="font-serif text-2xl font-medium text-ink md:text-3xl">
-                {tContact('regionalScheduleTitle')}
-              </h2>
+              <h2 className="type-h2">{tContact('regionalScheduleTitle')}</h2>
               <p className="text-sm leading-relaxed text-ink-secondary">
                 {tContact('regionalFallbackNote')}
               </p>

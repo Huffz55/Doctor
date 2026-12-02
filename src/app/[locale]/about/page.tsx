@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Award, MapPin } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -23,16 +23,20 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
 
   const config = getSiteConfig();
-  const [about, tAbout, tNav, tDisclaimer] = await Promise.all([
-    getAboutProfileData(locale, { config }),
+  const [about, tAbout, tNav, tDisclaimer, tHero, tMetrics] = await Promise.all([
+    getAboutProfileData(locale),
     getTranslations({ locale, namespace: 'about' }),
     getTranslations({ locale, namespace: 'nav' }),
     getTranslations({ locale, namespace: 'disclaimer' }),
+    getTranslations({ locale, namespace: 'hero' }),
+    getTranslations({ locale, namespace: 'metrics' }),
   ]);
 
   const doctorName = resolveLocalized(config.doctor.fullName, locale);
   const doctorTitle = resolveLocalized(config.doctor.title, locale);
   const subtitle = resolveLocalized(config.doctor.subtitle, locale);
+  const clinicName = resolveLocalized(config.primaryClinic.name, locale);
+  const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
 
   const credentialsWithAssets = about.credentials.items.map((item) => ({
@@ -46,29 +50,30 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       enabled: about.milestones.length > 0,
       content: (
         <div className="space-y-8">
-          <h2 className="font-serif text-[1.625rem] font-medium leading-tight text-ink md:text-[2.125rem]">
-            {tAbout('timelineTitle')}
-          </h2>
-          <ol className="divide-y divide-hairline border-y border-hairline bg-canvas">
+          <h2 className="type-h2">{tAbout('timelineTitle')}</h2>
+          <ol className="relative ml-1.5 space-y-8 border-l border-hairline">
             {about.milestones.map((item) => (
-              <li
-                key={item.id}
-                className="grid grid-cols-1 gap-3 px-5 py-6 md:grid-cols-12 md:gap-6"
-              >
-                <div className="font-mono text-sm font-medium text-primary tabular-nums md:col-span-3">
-                  {item.yearStart} — {item.yearEnd ?? tAbout('present')}
-                </div>
-                <div className="space-y-1.5 md:col-span-9">
-                  <h3 className="text-base font-semibold text-ink">{item.roleTitle}</h3>
-                  <p className="text-sm font-medium text-ink-secondary">
-                    {item.organization}
-                    {item.location ? ` · ${item.location}` : ''}
+              <li key={item.id} className="relative pl-8">
+                <span
+                  className="absolute -left-[6px] top-1.5 h-[11px] w-[11px] rounded-full border-2 border-primary bg-canvas"
+                  aria-hidden="true"
+                />
+                <div className="grid gap-1.5 md:grid-cols-12 md:gap-6">
+                  <p className="font-mono text-sm font-medium text-primary tabular-nums md:col-span-3">
+                    {item.yearStart} — {item.yearEnd ?? tAbout('present')}
                   </p>
-                  {item.description && (
-                    <p className="max-w-prose text-sm leading-relaxed text-ink-secondary">
-                      {item.description}
+                  <div className="space-y-1.5 md:col-span-9">
+                    <h3 className="text-base font-semibold text-ink">{item.roleTitle}</h3>
+                    <p className="text-sm font-medium text-ink-secondary">
+                      {item.organization}
+                      {item.location ? ` · ${item.location}` : ''}
                     </p>
-                  )}
+                    {item.description && (
+                      <p className="max-w-prose text-sm leading-relaxed text-ink-secondary">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
@@ -81,9 +86,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       enabled: about.credentials.enabled,
       content: (
         <div className="space-y-8">
-          <h2 className="font-serif text-[1.625rem] font-medium leading-tight text-ink md:text-[2.125rem]">
-            {tAbout('credentialsTitle')}
-          </h2>
+          <h2 className="type-h2">{tAbout('credentialsTitle')}</h2>
           <CredentialLightbox
             items={credentialsWithAssets}
             labels={{
@@ -99,35 +102,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       ),
     },
     {
-      id: 'intro-video',
-      enabled: Boolean(config.doctor.introVideoUrl),
-      content: config.doctor.introVideoUrl ? (
-        <div className="space-y-6">
-          <h2 className="font-serif text-[1.625rem] font-medium leading-tight text-ink md:text-[2.125rem]">
-            {tAbout('videoTitle')}
-          </h2>
-          <div className="aspect-video w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
-            <iframe
-              src={config.doctor.introVideoUrl}
-              title={tAbout('videoTitle')}
-              loading="lazy"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          </div>
-        </div>
-      ) : null,
-    },
-    {
       id: 'directory',
       enabled: about.directory.length > 0,
       content: (
         <div className="space-y-8">
           <div className="max-w-2xl space-y-2.5">
-            <h2 className="font-serif text-[1.625rem] font-medium leading-tight text-ink md:text-[2.125rem]">
-              {tAbout('directoryTitle')}
-            </h2>
+            <h2 className="type-h2">{tAbout('directoryTitle')}</h2>
             <p className="text-base leading-relaxed text-ink-secondary">
               {tAbout('directorySubtitle')}
             </p>
@@ -150,40 +130,84 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <section className="bg-canvas py-12 md:py-20">
-        <div className="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="space-y-5 lg:col-span-7">
-            <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[2.75rem]">
-              {doctorName}
-            </h1>
-            <p className="text-lg font-medium text-primary">{doctorTitle}</p>
-            <p className="max-w-prose text-base leading-relaxed text-ink-secondary">{subtitle}</p>
-            <div className="pt-2">
-              <Button asChild size="lg">
-                <Link href="/book">
-                  {tNav('book')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
+      <section className="bg-canvas py-10 md:py-14 lg:py-16">
+        <div className="mx-auto grid w-full max-w-[1280px] items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="space-y-6 lg:col-span-7 lg:pt-4">
+            <div className="space-y-3">
+              <p className="type-eyebrow text-primary">{tAbout('eyebrow')}</p>
+              <h1 className="type-h1">{doctorName}</h1>
+              <p className="text-lg font-medium text-primary">{doctorTitle}</p>
+              <p className="max-w-prose text-base leading-relaxed text-ink-secondary">{subtitle}</p>
             </div>
+
+            <dl className="grid gap-4 border-t border-hairline pt-5 text-sm sm:grid-cols-2">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <dt className="font-medium text-ink">{clinicName}</dt>
+                  <dd className="text-ink-secondary">{clinicCity}</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Award className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <dt className="font-medium text-ink tabular-nums">
+                    {tHero('factExperience', { years: config.doctor.experienceYears })}
+                  </dt>
+                  <dd className="text-ink-secondary">
+                    {tMetrics('membershipValue')} · {tMetrics('membershipLabel')}
+                  </dd>
+                </div>
+              </div>
+            </dl>
+
+            <Button asChild size="lg">
+              <Link href="/book">
+                {tNav('book')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative aspect-[3/4] w-full max-w-md overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle lg:ml-auto">
-              {portraitSrc ? (
-                <Image
-                  src={portraitSrc}
-                  alt={doctorName}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 380px"
-                  className="object-cover object-top"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-8">
-                  <span className="font-serif text-xl text-ink-muted">{doctorName}</span>
-                </div>
-              )}
+          <div className="space-y-6 lg:col-span-5">
+            <div className="relative mx-auto w-full max-w-[340px] lg:ml-auto lg:mr-3">
+              <div
+                className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"
+                aria-hidden="true"
+              />
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
+                {portraitSrc ? (
+                  <Image
+                    src={portraitSrc}
+                    alt={doctorName}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 340px, 340px"
+                    className="object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-8">
+                    <span className="font-serif text-xl text-ink-muted">{doctorName}</span>
+                  </div>
+                )}
+              </div>
             </div>
+
+            {config.doctor.introVideoUrl && (
+              <div className="space-y-2.5 lg:pl-6">
+                <p className="type-eyebrow text-ink-muted">{tAbout('videoTitle')}</p>
+                <div className="aspect-video w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+                  <iframe
+                    src={config.doctor.introVideoUrl}
+                    title={tAbout('videoTitle')}
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="h-full w-full"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

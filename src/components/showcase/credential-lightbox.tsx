@@ -72,25 +72,29 @@ export function CredentialLightbox({ items, labels }: CredentialLightboxProps) {
             key={item.id}
             type="button"
             onClick={() => setActiveItem(item)}
-            className="group flex items-start justify-between gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 cursor-pointer"
+            className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 cursor-pointer"
           >
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="primary">{kindLabelMap[item.kind]}</Badge>
-                <span className="font-mono text-xs text-ink-muted tabular-nums">{item.year}</span>
-                {item.country && <span className="text-xs text-ink-muted">· {item.country}</span>}
-              </div>
-              <h3 className="text-base font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
-                {item.title}
-              </h3>
-              <p className="text-sm text-ink-secondary">{item.institution}</p>
+            <div className="flex items-center justify-between border-b border-hairline bg-surface-subtle px-5 py-2.5">
+              <span className="type-eyebrow text-primary">{kindLabelMap[item.kind]}</span>
+              <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
+                {item.year}
+              </span>
             </div>
-            <span
-              className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-hairline text-ink-muted transition-colors group-hover:border-primary group-hover:text-primary"
-              aria-hidden="true"
-            >
-              <Maximize2 className="h-4 w-4" />
-            </span>
+            <div className="flex flex-1 items-start justify-between gap-4 p-5">
+              <div className="space-y-1.5">
+                <h3 className="font-serif text-lg font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-ink-secondary">{item.institution}</p>
+                {item.country && <p className="text-xs text-ink-muted">{item.country}</p>}
+              </div>
+              <span
+                className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-hairline text-ink-muted transition-colors group-hover:border-primary group-hover:text-primary"
+                aria-hidden="true"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </span>
+            </div>
           </button>
         ))}
       </div>
