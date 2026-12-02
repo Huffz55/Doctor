@@ -1,0 +1,421 @@
+{
+  "version": "dermatology-v1",
+  "specialtyFamily": "dermatology",
+  "estimatedMinutes": 2,
+  "steps": [
+    {
+      "id": "overview",
+      "title": {
+        "az": "Əsas şikayət və profil",
+        "ru": "Основная жалоба и профиль",
+        "en": "Chief complaint & profile"
+      },
+      "fields": [
+        {
+          "name": "ageBand",
+          "type": "select",
+          "required": true,
+          "label": { "az": "Yaş aralığınız", "ru": "Возрастная группа", "en": "Age band" },
+          "options": [
+            {
+              "value": "under_18",
+              "label": { "az": "18 yaşdan aşağı", "ru": "До 18 лет", "en": "Under 18" }
+            },
+            { "value": "18_29", "label": { "az": "18–29 yaş", "ru": "18–29 лет", "en": "18–29" } },
+            { "value": "30_44", "label": { "az": "30–44 yaş", "ru": "30–44 года", "en": "30–44" } },
+            { "value": "45_59", "label": { "az": "45–59 yaş", "ru": "45–59 лет", "en": "45–59" } },
+            { "value": "60_plus", "label": { "az": "60+ yaş", "ru": "60+ лет", "en": "60+" } }
+          ]
+        },
+        {
+          "name": "sexAtBirth",
+          "type": "select",
+          "required": false,
+          "label": {
+            "az": "Cins (istəyə bağlı)",
+            "ru": "Пол (необязательно)",
+            "en": "Sex (optional)"
+          },
+          "options": [
+            { "value": "female", "label": { "az": "Qadın", "ru": "Женский", "en": "Female" } },
+            { "value": "male", "label": { "az": "Kişi", "ru": "Мужской", "en": "Male" } },
+            {
+              "value": "prefer_not_to_say",
+              "label": {
+                "az": "Bildirmək istəmirəm",
+                "ru": "Не указывать",
+                "en": "Prefer not to say"
+              }
+            }
+          ]
+        },
+        {
+          "name": "chiefComplaintCategory",
+          "type": "select",
+          "required": true,
+          "label": {
+            "az": "Əsas müraciət səbəbi",
+            "ru": "Основная причина обращения",
+            "en": "Primary reason for visit"
+          },
+          "options": [
+            {
+              "value": "rash_itching",
+              "label": {
+                "az": "Səpgi, qızartı və ya qaşınma",
+                "ru": "Сыпь, покраснение или зуд",
+                "en": "Rash, redness, or itching"
+              }
+            },
+            {
+              "value": "acne_spots",
+              "label": {
+                "az": "Sızanaq (akne) və ya izlər",
+                "ru": "Акне или постакне",
+                "en": "Acne or post-acne marks"
+              }
+            },
+            {
+              "value": "hair_scalp",
+              "label": {
+                "az": "Saç tökülməsi və ya baş dərisi problemi",
+                "ru": "Выпадение волос или проблемы кожи головы",
+                "en": "Hair loss or scalp condition"
+              }
+            },
+            {
+              "value": "mole_lesion",
+              "label": {
+                "az": "Xal, papilloma və ya dəri törəməsi",
+                "ru": "Родинка, папиллома или новообразование",
+                "en": "Mole, papilloma, or skin lesion"
+              }
+            },
+            {
+              "value": "nail_fungal",
+              "label": {
+                "az": "Dırnaq dəyişikliyi və ya göbələk şübhəsi",
+                "ru": "Изменение ногтей или подозрение на грибок",
+                "en": "Nail changes or suspected fungal infection"
+              }
+            },
+            {
+              "value": "laser_aesthetic",
+              "label": {
+                "az": "Lazer və ya tibbi kosmetoloji prosedur",
+                "ru": "Лазерная или косметологическая процедура",
+                "en": "Laser or medical aesthetic procedure"
+              }
+            },
+            {
+              "value": "confidential_sti",
+              "label": {
+                "az": "Məxfi veneroloji yoxlama",
+                "ru": "Конфиденциальное обследование (венерология)",
+                "en": "Confidential venereology consultation"
+              }
+            }
+          ]
+        },
+        {
+          "name": "affectedAreas",
+          "type": "multiselect",
+          "required": true,
+          "label": {
+            "az": "Təsirlənən nahiyələr",
+            "ru": "Затронутые зоны",
+            "en": "Affected areas"
+          },
+          "options": [
+            { "value": "face", "label": { "az": "Üz", "ru": "Лицо", "en": "Face" } },
+            {
+              "value": "scalp",
+              "label": {
+                "az": "Baş dərisi / Saç",
+                "ru": "Кожа головы / Волосы",
+                "en": "Scalp / Hair"
+              }
+            },
+            {
+              "value": "trunk",
+              "label": {
+                "az": "Gövdə / Bel / Sinə",
+                "ru": "Туловище / Спина / Грудь",
+                "en": "Trunk / Back / Chest"
+              }
+            },
+            {
+              "value": "limbs",
+              "label": { "az": "Əllər / Ayaqlar", "ru": "Руки / Ноги", "en": "Hands / Arms / Legs" }
+            },
+            { "value": "nails", "label": { "az": "Dırnaqlar", "ru": "Ногти", "en": "Nails" } },
+            {
+              "value": "mucosal",
+              "label": {
+                "az": "Selikli qişa / İntim nahiyə",
+                "ru": "Слизистые / Интимная зона",
+                "en": "Mucosal / Intimate area"
+              }
+            },
+            {
+              "value": "widespread",
+              "label": {
+                "az": "Yaygın (bir neçə nahiyə)",
+                "ru": "Распространённое (несколько зон)",
+                "en": "Widespread"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": {
+        "az": "Simptomların müddəti və gedişi",
+        "ru": "Длительность и течение симптомов",
+        "en": "Symptom duration & progression"
+      },
+      "fields": [
+        {
+          "name": "symptomDuration",
+          "type": "select",
+          "required": true,
+          "label": {
+            "az": "Şikayət nə qədər müddətdir davam edir?",
+            "ru": "Как давно появились симптомы?",
+            "en": "How long have symptoms been present?"
+          },
+          "options": [
+            {
+              "value": "under_1_week",
+              "label": { "az": "1 həftədən az", "ru": "Менее 1 недели", "en": "Less than 1 week" }
+            },
+            {
+              "value": "1_4_weeks",
+              "label": { "az": "1–4 həftə", "ru": "1–4 недели", "en": "1–4 weeks" }
+            },
+            {
+              "value": "1_6_months",
+              "label": { "az": "1–6 ay", "ru": "1–6 месяцев", "en": "1–6 months" }
+            },
+            {
+              "value": "over_6_months",
+              "label": {
+                "az": "6 aydan çox (xroniki)",
+                "ru": "Более 6 месяцев (хронически)",
+                "en": "More than 6 months"
+              }
+            }
+          ]
+        },
+        {
+          "name": "symptomSeverity",
+          "type": "scale",
+          "required": true,
+          "min": 1,
+          "max": 10,
+          "label": {
+            "az": "Narahatlıq dərəcəsi (1 — yüngül, 10 — şiddətli)",
+            "ru": "Выраженность дискомфорта (1 — слабый, 10 — сильный)",
+            "en": "Discomfort severity (1 — mild, 10 — severe)"
+          }
+        },
+        {
+          "name": "symptomProgression",
+          "type": "select",
+          "required": true,
+          "label": {
+            "az": "Son vaxtlar gedişat necədir?",
+            "ru": "Как меняются симптомы в последнее время?",
+            "en": "Recent progression"
+          },
+          "options": [
+            {
+              "value": "improving",
+              "label": { "az": "Yaxşılaşır", "ru": "Улучшается", "en": "Improving" }
+            },
+            {
+              "value": "stable",
+              "label": {
+                "az": "Dəyişmir / Sabitdir",
+                "ru": "Без изменений / Стабильно",
+                "en": "Stable"
+              }
+            },
+            {
+              "value": "worsening",
+              "label": {
+                "az": "Pisləşir / Yayılır",
+                "ru": "Ухудшается / Распространяется",
+                "en": "Worsening / Spreading"
+              }
+            },
+            {
+              "value": "recurring_flares",
+              "label": {
+                "az": "Vaxtaşırı kəskinləşir",
+                "ru": "Периодические обострения",
+                "en": "Recurring flares"
+              }
+            }
+          ]
+        },
+        {
+          "name": "warningSigns",
+          "type": "multiselect",
+          "required": false,
+          "label": {
+            "az": "Aşağıdakı əlamətlərdən hər hansı biri varmı?",
+            "ru": "Отмечаете ли вы какой-либо из следующих признаков?",
+            "en": "Are any of these warning signs present?"
+          },
+          "options": [
+            {
+              "value": "rapid_mole_change",
+              "label": {
+                "az": "Xalın rəng və ya formasının sürətlə dəyişməsi",
+                "ru": "Быстрое изменение цвета или формы родинки",
+                "en": "Rapid mole color or shape change"
+              }
+            },
+            {
+              "value": "bleeding_lesion",
+              "label": {
+                "az": "Sağalmayan və ya qanayan yara/törəmə",
+                "ru": "Кровоточащее или незаживающее образование",
+                "en": "Bleeding or non-healing lesion"
+              }
+            },
+            {
+              "value": "fever_or_chills",
+              "label": {
+                "az": "Hərarət və ya ümumi halsızlıq",
+                "ru": "Повышение температуры или озноб",
+                "en": "Fever or systemic malaise"
+              }
+            },
+            {
+              "value": "spreading_swelling",
+              "label": {
+                "az": "Sürətlə yayılan şişkinlik və ya istilik",
+                "ru": "Быстро нарастающий отёк или жар кожи",
+                "en": "Rapidly spreading swelling or warmth"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "az": "Heç biri yoxdur",
+                "ru": "Ничего из перечисленного",
+                "en": "None of the above"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title": {
+        "az": "Tibbi tarixçə, allergiyalar və dərmanlar",
+        "ru": "Анамнез, аллергии и препараты",
+        "en": "Medical history, allergies & medications"
+      },
+      "fields": [
+        {
+          "name": "allergies",
+          "type": "tags",
+          "required": false,
+          "label": {
+            "az": "Məlum dərman və ya dəri allergiyaları",
+            "ru": "Известные лекарственные или кожные аллергии",
+            "en": "Known drug or skin allergies"
+          }
+        },
+        {
+          "name": "currentMedications",
+          "type": "tags",
+          "required": false,
+          "label": {
+            "az": "Hazırda qəbul etdiyiniz dərman və ya kremlər",
+            "ru": "Принимаемые сейчас препараты или наружные средства",
+            "en": "Current medications or topical creams"
+          }
+        },
+        {
+          "name": "priorTreatments",
+          "type": "tags",
+          "required": false,
+          "label": {
+            "az": "Bu şikayət üçün əvvəl sınanmış müalicələr",
+            "ru": "Прежнее лечение по поводу этой жалобы",
+            "en": "Prior treatments tried for this issue"
+          }
+        },
+        {
+          "name": "comorbidityFlags",
+          "type": "multiselect",
+          "required": false,
+          "label": {
+            "az": "Vacib tibbi hallar",
+            "ru": "Важные сопутствующие состояния",
+            "en": "Relevant medical history"
+          },
+          "options": [
+            {
+              "value": "pregnancy_or_breastfeeding",
+              "label": {
+                "az": "Hamiləlik və ya laktasiya",
+                "ru": "Беременность или грудное вскармливание",
+                "en": "Pregnancy or breastfeeding"
+              }
+            },
+            {
+              "value": "diabetes",
+              "label": { "az": "Şəkərli diabet", "ru": "Сахарный диабет", "en": "Diabetes" }
+            },
+            {
+              "value": "autoimmune",
+              "label": {
+                "az": "Autoimmun xəstəlik",
+                "ru": "Аутоиммунное заболевание",
+                "en": "Autoimmune condition"
+              }
+            },
+            {
+              "value": "blood_thinners",
+              "label": {
+                "az": "Qan durulaşdırıcı istifadəsi",
+                "ru": "Приём антикоагулянтов",
+                "en": "Blood thinners"
+              }
+            },
+            {
+              "value": "keloid_history",
+              "label": {
+                "az": "Keloid çapıq meyli",
+                "ru": "Склонность к келоидным рубцам",
+                "en": "History of keloid scars"
+              }
+            },
+            {
+              "value": "none",
+              "label": { "az": "Xüsusi qeyd yoxdur", "ru": "Нет особых состояний", "en": "None" }
+            }
+          ]
+        },
+        {
+          "name": "clinicalNotes",
+          "type": "textarea",
+          "required": false,
+          "label": {
+            "az": "Əlavə qeydləriniz (istəyə bağlı — şəxsi əlaqə nömrəsi yazmayın)",
+            "ru": "Дополнительные заметки (необязательно — не указывайте контакты)",
+            "en": "Additional clinical notes (optional — please omit personal contact info)"
+          }
+        }
+      ]
+    }
+  ]
+}
