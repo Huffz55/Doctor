@@ -12,6 +12,7 @@ export interface SiteConfigEnvOverrides {
   ENABLE_BEFORE_AFTER?: string;
   ENABLE_ONLINE_CONSULTATION?: string;
   ENABLE_AI_ASSIST?: string;
+  [key: string]: string | undefined;
 }
 
 function parseOptionalBool(value: string | undefined, fallback: boolean): boolean {
