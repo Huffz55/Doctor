@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+:root {
+  /* Layer 1: Primitives */
+  --raw-white: #ffffff;
+  --raw-slate-25: #f7f9fa;
+  --raw-slate-50: #f1f5f9;
+  --raw-slate-200: #e2e8f0;
+  --raw-slate-300: #cbd5e1;
+  --raw-slate-500: #5b6574;
+  --raw-slate-600: #4b5563;
+  --raw-slate-900: #111827;
+  --raw-petrol-50: #edf3f7;
+  --raw-petrol-100: #d7e5ee;
+  --raw-petrol-700: #0f3d5e;
+  --raw-petrol-800: #0b2e47;
+  --raw-petrol-900: #082236;
+  --raw-emerald-50: #ecfdf5;
+  --raw-emerald-800: #14532d;
+  --raw-amber-50: #fffbeb;
+  --raw-amber-900: #78350f;
+  --raw-red-50: #fef2f2;
+  --raw-red-800: #991b1b;
+
+  /* Layer 2: Semantics */
+  --color-canvas: var(--raw-white);
+  --color-surface-subtle: var(--raw-slate-25);
+  --color-surface-muted: var(--raw-slate-50);
+  --color-ink: var(--raw-slate-900);
+  --color-ink-secondary: var(--raw-slate-600);
+  --color-ink-muted: var(--raw-slate-500);
+  --color-primary: var(--raw-petrol-700);
+  --color-primary-hover: var(--raw-petrol-800);
+  --color-primary-active: var(--raw-petrol-900);
+  --color-primary-subtle: var(--raw-petrol-50);
+  --color-primary-border: var(--raw-petrol-100);
+  --color-on-primary: var(--raw-white);
+  --color-hairline: var(--raw-slate-200);
+  --color-border-strong: var(--raw-slate-300);
+  --color-success-bg: var(--raw-emerald-50);
+  --color-success-fg: var(--raw-emerald-800);
+  --color-warning-bg: var(--raw-amber-50);
+  --color-warning-fg: var(--raw-amber-900);
+  --color-danger-bg: var(--raw-red-50);
+  --color-danger-fg: var(--raw-red-800);
+
+  /* Layer 3: Component Tokens */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-bg-hover: var(--color-primary-hover);
+  --btn-primary-bg-active: var(--color-primary-active);
+  --btn-primary-fg: var(--color-on-primary);
+
+  --card-bg: var(--color-canvas);
+  --card-border: var(--color-hairline);
+  --card-border-hover: var(--color-primary-border);
+  --card-radius: var(--radius-lg);
+
+  --input-bg: var(--color-canvas);
+  --input-border: var(--color-border-strong);
+  --input-focus-ring: var(--color-primary);
+
+  --sticky-bar-bg: rgba(255, 255, 255, 0.96);
+  --sticky-bar-border: var(--color-hairline);
+
+  /* Radii & Motion */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --ease-clinical: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-ink: var(--color-ink);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-subtle: var(--color-primary-subtle);
+  --color-primary-border: var(--color-primary-border);
+  --color-on-primary: var(--color-on-primary);
+  --color-hairline: var(--color-hairline);
+  --color-border-strong: var(--color-border-strong);
+  --color-success-bg: var(--color-success-bg);
+  --color-success-fg: var(--color-success-fg);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-danger-fg: var(--color-danger-fg);
+
+  --font-serif: var(--font-source-serif-4), Georgia, serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes clinical-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clinical-hero-enter {
+  animation: clinical-hero-enter 420ms var(--ease-clinical) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinical-hero-enter {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
