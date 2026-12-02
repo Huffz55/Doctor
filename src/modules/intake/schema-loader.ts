@@ -52,8 +52,9 @@ export const ClinicalAnswersSchema = z.object({
 
 export type ClinicalAnswers = z.infer<typeof ClinicalAnswersSchema>;
 
-export function getIntakeSchema(_specialtySlug?: string): IntakeSchemaDefinition {
+export function getIntakeSchema(specialtySlug?: string): IntakeSchemaDefinition {
   // Pilot blueprint maps all 6 dermatology subspecialties to dermatology-v1;
   // future cloned branches add their own JSON schema under src/modules/intake/schemas/.
+  void specialtySlug;
   return DERMATOLOGY_V1_SCHEMA;
 }
