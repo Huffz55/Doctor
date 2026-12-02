@@ -2,6 +2,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
+import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
 import { DeviceShowcase } from '@/components/showcase/device-showcase';
 import { FeaturedGuides } from '@/components/showcase/featured-guides';
 import { FirstVisitSteps } from '@/components/showcase/first-visit-steps';
@@ -48,6 +49,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'devices',
       enabled: home.devices.enabled,
       content: <DeviceShowcase locale={locale} devices={home.devices.items} />,
+    },
+    {
+      id: 'before-after',
+      enabled: home.beforeAfter.enabled,
+      content: <BeforeAfterShowcase locale={locale} cases={home.beforeAfter.items} />,
     },
     {
       id: 'reviews',
