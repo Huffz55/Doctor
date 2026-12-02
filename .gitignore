@@ -31,6 +31,7 @@ Thumbs.db
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+.eslintcache
 
 # Agent / local scratch
 /.superpowers

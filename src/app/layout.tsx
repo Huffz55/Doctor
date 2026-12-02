@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from 'next/font/google';
+import { getLocale } from 'next-intl/server';
+import { isSupportedLocale } from '@/lib/i18n/localize';
 import './globals.css';
 
 const sourceSerif4 = Source_Serif_4({
@@ -23,8 +25,22 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: '--font-ibm-plex-mono',
 });
 
-export const fontVariableClasses = `${sourceSerif4.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`;
+const fontVariableClasses = `${sourceSerif4.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return children;
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  let lang = 'az';
+  try {
+    const resolved = await getLocale();
+    if (isSupportedLocale(resolved)) {
+      lang = resolved;
+    }
+  } catch {
+    lang = 'az';
+  }
+
+  return (
+    <html lang={lang} className={fontVariableClasses} data-type="service">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">{children}</body>
+    </html>
+  );
 }

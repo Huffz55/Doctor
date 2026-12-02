@@ -1,0 +1,35 @@
+import { getTranslations } from 'next-intl/server';
+import type { Locale } from '@/lib/db/types';
+
+export async function FirstVisitSteps({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: 'home' });
+
+  const steps = [
+    { num: '01', title: t('firstVisitSteps.step1Title'), body: t('firstVisitSteps.step1Body') },
+    { num: '02', title: t('firstVisitSteps.step2Title'), body: t('firstVisitSteps.step2Body') },
+    { num: '03', title: t('firstVisitSteps.step3Title'), body: t('firstVisitSteps.step3Body') },
+    { num: '04', title: t('firstVisitSteps.step4Title'), body: t('firstVisitSteps.step4Body') },
+  ];
+
+  return (
+    <div className="space-y-10">
+      <div className="max-w-2xl">
+        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.015em] text-ink md:text-[2.125rem]">
+          {t('firstVisitTitle')}
+        </h2>
+      </div>
+
+      <ol className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step) => (
+          <li key={step.num} className="space-y-3 border-t border-hairline pt-5">
+            <span className="font-mono text-sm font-medium text-primary tabular-nums">
+              {step.num}
+            </span>
+            <h3 className="text-base font-semibold leading-snug text-ink">{step.title}</h3>
+            <p className="text-sm leading-relaxed text-ink-secondary">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

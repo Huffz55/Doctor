@@ -109,7 +109,13 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    caret-color: var(--color-primary);
     overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-border);
+    color: var(--color-ink);
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
