@@ -48,9 +48,13 @@ export function PostBookingConfirmation({
           </div>
           <div>
             <dt className="text-xs text-ink-muted">{t('preferredDate')}</dt>
-            <dd className="mt-1 font-mono text-sm font-medium text-ink tabular-nums">
-              {created.summary.preferredDate} ·{' '}
-              {t(`windows.${created.summary.preferredTimeWindow}`)}
+            <dd className="mt-1 space-y-0.5">
+              <span className="block font-mono text-sm font-medium text-ink tabular-nums">
+                {created.summary.preferredDate}
+              </span>
+              <span className="block text-xs text-ink-secondary tabular-nums">
+                {t(`windows.${created.summary.preferredTimeWindow}`)}
+              </span>
             </dd>
           </div>
         </dl>

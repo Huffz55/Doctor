@@ -11,7 +11,10 @@ interface FeaturedGuidesProps {
 }
 
 export async function FeaturedGuides({ locale, articles }: FeaturedGuidesProps) {
-  const t = await getTranslations({ locale, namespace: 'home' });
+  const [t, tGuides] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'guides' }),
+  ]);
 
   return (
     <div className="space-y-10">
@@ -32,7 +35,7 @@ export async function FeaturedGuides({ locale, articles }: FeaturedGuidesProps) 
             key={article.id}
             article={article}
             readingTimeLabel={t('readingTime', { minutes: article.readingTimeMinutes })}
-            ctaLabel={t('learnMore')}
+            ctaLabel={tGuides('readArticle')}
           />
         ))}
       </div>

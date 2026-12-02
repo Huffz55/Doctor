@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Label } from '@/components/ui/form-primitives';
-import { Input, Textarea } from '@/components/ui/input';
+import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
@@ -51,6 +51,7 @@ export function MultiStepIntakeForm({
   const tBooking = useTranslations('booking');
   const tErrors = useTranslations('errors');
 
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -103,21 +104,32 @@ export function MultiStepIntakeForm({
     const errors: Record<string, string> = {};
     if (stepIndex === 0) {
       if (source === 'standalone') {
-        if (patientName.trim().length < 2) errors.patientName = tErrors('validationFailed');
-        if (patientPhone.trim().length < 7) errors.patientPhone = tErrors('validationFailed');
+        if (patientName.trim().length < 2) errors.patientName = tErrors('nameRequired');
+        if (patientPhone.trim().length < 7) errors.patientPhone = tErrors('phoneRequired');
       }
       if (affectedAreas.length === 0) {
-        errors.affectedAreas = tErrors('validationFailed');
+        errors.affectedAreas = tErrors('areasRequired');
       }
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
+  const scrollToFormTop = () => {
+    formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleNext = () => {
     setFormError(null);
     if (!validateCurrentStep()) return;
     setStepIndex((prev) => Math.min(prev + 1, totalSteps - 1));
+    requestAnimationFrame(scrollToFormTop);
+  };
+
+  const handlePrev = () => {
+    setFormError(null);
+    setStepIndex((prev) => Math.max(0, prev - 1));
+    requestAnimationFrame(scrollToFormTop);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,7 +137,7 @@ export function MultiStepIntakeForm({
     setFormError(null);
 
     if (!consentAccepted) {
-      setFieldErrors({ consentAccepted: tErrors('validationFailed') });
+      setFieldErrors({ consentAccepted: tErrors('consentRequired') });
       return;
     }
 
@@ -237,25 +249,44 @@ export function MultiStepIntakeForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-8 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8"
+      className="scroll-mt-24 space-y-8 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-5">
-        <div className="space-y-1">
-          <p className="font-mono text-xs font-medium text-primary tabular-nums">
-            {tIntake('stepProgress', { current: stepIndex + 1, total: totalSteps })}
-          </p>
-          <h2 className="font-serif text-xl font-medium text-ink md:text-2xl">
-            {resolveLocalized(currentStep.title, locale)}
-          </h2>
+      <div className="space-y-4 border-b border-hairline pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="font-mono text-xs font-medium text-primary tabular-nums">
+              {tIntake('stepProgress', { current: stepIndex + 1, total: totalSteps })}
+            </p>
+            <h2 className="font-serif text-xl font-medium text-ink md:text-2xl">
+              {resolveLocalized(currentStep.title, locale)}
+            </h2>
+          </div>
+
+          {source === 'post_booking' && linkedReferenceCode && (
+            <Badge variant="primary">
+              {tIntake('linkedBadge', { referenceCode: linkedReferenceCode })}
+            </Badge>
+          )}
         </div>
 
-        {source === 'post_booking' && linkedReferenceCode && (
-          <Badge variant="primary">
-            {tIntake('linkedBadge', { referenceCode: linkedReferenceCode })}
-          </Badge>
-        )}
+        <div
+          className="grid gap-2"
+          style={{ gridTemplateColumns: `repeat(${totalSteps}, minmax(0, 1fr))` }}
+          aria-hidden="true"
+        >
+          {schema.steps.map((step, idx) => (
+            <span
+              key={step.id}
+              className={cn(
+                'h-1 rounded-full transition-colors duration-200',
+                idx <= stepIndex ? 'bg-primary' : 'bg-hairline'
+              )}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Step 1: Standalone identity (if standalone) + clinical overview */}
@@ -276,10 +307,15 @@ export function MultiStepIntakeForm({
                     onChange={(e) => setPatientName(e.target.value)}
                     placeholder={tBooking('patientNamePlaceholder')}
                     aria-invalid={Boolean(fieldErrors.patientName)}
+                    aria-describedby={fieldErrors.patientName ? 'intake-name-error' : undefined}
                     required
                   />
                   {fieldErrors.patientName && (
-                    <p role="alert" className="text-xs text-danger-fg">
+                    <p
+                      id="intake-name-error"
+                      role="alert"
+                      className="text-xs font-medium text-danger-fg"
+                    >
                       {fieldErrors.patientName}
                     </p>
                   )}
@@ -295,10 +331,16 @@ export function MultiStepIntakeForm({
                     onChange={(e) => setPatientPhone(e.target.value)}
                     placeholder={tBooking('patientPhonePlaceholder')}
                     aria-invalid={Boolean(fieldErrors.patientPhone)}
+                    aria-describedby={fieldErrors.patientPhone ? 'intake-phone-error' : undefined}
+                    className="font-mono tabular-nums"
                     required
                   />
                   {fieldErrors.patientPhone && (
-                    <p role="alert" className="text-xs text-danger-fg">
+                    <p
+                      id="intake-phone-error"
+                      role="alert"
+                      className="text-xs font-medium text-danger-fg"
+                    >
                       {fieldErrors.patientPhone}
                     </p>
                   )}
@@ -319,64 +361,70 @@ export function MultiStepIntakeForm({
             </div>
           )}
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {currentStep.fields
+              .filter((f) => f.name === 'ageBand' || f.name === 'sexAtBirth')
+              .map((field) => {
+                const label = resolveLocalized(field.label, locale);
+                if (field.name === 'ageBand') {
+                  return (
+                    <div key={field.name} className="space-y-2">
+                      <Label htmlFor="field-ageBand">{label}</Label>
+                      <NativeSelect
+                        id="field-ageBand"
+                        value={ageBand}
+                        onChange={(e) => setAgeBand(e.target.value)}
+                      >
+                        {field.options?.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {resolveLocalized(opt.label, locale)}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={field.name} className="space-y-2">
+                    <Label htmlFor="field-sexAtBirth">{label}</Label>
+                    <NativeSelect
+                      id="field-sexAtBirth"
+                      value={sexAtBirth}
+                      onChange={(e) => setSexAtBirth(e.target.value)}
+                    >
+                      {field.options?.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {resolveLocalized(opt.label, locale)}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                );
+              })}
+          </div>
+
           {currentStep.fields.map((field) => {
             const label = resolveLocalized(field.label, locale);
-            if (field.name === 'ageBand') {
-              return (
-                <div key={field.name} className="space-y-2">
-                  <Label htmlFor="field-ageBand">{label}</Label>
-                  <select
-                    id="field-ageBand"
-                    value={ageBand}
-                    onChange={(e) => setAgeBand(e.target.value)}
-                    className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
-                  >
-                    {field.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {resolveLocalized(opt.label, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              );
-            }
-
-            if (field.name === 'sexAtBirth') {
-              return (
-                <div key={field.name} className="space-y-2">
-                  <Label htmlFor="field-sexAtBirth">{label}</Label>
-                  <select
-                    id="field-sexAtBirth"
-                    value={sexAtBirth}
-                    onChange={(e) => setSexAtBirth(e.target.value)}
-                    className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
-                  >
-                    {field.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {resolveLocalized(opt.label, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              );
+            if (field.name === 'ageBand' || field.name === 'sexAtBirth') {
+              return null;
             }
 
             if (field.name === 'chiefComplaintCategory') {
               return (
                 <div key={field.name} className="space-y-2">
                   <Label htmlFor="field-chiefComplaint">{label}</Label>
-                  <select
+                  <NativeSelect
                     id="field-chiefComplaint"
                     value={chiefComplaintCategory}
                     onChange={(e) => setChiefComplaintCategory(e.target.value)}
-                    className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
                   >
                     {field.options?.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {resolveLocalized(opt.label, locale)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               );
             }
@@ -429,18 +477,17 @@ export function MultiStepIntakeForm({
               return (
                 <div key={field.name} className="space-y-2">
                   <Label htmlFor="field-duration">{label}</Label>
-                  <select
+                  <NativeSelect
                     id="field-duration"
                     value={symptomDuration}
                     onChange={(e) => setSymptomDuration(e.target.value)}
-                    className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
                   >
                     {field.options?.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {resolveLocalized(opt.label, locale)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               );
             }
@@ -475,18 +522,17 @@ export function MultiStepIntakeForm({
               return (
                 <div key={field.name} className="space-y-2">
                   <Label htmlFor="field-progression">{label}</Label>
-                  <select
+                  <NativeSelect
                     id="field-progression"
                     value={symptomProgression}
                     onChange={(e) => setSymptomProgression(e.target.value)}
-                    className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
                   >
                     {field.options?.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {resolveLocalized(opt.label, locale)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               );
             }
@@ -672,11 +718,7 @@ export function MultiStepIntakeForm({
 
       <div className="flex flex-col-reverse gap-3 border-t border-hairline pt-6 sm:flex-row sm:justify-between">
         {stepIndex > 0 ? (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
-          >
+          <Button type="button" variant="secondary" onClick={handlePrev}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {tIntake('prevStep')}
           </Button>

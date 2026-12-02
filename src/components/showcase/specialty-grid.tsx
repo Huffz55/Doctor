@@ -66,8 +66,12 @@ export async function SpecialtyGrid({
             <Link
               key={item.id}
               href={`/specialties/${item.slug}`}
-              className="group relative flex flex-col justify-between bg-canvas p-6 transition-colors duration-200 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:bg-primary before:transition-transform before:duration-200 hover:bg-surface-subtle hover:before:scale-x-100 focus-visible:before:scale-x-100 md:p-7"
+              className="group relative isolate flex flex-col justify-between overflow-hidden bg-canvas p-6 transition-colors duration-200 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary md:p-7"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-primary transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+              />
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-primary-subtle text-primary">

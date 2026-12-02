@@ -62,6 +62,7 @@ export default async function StandaloneIntakePage({
         <MedicalDisclaimer
           label={tDisclaimer('label')}
           text={resolveLocalized(config.disclaimers.publicMedical, locale)}
+          surface="canvas"
         />
       </div>
     </section>

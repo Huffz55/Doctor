@@ -58,14 +58,14 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
   },
   regionalSummary: {
     saturdayCities: {
-      az: 'Lənkəran — Şəki',
-      ru: 'Лянкяран — Шеки',
-      en: 'Lənkəran — Şəki',
+      az: 'Lənkəran, Şəki',
+      ru: 'Лянкяран, Шеки',
+      en: 'Lənkəran, Şəki',
     },
     sundayCities: {
-      az: 'Gəncə — Salyan',
-      ru: 'Гянджа — Сальян',
-      en: 'Gəncə — Salyan',
+      az: 'Gəncə, Salyan',
+      ru: 'Гянджа, Сальян',
+      en: 'Gəncə, Salyan',
     },
   },
   ratingSummary: {

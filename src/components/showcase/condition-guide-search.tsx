@@ -15,6 +15,8 @@ interface ConditionGuideSearchProps {
     filterAll: string;
     filterCondition: string;
     filterProcedure: string;
+    badgeCondition?: string;
+    badgeProcedure?: string;
     noResults: string;
   };
 }
@@ -94,7 +96,9 @@ export function ConditionGuideSearch({ items, labels }: ConditionGuideSearchProp
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant={item.kind === 'condition' ? 'neutral' : 'primary'}>
-                    {item.kind === 'condition' ? labels.filterCondition : labels.filterProcedure}
+                    {item.kind === 'condition'
+                      ? (labels.badgeCondition ?? labels.filterCondition)
+                      : (labels.badgeProcedure ?? labels.filterProcedure)}
                   </Badge>
                   <span className="text-xs text-ink-muted">{item.specialtyTitle}</span>
                 </div>

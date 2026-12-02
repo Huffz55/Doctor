@@ -15,7 +15,7 @@
           "name": "ageBand",
           "type": "select",
           "required": true,
-          "label": { "az": "Yaş aralığınız", "ru": "Возрастная группа", "en": "Age band" },
+          "label": { "az": "Yaş aralığınız", "ru": "Возрастная группа", "en": "Age group" },
           "options": [
             {
               "value": "under_18",
@@ -160,7 +160,7 @@
             {
               "value": "widespread",
               "label": {
-                "az": "Yaygın (bir neçə nahiyə)",
+                "az": "Yayğın (bir neçə nahiyə)",
                 "ru": "Распространённое (несколько зон)",
                 "en": "Widespread"
               }

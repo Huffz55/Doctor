@@ -36,35 +36,39 @@ export function CredentialLightbox({ items, labels }: CredentialLightboxProps) {
   };
 
   const visible = filter === 'all' ? items : items.filter((i) => i.kind === filter);
+  const availableKinds = new Set(items.map((i) => i.kind));
+  const tabs = (
+    [
+      { id: 'all', label: labels.all },
+      { id: 'membership', label: labels.membership },
+      { id: 'certificate', label: labels.certificate },
+      { id: 'congress', label: labels.congress },
+      { id: 'education', label: labels.education },
+    ] as const
+  ).filter((tab) => tab.id === 'all' || availableKinds.has(tab.id));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { id: 'all', label: labels.all },
-            { id: 'membership', label: labels.membership },
-            { id: 'certificate', label: labels.certificate },
-            { id: 'congress', label: labels.congress },
-            { id: 'education', label: labels.education },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setFilter(tab.id)}
-            aria-pressed={filter === tab.id}
-            className={cn(
-              'inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border px-4 text-sm font-medium transition-colors cursor-pointer',
-              filter === tab.id
-                ? 'border-primary bg-primary text-on-primary'
-                : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary hover:text-primary'
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {tabs.length > 2 && (
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              aria-pressed={filter === tab.id}
+              className={cn(
+                'inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border px-4 text-sm font-medium transition-colors cursor-pointer',
+                filter === tab.id
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary hover:text-primary'
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {visible.map((item) => (

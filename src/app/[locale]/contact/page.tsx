@@ -137,7 +137,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       {config.features.enableRegionalSchedule && (
         <section className="border-t border-hairline bg-surface-subtle py-14 lg:py-16">
           <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-2.5">
+            <div className="max-w-3xl space-y-2.5">
               <h2 className="type-h2">{tContact('regionalScheduleTitle')}</h2>
               <p className="text-sm leading-relaxed text-ink-secondary">
                 {tContact('regionalFallbackNote')}
@@ -148,7 +148,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               {options.upcomingRegionalVisits.map((visit) => (
                 <div
                   key={visit.id}
-                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center"
                 >
                   <div className="flex items-start gap-3">
                     <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -166,7 +166,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                         {visit.startTime}–{visit.endTime}
                       </p>
                     </div>
-                    <Button asChild size="sm" variant="secondary">
+                    <Button asChild variant="secondary">
                       <Link
                         href={`/book?type=regional&location=${visit.locationSlug}&date=${visit.visitDate}`}
                       >

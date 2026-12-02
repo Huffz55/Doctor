@@ -16,7 +16,7 @@
   "stickyBar": {
     "call": "Zəng et",
     "whatsapp": "WhatsApp",
-    "book": "Qəbula Yazıl"
+    "book": "Qəbula yazıl"
   },
   "hero": {
     "eyebrow": "MƏLHƏM BEYNƏLXALQ HOSPİTAL · BAKI",
@@ -90,6 +90,8 @@
     "filterAll": "Hamısı",
     "filterCondition": "Xəstəliklər",
     "filterProcedure": "Prosedurlar",
+    "badgeCondition": "Xəstəlik",
+    "badgeProcedure": "Prosedur",
     "noResults": "Axtarışınıza uyğun qeyd tapılmadı."
   },
   "specialty": {
@@ -218,6 +220,11 @@
     "rateLimited": "Çox sayda sorğu göndərildi. Zəhmət olmasa bir neçə dəqiqə sonra yenidən cəhd edin.",
     "turnstileRequired": "Zəhmət olmasa təhlükəsizlik doğrulamasını tamamlayın.",
     "validationFailed": "Zəhmət olmasa işarələnmiş sahələri yoxlayın.",
+    "nameRequired": "Zəhmət olmasa ad və soyadınızı daxil edin.",
+    "phoneRequired": "Zəhmət olmasa düzgün əlaqə nömrəsi daxil edin.",
+    "dateRequired": "Zəhmət olmasa üstünlük verdiyiniz tarixi seçin.",
+    "areasRequired": "Zəhmət olmasa ən azı bir nahiyə seçin.",
+    "consentRequired": "Anketi göndərmək üçün məxfilik razılığını təsdiqləyin.",
     "notFoundTitle": "Səhifə tapılmadı",
     "notFoundBody": "Axtardığınız səhifə mövcud deyil və ya köçürülüb."
   },

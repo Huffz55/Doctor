@@ -31,11 +31,11 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
 
           <div className="space-y-3 md:col-span-3">
             <h2 className="text-sm font-semibold text-ink">{tFooter('navigationHeading')}</h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1 text-sm">
               <li>
                 <Link
                   href="/about"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('about')}
                 </Link>
@@ -43,7 +43,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               <li>
                 <Link
                   href="/specialties"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('specialties')}
                 </Link>
@@ -52,7 +52,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                 <li>
                   <Link
                     href="/cases"
-                    className="text-ink-secondary transition-colors hover:text-primary"
+                    className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                   >
                     {tNav('cases')}
                   </Link>
@@ -61,15 +61,23 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               <li>
                 <Link
                   href="/guides"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('guides')}
                 </Link>
               </li>
               <li>
                 <Link
+                  href="/contact"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
+                >
+                  {tNav('contact')}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/book"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('book')}
                 </Link>
@@ -77,7 +85,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               <li>
                 <Link
                   href="/intake"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('intake')}
                 </Link>
@@ -85,7 +93,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               <li>
                 <Link
                   href="/privacy"
-                  className="text-ink-secondary transition-colors hover:text-primary"
+                  className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
                 >
                   {tNav('privacy')}
                 </Link>
@@ -122,17 +130,21 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                 </a>
               </li>
             </ul>
-            <div className="border-t border-hairline pt-3 text-xs text-ink-muted tabular-nums">
+            <div className="space-y-1 border-t border-hairline pt-3 text-xs text-ink-muted tabular-nums">
               <p>
                 {tHome('scheduleWeekdayRule')}: {config.primaryClinic.weekdayHours} ({city})
               </p>
               {config.features.enableRegionalSchedule && (
-                <p className="mt-1">
-                  {tHome('scheduleSaturdayLabel')}:{' '}
-                  {resolveLocalized(config.regionalSummary.saturdayCities, locale)} ·{' '}
-                  {tHome('scheduleSundayLabel')}:{' '}
-                  {resolveLocalized(config.regionalSummary.sundayCities, locale)}
-                </p>
+                <>
+                  <p>
+                    {tHome('scheduleSaturdayLabel')}:{' '}
+                    {resolveLocalized(config.regionalSummary.saturdayCities, locale)}
+                  </p>
+                  <p>
+                    {tHome('scheduleSundayLabel')}:{' '}
+                    {resolveLocalized(config.regionalSummary.sundayCities, locale)}
+                  </p>
+                </>
               )}
             </div>
           </div>

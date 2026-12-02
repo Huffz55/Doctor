@@ -78,8 +78,8 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           </dl>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="relative mx-auto w-full max-w-[360px] lg:ml-auto lg:mr-3 lg:w-[calc((100svh-17rem)*0.8)] lg:min-w-[280px] lg:max-w-[440px]">
+        <div className="pr-3 pb-3 lg:col-span-5 lg:pr-0 lg:pb-0">
+          <div className="relative mx-auto w-full max-w-[348px] lg:ml-auto lg:mr-3 lg:w-[calc((100svh-17rem)*0.8)] lg:min-w-[280px] lg:max-w-[440px]">
             <div
               className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"
               aria-hidden="true"

@@ -69,7 +69,7 @@ export async function RegionalScheduleSummary({
           {schedule.upcomingRegionalVisits.map((visit) => (
             <div
               key={visit.id}
-              className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center"
             >
               <div className="flex items-start gap-3">
                 <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -89,7 +89,7 @@ export async function RegionalScheduleSummary({
                 </div>
                 <Link
                   href={`/book?type=regional&location=${visit.locationSlug}&date=${visit.visitDate}`}
-                  className="inline-flex min-h-[40px] items-center rounded-[var(--radius-md)] border border-border-strong px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                  className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
                 >
                   {t('ctaPrimary')}
                 </Link>

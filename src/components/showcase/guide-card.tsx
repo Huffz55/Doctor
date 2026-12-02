@@ -43,7 +43,7 @@ export function GuideCard({
       <div className="flex flex-1 flex-col justify-between p-6">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-            <span>{article.specialtyTitle ?? 'Dermatologiya'}</span>
+            <span>{article.specialtyTitle ?? ''}</span>
             <span className="inline-flex items-center gap-1 font-mono tabular-nums">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {readingTimeLabel}

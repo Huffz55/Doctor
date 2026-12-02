@@ -34,7 +34,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             hrefLang={loc}
             aria-current={isActive ? 'true' : undefined}
             className={cn(
-              'inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--radius-sm)] px-2 text-xs font-medium tracking-wide transition-colors',
+              'inline-flex min-h-[36px] min-w-[30px] items-center justify-center rounded-[var(--radius-sm)] px-1.5 text-xs font-medium tracking-wide transition-colors min-[375px]:min-w-[34px] sm:min-w-[36px] sm:px-2',
               isActive
                 ? 'bg-primary text-on-primary'
                 : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink'

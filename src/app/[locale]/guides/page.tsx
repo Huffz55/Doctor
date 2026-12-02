@@ -61,7 +61,11 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
               ))}
             </div>
 
-            <MedicalDisclaimer label={tDisclaimer('label')} text={data.medicalDisclaimer} />
+            <MedicalDisclaimer
+              label={tDisclaimer('label')}
+              text={data.medicalDisclaimer}
+              surface="canvas"
+            />
           </div>
         </section>
       )}

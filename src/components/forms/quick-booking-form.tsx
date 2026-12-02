@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/form-primitives';
-import { Input } from '@/components/ui/input';
+import { Input, NativeSelect } from '@/components/ui/input';
 import type { Locale } from '@/lib/db/types';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
@@ -164,9 +164,9 @@ export function QuickBookingFlow({
     setFormError(null);
     const errors: Record<string, string> = {};
 
-    if (patientName.trim().length < 2) errors.patientName = tErrors('validationFailed');
-    if (patientPhone.trim().length < 7) errors.patientPhone = tErrors('validationFailed');
-    if (!preferredDate) errors.preferredDate = tErrors('validationFailed');
+    if (patientName.trim().length < 2) errors.patientName = tErrors('nameRequired');
+    if (patientPhone.trim().length < 7) errors.patientPhone = tErrors('phoneRequired');
+    if (!preferredDate) errors.preferredDate = tErrors('dateRequired');
     if (!devBypassTurnstile && !turnstileToken)
       errors.turnstileToken = tErrors('turnstileRequired');
 
@@ -286,18 +286,17 @@ export function QuickBookingFlow({
       {consultationType === 'regional' && (
         <div className="space-y-2">
           <Label htmlFor="booking-location">{t('location')}</Label>
-          <select
+          <NativeSelect
             id="booking-location"
             value={locationId}
             onChange={(e) => handleRegionalLocationChange(e.target.value)}
-            className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
           >
             {options.regionalLocations.map((loc) => (
               <option key={loc.id} value={loc.id}>
                 {loc.city} — {loc.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       )}
 
@@ -312,11 +311,12 @@ export function QuickBookingFlow({
             onChange={(e) => setPatientName(e.target.value)}
             placeholder={t('patientNamePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientName)}
+            aria-describedby={fieldErrors.patientName ? 'booking-name-error' : undefined}
             className="min-h-[44px]"
             required
           />
           {fieldErrors.patientName && (
-            <p role="alert" className="text-xs font-medium text-danger-fg">
+            <p id="booking-name-error" role="alert" className="text-xs font-medium text-danger-fg">
               {fieldErrors.patientName}
             </p>
           )}
@@ -332,11 +332,12 @@ export function QuickBookingFlow({
             onChange={(e) => setPatientPhone(e.target.value)}
             placeholder={t('patientPhonePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientPhone)}
+            aria-describedby={fieldErrors.patientPhone ? 'booking-phone-error' : undefined}
             className="min-h-[44px] font-mono tabular-nums"
             required
           />
           {fieldErrors.patientPhone && (
-            <p role="alert" className="text-xs font-medium text-danger-fg">
+            <p id="booking-phone-error" role="alert" className="text-xs font-medium text-danger-fg">
               {fieldErrors.patientPhone}
             </p>
           )}
@@ -348,7 +349,7 @@ export function QuickBookingFlow({
         <div className="space-y-1.5">
           <Label htmlFor="booking-date">{t('preferredDate')}</Label>
           {consultationType === 'regional' && regionalDatesForSelectedCity.length > 0 ? (
-            <select
+            <NativeSelect
               id="booking-date"
               value={preferredDate}
               onChange={(e) => {
@@ -357,14 +358,14 @@ export function QuickBookingFlow({
                 const matched = regionalDatesForSelectedCity.find((v) => v.visitDate === dateVal);
                 setRegionalVisitDateId(matched?.id ?? null);
               }}
-              className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 font-mono text-base text-ink tabular-nums"
+              className="font-mono tabular-nums"
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
                   {visit.visitDate} ({visit.startTime}–{visit.endTime})
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           ) : (
             <Input
               id="booking-date"
@@ -376,12 +377,13 @@ export function QuickBookingFlow({
                 setRegionalVisitDateId(null);
               }}
               aria-invalid={Boolean(fieldErrors.preferredDate)}
+              aria-describedby={fieldErrors.preferredDate ? 'booking-date-error' : undefined}
               className="min-h-[44px] font-mono tabular-nums"
               required
             />
           )}
           {fieldErrors.preferredDate && (
-            <p role="alert" className="text-xs font-medium text-danger-fg">
+            <p id="booking-date-error" role="alert" className="text-xs font-medium text-danger-fg">
               {fieldErrors.preferredDate}
             </p>
           )}
@@ -389,11 +391,10 @@ export function QuickBookingFlow({
 
         <div className="space-y-1.5">
           <Label htmlFor="booking-specialty">{t('specialty')}</Label>
-          <select
+          <NativeSelect
             id="booking-specialty"
             value={specialtyId}
             onChange={(e) => setSpecialtyId(e.target.value)}
-            className="flex min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 py-2 text-base text-ink"
           >
             <option value="">{t('specialtyAny')}</option>
             {specialties.map((spec) => (
@@ -401,7 +402,7 @@ export function QuickBookingFlow({
                 {spec.title}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 

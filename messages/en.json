@@ -23,7 +23,7 @@
     "primaryCta": "Request an appointment",
     "secondaryCta": "What happens at the first visit?",
     "factExperience": "{years}+ years clinical experience",
-    "factHours": "Weekdays {hours} · Baku",
+    "factHours": "Mon–Fri {hours} · Baku",
     "factRegional": "Weekend regional clinics",
     "hoursBadge": "Clinic hours"
   },
@@ -90,6 +90,8 @@
     "filterAll": "All",
     "filterCondition": "Conditions",
     "filterProcedure": "Procedures",
+    "badgeCondition": "Condition",
+    "badgeProcedure": "Procedure",
     "noResults": "No matching conditions or procedures found."
   },
   "specialty": {
@@ -218,6 +220,11 @@
     "rateLimited": "Too many requests were received. Please wait a few minutes before trying again.",
     "turnstileRequired": "Please complete the security verification check.",
     "validationFailed": "Please review the highlighted fields below.",
+    "nameRequired": "Please enter your full name.",
+    "phoneRequired": "Please enter a valid contact phone number.",
+    "dateRequired": "Please select a preferred visit date.",
+    "areasRequired": "Please select at least one affected area.",
+    "consentRequired": "Please confirm your privacy consent before submitting.",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist or has been moved."
   },
@@ -234,7 +241,7 @@
     "specialtiesValue": "{count}",
     "specialtiesLabel": "specialty areas",
     "locationsValue": "Baku + 4",
-    "locationsLabel": "regional centres",
+    "locationsLabel": "regional centers",
     "membershipValue": "EADV",
     "membershipLabel": "international membership"
   }

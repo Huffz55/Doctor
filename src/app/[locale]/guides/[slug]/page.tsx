@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { headers } from 'next/headers';
 import { ArrowLeft, Clock } from 'lucide-react';
 import { hasLocale } from 'next-intl';
@@ -10,6 +11,7 @@ import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/lib/db/types';
+import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { buildArticleJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
 import { getArticleBySlug } from '@/modules/clinical-cms';
 import { getSiteConfig } from '@/modules/site-config';
@@ -55,6 +57,7 @@ export default async function ArticleDetailPage({
 
   const nonce = headerStore.get('x-nonce') ?? undefined;
   const jsonLd = buildArticleJsonLd(article, locale, config);
+  const coverSrc = resolveVerifiedPublicAsset(article.coverImageUrl);
 
   return (
     <>
@@ -93,6 +96,19 @@ export default async function ArticleDetailPage({
             <h1 className="type-h1">{article.title}</h1>
             <p className="text-lg leading-relaxed text-ink-secondary">{article.excerpt}</p>
           </header>
+
+          {coverSrc && (
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
+              <Image
+                src={coverSrc}
+                alt={article.title}
+                fill
+                priority
+                sizes="(max-width: 820px) 100vw, 756px"
+                className="object-cover"
+              />
+            </div>
+          )}
 
           <MarkdownProse content={article.bodyMarkdown} />
 

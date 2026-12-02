@@ -17,6 +17,16 @@ import { getSiteConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
+const COUNTRY_LABELS: Record<string, { az: string; ru: string; en: string }> = {
+  Europe: { az: 'Avropa', ru: 'Европа', en: 'Europe' },
+  Austria: { az: 'Avstriya', ru: 'Австрия', en: 'Austria' },
+  Germany: { az: 'Almaniya', ru: 'Германия', en: 'Germany' },
+  France: { az: 'Fransa', ru: 'Франция', en: 'France' },
+  Azerbaijan: { az: 'Azərbaycan', ru: 'Азербайджан', en: 'Azerbaijan' },
+  Turkey: { az: 'Türkiyə', ru: 'Турция', en: 'Türkiye' },
+  Türkiye: { az: 'Türkiyə', ru: 'Турция', en: 'Türkiye' },
+};
+
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -39,10 +49,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
 
-  const credentialsWithAssets = about.credentials.items.map((item) => ({
-    ...item,
-    verifiedImageSrc: resolveVerifiedPublicAsset(item.imageUrl),
-  }));
+  const credentialsWithAssets = about.credentials.items.map((item) => {
+    const localizedCountry =
+      item.country && COUNTRY_LABELS[item.country]
+        ? resolveLocalized(COUNTRY_LABELS[item.country]!, locale)
+        : item.country;
+    return {
+      ...item,
+      country: localizedCountry,
+      verifiedImageSrc: resolveVerifiedPublicAsset(item.imageUrl),
+    };
+  });
 
   const bands: BandDescriptor[] = [
     {
@@ -51,7 +68,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       content: (
         <div className="space-y-8">
           <h2 className="type-h2">{tAbout('timelineTitle')}</h2>
-          <ol className="relative ml-1.5 space-y-8 border-l border-hairline">
+          <ol className="relative ml-1.5 space-y-8 border-l border-border-strong">
             {about.milestones.map((item) => (
               <li key={item.id} className="relative pl-8">
                 <span
@@ -119,10 +136,16 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               filterAll: tAbout('filterAll'),
               filterCondition: tAbout('filterCondition'),
               filterProcedure: tAbout('filterProcedure'),
+              badgeCondition: tAbout('badgeCondition'),
+              badgeProcedure: tAbout('badgeProcedure'),
               noResults: tAbout('noResults'),
             }}
           />
-          <MedicalDisclaimer label={tDisclaimer('label')} text={about.medicalDisclaimer} />
+          <MedicalDisclaimer
+            label={tDisclaimer('label')}
+            text={about.medicalDisclaimer}
+            surface="canvas"
+          />
         </div>
       ),
     },
@@ -169,7 +192,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </Button>
           </div>
 
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-6 pr-3 pb-3 lg:col-span-5 lg:pr-0 lg:pb-0">
             <div className="relative mx-auto w-full max-w-[340px] lg:ml-auto lg:mr-3">
               <div
                 className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"

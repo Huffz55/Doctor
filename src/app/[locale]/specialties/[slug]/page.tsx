@@ -113,13 +113,18 @@ export default async function SpecialtyDetailPage({
                   <Button asChild size="lg" className="w-full">
                     <Link href={`/book?specialty=${detail.slug}`}>
                       {tSpec('bookThisSpecialty')}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </Button>
-                  <Button asChild variant="secondary" size="lg" className="w-full">
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="default"
+                    className="w-full whitespace-normal text-center"
+                  >
                     <Link href={`/intake?specialty=${detail.slug}`}>
-                      <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                      {tSpec('intakeShortcut')}
+                      <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{tSpec('intakeShortcut')}</span>
                     </Link>
                   </Button>
                 </div>
@@ -133,7 +138,13 @@ export default async function SpecialtyDetailPage({
         <section className="border-t border-hairline bg-surface-subtle py-14 lg:py-16">
           <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
             <h2 className="type-h2">{tSpec('relatedConditions')}</h2>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={
+                detail.relatedItems.length <= 2
+                  ? 'grid grid-cols-1 gap-4 md:grid-cols-2'
+                  : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
+              }
+            >
               {detail.relatedItems.map((item) => (
                 <div
                   key={item.id}
@@ -141,8 +152,8 @@ export default async function SpecialtyDetailPage({
                 >
                   <Badge variant={item.kind === 'condition' ? 'neutral' : 'primary'}>
                     {item.kind === 'condition'
-                      ? tAbout('filterCondition')
-                      : tAbout('filterProcedure')}
+                      ? tAbout('badgeCondition')
+                      : tAbout('badgeProcedure')}
                   </Badge>
                   <h3 className="text-base font-semibold text-ink">{item.title}</h3>
                   <p className="text-sm leading-relaxed text-ink-secondary">{item.summary}</p>

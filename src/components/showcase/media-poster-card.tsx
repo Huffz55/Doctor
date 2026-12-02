@@ -25,7 +25,7 @@ export function MediaPosterCard({ media, watchLabel }: MediaPosterCardProps) {
             alt={media.title}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
+            className="object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
           />
         )}
         <span className="absolute inset-0 flex items-center justify-center bg-anchor/25 transition-colors group-hover:bg-anchor/35">

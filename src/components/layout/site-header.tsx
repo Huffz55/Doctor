@@ -17,13 +17,22 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
+    const onScroll = () => {
+      setScrolled(window.scrollY > 4);
+    };
+    onScroll();
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const navItems = [
@@ -35,7 +44,12 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/95">
+    <header
+      className={cn(
+        'sticky top-0 z-30 border-b border-hairline bg-canvas transition-shadow duration-150',
+        scrolled && 'shadow-[0_4px_14px_-4px_rgba(17,24,39,0.06)]'
+      )}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-md)] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
@@ -43,10 +57,10 @@ export function SiteHeader({ doctorName, enableBeforeAfter }: SiteHeaderProps) {
         {t('skipToContent')}
       </a>
 
-      <div className="mx-auto flex h-14 w-full lg:h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
         <Link
           href="/"
-          className="font-serif text-lg font-medium tracking-tight text-ink transition-colors hover:text-primary sm:text-xl"
+          className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-ink transition-colors hover:text-primary min-[375px]:text-lg sm:text-xl"
         >
           {doctorName}
         </Link>

@@ -1016,7 +1016,7 @@ const PILOT_DEMO_REVIEWS = [
     rating: 5,
     quote: {
       az: 'Uzun müddət davam edən rozasea və həssaslıq problemim üçün həddindən artıq dərman yazılmadan aydın, addım-addım müalicə planı verildi. İkinci aydan etibarən nəzərəçarpacaq sakitləşmə oldu.',
-      ru: 'По поводу длительной розацеа получилa понятный, поэтапный план лечения без лишних назначений. Уже со второго месяца кожа заметно успокоилась.',
+      ru: 'По поводу длительной розацеа получила понятный, поэтапный план лечения без лишних назначений. Уже со второго месяца кожа заметно успокоилась.',
       en: 'For long-standing rosacea, I received a clear, measured step-by-step plan without unnecessary prescriptions. Noticeable calm by the second month.',
     },
     source: 'google',
@@ -1151,7 +1151,7 @@ const PILOT_ARTICLES = [
     slug: 'psoriaz-zamani-gundelik-deri-qullugu',
     specialtySlug: 'dermatologiya',
     title: {
-      az: 'Psoriaz (sədəf) zamanı gündəlik dəri qulluğu və kəskinləşmə tetikleyiciləri',
+      az: 'Psoriaz (sədəf) zamanı gündəlik dəri qulluğu və kəskinləşmə amilləri',
       ru: 'Ежедневный уход за кожей при псориазе и триггеры обострений',
       en: 'Daily Skin Barrier Care and Flare Triggers in Psoriasis',
     },

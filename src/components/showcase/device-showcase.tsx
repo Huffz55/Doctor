@@ -49,7 +49,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
                 <h3 className="text-lg font-semibold text-ink">{device.name}</h3>
                 <p className="text-sm leading-relaxed text-ink-secondary">{device.summary}</p>
                 {device.clinicalBenefits.length > 0 && (
-                  <ul className="space-y-2 border-t border-hairline pt-4 text-sm text-ink-secondary">
+                  <ul className="mt-auto space-y-2 border-t border-hairline pt-4 text-sm text-ink-secondary">
                     {device.clinicalBenefits.map((benefit, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <Check

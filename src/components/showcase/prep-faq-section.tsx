@@ -38,7 +38,7 @@ export async function PrepFaqSection({ locale, faqs, disclaimer }: PrepFaqSectio
         </div>
       </div>
 
-      <MedicalDisclaimer label={tDisclaimer('label')} text={disclaimer} />
+      <MedicalDisclaimer label={tDisclaimer('label')} text={disclaimer} surface="canvas" />
     </div>
   );
 }
