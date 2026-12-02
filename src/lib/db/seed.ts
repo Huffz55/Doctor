@@ -181,7 +181,7 @@ const PILOT_SPECIALTIES: Array<{
           en: 'How is patient confidentiality protected?',
         },
         answer: {
-          az: 'Bütün qəbul qeydləri və isteğe bağlı ön anket məlumatları şifrələnmiş şəkildə saxlanılır və yalnız həkim baxışı üçün nəzərdə tutulur.',
+          az: 'Bütün qəbul qeydləri və istəyə bağlı ön anket məlumatları şifrələnmiş şəkildə saxlanılır və yalnız həkim baxışı üçün nəzərdə tutulur.',
           ru: 'Все записи приёма и данные предварительной анкеты хранятся в зашифрованном виде и доступны только лечащему врачу.',
           en: 'All consultation records and optional pre-visit intake submissions are encrypted and restricted strictly to the treating physician.',
         },
@@ -1264,7 +1264,7 @@ const PILOT_FAQS = [
       en: 'Is the pre-visit questionnaire mandatory to request an appointment?',
     },
     answer: {
-      az: 'Xeyr, tamamilə isteğe bağlıdır. Qəbul sorğusunu cəmi 20 saniyəyə göndərə bilərsiniz. İstəsəniz təsdiq ekranında 2 dəqiqəlik anketi dolduraraq həkimin müayinəyə əvvəlcədən hazırlaşmasına kömək edə bilərsiniz.',
+      az: 'Xeyr, tamamilə istəyə bağlıdır. Qəbul sorğusunu cəmi 20 saniyəyə göndərə bilərsiniz. İstəsəniz təsdiq ekranında 2 dəqiqəlik anketi dolduraraq həkimin müayinəyə əvvəlcədən hazırlaşmasına kömək edə bilərsiniz.',
       ru: 'Нет, анкета полностью добровольная. Заявку на приём можно оставить за 20 секунд, а при желании заполнить 2-минутную анкету на экране подтверждения.',
       en: 'No, it is completely optional. You can submit an appointment request in 20 seconds and optionally complete the 2-minute questionnaire afterward.',
     },

@@ -3,7 +3,7 @@ import {
   type Locale,
   type LocalizedStringArray,
   type LocalizedText,
-} from '@/lib/db/types';
+} from '@/lib/i18n/locales';
 
 export type { Locale, LocalizedStringArray, LocalizedText };
 export { SUPPORTED_LOCALES };

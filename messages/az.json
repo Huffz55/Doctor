@@ -65,7 +65,7 @@
     "faqEyebrow": "Hazırlıq və Suallar",
     "faqTitle": "Müayinə öncəsi tez-tez verilən suallar",
     "ctaTitle": "Sakit və dəqiq dermatoloji qəbul üçün müraciət edin",
-    "ctaBody": "20 saniyəyə qəbul sorğusu göndərin; istəsəniz sonrasında 2 dəqiqəlik isteğe bağlı ön anamnez anketini doldura bilərsiniz.",
+    "ctaBody": "20 saniyəyə qəbul sorğusu göndərin; istəsəniz sonrasında 2 dəqiqəlik istəyə bağlı ön anamnez anketini doldura bilərsiniz.",
     "ctaPrimary": "Qəbula yazıl",
     "ctaSecondary": "Ön anamnez anketini doldur"
   },
@@ -124,7 +124,7 @@
   },
   "contact": {
     "eyebrow": "Əlaqə və Təqvim",
-    "title": "Klinika ünvanı və çoxlokasyonlu qəbul cədvəli",
+    "title": "Klinika ünvanı və çoxməkanlı qəbul cədvəli",
     "primaryClinicTitle": "Əsas klinika — Bakı",
     "regionalScheduleTitle": "Yaxınlaşan regional qəbul tarixləri",
     "regionalFallbackNote": "Tarixi elan olunmamış həftələrdə Şənbə günləri Lənkəran–Şəki, Bazar günləri Gəncə–Salyan qrafiki tətbiq olunur.",
@@ -169,7 +169,7 @@
     "skipOptionalIntake": "İndi lazım deyil, əsas səhifəyə qayıt"
   },
   "intake": {
-    "eyebrow": "İsteğe Bağlı Ön Anamnez",
+    "eyebrow": "İstəyə Bağlı Ön Anamnez",
     "title": "Müayinəöncəsi sağlamlıq anketi",
     "subtitle": "Cavablarınız şifrələnmiş şəkildə saxlanılır və yalnız həkim baxışı üçün istifadə olunur. Doldurmaq tamamilə könüllüdür.",
     "linkedBadge": "Qəbul sorğusuna avtomatik bağlandı · {referenceCode}",
@@ -194,7 +194,7 @@
     "eyebrow": "Məxfilik və Təhlükəsizlik",
     "title": "Pasiyent məlumatlarının qorunması və açıq razılıq",
     "retentionHeading": "Məlumatların saxlama müddəti",
-    "retentionBody": "Qəbul sorğuları və isteğe bağlı ön anamnez qeydləri şifrələnmiş bazada maksimum {days} gün saxlanılır və müddət bitdikdə silinir.",
+    "retentionBody": "Qəbul sorğuları və istəyə bağlı ön anamnez qeydləri şifrələnmiş bazada maksimum {days} gün saxlanılır və müddət bitdikdə silinir.",
     "encryptionHeading": "Şifrələmə və məhdud giriş",
     "encryptionBody": "Əlaqə məlumatları və sağlamlıq cavabları AES-256-GCM standartı ilə şifrələnir; üçüncü tərəflərə ötürülmür və kommersiya məqsədilə istifadə edilmir.",
     "consentVersionLabel": "Aktiv razılıq versiyası"

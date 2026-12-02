@@ -38,7 +38,12 @@ export default async function SpecialtiesIndexPage({
           </p>
         </div>
 
-        <SpecialtyGrid locale={locale} specialties={specialties} showAllLink={false} />
+        <SpecialtyGrid
+          locale={locale}
+          specialties={specialties}
+          showAllLink={false}
+          showHeading={false}
+        />
 
         <MedicalDisclaimer
           label={tDisclaimer('label')}

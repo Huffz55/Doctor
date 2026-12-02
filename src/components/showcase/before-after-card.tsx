@@ -38,9 +38,10 @@ function ClinicalFrame({
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
       <div
+        data-testid="before-after-frame-filter"
         className={cn(
           'h-full w-full transition-all duration-300 ease-out',
-          revealed ? 'blur-0 scale-100' : 'blur-[18px] scale-105 select-none'
+          revealed ? 'blur-none scale-100' : 'blur-[18px] scale-105 select-none'
         )}
       >
         {src ? (

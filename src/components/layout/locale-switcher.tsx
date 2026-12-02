@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { SUPPORTED_LOCALES, type Locale } from '@/lib/db/types';
+import { SUPPORTED_LOCALES, type Locale } from '@/lib/i18n/locales';
 import { cn } from '@/lib/utils';
 
 const LOCALE_LABELS: Record<Locale, string> = {

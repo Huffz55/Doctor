@@ -18,6 +18,7 @@
 # Testing & coverage
 /coverage
 /playwright-report
+/playwright-audit
 /test-results
 /blob-report
 /playwright/.cache
