@@ -13,7 +13,6 @@ import { LocaleSwitcher } from './locale-switcher';
 interface NavSubItem {
   href: string;
   label: string;
-  description?: string;
 }
 
 interface NavItemConfig {
@@ -85,13 +84,9 @@ export function SiteHeader({
       href: '/about',
       label: t('about'),
       children: [
-        { href: '/about#timeline', label: t('aboutTimeline'), description: t('aboutTimelineDesc') },
-        { href: '/about#mission', label: t('aboutMission'), description: t('aboutMissionDesc') },
-        {
-          href: '/about#credentials',
-          label: t('aboutCredentials'),
-          description: t('aboutCredentialsDesc'),
-        },
+        { href: '/about#timeline', label: t('aboutTimeline') },
+        { href: '/about#mission', label: t('aboutMission') },
+        { href: '/about#credentials', label: t('aboutCredentials') },
       ],
     },
     {
@@ -109,12 +104,8 @@ export function SiteHeader({
       href: '/guides',
       label: t('guides'),
       children: [
-        {
-          href: '/guides#articles',
-          label: t('guidesArticles'),
-          description: t('guidesArticlesDesc'),
-        },
-        { href: '/guides#media', label: t('guidesMedia'), description: t('guidesMediaDesc') },
+        { href: '/guides#articles', label: t('guidesArticles') },
+        { href: '/guides#media', label: t('guidesMedia') },
       ],
     },
     { key: 'contact', href: '/contact', label: t('contact') },
@@ -215,31 +206,19 @@ export function SiteHeader({
                   <div
                     role="menu"
                     aria-label={item.label}
-                    className={cn(
-                      'clinical-popover-enter absolute left-0 top-full z-40 pt-1.5',
-                      item.children.some((c) => Boolean(c.description))
-                        ? 'min-w-[296px]'
-                        : 'min-w-[248px]'
-                    )}
+                    className="clinical-popover-enter absolute left-0 top-full z-40 w-60 pt-1.5"
                   >
-                    <div className="rounded-xl border border-hairline bg-canvas p-2 shadow-[0_16px_40px_-12px_rgba(17,24,39,0.14)]">
+                    <div className="rounded-xl border border-hairline bg-canvas p-1.5 shadow-[0_16px_40px_-12px_rgba(17,24,39,0.14)]">
                       {item.children.map((child) => (
                         <Link
                           key={child.href}
                           href={child.href}
                           role="menuitem"
                           onClick={() => setOpenDropdown(null)}
-                          className="group flex min-h-[42px] items-center justify-between gap-3 rounded-[var(--radius-lg)] px-3 py-2.5 transition-colors hover:bg-primary-subtle"
+                          className="group flex min-h-[36px] items-center justify-between gap-2.5 rounded-[var(--radius-lg)] px-3 py-2 transition-colors hover:bg-primary-subtle"
                         >
-                          <span className="min-w-0">
-                            <span className="block text-sm font-medium text-ink transition-colors group-hover:text-primary">
-                              {child.label}
-                            </span>
-                            {child.description && (
-                              <span className="mt-0.5 block truncate text-xs text-ink-muted">
-                                {child.description}
-                              </span>
-                            )}
+                          <span className="truncate text-sm font-medium text-ink transition-colors group-hover:text-primary">
+                            {child.label}
                           </span>
                           <ChevronRight
                             className="h-3.5 w-3.5 shrink-0 text-ink-muted/60 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-primary"
