@@ -54,7 +54,7 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     await expect(footerLink).toContainText('Həkim girişi');
 
     // Contact page uses 2x2 city cards cleanly
-    await page.goto('/contact', { waitUntil: 'networkidle' });
+    await page.goto('/contact', { waitUntil: 'load' });
     const contactCards = page.getByTestId('regional-city-cards');
     await expect(contactCards).toBeVisible();
     expect(await contactCards.innerText()).not.toMatch(/\b202\d-\d{2}-\d{2}\b/);

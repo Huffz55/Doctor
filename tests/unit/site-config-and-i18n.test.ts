@@ -28,6 +28,7 @@ describe('site-config deep module', () => {
     });
 
     expect(config.domain).toBe('dermatoloqparviz.az');
+    expect(config.doctor.experienceYears).toBe(15);
     expect(config.primaryClinic.postalCode).toBe('AZ1118');
     expect(config.primaryClinic.email).toBe('info@dermatoloqparviz.az');
     expect(config.primaryClinic.phoneDisplay).toBe('(077) 712 22 71');

@@ -62,10 +62,32 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   const bands: BandDescriptor[] = [
     {
+      id: 'mission',
+      enabled: Boolean(mission),
+      content: (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-2 lg:col-span-4">
+            <p className="type-eyebrow text-primary">{tAbout('eyebrow')}</p>
+            <h2 id="about-mission-heading" className="type-h2">
+              {tAbout('missionTitle')}
+            </h2>
+          </div>
+          <blockquote
+            aria-labelledby="about-mission-heading"
+            className="rounded-[var(--radius-lg)] border border-hairline border-l-[3px] border-l-primary bg-canvas p-6 sm:p-8 lg:col-span-8"
+          >
+            <p className="max-w-prose font-serif text-lg leading-relaxed text-ink sm:text-xl">
+              “{mission}”
+            </p>
+          </blockquote>
+        </div>
+      ),
+    },
+    {
       id: 'timeline',
       enabled: about.milestones.length > 0,
       content: (
-        <div id="timeline" className="scroll-mt-20 space-y-8">
+        <div className="space-y-8">
           <h2 className="type-h2">{tAbout('timelineTitle')}</h2>
           <ol className="relative ml-1.5 space-y-8 border-l border-border-strong">
             {about.milestones.map((item) => {
@@ -110,7 +132,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       id: 'credentials',
       enabled: about.credentials.enabled,
       content: (
-        <div id="credentials" className="scroll-mt-20 space-y-8">
+        <div className="space-y-8">
           <h2 className="type-h2">{tAbout('credentialsTitle')}</h2>
           <CredentialLightbox
             items={credentialsWithAssets}
@@ -130,7 +152,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       id: 'scope',
       enabled: about.directory.length > 0,
       content: (
-        <div id="scope" className="scroll-mt-20 space-y-8">
+        <div className="space-y-8">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="type-h2">{tAbout('scopeTitle')}</h2>
             <p className="text-base leading-relaxed text-ink-secondary">
@@ -161,19 +183,6 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               <p className="text-lg font-medium text-primary">{doctorTitle}</p>
               <p className="max-w-prose text-base leading-relaxed text-ink-secondary">{subtitle}</p>
             </div>
-
-            <aside
-              id="mission"
-              aria-labelledby="about-mission-heading"
-              className="scroll-mt-20 rounded-[var(--radius-lg)] border border-hairline border-l-[3px] border-l-primary bg-surface-subtle p-5 sm:p-6"
-            >
-              <p id="about-mission-heading" className="type-eyebrow text-primary">
-                {tAbout('missionTitle')}
-              </p>
-              <p className="mt-2 max-w-prose font-serif text-base leading-relaxed text-ink sm:text-lg">
-                “{mission}”
-              </p>
-            </aside>
 
             <dl className="grid gap-4 border-t border-hairline pt-5 text-sm sm:grid-cols-2">
               <div className="flex items-start gap-2.5">

@@ -3,13 +3,18 @@
     "home": "Home",
     "about": "About",
     "aboutTimeline": "Biography",
+    "aboutTimelineDesc": "Education and clinical path since 2010",
     "aboutMission": "Our Mission",
+    "aboutMissionDesc": "Patient care standards and principles",
     "aboutCredentials": "Memberships & Certificates",
+    "aboutCredentialsDesc": "EADV membership and certifications",
     "specialties": "Specialties",
     "cases": "Results",
     "guides": "Blog & Media",
     "guidesArticles": "Articles",
+    "guidesArticlesDesc": "Dermatology guides and skin care notes",
     "guidesMedia": "TV & Video",
+    "guidesMediaDesc": "TV interviews and educational videos",
     "contact": "Contact",
     "book": "Book Visit",
     "intake": "Pre-Visit Intake",
@@ -50,7 +55,7 @@
   "home": {
     "specialtiesEyebrow": "Clinical Disciplines",
     "specialtiesTitle": "6 core medical specialties",
-    "specialtiesSubtitle": "Evidence-based diagnosis and tailored care protocols across skin, hair, nail, and laser dermatology.",
+    "specialtiesSubtitle": "Accurate diagnosis and tailored care for skin, hair, and nail conditions.",
     "learnMore": "Learn more",
     "allSpecialties": "View all specialties",
     "firstVisitEyebrow": "Patient Journey",
@@ -63,7 +68,7 @@
       "step3Title": "Written individualized care plan",
       "step3Body": "You leave with a structured written protocol explaining each prescription, daily care step, and realistic timeline.",
       "step4Title": "Follow-up & refinement",
-      "step4Body": "A planned follow-up reviews response objectively and adjusts treatment without unnecessary escalation."
+      "step4Body": "A planned follow-up tracks recovery and adjusts your care plan whenever needed."
     },
     "scheduleEyebrow": "Practice Schedule",
     "scheduleTitle": "Baku & regional clinic calendar",
@@ -77,9 +82,9 @@
     "scheduleNoDate": "Date announced soon",
     "devicesEyebrow": "Clinical Equipment",
     "devicesTitle": "Diagnostic & laser technology",
-    "devicesSubtitle": "Certified medical platforms chosen for diagnostic accuracy and predictable tissue safety.",
+    "devicesSubtitle": "Certified medical platforms chosen for diagnostic accuracy and tissue safety.",
     "reviewsEyebrow": "Patient Feedback",
-    "reviewsTitle": "Verified patient reviews",
+    "reviewsTitle": "Patient reviews",
     "reviewsSummary": "{score} / 5.0 · {count}+ reviews ({source})",
     "guidesEyebrow": "Patient Education",
     "guidesTitle": "Featured clinical guides",
@@ -132,7 +137,7 @@
     "relatedConditions": "Core conditions & procedures",
     "faqTitle": "Frequently asked questions",
     "bookThisSpecialty": "Request visit for this specialty",
-    "intakeShortcut": "Fill pre-visit intake for this specialty"
+    "intakeShortcut": "Short pre-visit questionnaire"
   },
   "cases": {
     "eyebrow": "Clinical Outcomes",
@@ -150,7 +155,7 @@
   "guides": {
     "eyebrow": "Patient Resources",
     "title": "Blog & Media",
-    "subtitle": "Evidence-based dermatology reading, pre-visit preparation, and television or YouTube interviews.",
+    "subtitle": "Skin health articles, visit preparation guides, and television or YouTube interviews.",
     "articlesHeading": "Patient Guides",
     "mediaHeading": "TV & YouTube Interviews",
     "readArticle": "Read guide",
@@ -177,9 +182,8 @@
     "whatsappClinic": "Message on WhatsApp",
     "emailLabel": "Email",
     "socialsHeading": "Social & Direct Channels",
-    "loadMap": "Load interactive map",
-    "mapPreviewLabel": "Clinic Location Pin",
-    "mapLoadHint": "Map loads on demand to keep this page instant."
+    "mapLoading": "Loading map...",
+    "openInGoogleMaps": "Open in Google Maps"
   },
   "booking": {
     "eyebrow": "Quick Appointment Request",

@@ -25,7 +25,7 @@ export async function PrepFaqSection({ locale, faqs, config }: PrepFaqSectionPro
   ]);
 
   return (
-    <div id="faq" className="scroll-mt-20 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <div className="space-y-6 lg:col-span-8">
         <div className="space-y-2.5">
           <p className="type-eyebrow text-primary">{tHome('faqEyebrow')}</p>

@@ -176,8 +176,51 @@
   animation: clinical-hero-enter 320ms var(--ease-clinical) both;
 }
 
+@keyframes clinical-popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clinical-popover-enter {
+  animation: clinical-popover-enter 160ms var(--ease-clinical) both;
+}
+
+@keyframes clinical-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.clinical-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 0%,
+    var(--color-canvas) 50%,
+    var(--color-surface-subtle) 100%
+  );
+  background-size: 200% 100%;
+  animation: clinical-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .clinical-hero-enter {
+  .clinical-hero-enter,
+  .clinical-popover-enter,
+  .clinical-shimmer {
     animation: none;
   }
 

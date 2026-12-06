@@ -1,4 +1,4 @@
-import { CheckCircle2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/lib/db/types';
 import type { HomeShowcaseDTO } from '@/modules/clinical-cms';
@@ -46,10 +46,9 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
                 <span className="font-medium text-ink">{review.authorDisplayName}</span>
                 {review.specialtyTitle && <span>· {review.specialtyTitle}</span>}
               </div>
-              <div className="flex items-center gap-1.5 text-success-fg">
-                {review.isVerified && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span className="font-mono tabular-nums">{review.reviewedAt}</span>
-              </div>
+              <time dateTime={review.reviewedAt} className="font-mono text-ink-muted tabular-nums">
+                {review.reviewedAt}
+              </time>
             </figcaption>
           </figure>
         ))}

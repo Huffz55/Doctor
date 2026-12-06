@@ -62,9 +62,9 @@ const PILOT_SPECIALTIES: Array<{
       en: 'Dermatology',
     },
     shortSummary: {
-      az: 'Dəri, dırnaq və selikli qişa xəstəliklərinin sübuta əsaslanan diaqnostikası və fərdi müalicəsi.',
-      ru: 'Доказательная диагностика и персонализированное лечение заболеваний кожи, ногтей и слизистых оболочек.',
-      en: 'Evidence-based diagnosis and individualized management of skin, nail, and mucosal disorders.',
+      az: 'Dəri, dırnaq və selikli qişa xəstəliklərinin dəqiq diaqnostikası və fərdi müalicəsi.',
+      ru: 'Точная диагностика и индивидуальное лечение заболеваний кожи, ногтей и слизистых оболочек.',
+      en: 'Accurate diagnosis and tailored care for skin, nail, and mucosal conditions.',
     },
     bodyMarkdown: {
       az: 'Klinik dermatologiya qəbulunda psoriaz (sədəf), atopik dermatit, ekzema, akne (sızanaq), rozasea, göbələk infeksiyaları və allergik dəri reaksiyaları beynəlxalq klinik protokollar əsasında qiymətləndirilir. Rəqəmsal dermatoskopiya və hədəflənmiş laboratoriya müayinələri ilə dəqiq diaqnoz qoyulur, uzunmüddətli remissiya və dəri baryerinin bərpası hədəflənir.',
@@ -243,7 +243,7 @@ const PILOT_SPECIALTIES: Array<{
       en: 'Medical laser treatment of acne scars, hyperpigmentation, vascular lesions, and post-surgical scars.',
     },
     bodyMarkdown: {
-      az: 'Lazer dermatologiyası protokolları pasiyentin dəri fototipinə (Fitzpatrick şkalası), çapığın dərinliyinə və mövsümi günəş aktivliyinə uyğun fərdi parametrlərlə seçilir. Fraksional CO2 və damar lazer sistemləri ilə təhlükəsiz bərpa və proqnozlaşdırılan klinik nəticə təmin edilir.',
+      az: 'Lazer dermatologiyası protokolları pasiyentin dəri fototipinə (Fitzpatrick şkalası), çapığın dərinliyinə və mövsümi günəş aktivliyinə uyğun fərdi parametrlərlə seçilir. Fraksional CO2 və damar lazer sistemləri ilə təhlükəsiz müalicə və rahat bərpa təmin edilir.',
       ru: 'Параметры лазерных протоколов подбираются индивидуально с учётом фототипа кожи по Фитцпатрику, глубины рубцов и сезона. Применяются фракционный CO2-лазер и сосудистые системы.',
       en: 'Laser protocols are calibrated to each patient’s Fitzpatrick phototype, scar depth, and seasonal UV exposure using fractional CO2 and vascular laser platforms.',
     },
@@ -521,6 +521,29 @@ const PILOT_CONDITIONS: Array<{
     sortOrder: 9,
   },
   {
+    slug: 'vitiliqo-alaca',
+    kind: 'condition',
+    specialtySlug: 'dermatologiya',
+    categoryKey: 'pigment',
+    title: {
+      az: 'Vitiliqo (Alaca xəstəliyi)',
+      ru: 'Витилиго',
+      en: 'Vitiligo',
+    },
+    summary: {
+      az: 'Dəridə piqment itkisi ilə gedən xroniki vəziyyətin fototerapiya və yerli immunmoduləedici protokollarla nəzarəti.',
+      ru: 'Контроль очагов депигментации с помощью фототерапии и современных наружных иммуномодулирующих протоколов.',
+      en: 'Targeted management of localized or generalized depigmentation using phototherapy and topical immunomodulators.',
+    },
+    searchKeywords: {
+      az: ['vitiliqo', 'alaca', 'ağ ləkə', 'piqment itkisi'],
+      ru: ['витилиго', 'белые пятна', 'депигментация'],
+      en: ['vitiligo', 'depigmentation', 'white patches'],
+    },
+    isFeatured: false,
+    sortOrder: 10,
+  },
+  {
     slug: 'reqemsal-dermatoskopiya',
     kind: 'procedure',
     specialtySlug: 'dermatologiya',
@@ -541,7 +564,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['dermoscopy', 'mole check', 'mapping'],
     },
     isFeatured: true,
-    sortOrder: 10,
+    sortOrder: 11,
   },
   {
     slug: 'radiodalgali-eksiziya',
@@ -564,7 +587,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['excision', 'removal', 'radiofrequency', 'biopsy'],
     },
     isFeatured: true,
-    sortOrder: 11,
+    sortOrder: 12,
   },
   {
     slug: 'krioterapiya',
@@ -587,7 +610,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['cryotherapy', 'liquid nitrogen', 'warts'],
     },
     isFeatured: false,
-    sortOrder: 12,
+    sortOrder: 13,
   },
   {
     slug: 'fraksional-co2-lazer',
@@ -610,7 +633,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['co2 laser', 'fractional', 'resurfacing', 'scars'],
     },
     isFeatured: true,
-    sortOrder: 13,
+    sortOrder: 14,
   },
   {
     slug: 'damar-ve-piqment-lazeri',
@@ -633,7 +656,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['vascular laser', 'pigment', 'melasma', 'spots'],
     },
     isFeatured: true,
-    sortOrder: 14,
+    sortOrder: 15,
   },
   {
     slug: 'botulinum-terapiyasi',
@@ -656,7 +679,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['botox', 'botulinum', 'wrinkles', 'hyperhidrosis'],
     },
     isFeatured: true,
-    sortOrder: 15,
+    sortOrder: 16,
   },
   {
     slug: 'prp-plazmaterapiya',
@@ -679,7 +702,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['prp', 'platelet', 'hair', 'rejuvenation'],
     },
     isFeatured: true,
-    sortOrder: 16,
+    sortOrder: 17,
   },
   {
     slug: 'mezoterapiya-biorevitalizasiya',
@@ -702,7 +725,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['mesotherapy', 'biorevitalization', 'hyaluronic'],
     },
     isFeatured: false,
-    sortOrder: 17,
+    sortOrder: 18,
   },
   {
     slug: 'tibbi-pilinq',
@@ -725,7 +748,7 @@ const PILOT_CONDITIONS: Array<{
       en: ['peel', 'chemical peel', 'resurfacing'],
     },
     isFeatured: false,
-    sortOrder: 18,
+    sortOrder: 19,
   },
 ];
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { ArrowLeft, ArrowRight, ClipboardList } from 'lucide-react';
+import { ArrowRight, ClipboardList, Clock, MapPin, Phone } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/overlays';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/lib/db/types';
+import { resolveLocalized } from '@/lib/i18n/localize';
 import { buildSpecialtyJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
 import { getSpecialtyBySlug } from '@/modules/clinical-cms';
 import { getSiteConfig } from '@/modules/site-config';
@@ -56,17 +57,21 @@ export default async function SpecialtyDetailPage({
   setRequestLocale(locale);
 
   const config = getSiteConfig();
-  const [detail, headerStore, tSpec, tAbout] = await Promise.all([
+  const [detail, headerStore, tSpec, tAbout, tNav, tHome] = await Promise.all([
     getSpecialtyBySlug(slug, locale),
     headers(),
     getTranslations({ locale, namespace: 'specialty' }),
     getTranslations({ locale, namespace: 'about' }),
+    getTranslations({ locale, namespace: 'nav' }),
+    getTranslations({ locale, namespace: 'home' }),
   ]);
 
   if (!detail) notFound();
 
   const nonce = headerStore.get('x-nonce') ?? undefined;
   const jsonLd = buildSpecialtyJsonLd(detail, locale, config);
+  const clinicName = resolveLocalized(config.primaryClinic.name, locale);
+  const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
 
   return (
     <>
@@ -77,18 +82,36 @@ export default async function SpecialtyDetailPage({
       />
 
       <section className="bg-canvas py-10 md:py-14 lg:py-16">
-        <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/specialties"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink-secondary transition-colors hover:text-primary"
+        <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-sm text-ink-muted"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {tSpec('backToAll')}
-          </Link>
+            <Link
+              href="/"
+              className="inline-flex min-h-[36px] items-center transition-colors hover:text-primary"
+            >
+              {tNav('home')}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href="/specialties"
+              className="inline-flex min-h-[36px] items-center transition-colors hover:text-primary"
+            >
+              {tNav('specialties')}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="font-medium text-ink" aria-current="page">
+              {detail.title}
+            </span>
+          </nav>
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
-              <h1 className="type-h1">{detail.title}</h1>
+              <div className="space-y-3">
+                <p className="type-eyebrow text-primary">{tHome('specialtiesEyebrow')}</p>
+                <h1 className="type-h1">{detail.title}</h1>
+              </div>
               <p className="max-w-prose text-lg leading-relaxed text-ink-secondary">
                 {detail.shortSummary}
               </p>
@@ -104,9 +127,12 @@ export default async function SpecialtyDetailPage({
               )}
             </div>
 
-            <aside className="space-y-4 lg:col-span-4">
-              <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6">
-                <h2 className="font-serif text-xl font-medium text-ink">{detail.title}</h2>
+            <aside className="lg:col-span-4">
+              <div className="space-y-5 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6 lg:sticky lg:top-24">
+                <div className="space-y-1">
+                  <p className="type-eyebrow text-primary">{tHome('specialtiesEyebrow')}</p>
+                  <h2 className="font-serif text-xl font-medium text-ink">{detail.title}</h2>
+                </div>
                 <div className="flex flex-col gap-3">
                   <Button asChild size="lg" className="w-full">
                     <Link href={`/book?specialty=${detail.slug}`}>
@@ -126,6 +152,33 @@ export default async function SpecialtyDetailPage({
                     </Link>
                   </Button>
                 </div>
+
+                <ul className="space-y-2.5 border-t border-hairline pt-4 text-xs text-ink-secondary">
+                  <li className="flex items-start gap-2.5">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="font-medium text-ink">
+                      {clinicName} · {clinicCity}
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="tabular-nums">
+                      {tHome('scheduleWeekdayRule')} ·{' '}
+                      <strong className="font-mono font-medium text-ink">
+                        {config.primaryClinic.weekdayHours}
+                      </strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <a
+                      href={config.primaryClinic.phoneHref}
+                      className="font-mono text-sm font-medium text-ink transition-colors hover:text-primary tabular-nums"
+                    >
+                      {config.primaryClinic.phoneDisplay}
+                    </a>
+                  </li>
+                </ul>
               </div>
             </aside>
           </div>

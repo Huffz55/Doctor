@@ -149,7 +149,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
             <span className="font-medium text-ink-secondary">{tDisclaimer('label')}:</span>{' '}
             {disclaimer}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 md:pr-14">
             <p>{tFooter('rights', { year: new Date().getFullYear(), doctorName })}</p>
             <NextLink
               href="/clinician"

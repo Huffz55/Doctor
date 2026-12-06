@@ -36,6 +36,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   return (
     <>
+      <link rel="preconnect" href="https://maps.google.com" />
+      <link rel="preconnect" href="https://maps.googleapis.com" />
       <section className="bg-canvas py-10 md:py-14 lg:py-16">
         <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3">
@@ -124,9 +126,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 mapEmbedUrl={primary?.mapEmbedUrl ?? null}
                 mapDirectionsUrl={directionsUrl}
                 labels={{
-                  previewLabel: tContact('mapPreviewLabel'),
-                  loadMap: tContact('loadMap'),
-                  loadHint: tContact('mapLoadHint'),
+                  loading: tContact('mapLoading'),
+                  openInGoogleMaps: tContact('openInGoogleMaps'),
                   getDirections: tContact('getDirections'),
                 }}
               />

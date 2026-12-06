@@ -3,13 +3,18 @@
     "home": "Əsas səhifə",
     "about": "Haqqımda",
     "aboutTimeline": "Tərcümeyi-hal",
+    "aboutTimelineDesc": "2010-cu ildən klinik və təhsil yolu",
     "aboutMission": "Missiyamız",
+    "aboutMissionDesc": "Pasiyent qayğısı və tibbi prinsiplərimiz",
     "aboutCredentials": "Üzvlüklər və sertifikatlar",
+    "aboutCredentialsDesc": "EADV üzvlüyü və beynəlxalq konqreslər",
     "specialties": "İxtisaslar",
     "cases": "Nəticələr",
     "guides": "Bloq və Media",
     "guidesArticles": "Məqalələr",
+    "guidesArticlesDesc": "Dəri sağlamlığı və müayinə bələdçiləri",
     "guidesMedia": "TV və Video",
+    "guidesMediaDesc": "Televiziya çıxışları və video izahlar",
     "contact": "Əlaqə",
     "book": "Qəbula yazıl",
     "intake": "Ön anamnez",
@@ -50,7 +55,7 @@
   "home": {
     "specialtiesEyebrow": "Klinik İstiqamətlər",
     "specialtiesTitle": "6 əsas tibbi ixtisas",
-    "specialtiesSubtitle": "Dəri, saç və dırnaq xəstəliklərində sübuta əsaslanan diaqnostika və fərdi müalicə protokolları.",
+    "specialtiesSubtitle": "Dəri, saç və dırnaq xəstəliklərinin dəqiq diaqnostikası və fərdi müalicəsi.",
     "learnMore": "Ətraflı",
     "allSpecialties": "Bütün ixtisaslar",
     "firstVisitEyebrow": "Pasiyent Yolu",
@@ -63,7 +68,7 @@
       "step3Title": "Yazılı fərdi müalicə planı",
       "step3Body": "Hər dərman, gündəlik qulluq mərhələsi və gözlənilən bərpa müddəti aydın şəkildə yazılı təqdim olunur.",
       "step4Title": "Müalicədən sonrakı izləmə",
-      "step4Body": "Nəzarət tarixi təyin edilir və dinamikaya uyğun olaraq müalicə planı dəqiqləşdirilir."
+      "step4Body": "Nəzarət tarixi təyin edilir, sağalma gedişi izlənilir və ehtiyac olduqda müalicə yenilənir."
     },
     "scheduleEyebrow": "Qəbul Cədvəli",
     "scheduleTitle": "Bakı və regional qəbullar",
@@ -77,9 +82,9 @@
     "scheduleNoDate": "Tarix tezliklə elan olunur",
     "devicesEyebrow": "Klinik Texnologiya",
     "devicesTitle": "Diaqnostika və lazer avadanlıqları",
-    "devicesSubtitle": "Dəqiq diaqnostika və proqnozlaşdırılan klinik nəticə üçün sertifikatlı tibbi sistemlər.",
+    "devicesSubtitle": "Dəqiq diaqnostika və təhlükəsiz müalicə üçün sertifikatlı tibbi sistemlər.",
     "reviewsEyebrow": "Pasiyent Rəyləri",
-    "reviewsTitle": "Doğrulanmış pasiyent rəyləri",
+    "reviewsTitle": "Pasiyent rəyləri",
     "reviewsSummary": "{score} / 5.0 · {count}+ rəy ({source})",
     "guidesEyebrow": "Pasiyent Bələdçisi",
     "guidesTitle": "Seçilmiş tibbi məqalələr",
@@ -132,7 +137,7 @@
     "relatedConditions": "Bu sahədə əsas vəziyyətlər və prosedurlar",
     "faqTitle": "Tez-tez verilən suallar",
     "bookThisSpecialty": "Bu sahə üzrə qəbula yazıl",
-    "intakeShortcut": "Bu ixtisas üzrə ön anamnez doldur"
+    "intakeShortcut": "Müayinə öncəsi qısa anket"
   },
   "cases": {
     "eyebrow": "Klinik Nəticələr",
@@ -150,7 +155,7 @@
   "guides": {
     "eyebrow": "Tibbi Maarifləndirmə",
     "title": "Bloq və Media",
-    "subtitle": "Sübuta əsaslanan dermatologiya məqalələri, müayinə hazırlığı və televiziya / YouTube müsahibələri.",
+    "subtitle": "Dəri sağlamlığı, müayinə hazırlığı və televiziya / YouTube müsahibələri.",
     "articlesHeading": "Məqalələr",
     "mediaHeading": "TV və YouTube müsahibələri",
     "readArticle": "Məqaləni oxu",
@@ -177,9 +182,8 @@
     "whatsappClinic": "WhatsApp ilə yaz",
     "emailLabel": "E-poçt",
     "socialsHeading": "Sosial şəbəkələr və əlaqə",
-    "loadMap": "İnteraktiv xəritəni yüklə",
-    "mapPreviewLabel": "Klinika xəritə nöqtəsi",
-    "mapLoadHint": "Səhifənin sürətli yüklənməsi üçün xəritə yalnız kliklədikdə açılır."
+    "mapLoading": "Xəritə yüklənir...",
+    "openInGoogleMaps": "Google Xəritədə aç"
   },
   "booking": {
     "eyebrow": "Sürətli Qəbul Sorğusu",

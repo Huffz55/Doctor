@@ -51,7 +51,7 @@ export function SurfaceBand({
       data-band-id={id}
       data-surface-tone={tone}
       className={cn(
-        'border-t border-hairline',
+        'scroll-mt-16 border-t border-hairline',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface-subtle',
         compact ? 'py-10 lg:py-12' : 'py-14 lg:py-16',
         className

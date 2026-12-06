@@ -21,16 +21,16 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
       en: 'Specialist Dermatologist, Trichologist & Laser Dermatologist',
     },
     subtitle: {
-      az: 'Sübuta əsaslanan klinik dermatologiya, rəqəmsal dermatoskopiya, trixologiya və tibbi lazer protokolları.',
-      ru: 'Доказательная клиническая дерматология, цифровая дерматоскопия, трихология и медицинские лазерные протоколы.',
-      en: 'Evidence-based clinical dermatology, digital dermoscopy, trichology, and medical laser care in Baku.',
+      az: 'Klinik dermatologiya, rəqəmsal dermatoskopiya, trixologiya və müasir tibbi lazer müalicələri.',
+      ru: 'Клиническая дерматология, цифровая дерматоскопия, трихология и современное лазерное лечение.',
+      en: 'Clinical dermatology, digital dermoscopy, trichology, and medical laser care in Baku.',
     },
     mission: {
       az: 'Beynəlxalq standartlarda xidmət və keyfiyyət anlayışına əsaslanaraq, mütəxəssis heyətimiz və istifadə etdiyimiz müasir texnologiyalarla hər pasiyentə ən yüksək keyfiyyətli tibbi xidməti göstərmək və sağlamlıqla rifaha davamlı töhfə vermək.',
       ru: 'Руководствуясь международными стандартами сервиса и качества, с опорой на профессиональную команду и современные медицинские технологии обеспечивать каждому пациенту высочайший уровень помощи и вносить устойчивый вклад в здоровье и благополучие.',
       en: 'Guided by international standards of care and quality, combining clinical expertise with modern medical technologies to deliver the highest standard of dermatologic care to every patient and contribute lasting value to health and well-being.',
     },
-    experienceYears: 12,
+    experienceYears: 15,
     portraitUrl: '/media/pilot/doctor-portrait.jpg',
   },
   primaryClinic: {
