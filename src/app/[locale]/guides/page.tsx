@@ -33,7 +33,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
 
       <section
         id="articles"
-        className="scroll-mt-16 border-t border-hairline bg-surface-subtle py-14 lg:py-16"
+        className="scroll-mt-16 border-t border-hairline bg-surface-subtle py-10 lg:py-14 xl:py-16"
       >
         <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
           <h2 className="type-h2">{tGuides('articlesHeading')}</h2>
@@ -53,7 +53,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
       {data.mediaAppearances.length > 0 && (
         <section
           id="media"
-          className="scroll-mt-16 border-t border-hairline bg-canvas py-14 lg:py-16"
+          className="scroll-mt-16 border-t border-hairline bg-canvas py-10 lg:py-14 xl:py-16"
         >
           <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
             <h2 className="type-h2">{tGuides('mediaHeading')}</h2>
@@ -63,6 +63,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
                 <MediaPosterCard
                   key={media.id}
                   media={media}
+                  locale={locale}
                   posterSrc={resolveVerifiedPublicAsset(media.thumbnailUrl)}
                   watchLabel={tGuides('watchExternal')}
                   playLabel={tGuides('playVideo')}

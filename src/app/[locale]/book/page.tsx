@@ -44,15 +44,17 @@ export default async function BookPage({
       : undefined;
 
   return (
-    <section className="bg-canvas py-6 lg:py-7">
+    <section className="bg-canvas py-[clamp(1.25rem,2.4vh,2rem)] lg:py-6 xl:py-8">
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <header className="mb-4 max-w-2xl space-y-1.5 lg:mb-5">
+        <header className="mb-4 max-w-2xl space-y-1 lg:mb-5">
           <h1 className="type-h1">{tBooking('title')}</h1>
-          <p className="text-base leading-relaxed text-ink-secondary">{tBooking('subtitle')}</p>
+          <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
+            {tBooking('subtitle')}
+          </p>
         </header>
 
-        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-6 lg:col-span-7">
+        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="space-y-5 lg:col-span-7">
             <QuickBookingFlow
               locale={locale}
               options={options}

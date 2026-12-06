@@ -255,11 +255,11 @@ export function QuickBookingFlow({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-3.5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
+      className="space-y-3.5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-4 sm:p-5"
     >
       {/* Consultation Type */}
       {options.enabledConsultationTypes.length > 1 && (
-        <fieldset className="space-y-2">
+        <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium text-ink">{t('consultationType')}</legend>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {options.enabledConsultationTypes.map((type) => (
@@ -269,7 +269,7 @@ export function QuickBookingFlow({
                 aria-pressed={consultationType === type}
                 onClick={() => handleTypeChange(type)}
                 className={cn(
-                  'min-h-[44px] rounded-[var(--radius-md)] border px-4 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
+                  'min-h-[44px] lg:min-h-[42px] rounded-[var(--radius-md)] border px-3.5 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
                   consultationType === type
                     ? 'border-primary bg-primary-subtle text-primary'
                     : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
@@ -301,8 +301,8 @@ export function QuickBookingFlow({
       )}
 
       {/* Name & Phone */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="space-y-1">
           <Label htmlFor="booking-name">{t('patientName')}</Label>
           <Input
             id="booking-name"
@@ -312,7 +312,7 @@ export function QuickBookingFlow({
             placeholder={t('patientNamePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientName)}
             aria-describedby={fieldErrors.patientName ? 'booking-name-error' : undefined}
-            className="min-h-[44px]"
+            className="min-h-[44px] lg:min-h-[42px]"
             required
           />
           {fieldErrors.patientName && (
@@ -322,7 +322,7 @@ export function QuickBookingFlow({
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <Label htmlFor="booking-phone">{t('patientPhone')}</Label>
           <Input
             id="booking-phone"
@@ -333,7 +333,7 @@ export function QuickBookingFlow({
             placeholder={t('patientPhonePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientPhone)}
             aria-describedby={fieldErrors.patientPhone ? 'booking-phone-error' : undefined}
-            className="min-h-[44px] font-mono tabular-nums"
+            className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
             required
           />
           {fieldErrors.patientPhone && (
@@ -345,8 +345,8 @@ export function QuickBookingFlow({
       </div>
 
       {/* Preferred Date & Optional Specialty */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="space-y-1">
           <Label htmlFor="booking-date">{t('preferredDate')}</Label>
           {consultationType === 'regional' && regionalDatesForSelectedCity.length > 0 ? (
             <NativeSelect
@@ -358,7 +358,7 @@ export function QuickBookingFlow({
                 const matched = regionalDatesForSelectedCity.find((v) => v.visitDate === dateVal);
                 setRegionalVisitDateId(matched?.id ?? null);
               }}
-              className="font-mono tabular-nums"
+              className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
@@ -378,7 +378,7 @@ export function QuickBookingFlow({
               }}
               aria-invalid={Boolean(fieldErrors.preferredDate)}
               aria-describedby={fieldErrors.preferredDate ? 'booking-date-error' : undefined}
-              className="min-h-[44px] font-mono tabular-nums"
+              className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
               required
             />
           )}
@@ -389,12 +389,13 @@ export function QuickBookingFlow({
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <Label htmlFor="booking-specialty">{t('specialty')}</Label>
           <NativeSelect
             id="booking-specialty"
             value={specialtyId}
             onChange={(e) => setSpecialtyId(e.target.value)}
+            className="min-h-[44px] lg:min-h-[42px]"
           >
             <option value="">{t('specialtyAny')}</option>
             {specialties.map((spec) => (
@@ -407,7 +408,7 @@ export function QuickBookingFlow({
       </div>
 
       {/* Preferred Time Window */}
-      <fieldset className="space-y-2">
+      <fieldset className="space-y-1.5">
         <legend className="text-sm font-medium text-ink">{t('preferredWindow')}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {timeWindows.map((win) => (
@@ -417,7 +418,7 @@ export function QuickBookingFlow({
               aria-pressed={preferredTimeWindow === win}
               onClick={() => setPreferredTimeWindow(win)}
               className={cn(
-                'flex min-h-[52px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
+                'flex min-h-[46px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
                 preferredTimeWindow === win
                   ? 'border-primary bg-primary-subtle text-primary'
                   : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
@@ -459,7 +460,7 @@ export function QuickBookingFlow({
         </div>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting} className="w-full">
+      <Button type="submit" size="lg" disabled={submitting} className="min-h-[46px] w-full">
         {submitting ? t('submitting') : t('submit')}
       </Button>
     </form>

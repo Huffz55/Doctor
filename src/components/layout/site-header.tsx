@@ -241,7 +241,7 @@ export function SiteHeader({
             aria-label={tSearch('buttonLabel')}
             title={tSearch('buttonLabel')}
             data-testid="header-search-trigger"
-            className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:bg-surface-subtle hover:text-primary cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:bg-surface-subtle hover:text-primary cursor-pointer"
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden xl:inline">{tSearch('buttonLabel')}</span>

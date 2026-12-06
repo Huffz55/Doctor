@@ -28,13 +28,13 @@ export async function BookingReassurancePanel({
   return (
     <aside
       aria-labelledby="booking-panel-title"
-      className="space-y-6 rounded-[var(--radius-lg)] bg-surface-subtle p-6 lg:sticky lg:top-24 lg:p-7"
+      className="space-y-5 rounded-[var(--radius-lg)] bg-surface-subtle p-5 lg:sticky lg:top-20 lg:p-6"
     >
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <h2 id="booking-panel-title" className="type-eyebrow text-primary">
           {t('panelTitle')}
         </h2>
-        <ul className="space-y-3.5 text-sm text-ink-secondary">
+        <ul className="space-y-3 text-sm text-ink-secondary">
           <li className="flex items-start gap-3">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
@@ -78,9 +78,9 @@ export async function BookingReassurancePanel({
         </div>
       </div>
 
-      <div className="space-y-4 border-t border-border-strong/60 pt-5">
+      <div className="space-y-3 border-t border-border-strong/60 pt-4">
         <h3 className="text-base font-semibold text-ink">{t('nextTitle')}</h3>
-        <ol className="space-y-3.5">
+        <ol className="space-y-2.5">
           {steps.map((step, index) => (
             <li key={index} className="flex items-start gap-3 text-sm leading-relaxed">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-canvas font-mono text-xs font-medium text-primary tabular-nums">

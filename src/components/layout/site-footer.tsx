@@ -32,25 +32,25 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
   ];
 
   return (
-    <footer className="border-t border-hairline bg-canvas pb-24 pt-14 md:pb-12">
+    <footer className="border-t border-on-anchor/15 bg-anchor pb-20 text-on-anchor md:pb-0">
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-8 py-9 sm:grid-cols-2 lg:grid-cols-12 lg:py-10">
           {/* Column 1: Practice identity + concise Mission */}
-          <div className="space-y-3.5 lg:col-span-4">
-            <p className="font-serif text-xl font-medium text-ink">{doctorName}</p>
-            <p className="text-sm font-medium text-primary">{doctorTitle}</p>
-            <p className="max-w-prose text-xs leading-relaxed text-ink-secondary">{mission}</p>
+          <div className="space-y-3 lg:col-span-4">
+            <p className="font-serif text-xl font-medium text-on-anchor">{doctorName}</p>
+            <p className="text-sm font-medium text-on-anchor-muted">{doctorTitle}</p>
+            <p className="max-w-prose text-xs leading-relaxed text-on-anchor-muted/90">{mission}</p>
           </div>
 
           {/* Column 2: Sitemap links */}
-          <div className="space-y-3 lg:col-span-2">
-            <h2 className="text-sm font-semibold text-ink">{tFooter('navigationHeading')}</h2>
-            <ul className="space-y-1 text-sm">
+          <div className="space-y-2.5 lg:col-span-2">
+            <h2 className="text-sm font-semibold text-on-anchor">{tFooter('navigationHeading')}</h2>
+            <ul className="space-y-0.5 text-sm">
               {sitemapLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-1 text-ink-secondary transition-colors hover:text-primary"
+                    className="inline-block py-1 text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
                   >
                     {item.label}
                   </Link>
@@ -60,14 +60,17 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
           </div>
 
           {/* Column 3: Clinic hours */}
-          <div className="space-y-3 lg:col-span-3">
-            <h2 className="text-sm font-semibold text-ink">{tFooter('hoursHeading')}</h2>
-            <ul className="space-y-2.5 text-sm text-ink-secondary tabular-nums">
+          <div className="space-y-2.5 lg:col-span-3">
+            <h2 className="text-sm font-semibold text-on-anchor">{tFooter('hoursHeading')}</h2>
+            <ul className="space-y-2 text-sm text-on-anchor-muted tabular-nums">
               <li className="flex items-start gap-2.5">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Clock
+                  className="mt-0.5 h-4 w-4 shrink-0 text-on-anchor-muted"
+                  aria-hidden="true"
+                />
                 <div>
-                  <p className="font-medium text-ink">{tFooter('weekdayHoursLabel')}</p>
-                  <p className="font-mono text-xs text-ink-secondary">
+                  <p className="font-medium text-on-anchor">{tFooter('weekdayHoursLabel')}</p>
+                  <p className="font-mono text-xs text-on-anchor-muted">
                     {config.primaryClinic.weekdayHours} · {city}
                   </p>
                 </div>
@@ -75,8 +78,8 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               {config.features.enableRegionalSchedule && (
                 <>
                   <li className="pl-6">
-                    <p className="font-medium text-ink">{tFooter('saturdayLabel')}</p>
-                    <p className="text-xs text-ink-secondary">
+                    <p className="font-medium text-on-anchor">{tFooter('saturdayLabel')}</p>
+                    <p className="text-xs text-on-anchor-muted">
                       {resolveLocalized(config.regionalSummary.saturdayCities, locale).replace(
                         ', ',
                         ' — '
@@ -84,8 +87,8 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                     </p>
                   </li>
                   <li className="pl-6">
-                    <p className="font-medium text-ink">{tFooter('sundayLabel')}</p>
-                    <p className="text-xs text-ink-secondary">
+                    <p className="font-medium text-on-anchor">{tFooter('sundayLabel')}</p>
+                    <p className="text-xs text-on-anchor-muted">
                       {resolveLocalized(config.regionalSummary.sundayCities, locale).replace(
                         ', ',
                         ' — '
@@ -98,20 +101,23 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
           </div>
 
           {/* Column 4: Contact, Address & 5 Social Icons */}
-          <div className="space-y-3 lg:col-span-3">
-            <h2 className="text-sm font-semibold text-ink">{tFooter('contactHeading')}</h2>
-            <ul className="space-y-2.5 text-sm text-ink-secondary">
+          <div className="space-y-2.5 lg:col-span-3">
+            <h2 className="text-sm font-semibold text-on-anchor">{tFooter('contactHeading')}</h2>
+            <ul className="space-y-2 text-sm text-on-anchor-muted">
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 text-on-anchor-muted" aria-hidden="true" />
                 <a
                   href={config.primaryClinic.phoneHref}
-                  className="font-mono font-medium text-ink transition-colors hover:text-primary tabular-nums"
+                  className="font-mono font-medium text-on-anchor transition-colors hover:text-on-anchor-muted focus-visible:outline-on-anchor tabular-nums"
                 >
                   {config.primaryClinic.phoneDisplay}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-on-anchor-muted"
+                  aria-hidden="true"
+                />
                 <div className="space-y-1">
                   <p>
                     {clinicName}, {addressLine}, {city}
@@ -120,7 +126,7 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                     href={config.primaryClinic.mapDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-on-anchor underline-offset-4 hover:underline focus-visible:outline-on-anchor"
                   >
                     {tFooter('mapLink')}
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -128,10 +134,10 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                 </div>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0 text-on-anchor-muted" aria-hidden="true" />
                 <a
                   href={`mailto:${config.primaryClinic.email}`}
-                  className="transition-colors hover:text-primary"
+                  className="transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
                 >
                   {config.primaryClinic.email}
                 </a>
@@ -139,22 +145,21 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
             </ul>
 
             <div className="pt-1">
-              <SocialLinks socials={config.socials} size="sm" />
+              <SocialLinks socials={config.socials} size="sm" variant="dark" />
             </div>
           </div>
         </div>
 
-        <div className="mt-10 space-y-2 border-t border-hairline pt-6 text-xs text-ink-muted">
+        <div className="space-y-2 border-t border-on-anchor/15 py-4 text-xs text-on-anchor-muted">
           <p className="max-w-3xl leading-relaxed">
-            <span className="font-medium text-ink-secondary">{tDisclaimer('label')}:</span>{' '}
-            {disclaimer}
+            <span className="font-medium text-on-anchor">{tDisclaimer('label')}:</span> {disclaimer}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 md:pr-14">
             <p>{tFooter('rights', { year: new Date().getFullYear(), doctorName })}</p>
             <NextLink
               href="/clinician"
               prefetch={false}
-              className="text-ink-muted transition-colors hover:text-primary"
+              className="text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
             >
               {tFooter('clinicianLogin')}
             </NextLink>

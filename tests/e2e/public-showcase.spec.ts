@@ -60,12 +60,23 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
       true
     );
 
-    // Russian & English locale pages render cleanly
-    await page.goto('/ru', { waitUntil: 'networkidle' });
+    // Switch locales via Globe dropdown menu (AZ -> RU -> EN)
+    const desktopLocaleTrigger = page
+      .locator('header [data-testid="locale-switcher-trigger"]')
+      .first();
+    await expect(desktopLocaleTrigger).toBeVisible();
+    await expect(desktopLocaleTrigger).toContainText('AZ');
+    await desktopLocaleTrigger.click();
+    await page.getByRole('menuitemradio', { name: /Русский/i }).click();
+    await page.waitForURL('**/ru');
+    await page.waitForLoadState('networkidle');
     const ruBody = await page.locator('body').innerText();
     expect(ruBody).toMatch(/[А-Яа-яЁё]/);
 
-    await page.goto('/en', { waitUntil: 'networkidle' });
+    await desktopLocaleTrigger.click();
+    await page.getByRole('menuitemradio', { name: /English/i }).click();
+    await page.waitForURL('**/en');
+    await page.waitForLoadState('networkidle');
     const enBody = await page.locator('body').innerText();
     expect(enBody).toContain('Dermatologist');
 
@@ -205,6 +216,8 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
 
     // Guides & article detail with E-E-A-T author box and Recent Posts sidebar
     await page.goto('/guides', { waitUntil: 'networkidle' });
+    const guidesText = await page.locator('main').innerText();
+    expect(guidesText).not.toMatch(/\b20\d{2}-\d{2}-\d{2}\b/);
     const firstGuideLink = page.locator('main a[href*="/guides/"]').first();
     await expect(firstGuideLink).toBeVisible();
     await firstGuideLink.click();

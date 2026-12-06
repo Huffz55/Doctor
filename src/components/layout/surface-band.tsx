@@ -53,7 +53,7 @@ export function SurfaceBand({
       className={cn(
         'scroll-mt-16 border-t border-hairline',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface-subtle',
-        compact ? 'py-10 lg:py-12' : 'py-14 lg:py-16',
+        compact ? 'py-8 lg:py-10 xl:py-12' : 'py-10 lg:py-14 xl:py-16',
         className
       )}
     >
@@ -82,7 +82,7 @@ export function AnchorBand({
       data-surface-tone="anchor"
       className={cn(
         'bg-anchor text-on-anchor',
-        compact ? 'py-8 lg:py-9' : 'py-14 lg:py-16',
+        compact ? 'py-7 lg:py-8 xl:py-9' : 'py-10 lg:py-14 xl:py-16',
         className
       )}
       {...rest}

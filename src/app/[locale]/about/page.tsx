@@ -174,7 +174,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <section className="bg-canvas py-10 md:py-14 lg:py-16">
+      <section className="bg-canvas py-10 lg:py-14 xl:py-16">
         <div className="mx-auto grid w-full max-w-[1280px] items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <div className="space-y-6 lg:col-span-7 lg:pt-2">
             <div className="space-y-3">
@@ -213,20 +213,16 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </Button>
           </div>
 
-          <div className="space-y-6 pr-3 pb-3 lg:col-span-5 lg:pr-0 lg:pb-0">
-            <div className="relative mx-auto w-full max-w-[340px] lg:ml-auto lg:mr-3">
-              <div
-                className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"
-                aria-hidden="true"
-              />
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
+          <div className="lg:col-span-5">
+            <div className="mx-auto w-full max-w-[360px] rounded-2xl border border-hairline bg-surface-subtle p-2 sm:p-2.5 lg:ml-auto lg:mr-0">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-backdrop">
                 {portraitSrc ? (
                   <Image
                     src={portraitSrc}
                     alt={doctorName}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 340px, 340px"
+                    sizes="(max-width: 1024px) 360px, 360px"
                     className="object-cover object-top"
                   />
                 ) : (

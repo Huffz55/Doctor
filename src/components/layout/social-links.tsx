@@ -5,9 +5,15 @@ interface SocialLinksProps {
   socials: SiteConfig['socials'];
   className?: string;
   size?: 'sm' | 'md';
+  variant?: 'light' | 'dark';
 }
 
-export function SocialLinks({ socials, className, size = 'md' }: SocialLinksProps) {
+export function SocialLinks({
+  socials,
+  className,
+  size = 'md',
+  variant = 'light',
+}: SocialLinksProps) {
   const dimensionClass = size === 'sm' ? 'h-10 w-10' : 'h-11 w-11';
   const items = [
     {
@@ -126,7 +132,10 @@ export function SocialLinks({ socials, className, size = 'md' }: SocialLinksProp
           aria-label={item.label}
           title={item.label}
           className={cn(
-            'inline-flex items-center justify-center rounded-full border border-hairline bg-canvas text-ink-secondary transition-colors duration-150 hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            'inline-flex items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2',
+            variant === 'dark'
+              ? 'border-on-anchor/20 bg-on-anchor/5 text-on-anchor-muted hover:border-on-anchor/50 hover:bg-on-anchor hover:text-anchor focus-visible:outline-on-anchor'
+              : 'border-hairline bg-canvas text-ink-secondary hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:outline-primary',
             dimensionClass
           )}
         >

@@ -3,10 +3,13 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { ExternalLink, Play } from 'lucide-react';
+import type { Locale } from '@/lib/db/types';
+import { formatHumanDate } from '@/lib/i18n/format-date';
 import type { MediaAppearanceDTO } from '@/modules/clinical-cms';
 
 interface MediaPosterCardProps {
   media: MediaAppearanceDTO;
+  locale: Locale;
   posterSrc: string | null;
   watchLabel: string;
   playLabel?: string;
@@ -15,6 +18,7 @@ interface MediaPosterCardProps {
 
 export function MediaPosterCard({
   media,
+  locale,
   posterSrc,
   watchLabel,
   playLabel = watchLabel,
@@ -22,11 +26,16 @@ export function MediaPosterCard({
 }: MediaPosterCardProps) {
   const [playing, setPlaying] = useState(false);
   const canEmbed = Boolean(media.embedUrl);
+  const formattedDate = media.publishedAt
+    ? formatHumanDate(media.publishedAt, locale, { includeYear: true })
+    : null;
 
   const cardBody = (
     <div className="flex flex-1 flex-col justify-between gap-5 p-6">
       <div className="space-y-2.5">
-        <span className="font-mono text-xs text-ink-muted tabular-nums">{media.publishedAt}</span>
+        {formattedDate && (
+          <span className="text-xs font-medium text-ink-muted tabular-nums">{formattedDate}</span>
+        )}
         <h3 className="text-base font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
           {media.title}
         </h3>

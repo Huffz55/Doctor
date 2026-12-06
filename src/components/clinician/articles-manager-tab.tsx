@@ -212,10 +212,10 @@ export function ArticlesManagerTab({
       {formOpen && (
         <form
           onSubmit={handleSave}
-          className="space-y-5 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-6"
+          className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
           data-testid="article-editor-form"
         >
-          <div className="flex items-center justify-between border-b border-hairline pb-4">
+          <div className="flex items-center justify-between border-b border-hairline pb-3">
             <h3 className="font-serif text-xl font-medium text-ink">
               {form.id ? 'Məqaləni redaktə et' : 'Yeni məqalə yarat'}
             </h3>
@@ -248,7 +248,7 @@ export function ArticlesManagerTab({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="article-slug">URL Slug</Label>
+              <Label htmlFor="article-slug">Səhifə linki (avtomatik)</Label>
               <Input
                 id="article-slug"
                 className="font-mono text-sm"
@@ -309,6 +309,7 @@ export function ArticlesManagerTab({
             <Textarea
               id="article-excerpt"
               rows={2}
+              className="min-h-[68px]"
               value={form.excerptAz}
               onChange={(e) => setForm((prev) => ({ ...prev, excerptAz: e.target.value }))}
               placeholder="Məqalənin əsas məğzini izah edən 1-2 cümlə..."
@@ -318,7 +319,7 @@ export function ArticlesManagerTab({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="article-body">Məqalə mətni (Markdown)</Label>
+              <Label htmlFor="article-body">Məqalə mətni</Label>
               <div className="inline-flex rounded-[var(--radius-md)] border border-hairline bg-surface-subtle p-0.5">
                 <button
                   type="button"
@@ -348,14 +349,14 @@ export function ArticlesManagerTab({
             {editorMode === 'write' ? (
               <Textarea
                 id="article-body"
-                rows={9}
+                rows={6}
                 value={form.bodyMarkdownAz}
                 onChange={(e) => setForm((prev) => ({ ...prev, bodyMarkdownAz: e.target.value }))}
                 placeholder="### Alt başlıq&#10;Məqalə mətni... **vacib qeyd**&#10;- Bənd 1&#10;- Bənd 2"
                 required
               />
             ) : (
-              <div className="min-h-[220px] rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/40 p-5">
+              <div className="min-h-[168px] rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/40 p-4">
                 {form.bodyMarkdownAz.trim() ? (
                   <MarkdownProse content={form.bodyMarkdownAz} />
                 ) : (
@@ -365,7 +366,7 @@ export function ArticlesManagerTab({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 border-t border-hairline pt-4">
+          <div className="flex flex-wrap items-center gap-6 border-t border-hairline pt-3">
             <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
               <Checkbox
                 checked={form.isPublished}

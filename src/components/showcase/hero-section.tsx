@@ -22,7 +22,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const city = resolveLocalized(config.primaryClinic.city, locale);
 
   return (
-    <section className="bg-canvas py-8 lg:flex lg:min-h-[calc(100svh-4rem-7rem)] lg:items-center lg:py-6">
+    <section className="bg-canvas py-8 lg:flex lg:min-h-[clamp(500px,calc(100svh-10.5rem),680px)] lg:items-center lg:py-10 xl:py-14">
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="clinical-hero-enter space-y-5 lg:col-span-7">
           <div className="space-y-3">
@@ -78,13 +78,9 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           </dl>
         </div>
 
-        <div className="pr-3 pb-3 lg:col-span-5 lg:pr-0 lg:pb-0">
-          <div className="relative mx-auto w-full max-w-[348px] lg:ml-auto lg:mr-3 lg:w-[calc((100svh-17rem)*0.8)] lg:min-w-[280px] lg:max-w-[440px]">
-            <div
-              className="absolute inset-0 translate-x-3 translate-y-3 rounded-[var(--radius-lg)] bg-surface-backdrop"
-              aria-hidden="true"
-            />
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
+        <div className="lg:col-span-5">
+          <div className="mx-auto w-full max-w-[360px] rounded-2xl border border-hairline bg-surface-subtle p-2 sm:p-2.5 lg:ml-auto lg:mr-0 lg:w-[clamp(280px,calc((100svh-16.5rem)*0.8),440px)]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-backdrop">
               {portraitSrc ? (
                 <Image
                   src={portraitSrc}
