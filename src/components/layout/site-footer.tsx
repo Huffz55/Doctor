@@ -33,24 +33,26 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
 
   return (
     <footer className="border-t border-on-anchor/15 bg-anchor pb-20 text-on-anchor md:pb-0">
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 py-9 sm:grid-cols-2 lg:grid-cols-12 lg:py-10">
+      <div className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-3 sm:px-6 lg:px-8 lg:pt-6 lg:pb-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
           {/* Column 1: Practice identity + concise Mission */}
-          <div className="space-y-3 lg:col-span-4">
-            <p className="font-serif text-xl font-medium text-on-anchor">{doctorName}</p>
-            <p className="text-sm font-medium text-on-anchor-muted">{doctorTitle}</p>
-            <p className="max-w-prose text-xs leading-relaxed text-on-anchor-muted/90">{mission}</p>
+          <div className="space-y-1.5 lg:col-span-4">
+            <p className="font-serif text-lg font-medium text-on-anchor">{doctorName}</p>
+            <p className="text-xs font-medium text-on-anchor-muted">{doctorTitle}</p>
+            <p className="max-w-md pt-0.5 text-xs leading-relaxed text-on-anchor-muted/90">
+              {mission}
+            </p>
           </div>
 
-          {/* Column 2: Sitemap links */}
-          <div className="space-y-2.5 lg:col-span-2">
+          {/* Column 2: Sitemap links (compact 2-column grid) */}
+          <div className="space-y-1.5 lg:col-span-3">
             <h2 className="text-sm font-semibold text-on-anchor">{tFooter('navigationHeading')}</h2>
-            <ul className="space-y-0.5 text-sm">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[13px]">
               {sitemapLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-1 text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
+                    className="inline-block py-0.5 text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
                   >
                     {item.label}
                   </Link>
@@ -60,16 +62,18 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
           </div>
 
           {/* Column 3: Clinic hours */}
-          <div className="space-y-2.5 lg:col-span-3">
+          <div className="space-y-1.5 lg:col-span-2">
             <h2 className="text-sm font-semibold text-on-anchor">{tFooter('hoursHeading')}</h2>
-            <ul className="space-y-2 text-sm text-on-anchor-muted tabular-nums">
-              <li className="flex items-start gap-2.5">
+            <ul className="space-y-1 text-[13px] text-on-anchor-muted tabular-nums">
+              <li className="flex items-start gap-2">
                 <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-on-anchor-muted"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-on-anchor-muted"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-medium text-on-anchor">{tFooter('weekdayHoursLabel')}</p>
+                  <p className="font-medium leading-snug text-on-anchor">
+                    {tFooter('weekdayHoursLabel')}
+                  </p>
                   <p className="font-mono text-xs text-on-anchor-muted">
                     {config.primaryClinic.weekdayHours} · {city}
                   </p>
@@ -77,8 +81,10 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               </li>
               {config.features.enableRegionalSchedule && (
                 <>
-                  <li className="pl-6">
-                    <p className="font-medium text-on-anchor">{tFooter('saturdayLabel')}</p>
+                  <li className="pl-5.5">
+                    <p className="font-medium leading-snug text-on-anchor">
+                      {tFooter('saturdayLabel')}
+                    </p>
                     <p className="text-xs text-on-anchor-muted">
                       {resolveLocalized(config.regionalSummary.saturdayCities, locale).replace(
                         ', ',
@@ -86,8 +92,10 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                       )}
                     </p>
                   </li>
-                  <li className="pl-6">
-                    <p className="font-medium text-on-anchor">{tFooter('sundayLabel')}</p>
+                  <li className="pl-5.5">
+                    <p className="font-medium leading-snug text-on-anchor">
+                      {tFooter('sundayLabel')}
+                    </p>
                     <p className="text-xs text-on-anchor-muted">
                       {resolveLocalized(config.regionalSummary.sundayCities, locale).replace(
                         ', ',
@@ -101,11 +109,11 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
           </div>
 
           {/* Column 4: Contact, Address & 5 Social Icons */}
-          <div className="space-y-2.5 lg:col-span-3">
+          <div className="space-y-1.5 lg:col-span-3">
             <h2 className="text-sm font-semibold text-on-anchor">{tFooter('contactHeading')}</h2>
-            <ul className="space-y-2 text-sm text-on-anchor-muted">
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-on-anchor-muted" aria-hidden="true" />
+            <ul className="space-y-1 text-[13px] text-on-anchor-muted">
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-on-anchor-muted" aria-hidden="true" />
                 <a
                   href={config.primaryClinic.phoneHref}
                   className="font-mono font-medium text-on-anchor transition-colors hover:text-on-anchor-muted focus-visible:outline-on-anchor tabular-nums"
@@ -113,13 +121,13 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                   {config.primaryClinic.phoneDisplay}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
+              <li className="flex items-start gap-2">
                 <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-on-anchor-muted"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-on-anchor-muted"
                   aria-hidden="true"
                 />
-                <div className="space-y-1">
-                  <p>
+                <div className="space-y-0.5">
+                  <p className="leading-snug">
                     {clinicName}, {addressLine}, {city}
                   </p>
                   <a
@@ -133,8 +141,8 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
                   </a>
                 </div>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-on-anchor-muted" aria-hidden="true" />
+              <li className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-on-anchor-muted" aria-hidden="true" />
                 <a
                   href={`mailto:${config.primaryClinic.email}`}
                   className="transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
@@ -144,14 +152,14 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
               </li>
             </ul>
 
-            <div className="pt-1">
+            <div className="pt-0.5">
               <SocialLinks socials={config.socials} size="sm" variant="dark" />
             </div>
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-on-anchor/15 py-4 text-xs text-on-anchor-muted">
-          <p className="max-w-3xl leading-relaxed">
+        <div className="mt-4 space-y-1 border-t border-on-anchor/15 pt-3 text-xs text-on-anchor-muted">
+          <p className="leading-relaxed">
             <span className="font-medium text-on-anchor">{tDisclaimer('label')}:</span> {disclaimer}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 md:pr-14">

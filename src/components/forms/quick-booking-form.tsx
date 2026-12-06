@@ -255,7 +255,7 @@ export function QuickBookingFlow({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-3.5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-4 sm:p-5"
+      className="space-y-3 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-4 lg:p-5"
     >
       {/* Consultation Type */}
       {options.enabledConsultationTypes.length > 1 && (
@@ -269,7 +269,7 @@ export function QuickBookingFlow({
                 aria-pressed={consultationType === type}
                 onClick={() => handleTypeChange(type)}
                 className={cn(
-                  'min-h-[44px] lg:min-h-[42px] rounded-[var(--radius-md)] border px-3.5 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
+                  'min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 rounded-[var(--radius-md)] border px-3.5 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
                   consultationType === type
                     ? 'border-primary bg-primary-subtle text-primary'
                     : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
@@ -284,12 +284,13 @@ export function QuickBookingFlow({
 
       {/* Regional City selector (only when regional chosen) */}
       {consultationType === 'regional' && (
-        <div className="space-y-2">
+        <div className="space-y-1">
           <Label htmlFor="booking-location">{t('location')}</Label>
           <NativeSelect
             id="booking-location"
             value={locationId}
             onChange={(e) => handleRegionalLocationChange(e.target.value)}
+            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
           >
             {options.regionalLocations.map((loc) => (
               <option key={loc.id} value={loc.id}>
@@ -301,7 +302,7 @@ export function QuickBookingFlow({
       )}
 
       {/* Name & Phone */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="booking-name">{t('patientName')}</Label>
           <Input
@@ -312,7 +313,7 @@ export function QuickBookingFlow({
             placeholder={t('patientNamePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientName)}
             aria-describedby={fieldErrors.patientName ? 'booking-name-error' : undefined}
-            className="min-h-[44px] lg:min-h-[42px]"
+            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
             required
           />
           {fieldErrors.patientName && (
@@ -333,7 +334,7 @@ export function QuickBookingFlow({
             placeholder={t('patientPhonePlaceholder')}
             aria-invalid={Boolean(fieldErrors.patientPhone)}
             aria-describedby={fieldErrors.patientPhone ? 'booking-phone-error' : undefined}
-            className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
+            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
             required
           />
           {fieldErrors.patientPhone && (
@@ -345,7 +346,7 @@ export function QuickBookingFlow({
       </div>
 
       {/* Preferred Date & Optional Specialty */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="booking-date">{t('preferredDate')}</Label>
           {consultationType === 'regional' && regionalDatesForSelectedCity.length > 0 ? (
@@ -358,7 +359,7 @@ export function QuickBookingFlow({
                 const matched = regionalDatesForSelectedCity.find((v) => v.visitDate === dateVal);
                 setRegionalVisitDateId(matched?.id ?? null);
               }}
-              className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
+              className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
@@ -378,7 +379,7 @@ export function QuickBookingFlow({
               }}
               aria-invalid={Boolean(fieldErrors.preferredDate)}
               aria-describedby={fieldErrors.preferredDate ? 'booking-date-error' : undefined}
-              className="min-h-[44px] lg:min-h-[42px] font-mono tabular-nums"
+              className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
               required
             />
           )}
@@ -395,7 +396,7 @@ export function QuickBookingFlow({
             id="booking-specialty"
             value={specialtyId}
             onChange={(e) => setSpecialtyId(e.target.value)}
-            className="min-h-[44px] lg:min-h-[42px]"
+            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
           >
             <option value="">{t('specialtyAny')}</option>
             {specialties.map((spec) => (
@@ -418,7 +419,7 @@ export function QuickBookingFlow({
               aria-pressed={preferredTimeWindow === win}
               onClick={() => setPreferredTimeWindow(win)}
               className={cn(
-                'flex min-h-[46px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
+                'flex min-h-[44px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
                 preferredTimeWindow === win
                   ? 'border-primary bg-primary-subtle text-primary'
                   : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
@@ -442,27 +443,37 @@ export function QuickBookingFlow({
         </div>
       </fieldset>
 
-      <TurnstileField
-        siteKey={turnstileSiteKey}
-        locale={locale}
-        nonce={nonce}
-        devBypass={devBypassTurnstile}
-        onToken={setTurnstileToken}
-        error={fieldErrors.turnstileToken}
-      />
-
       {formError && (
         <div
           role="alert"
-          className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg p-3.5 text-sm text-danger-fg"
+          className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg p-3 text-sm text-danger-fg"
         >
           {formError}
         </div>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting} className="min-h-[46px] w-full">
-        {submitting ? t('submitting') : t('submit')}
-      </Button>
+      <div className="flex flex-col gap-3 pt-0.5 sm:flex-row sm:items-center sm:justify-between">
+        <TurnstileField
+          siteKey={turnstileSiteKey}
+          locale={locale}
+          nonce={nonce}
+          devBypass={devBypassTurnstile}
+          onToken={setTurnstileToken}
+          error={fieldErrors.turnstileToken}
+        />
+
+        <Button
+          type="submit"
+          size="lg"
+          disabled={submitting}
+          className={cn(
+            'min-h-[46px] w-full',
+            !devBypassTurnstile && 'sm:w-auto sm:shrink-0 sm:px-6'
+          )}
+        >
+          {submitting ? t('submitting') : t('submit')}
+        </Button>
+      </div>
     </form>
   );
 }

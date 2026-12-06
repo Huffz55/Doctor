@@ -128,7 +128,7 @@ export function SiteHeader({
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
         <Link
           href="/"
-          className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-ink transition-colors hover:text-primary min-[375px]:text-lg sm:text-xl"
+          className="whitespace-nowrap rounded-[var(--radius-sm)] font-serif text-base font-medium tracking-tight text-ink transition-colors hover:text-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[375px]:text-lg sm:text-xl"
         >
           {doctorName}
         </Link>

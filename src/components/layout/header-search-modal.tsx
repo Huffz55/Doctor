@@ -99,9 +99,6 @@ export function HeaderSearchModal({ open, onOpenChange, searchIndex }: HeaderSea
             aria-label={t('placeholder')}
             className="h-14 w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
           />
-          <kbd className="hidden rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-muted sm:inline-block">
-            ESC
-          </kbd>
         </div>
 
         <div className="max-h-[65vh] overflow-y-auto p-4 sm:p-5">

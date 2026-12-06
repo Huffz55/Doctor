@@ -76,12 +76,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-      <MetricsStrip
-        locale={locale}
-        experienceYears={config.doctor.experienceYears}
-        specialtyCount={home.specialties.length}
-      />
+      <div className="lg:flex lg:min-h-[calc(100svh-65px)] lg:flex-col">
+        <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
+        <MetricsStrip
+          locale={locale}
+          experienceYears={config.doctor.experienceYears}
+          specialtyCount={home.specialties.length}
+        />
+      </div>
       <SurfaceBandStack bands={bands} startTone="surface-subtle" />
       <FinalCtaBand locale={locale} />
     </>

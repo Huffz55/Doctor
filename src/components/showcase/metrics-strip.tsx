@@ -27,7 +27,12 @@ export async function MetricsStrip({ locale, experienceYears, specialtyCount }: 
   ];
 
   return (
-    <AnchorBand id="authority-metrics" compact aria-label={t('label')}>
+    <AnchorBand
+      id="authority-metrics"
+      compact
+      className="py-4 lg:py-4.5 xl:py-4.5"
+      aria-label={t('label')}
+    >
       <dl className="grid grid-cols-2 lg:grid-cols-4">
         {metrics.map((metric, index) => (
           <div

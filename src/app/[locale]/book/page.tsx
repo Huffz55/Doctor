@@ -44,11 +44,11 @@ export default async function BookPage({
       : undefined;
 
   return (
-    <section className="bg-canvas py-[clamp(1.25rem,2.4vh,2rem)] lg:py-6 xl:py-8">
+    <section className="bg-canvas py-3.5 lg:py-4">
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <header className="mb-4 max-w-2xl space-y-1 lg:mb-5">
+        <header className="mb-3.5 max-w-3xl space-y-1">
           <h1 className="type-h1">{tBooking('title')}</h1>
-          <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
+          <p className="text-sm leading-snug text-ink-secondary sm:text-[15px]">
             {tBooking('subtitle')}
           </p>
         </header>
