@@ -1,8 +1,17 @@
-import { unstable_cache } from 'next/cache';
+import { revalidateTag, unstable_cache } from 'next/cache';
 
 export const PUBLIC_READ_REVALIDATE_SECONDS = 300;
 export const CMS_CACHE_TAG = 'clinical-cms';
 export const SCHEDULING_CACHE_TAG = 'scheduling-options';
+
+export function invalidatePublicCmsCache(): void {
+  revalidateTag(CMS_CACHE_TAG, { expire: 0 });
+}
+
+export function invalidateSchedulingCache(): void {
+  revalidateTag(CMS_CACHE_TAG, { expire: 0 });
+  revalidateTag(SCHEDULING_CACHE_TAG, { expire: 0 });
+}
 
 /**
  * Wraps a read-only public query with the Next.js data cache.

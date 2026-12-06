@@ -1,5 +1,5 @@
 import createMiddleware from 'next-intl/middleware';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { buildCspHeader } from '@/lib/security/headers';
 
@@ -25,6 +25,21 @@ export default function proxy(request: NextRequest) {
   // the nonce automatically and attaches it to hydration scripts.
   request.headers.set('x-nonce', nonce);
   request.headers.set('content-security-policy', cspHeader);
+
+  const pathname = request.nextUrl.pathname;
+  if (pathname === '/clinician' || pathname.startsWith('/clinician/')) {
+    const requestHeaders = new Headers(request.headers);
+    const response = NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+    response.headers.set('Content-Security-Policy', cspHeader);
+    response.headers.set('x-nonce', nonce);
+    response.headers.set('Cache-Control', 'no-store, max-age=0');
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
 
   const response = handleI18nRouting(request);
 

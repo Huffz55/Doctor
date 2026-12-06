@@ -77,6 +77,7 @@ const ServerEnvSchema = z
       .enum(['true', 'false', '1', '0', ''])
       .optional()
       .transform((v) => (v === undefined || v === '' ? true : v === 'true' || v === '1')),
+    CLINICIAN_ADMIN_PASSWORD: z.string().optional().default(''),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.TURNSTILE_BYPASS_DEV) {
@@ -86,7 +87,21 @@ const ServerEnvSchema = z
         message: 'TURNSTILE_BYPASS_DEV cannot be enabled in production',
       });
     }
-  });
+    if (env.NODE_ENV === 'production' && env.CLINICIAN_ADMIN_PASSWORD.trim().length < 12) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CLINICIAN_ADMIN_PASSWORD'],
+        message:
+          'CLINICIAN_ADMIN_PASSWORD is required in production and must be at least 12 characters',
+      });
+    }
+  })
+  .transform((env) => ({
+    ...env,
+    CLINICIAN_ADMIN_PASSWORD:
+      env.CLINICIAN_ADMIN_PASSWORD.trim() ||
+      (env.NODE_ENV !== 'production' ? 'ClinicDemo2026!' : ''),
+  }));
 
 const PublicEnvSchema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().default(''),

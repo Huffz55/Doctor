@@ -1,10 +1,11 @@
-import { ArrowRight, Calendar, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import type { HomeShowcaseDTO } from '@/modules/clinical-cms';
 import type { SiteConfig } from '@/modules/site-config';
+import { RegionalCityCards } from './regional-city-cards';
 
 interface RegionalScheduleSummaryProps {
   locale: Locale;
@@ -65,37 +66,14 @@ export async function RegionalScheduleSummary({
           </div>
         </div>
 
-        <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas lg:col-span-7">
-          {schedule.upcomingRegionalVisits.map((visit) => (
-            <div
-              key={visit.id}
-              className="flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-start gap-3">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-ink">{visit.city}</p>
-                  <p className="text-sm text-ink-secondary">{visit.locationName}</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <div className="text-left sm:text-right">
-                  <p className="font-mono text-sm font-medium text-ink tabular-nums">
-                    {visit.visitDate}
-                  </p>
-                  <p className="font-mono text-xs text-ink-muted tabular-nums">
-                    {visit.startTime}–{visit.endTime}
-                  </p>
-                </div>
-                <Link
-                  href={`/book?type=regional&location=${visit.locationSlug}&date=${visit.visitDate}`}
-                  className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3.5 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                >
-                  {t('ctaPrimary')}
-                </Link>
-              </div>
-            </div>
-          ))}
+        <div className="lg:col-span-7">
+          <RegionalCityCards
+            locale={locale}
+            visits={schedule.upcomingRegionalVisits}
+            ctaLabel={t('ctaPrimary')}
+            followingLabel={t('scheduleFollowingDate')}
+            noDateLabel={t('scheduleNoDate')}
+          />
         </div>
       </div>
     </div>

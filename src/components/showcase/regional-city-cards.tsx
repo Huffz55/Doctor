@@ -1,0 +1,121 @@
+import { ArrowRight, Calendar } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/lib/db/types';
+import { formatHumanDate, getRegionalWeekdayLabel } from '@/lib/i18n/format-date';
+import type { RegionalVisitSummaryDTO } from '@/modules/clinical-cms';
+
+interface RegionalCityMeta {
+  slug: 'lenkeran' | 'seki' | 'gence' | 'salyan';
+  weekday: 'saturday' | 'sunday';
+  fallbackCity: Record<Locale, string>;
+}
+
+const REGIONAL_CITIES: readonly RegionalCityMeta[] = [
+  {
+    slug: 'lenkeran',
+    weekday: 'saturday',
+    fallbackCity: { az: 'Lənkəran', ru: 'Лянкяран', en: 'Lənkəran' },
+  },
+  {
+    slug: 'seki',
+    weekday: 'saturday',
+    fallbackCity: { az: 'Şəki', ru: 'Шеки', en: 'Şəki' },
+  },
+  {
+    slug: 'gence',
+    weekday: 'sunday',
+    fallbackCity: { az: 'Gəncə', ru: 'Гянджа', en: 'Gəncə' },
+  },
+  {
+    slug: 'salyan',
+    weekday: 'sunday',
+    fallbackCity: { az: 'Salyan', ru: 'Сальян', en: 'Salyan' },
+  },
+];
+
+interface RegionalCityCardsProps {
+  locale: Locale;
+  visits: RegionalVisitSummaryDTO[];
+  ctaLabel: string;
+  followingLabel: string;
+  noDateLabel: string;
+}
+
+export function RegionalCityCards({
+  locale,
+  visits,
+  ctaLabel,
+  followingLabel,
+  noDateLabel,
+}: RegionalCityCardsProps) {
+  const visitsBySlug = new Map<string, RegionalVisitSummaryDTO[]>();
+  for (const visit of visits) {
+    const bucket = visitsBySlug.get(visit.locationSlug) ?? [];
+    bucket.push(visit);
+    visitsBySlug.set(visit.locationSlug, bucket);
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="regional-city-cards">
+      {REGIONAL_CITIES.map((meta) => {
+        const cityVisits = visitsBySlug.get(meta.slug) ?? [];
+        const firstVisit = cityVisits[0] ?? null;
+        const secondVisit = cityVisits[1] ?? null;
+        const cityName = firstVisit?.city ?? meta.fallbackCity[locale];
+        const weekdayLabel = getRegionalWeekdayLabel(meta.weekday, locale);
+        const bookHref = firstVisit
+          ? `/book?type=regional&location=${meta.slug}&date=${firstVisit.visitDate}`
+          : `/book?type=regional&location=${meta.slug}`;
+
+        return (
+          <div
+            key={meta.slug}
+            className="flex flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 transition-colors hover:border-primary/35"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-xl font-medium text-ink">{cityName}</h3>
+                <Badge variant="primary">{weekdayLabel}</Badge>
+              </div>
+
+              {firstVisit ? (
+                <div className="space-y-1">
+                  <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                    <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="tabular-nums">
+                      {formatHumanDate(firstVisit.visitDate, locale)} ·{' '}
+                      <span className="font-mono text-xs sm:text-sm">
+                        {firstVisit.startTime}–{firstVisit.endTime}
+                      </span>
+                    </span>
+                  </p>
+                  {secondVisit && (
+                    <p className="pl-6 text-xs text-ink-muted tabular-nums">
+                      {followingLabel}: {formatHumanDate(secondVisit.visitDate, locale)} ·{' '}
+                      <span className="font-mono">
+                        {secondVisit.startTime}–{secondVisit.endTime}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-ink-secondary">{noDateLabel}</p>
+              )}
+            </div>
+
+            <div className="border-t border-hairline pt-3">
+              <Link
+                href={bookHref}
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
+              >
+                <span>{ctaLabel}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -73,6 +73,8 @@
     "scheduleSaturdayLabel": "Суббота — Региональный приём",
     "scheduleSundayLabel": "Воскресенье — Региональный приём",
     "scheduleFullCalendar": "Полный график и адреса",
+    "scheduleFollowingDate": "Следующий приём",
+    "scheduleNoDate": "Дата уточняется",
     "devicesEyebrow": "Оснащение клиники",
     "devicesTitle": "Диагностические и лазерные системы",
     "devicesSubtitle": "Сертифицированное медицинское оборудование для точной диагностики и прогнозируемого результата.",
@@ -284,7 +286,8 @@
     "mapLink": "Открыть на карте",
     "socialsLabel": "Социальные сети",
     "backToTop": "Наверх",
-    "rights": "© {year} {doctorName}. Все права защищены."
+    "rights": "© {year} {doctorName}. Все права защищены.",
+    "clinicianLogin": "Вход для врача"
   },
   "metrics": {
     "label": "Клинические показатели",

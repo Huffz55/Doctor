@@ -89,7 +89,7 @@ async function loadHomeShowcaseData(
       queryPublishedArticles(db, true),
       queryPublishedGeneralFaqs(db),
       config.features.enableRegionalSchedule
-        ? queryUpcomingRegionalVisits(db, todayIso, 4)
+        ? queryUpcomingRegionalVisits(db, todayIso, 24)
         : Promise.resolve([]),
     ]);
 

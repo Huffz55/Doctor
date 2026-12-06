@@ -7,6 +7,7 @@ import {
   intakeSubmissions,
   practiceLocations,
   rateLimitBuckets,
+  specialties,
 } from '@/lib/db/schema';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import {
@@ -57,6 +58,7 @@ export interface InspectedAppointment {
   consultationType: string;
   locationName: string;
   city: string;
+  specialtyTitle: string | null;
   preferredDate: string;
   preferredTimeWindow: string;
   patientName: string;
@@ -106,9 +108,11 @@ export async function inspectClinicRecords(
       appointment: appointmentRequests,
       locationName: practiceLocations.name,
       city: practiceLocations.city,
+      specialtyTitle: specialties.title,
     })
     .from(appointmentRequests)
-    .innerJoin(practiceLocations, eq(appointmentRequests.locationId, practiceLocations.id));
+    .innerJoin(practiceLocations, eq(appointmentRequests.locationId, practiceLocations.id))
+    .leftJoin(specialties, eq(appointmentRequests.specialtyId, specialties.id));
 
   const apptRows = opts.refCode
     ? await apptQuery
@@ -197,13 +201,14 @@ export async function inspectClinicRecords(
   }
 
   let appointments: InspectedAppointment[] = apptRows.map(
-    ({ appointment, locationName, city }) => ({
+    ({ appointment, locationName, city, specialtyTitle }) => ({
       id: appointment.id,
       referenceCode: appointment.referenceCode,
       status: appointment.status,
       consultationType: appointment.consultationType,
       locationName: resolveLocalized(locationName, workingLocale),
       city: resolveLocalized(city, workingLocale),
+      specialtyTitle: specialtyTitle ? resolveLocalized(specialtyTitle, workingLocale) : null,
       preferredDate: appointment.preferredDate,
       preferredTimeWindow: appointment.preferredTimeWindow,
       patientName: decryptField(

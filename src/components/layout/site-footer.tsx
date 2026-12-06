@@ -1,4 +1,5 @@
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
@@ -148,7 +149,16 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
             <span className="font-medium text-ink-secondary">{tDisclaimer('label')}:</span>{' '}
             {disclaimer}
           </p>
-          <p>{tFooter('rights', { year: new Date().getFullYear(), doctorName })}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p>{tFooter('rights', { year: new Date().getFullYear(), doctorName })}</p>
+            <NextLink
+              href="/clinician"
+              prefetch={false}
+              className="text-ink-muted transition-colors hover:text-primary"
+            >
+              {tFooter('clinicianLogin')}
+            </NextLink>
+          </div>
         </div>
       </div>
     </footer>

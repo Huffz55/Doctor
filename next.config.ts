@@ -26,6 +26,31 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'no-store, max-age=0' },
         ],
       },
+      {
+        source: '/api/clinician/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Content-Security-Policy', value: buildApiCspHeader() },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        source: '/clinician',
+        headers: [
+          ...baseHeaders,
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        source: '/clinician/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
     ];
   },
 };

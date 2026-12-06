@@ -1,10 +1,10 @@
-import { Calendar, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Link } from '@/i18n/navigation';
 import { SocialLinks } from '@/components/layout/social-links';
 import { MapFacade } from '@/components/showcase/map-facade';
+import { RegionalCityCards } from '@/components/showcase/regional-city-cards';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import { resolveLocalized } from '@/lib/i18n/localize';
@@ -145,39 +145,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               </p>
             </div>
 
-            <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
-              {options.upcomingRegionalVisits.map((visit) => (
-                <div
-                  key={visit.id}
-                  className="flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/50 sm:flex-row sm:items-center"
-                >
-                  <div className="flex items-start gap-3">
-                    <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <div>
-                      <p className="font-semibold text-ink">{visit.city}</p>
-                      <p className="text-sm text-ink-secondary">{visit.locationName}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <div className="sm:text-right">
-                      <p className="font-mono text-sm font-medium text-ink tabular-nums">
-                        {visit.visitDate}
-                      </p>
-                      <p className="font-mono text-xs text-ink-muted tabular-nums">
-                        {visit.startTime}–{visit.endTime}
-                      </p>
-                    </div>
-                    <Button asChild variant="secondary">
-                      <Link
-                        href={`/book?type=regional&location=${visit.locationSlug}&date=${visit.visitDate}`}
-                      >
-                        {tNav('book')}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <RegionalCityCards
+              locale={locale}
+              visits={options.upcomingRegionalVisits}
+              ctaLabel={tNav('book')}
+              followingLabel={tHome('scheduleFollowingDate')}
+              noDateLabel={tHome('scheduleNoDate')}
+            />
           </div>
         </section>
       )}

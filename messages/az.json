@@ -73,6 +73,8 @@
     "scheduleSaturdayLabel": "Şənbə — Regional qəbul",
     "scheduleSundayLabel": "Bazar — Regional qəbul",
     "scheduleFullCalendar": "Tam təqvim və ünvanlar",
+    "scheduleFollowingDate": "Növbəti",
+    "scheduleNoDate": "Tarix tezliklə elan olunur",
     "devicesEyebrow": "Klinik Texnologiya",
     "devicesTitle": "Diaqnostika və lazer avadanlıqları",
     "devicesSubtitle": "Dəqiq diaqnostika və proqnozlaşdırılan klinik nəticə üçün sertifikatlı tibbi sistemlər.",
@@ -284,7 +286,8 @@
     "mapLink": "Xəritədə bax",
     "socialsLabel": "Sosial şəbəkələr",
     "backToTop": "Yuxarı qayıt",
-    "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur."
+    "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur.",
+    "clinicianLogin": "Həkim girişi"
   },
   "metrics": {
     "label": "Klinik göstəricilər",

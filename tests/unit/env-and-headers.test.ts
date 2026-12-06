@@ -20,6 +20,7 @@ const VALID_BASE_ENV = {
   GROQ_MODEL: 'llama-3.3-70b-versatile',
   OLLAMA_BASE_URL: 'http://localhost:11434',
   OLLAMA_MODEL: 'medgemma:4b',
+  CLINICIAN_ADMIN_PASSWORD: 'ProdStrongPassword2026!',
 };
 
 describe('parseServerEnv', () => {
@@ -74,6 +75,31 @@ describe('parseServerEnv', () => {
         CLINIC_ENCRYPTION_PREVIOUS_KEYS: JSON.stringify({ k0: 'not-32-bytes' }),
       })
     ).toThrow(/CLINIC_ENCRYPTION_PREVIOUS_KEYS/);
+  });
+
+  it('requires strong CLINICIAN_ADMIN_PASSWORD in production and defaults safely in dev', () => {
+    expect(() =>
+      parseServerEnv({
+        ...VALID_BASE_ENV,
+        NODE_ENV: 'production',
+        CLINICIAN_ADMIN_PASSWORD: '',
+      })
+    ).toThrow(/CLINICIAN_ADMIN_PASSWORD/);
+
+    expect(() =>
+      parseServerEnv({
+        ...VALID_BASE_ENV,
+        NODE_ENV: 'production',
+        CLINICIAN_ADMIN_PASSWORD: 'short',
+      })
+    ).toThrow(/CLINICIAN_ADMIN_PASSWORD/);
+
+    const devEnv = parseServerEnv({
+      ...VALID_BASE_ENV,
+      NODE_ENV: 'development',
+      CLINICIAN_ADMIN_PASSWORD: '',
+    });
+    expect(devEnv.CLINICIAN_ADMIN_PASSWORD).toBe('ClinicDemo2026!');
   });
 });
 

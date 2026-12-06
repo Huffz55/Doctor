@@ -73,6 +73,8 @@
     "scheduleSaturdayLabel": "Saturday — Regional Clinic",
     "scheduleSundayLabel": "Sunday — Regional Clinic",
     "scheduleFullCalendar": "Full calendar & directions",
+    "scheduleFollowingDate": "Following date",
+    "scheduleNoDate": "Date announced soon",
     "devicesEyebrow": "Clinical Equipment",
     "devicesTitle": "Diagnostic & laser technology",
     "devicesSubtitle": "Certified medical platforms chosen for diagnostic accuracy and predictable tissue safety.",
@@ -284,7 +286,8 @@
     "mapLink": "View on map",
     "socialsLabel": "Social channels",
     "backToTop": "Back to top",
-    "rights": "© {year} {doctorName}. All rights reserved."
+    "rights": "© {year} {doctorName}. All rights reserved.",
+    "clinicianLogin": "Clinician login"
   },
   "metrics": {
     "label": "Clinical credentials",
