@@ -3,6 +3,8 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { SocialLinks } from '@/components/layout/social-links';
+import { MapFacade } from '@/components/showcase/map-facade';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import { resolveLocalized } from '@/lib/i18n/localize';
@@ -29,6 +31,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const addressLine = resolveLocalized(config.primaryClinic.addressLine, locale);
   const district = resolveLocalized(config.primaryClinic.district, locale);
   const city = resolveLocalized(config.primaryClinic.city, locale);
+  const fullAddress = `${addressLine}, ${city}, ${district}, ${config.primaryClinic.postalCode}`;
+  const directionsUrl = primary?.mapDirectionsUrl ?? config.primaryClinic.mapDirectionsUrl;
 
   return (
     <>
@@ -49,9 +53,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-ink">{clinicName}</p>
-                    <p>
-                      {addressLine}, {city}, {district}, {config.primaryClinic.postalCode}
-                    </p>
+                    <p>{fullAddress}</p>
                   </div>
                 </li>
                 <li className="flex items-center gap-3">
@@ -91,44 +93,43 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   </a>
                 </Button>
                 <Button asChild variant="secondary" className="flex-1">
-                  <a
-                    href={`https://wa.me/${config.primaryClinic.whatsappDigits}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={config.socials.whatsapp} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     {tContact('whatsappClinic')}
                   </a>
                 </Button>
               </div>
 
-              {primary?.mapDirectionsUrl && (
-                <a
-                  href={primary.mapDirectionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                >
-                  {tContact('getDirections')}
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
+              <div className="space-y-2.5 border-t border-hairline pt-4">
+                <p className="text-xs font-medium text-ink-muted">{tContact('socialsHeading')}</p>
+                <SocialLinks socials={config.socials} />
+              </div>
+
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+              >
+                {tContact('getDirections')}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
 
-            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle lg:col-span-7">
-              {primary?.mapEmbedUrl ? (
-                <iframe
-                  src={primary.mapEmbedUrl}
-                  title={clinicName}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="h-[360px] w-full lg:h-full lg:min-h-[400px]"
-                />
-              ) : (
-                <div className="flex h-[320px] items-center justify-center p-8 text-sm text-ink-secondary">
-                  {clinicName} — {addressLine}, {city}
-                </div>
-              )}
+            <div className="lg:col-span-7">
+              <MapFacade
+                clinicName={clinicName}
+                fullAddress={fullAddress}
+                coordinatesLabel={config.primaryClinic.coordinatesLabel}
+                mapEmbedUrl={primary?.mapEmbedUrl ?? null}
+                mapDirectionsUrl={directionsUrl}
+                labels={{
+                  previewLabel: tContact('mapPreviewLabel'),
+                  loadMap: tContact('loadMap'),
+                  loadHint: tContact('mapLoadHint'),
+                  getDirections: tContact('getDirections'),
+                }}
+              />
             </div>
           </div>
         </div>

@@ -4,7 +4,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
-import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import { getBeforeAfterGallery } from '@/modules/clinical-cms';
@@ -16,11 +15,10 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [gallery, tCases, tNav, tDisclaimer] = await Promise.all([
+  const [gallery, tCases, tNav] = await Promise.all([
     getBeforeAfterGallery(locale),
     getTranslations({ locale, namespace: 'cases' }),
     getTranslations({ locale, namespace: 'nav' }),
-    getTranslations({ locale, namespace: 'disclaimer' }),
   ]);
 
   return (
@@ -43,8 +41,6 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
             </div>
           </div>
         )}
-
-        <MedicalDisclaimer label={tDisclaimer('label')} text={gallery.medicalDisclaimer} />
       </div>
     </section>
   );

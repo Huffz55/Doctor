@@ -41,6 +41,13 @@ describe('site-config deep module', () => {
     expect(config.features.enableCertificates).toBe(true);
     expect(config.features.enableRegionalSchedule).toBe(true);
     expect(config.features.enableAiAssist).toBe(true);
+    expect(config.socials.facebook).toBe('https://www.facebook.com/perviz.dadashov.7');
+    expect(config.socials.instagram).toBe(
+      'https://www.instagram.com/dermatoloq_dr.parvizdadashov/'
+    );
+    expect(config.socials.tiktok).toBe('https://www.tiktok.com/@dermatokosmetoloq.parviz');
+    expect(config.socials.youtube).toBe('https://www.youtube.com/watch?v=L-Z_wV9YK3U');
+    expect(config.socials.whatsapp).toContain('994777122271');
   });
 
   it('supports env overrides for Plug-and-Play flags during development/testing', () => {

@@ -76,12 +76,19 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     expect(telemetry.failedResponses).toEqual([]);
   });
 
-  test('About page renders timeline, interactive credential lightbox, and searchable condition directory', async ({
+  test('About page renders Mission, real Dr. Parviz CV timeline, credential lightbox, and 3-tab clinical scope', async ({
     page,
   }) => {
     const telemetry = await attachStrictTelemetry(page);
     const res = await page.goto('/about', { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
+
+    // Authentic mission & real CV milestones
+    const main = page.locator('main');
+    await expect(main).toContainText('Missiyamız');
+    await expect(main).toContainText('Azərbaycan Tibb Universiteti');
+    await expect(main).toContainText('International SOS');
+    await expect(main).toContainText('Çöhrə Estetik Klinikası');
 
     // Open credential lightbox and close it cleanly
     const credentialButton = page.locator('button').filter({ hasText: /EADV/i }).first();
@@ -92,11 +99,53 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
-    // Filter condition & procedure directory with Azerbaijani keyword
-    const searchInput = page.locator('input[type="search"]').first();
-    await expect(searchInput).toBeVisible();
-    await searchInput.fill('sədəf');
-    await expect(page.locator('main')).toContainText(/sədəf|psoriaz/i);
+    // Compact 3-tab clinical scope list
+    const scopeTabs = page.getByTestId('clinical-scope-tabs');
+    await expect(scopeTabs).toBeVisible();
+    await expect(scopeTabs).toContainText(/Psoriaz/i);
+    await scopeTabs.getByRole('tab', { name: /Kosmetoloji prosedurlar/i }).click();
+    await expect(scopeTabs).toContainText(/Botulinum/i);
+    await scopeTabs.getByRole('tab', { name: /Lazer və cərrahi prosedurlar/i }).click();
+    await expect(scopeTabs).toContainText(/Fraksional CO2/i);
+
+    await collectCspViolations(page, telemetry);
+    expect(telemetry.cspViolations).toEqual([]);
+    expect(telemetry.pageErrors).toEqual([]);
+    expect(telemetry.consoleErrors).toEqual([]);
+    expect(telemetry.failedResponses).toEqual([]);
+  });
+
+  test('Header navigation shows Bloq və Media, search modal filters instantaneously, and footer renders 5 verified socials + disclaimer', async ({
+    page,
+  }) => {
+    const telemetry = await attachStrictTelemetry(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('header nav')).toContainText('Bloq və Media');
+    await expect(page.locator('main')).toContainText('Çox verilən suallar');
+    await expect(page.locator('main')).toContainText('Dermatoloq həkim kimdir?');
+
+    // Open Search modal via trigger button and filter instantaneously
+    await page.getByTestId('header-search-trigger').click();
+    const searchModal = page.getByRole('dialog');
+    await expect(searchModal).toBeVisible();
+    const modalInput = searchModal.locator('input[type="search"]');
+    await modalInput.fill('sədəf');
+    await expect(searchModal).toContainText(/Psoriaz/i);
+    await page.keyboard.press('Escape');
+    await expect(searchModal).toBeHidden();
+
+    // Footer renders disclaimer & all 5 verified social URLs
+    const footer = page.locator('footer');
+    await expect(footer).toContainText(/maarifləndirmə məqsədi/i);
+    await expect(footer.locator('a[href*="api.whatsapp.com"]')).toBeVisible();
+    await expect(footer.locator('a[href*="facebook.com/perviz.dadashov.7"]')).toBeVisible();
+    await expect(
+      footer.locator('a[href*="instagram.com/dermatoloq_dr.parvizdadashov"]')
+    ).toBeVisible();
+    await expect(footer.locator('a[href*="tiktok.com/@dermatokosmetoloq.parviz"]')).toBeVisible();
+    await expect(footer.locator('a[href*="youtube.com/watch?v=L-Z_wV9YK3U"]')).toBeVisible();
 
     await collectCspViolations(page, telemetry);
     expect(telemetry.cspViolations).toEqual([]);
@@ -130,28 +179,34 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
       .first();
     await expect(intakeShortcut).toBeVisible();
 
-    // Medical disclaimer present
-    await expect(page.locator('main')).toContainText(
+    // Medical disclaimer present cleanly in footer (not bulky in-page box)
+    await expect(page.locator('footer')).toContainText(
       /Tibbi məlumatlandırma qeydi|maarifləndirmə məqsədi/i
     );
 
-    // Guides & article detail
+    // Guides & article detail with E-E-A-T author box and Recent Posts sidebar
     await page.goto('/guides', { waitUntil: 'networkidle' });
     const firstGuideLink = page.locator('main a[href*="/guides/"]').first();
     await expect(firstGuideLink).toBeVisible();
     await firstGuideLink.click();
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('main')).toContainText(
+    await expect(page.locator('main')).toContainText(/Dr\. Pərviz Dadaşov tərəfindən hazırlanıb/i);
+    await expect(page.locator('main')).toContainText('Son məqalələr');
+    await expect(page.locator('footer')).toContainText(
       /Tibbi məlumatlandırma qeydi|maarifləndirmə məqsədi/i
     );
 
-    // Contact page (Baku + Regional schedule)
+    // Contact page (Baku + Regional schedule + click-to-load Map Facade)
     await page.goto('/contact', { waitUntil: 'networkidle' });
     const contactText = await page.locator('main').innerText();
     expect(contactText).toContain('Məlhəm Beynəlxalq Hospital');
     expect(contactText).toContain('09:00–16:00');
     expect(contactText).toContain('Lənkəran');
     expect(contactText).toContain('Gəncə');
+    await expect(page.getByTestId('contact-map-facade')).toBeVisible();
+    await expect(page.locator('main iframe')).toHaveCount(0);
+    await page.getByRole('button', { name: /İnteraktiv xəritəni yüklə/i }).click();
+    await expect(page.locator('main iframe')).toHaveCount(1);
 
     // Privacy page
     await page.goto('/privacy', { waitUntil: 'networkidle' });

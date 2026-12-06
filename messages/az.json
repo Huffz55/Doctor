@@ -2,16 +2,36 @@
   "nav": {
     "home": "Əsas səhifə",
     "about": "Haqqımda",
+    "aboutTimeline": "Tərcümeyi-hal",
+    "aboutMission": "Missiyamız",
+    "aboutCredentials": "Üzvlüklər və sertifikatlar",
     "specialties": "İxtisaslar",
     "cases": "Nəticələr",
-    "guides": "Məqalələr",
+    "guides": "Bloq və Media",
+    "guidesArticles": "Məqalələr",
+    "guidesMedia": "TV və Video",
     "contact": "Əlaqə",
     "book": "Qəbula yazıl",
     "intake": "Ön anamnez",
     "privacy": "Məxfilik",
     "skipToContent": "Əsas məzmuna keç",
     "openMenu": "Menyunu aç",
-    "closeMenu": "Menyunu bağla"
+    "closeMenu": "Menyunu bağla",
+    "openSubmenu": "Alt menyunu aç"
+  },
+  "search": {
+    "buttonLabel": "Axtarış",
+    "placeholder": "İxtisas, xəstəlik, məqalə və ya şəhər axtarın...",
+    "modalTitle": "Klinik axtarış",
+    "emptyHint": "Məsələn: akne, lazer, melazma, Gəncə...",
+    "noResults": "Sorğunuza uyğun nəticə tapılmadı.",
+    "groups": {
+      "specialties": "İxtisaslar",
+      "articles": "Məqalələr",
+      "conditions": "Xəstəliklər və prosedurlar",
+      "faqs": "Tez-tez verilən suallar",
+      "locations": "Klinika şəhərləri"
+    }
   },
   "stickyBar": {
     "call": "Zəng et",
@@ -64,7 +84,9 @@
     "guidesAll": "Bütün məqalələr və media",
     "readingTime": "{minutes} dəq oxuma",
     "faqEyebrow": "Hazırlıq və Suallar",
-    "faqTitle": "Müayinə öncəsi tez-tez verilən suallar",
+    "faqTitle": "Çox verilən suallar",
+    "faqCardTitle": "Sualınız qalıbsa, birbaşa əlaqə saxlayın",
+    "faqCardBody": "Bakıda həftəiçi 09:00–16:00, həftəsonları isə regionlarda qəbul aparılır. Qəbul sorğunuza qısa müddətdə cavab verilir.",
     "ctaTitle": "Sakit və dəqiq dermatoloji qəbul üçün müraciət edin",
     "ctaBody": "Qəbul sorğunuzu göndərin; klinika koordinatoru tarix və saatı sizinlə təsdiqləyəcək. Ön müayinə anketi tamamilə könüllüdür.",
     "ctaPrimary": "Qəbula yazıl",
@@ -72,6 +94,7 @@
   },
   "about": {
     "eyebrow": "Həkim Haqqında",
+    "missionTitle": "Missiyamız",
     "timelineTitle": "Təhsil və klinik fəaliyyət yolu",
     "present": "Davam edir",
     "credentialsTitle": "Üzvlüklər, konqreslər və sertifikatlar",
@@ -84,6 +107,13 @@
     },
     "viewCertificate": "Sertifikata bax",
     "videoTitle": "Həkim təqdimatı",
+    "scopeTitle": "Klinik fəaliyyət sahələri",
+    "scopeSubtitle": "Müalicə olunan əsas dəri xəstəlikləri, kosmetoloji və lazer/cərrahi prosedurlar.",
+    "scopeTabs": {
+      "conditions": "Müalicə edilən xəstəliklər",
+      "cosmetology": "Kosmetoloji prosedurlar",
+      "laserSurgical": "Lazer və cərrahi prosedurlar"
+    },
     "directoryTitle": "Xəstəliklər və prosedurlar bələdçisi",
     "directorySubtitle": "Müalicə edilən dermatoloji vəziyyətlər və klinik prosedurlar üzrə axtarış edin.",
     "searchPlaceholder": "Məsələn: psoriaz, akne, xal, lazer...",
@@ -117,13 +147,22 @@
   },
   "guides": {
     "eyebrow": "Tibbi Maarifləndirmə",
-    "title": "Pasiyent bələdçisi və media",
+    "title": "Bloq və Media",
     "subtitle": "Sübuta əsaslanan dermatologiya məqalələri, müayinə hazırlığı və televiziya / YouTube müsahibələri.",
     "articlesHeading": "Məqalələr",
     "mediaHeading": "TV və YouTube müsahibələri",
     "readArticle": "Məqaləni oxu",
     "watchExternal": "Müsahibəyə bax",
-    "backToGuides": "Bütün məqalələrə qayıt"
+    "watchOnYoutube": "YouTube-da aç",
+    "playVideo": "Videonu oynat",
+    "backToGuides": "Bütün məqalələrə qayıt",
+    "recentTitle": "Son məqalələr",
+    "authorLabel": "Tibbi müəllif və rəyçi",
+    "authorAttribution": "{doctorName} tərəfindən hazırlanıb və tibbi baxışdan keçirilib",
+    "publishedLabel": "Dərc tarixi",
+    "shareWhatsapp": "WhatsApp-da paylaş",
+    "copyLink": "Linki kopyala",
+    "copiedLink": "Link kopyalandı"
   },
   "contact": {
     "eyebrow": "Əlaqə və Təqvim",
@@ -134,7 +173,11 @@
     "getDirections": "Xəritədə bax",
     "callClinic": "Klinikaya zəng et",
     "whatsappClinic": "WhatsApp ilə yaz",
-    "emailLabel": "E-poçt"
+    "emailLabel": "E-poçt",
+    "socialsHeading": "Sosial şəbəkələr və əlaqə",
+    "loadMap": "İnteraktiv xəritəni yüklə",
+    "mapPreviewLabel": "Klinika xəritə nöqtəsi",
+    "mapLoadHint": "Səhifənin sürətli yüklənməsi üçün xəritə yalnız kliklədikdə açılır."
   },
   "booking": {
     "eyebrow": "Sürətli Qəbul Sorğusu",
@@ -226,12 +269,21 @@
     "areasRequired": "Zəhmət olmasa ən azı bir nahiyə seçin.",
     "consentRequired": "Anketi göndərmək üçün məxfilik razılığını təsdiqləyin.",
     "notFoundTitle": "Səhifə tapılmadı",
-    "notFoundBody": "Axtardığınız səhifə mövcud deyil və ya köçürülüb."
+    "notFoundBody": "Axtardığınız səhifə mövcud deyil və ya köçürülüb.",
+    "errorTitle": "Gözlənilməz xəta baş verdi",
+    "errorBody": "Səhifə yüklənərkən texniki xəta yarandı. Zəhmət olmasa yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et"
   },
   "footer": {
     "navigationHeading": "Bölmələr",
     "contactHeading": "Klinika və Əlaqə",
     "hoursHeading": "Qəbul Saatları",
+    "weekdayHoursLabel": "Həftəiçi",
+    "saturdayLabel": "Şənbə",
+    "sundayLabel": "Bazar",
+    "mapLink": "Xəritədə bax",
+    "socialsLabel": "Sosial şəbəkələr",
+    "backToTop": "Yuxarı qayıt",
     "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur."
   },
   "metrics": {

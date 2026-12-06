@@ -4,10 +4,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { BookingReassurancePanel } from '@/components/forms/booking-reassurance-panel';
 import { QuickBookingFlow } from '@/components/forms/quick-booking-form';
-import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { routing } from '@/i18n/routing';
 import { getPublicEnv, getServerEnv } from '@/lib/env';
-import { resolveLocalized } from '@/lib/i18n/localize';
 import { listActiveSpecialties } from '@/modules/clinical-cms';
 import { getIntakeSchema } from '@/modules/intake';
 import { getSchedulingOptions, type ConsultationType } from '@/modules/scheduling';
@@ -32,12 +30,11 @@ export default async function BookPage({
   const serverEnv = getServerEnv();
   const devBypassTurnstile = serverEnv.NODE_ENV !== 'production' && serverEnv.TURNSTILE_BYPASS_DEV;
 
-  const [options, specialties, headerStore, tBooking, tDisclaimer] = await Promise.all([
+  const [options, specialties, headerStore, tBooking] = await Promise.all([
     getSchedulingOptions(locale),
     listActiveSpecialties(locale),
     headers(),
     getTranslations({ locale, namespace: 'booking' }),
-    getTranslations({ locale, namespace: 'disclaimer' }),
   ]);
 
   const nonce = headerStore.get('x-nonce') ?? undefined;
@@ -69,11 +66,6 @@ export default async function BookPage({
               initialLocationSlug={query.location}
               initialSpecialtySlug={query.specialty}
               initialDate={query.date}
-            />
-
-            <MedicalDisclaimer
-              label={tDisclaimer('label')}
-              text={resolveLocalized(config.disclaimers.publicMedical, locale)}
             />
           </div>
 

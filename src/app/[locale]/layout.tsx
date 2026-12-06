@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import { BackToTop } from '@/components/layout/back-to-top';
 import { MobileStickyBar } from '@/components/layout/mobile-sticky-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -11,7 +12,7 @@ import { routing } from '@/i18n/routing';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { buildPhysicianClinicJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
-import { listActiveSpecialties } from '@/modules/clinical-cms';
+import { getGlobalSearchIndex, listActiveSpecialties } from '@/modules/clinical-cms';
 import { getSiteConfig } from '@/modules/site-config';
 
 export async function generateMetadata({
@@ -68,10 +69,17 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const [messages, headerStore, specialties] = await Promise.all([
+  const [messages, headerStore, specialties, searchIndex] = await Promise.all([
     getMessages(),
     headers(),
     listActiveSpecialties(locale).catch(() => []),
+    getGlobalSearchIndex(locale).catch(() => ({
+      specialties: [],
+      articles: [],
+      conditions: [],
+      faqs: [],
+      locations: [],
+    })),
   ]);
 
   const config = getSiteConfig();
@@ -87,11 +95,17 @@ export default async function LocaleLayout({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <div className="flex min-h-screen flex-col bg-canvas">
-        <SiteHeader doctorName={doctorName} enableBeforeAfter={config.features.enableBeforeAfter} />
+        <SiteHeader
+          doctorName={doctorName}
+          enableBeforeAfter={config.features.enableBeforeAfter}
+          specialties={specialties}
+          searchIndex={searchIndex}
+        />
         <main id="main-content" className="flex-1">
           {children}
         </main>
         <SiteFooter locale={locale} config={config} />
+        <BackToTop />
         <MobileStickyBar
           phoneHref={config.primaryClinic.phoneHref}
           whatsappDigits={config.primaryClinic.whatsappDigits}

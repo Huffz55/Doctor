@@ -2,16 +2,36 @@
   "nav": {
     "home": "Home",
     "about": "About",
+    "aboutTimeline": "Biography",
+    "aboutMission": "Our Mission",
+    "aboutCredentials": "Memberships & Certificates",
     "specialties": "Specialties",
     "cases": "Results",
-    "guides": "Guides",
+    "guides": "Blog & Media",
+    "guidesArticles": "Articles",
+    "guidesMedia": "TV & Video",
     "contact": "Contact",
     "book": "Book Visit",
     "intake": "Pre-Visit Intake",
     "privacy": "Privacy",
     "skipToContent": "Skip to main content",
     "openMenu": "Open navigation menu",
-    "closeMenu": "Close navigation menu"
+    "closeMenu": "Close navigation menu",
+    "openSubmenu": "Open submenu"
+  },
+  "search": {
+    "buttonLabel": "Search",
+    "placeholder": "Search specialties, conditions, articles, or cities...",
+    "modalTitle": "Clinical Search",
+    "emptyHint": "Try: acne, laser, melasma, Baku...",
+    "noResults": "No matching results found.",
+    "groups": {
+      "specialties": "Specialties",
+      "articles": "Articles",
+      "conditions": "Conditions & Procedures",
+      "faqs": "Frequently Asked Questions",
+      "locations": "Clinic Locations"
+    }
   },
   "stickyBar": {
     "call": "Call",
@@ -64,7 +84,9 @@
     "guidesAll": "All guides & media",
     "readingTime": "{minutes} min read",
     "faqEyebrow": "Preparation & FAQ",
-    "faqTitle": "Preparing for your consultation",
+    "faqTitle": "Frequently asked questions",
+    "faqCardTitle": "Still have questions? Reach out directly",
+    "faqCardBody": "Weekday clinic in Baku (09:00–16:00) and scheduled weekend regional visits. Our coordinator responds promptly.",
     "ctaTitle": "Request a calm, evidence-based dermatology consultation",
     "ctaBody": "Send your request and our coordinator will confirm the date and time. The pre-visit questionnaire is entirely optional.",
     "ctaPrimary": "Request an appointment",
@@ -72,6 +94,7 @@
   },
   "about": {
     "eyebrow": "Physician Profile",
+    "missionTitle": "Our Mission",
     "timelineTitle": "Education & clinical timeline",
     "present": "Present",
     "credentialsTitle": "Memberships, congresses & certifications",
@@ -84,6 +107,13 @@
     },
     "viewCertificate": "View certificate",
     "videoTitle": "Physician introduction",
+    "scopeTitle": "Clinical Scope",
+    "scopeSubtitle": "Core dermatologic conditions managed alongside cosmetic, laser, and surgical procedures.",
+    "scopeTabs": {
+      "conditions": "Conditions Treated",
+      "cosmetology": "Cosmetology Procedures",
+      "laserSurgical": "Laser & Surgical Procedures"
+    },
     "directoryTitle": "Conditions & procedures directory",
     "directorySubtitle": "Search dermatological conditions managed and clinical procedures performed.",
     "searchPlaceholder": "Search e.g. psoriasis, acne, moles, laser...",
@@ -117,13 +147,22 @@
   },
   "guides": {
     "eyebrow": "Patient Resources",
-    "title": "Patient guides & media appearances",
+    "title": "Blog & Media",
     "subtitle": "Evidence-based dermatology reading, pre-visit preparation, and television or YouTube interviews.",
     "articlesHeading": "Patient Guides",
     "mediaHeading": "TV & YouTube Interviews",
     "readArticle": "Read guide",
     "watchExternal": "Watch interview",
-    "backToGuides": "Back to all guides"
+    "watchOnYoutube": "Watch on YouTube",
+    "playVideo": "Play video",
+    "backToGuides": "Back to all guides",
+    "recentTitle": "Recent Articles",
+    "authorLabel": "Author & Medical Reviewer",
+    "authorAttribution": "Authored and medically reviewed by {doctorName}",
+    "publishedLabel": "Published",
+    "shareWhatsapp": "Share on WhatsApp",
+    "copyLink": "Copy link",
+    "copiedLink": "Link copied"
   },
   "contact": {
     "eyebrow": "Contact & Calendar",
@@ -134,7 +173,11 @@
     "getDirections": "Open in Maps",
     "callClinic": "Call clinic",
     "whatsappClinic": "Message on WhatsApp",
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "socialsHeading": "Social & Direct Channels",
+    "loadMap": "Load interactive map",
+    "mapPreviewLabel": "Clinic Location Pin",
+    "mapLoadHint": "Map loads on demand to keep this page instant."
   },
   "booking": {
     "eyebrow": "Quick Appointment Request",
@@ -226,12 +269,21 @@
     "areasRequired": "Please select at least one affected area.",
     "consentRequired": "Please confirm your privacy consent before submitting.",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "The page you are looking for does not exist or has been moved."
+    "notFoundBody": "The page you are looking for does not exist or has been moved.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "An unexpected technical issue occurred while loading this page. Please try again.",
+    "retry": "Try again"
   },
   "footer": {
     "navigationHeading": "Navigation",
     "contactHeading": "Clinic & Contact",
     "hoursHeading": "Clinic Hours",
+    "weekdayHoursLabel": "Weekdays",
+    "saturdayLabel": "Saturday",
+    "sundayLabel": "Sunday",
+    "mapLink": "View on map",
+    "socialsLabel": "Social channels",
+    "backToTop": "Back to top",
     "rights": "© {year} {doctorName}. All rights reserved."
   },
   "metrics": {

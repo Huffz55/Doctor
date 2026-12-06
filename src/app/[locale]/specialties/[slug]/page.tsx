@@ -6,7 +6,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { MarkdownProse } from '@/components/showcase/markdown-prose';
-import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -57,12 +56,11 @@ export default async function SpecialtyDetailPage({
   setRequestLocale(locale);
 
   const config = getSiteConfig();
-  const [detail, headerStore, tSpec, tAbout, tDisclaimer] = await Promise.all([
+  const [detail, headerStore, tSpec, tAbout] = await Promise.all([
     getSpecialtyBySlug(slug, locale),
     headers(),
     getTranslations({ locale, namespace: 'specialty' }),
     getTranslations({ locale, namespace: 'about' }),
-    getTranslations({ locale, namespace: 'disclaimer' }),
   ]);
 
   if (!detail) notFound();
@@ -164,9 +162,9 @@ export default async function SpecialtyDetailPage({
         </section>
       )}
 
-      <section className="border-t border-hairline bg-canvas py-14 lg:py-16">
-        <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
-          {detail.faqs.length > 0 && (
+      {detail.faqs.length > 0 && (
+        <section className="border-t border-hairline bg-canvas py-14 lg:py-16">
+          <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
                 <h2 className="type-h2">{tSpec('faqTitle')}</h2>
@@ -182,11 +180,9 @@ export default async function SpecialtyDetailPage({
                 </Accordion>
               </div>
             </div>
-          )}
-
-          <MedicalDisclaimer label={tDisclaimer('label')} text={detail.medicalDisclaimer} />
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </>
   );
 }

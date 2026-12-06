@@ -129,6 +129,14 @@ export async function queryPublishedGeneralFaqs(db: DrizzleDb) {
     .orderBy(asc(generalFaqs.sortOrder));
 }
 
+export async function queryActivePracticeLocations(db: DrizzleDb) {
+  return db
+    .select()
+    .from(practiceLocations)
+    .where(eq(practiceLocations.isActive, true))
+    .orderBy(asc(practiceLocations.sortOrder));
+}
+
 export async function queryUpcomingRegionalVisits(db: DrizzleDb, todayIso: string, limit = 6) {
   return db
     .select({

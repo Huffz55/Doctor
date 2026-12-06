@@ -70,9 +70,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     {
       id: 'faq',
       enabled: home.faqs.length > 0,
-      content: (
-        <PrepFaqSection locale={locale} faqs={home.faqs} disclaimer={home.medicalDisclaimer} />
-      ),
+      content: <PrepFaqSection locale={locale} faqs={home.faqs} config={config} />,
     },
   ];
 

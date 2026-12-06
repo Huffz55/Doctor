@@ -198,3 +198,35 @@ export interface GuidesAndMediaDTO {
   mediaAppearances: MediaAppearanceDTO[];
   medicalDisclaimer: string;
 }
+
+export interface GlobalSearchIndexDTO {
+  specialties: Array<{
+    slug: string;
+    title: string;
+    summary: string;
+  }>;
+  articles: Array<{
+    slug: string;
+    title: string;
+    excerpt: string;
+  }>;
+  conditions: Array<{
+    slug: string;
+    specialtySlug: string;
+    title: string;
+    summary: string;
+    keywords: string[];
+  }>;
+  faqs: Array<{
+    slug: string;
+    question: string;
+    answer: string;
+  }>;
+  locations: Array<{
+    slug: string;
+    city: string;
+    name: string;
+    hoursLabel: string;
+    kind: 'primary_clinic' | 'regional_clinic' | 'online';
+  }>;
+}

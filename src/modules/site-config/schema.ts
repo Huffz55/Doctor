@@ -21,6 +21,7 @@ export const SiteConfigSchema = z.object({
     fullName: LocalizedTextSchema,
     title: LocalizedTextSchema,
     subtitle: LocalizedTextSchema,
+    mission: LocalizedTextSchema,
     experienceYears: z.number().int().positive(),
     portraitUrl: z.string().min(1),
     introVideoUrl: z.string().url().optional(),
@@ -36,6 +37,15 @@ export const SiteConfigSchema = z.object({
     whatsappDigits: z.string().regex(/^\d{8,15}$/),
     email: z.email(),
     weekdayHours: z.string().min(1),
+    mapDirectionsUrl: z.string().url(),
+    coordinatesLabel: z.string().min(1),
+  }),
+  socials: z.object({
+    whatsapp: z.string().url(),
+    facebook: z.string().url(),
+    instagram: z.string().url(),
+    tiktok: z.string().url(),
+    youtube: z.string().url(),
   }),
   regionalSummary: z.object({
     saturdayCities: LocalizedTextSchema,

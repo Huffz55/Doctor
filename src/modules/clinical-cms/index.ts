@@ -4,6 +4,7 @@ import type { Locale } from '@/lib/db/types';
 import { resolveLocalized, resolveLocalizedArray } from '@/lib/i18n/localize';
 import { getSiteConfig, isSectionEnabled, type SiteConfig } from '@/modules/site-config';
 import {
+  queryActivePracticeLocations,
   queryConsentedBeforeAfterCases,
   queryPublishedArticleBySlug,
   queryPublishedArticles,
@@ -25,6 +26,7 @@ import type {
   BeforeAfterCaseDTO,
   BeforeAfterGalleryDTO,
   ConditionProcedureDTO,
+  GlobalSearchIndexDTO,
   GuidesAndMediaDTO,
   HomeShowcaseDTO,
   SpecialtyDetailDTO,
@@ -443,6 +445,57 @@ async function loadArticleBySlug(
   };
 }
 
+async function loadGlobalSearchIndex(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<GlobalSearchIndexDTO> {
+  const { db, config } = resolveCtx(opts);
+  const [specialtyRows, articleRows, conditionRows, faqRows, locationRows] = await Promise.all([
+    queryPublishedSpecialties(db),
+    queryPublishedArticles(db, false),
+    queryPublishedConditions(db),
+    queryPublishedGeneralFaqs(db),
+    queryActivePracticeLocations(db),
+  ]);
+
+  const specialtySlugById = new Map(specialtyRows.map((row) => [row.id, row.slug]));
+
+  return {
+    specialties: specialtyRows.map((row) => ({
+      slug: row.slug,
+      title: resolveLocalized(row.title, locale),
+      summary: resolveLocalized(row.shortSummary, locale),
+    })),
+    articles: articleRows.map((row) => ({
+      slug: row.slug,
+      title: resolveLocalized(row.title, locale),
+      excerpt: resolveLocalized(row.excerpt, locale),
+    })),
+    conditions: conditionRows.map((row) => ({
+      slug: row.slug,
+      specialtySlug: specialtySlugById.get(row.specialtyId) ?? 'dermatologiya',
+      title: resolveLocalized(row.title, locale),
+      summary: resolveLocalized(row.summary, locale),
+      keywords: resolveLocalizedArray(row.searchKeywords, locale),
+    })),
+    faqs: faqRows.map((row) => ({
+      slug: row.slug,
+      question: resolveLocalized(row.question, locale),
+      answer: resolveLocalized(row.answer, locale),
+    })),
+    locations: locationRows
+      .filter((loc) => loc.kind !== 'online' || config.features.enableOnlineConsultation)
+      .filter((loc) => loc.kind !== 'regional_clinic' || config.features.enableRegionalSchedule)
+      .map((loc) => ({
+        slug: loc.slug,
+        city: resolveLocalized(loc.city, locale),
+        name: resolveLocalized(loc.name, locale),
+        hoursLabel: loc.hoursLabel,
+        kind: loc.kind,
+      })),
+  };
+}
+
 const cached = {
   specialties: cachePublicRead('cms:specialties', CMS_CACHE_TAG, (locale: Locale) =>
     loadListActiveSpecialties(locale)
@@ -467,6 +520,9 @@ const cached = {
   ),
   article: cachePublicRead('cms:article', CMS_CACHE_TAG, (slug: string, locale: Locale) =>
     loadArticleBySlug(slug, locale)
+  ),
+  searchIndex: cachePublicRead('cms:search-index', CMS_CACHE_TAG, (locale: Locale) =>
+    loadGlobalSearchIndex(locale)
   ),
 };
 
@@ -525,4 +581,11 @@ export function getArticleBySlug(
   opts: CmsQueryOptions = {}
 ): Promise<ArticleDetailDTO | null> {
   return hasOverrides(opts) ? loadArticleBySlug(slug, locale, opts) : cached.article(slug, locale);
+}
+
+export function getGlobalSearchIndex(
+  locale: Locale,
+  opts: CmsQueryOptions = {}
+): Promise<GlobalSearchIndexDTO> {
+  return hasOverrides(opts) ? loadGlobalSearchIndex(locale, opts) : cached.searchIndex(locale);
 }

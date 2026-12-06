@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
+import { notInArray } from 'drizzle-orm';
 import { closeDb, getDb, type DrizzleDb } from './client';
 import {
   articles,
@@ -835,13 +836,13 @@ const PILOT_DEVICES = [
 
 const PILOT_MILESTONES = [
   {
-    slug: 'amu-medical-degree',
-    yearStart: 2008,
-    yearEnd: 2014,
+    slug: 'amu-diploma-2010',
+    yearStart: 2010,
+    yearEnd: 2010,
     roleTitle: {
-      az: 'Müalicə işi fakültəsi — Tibb üzrə ali təhsil',
-      ru: 'Лечебный факультет — Высшее медицинское образование',
-      en: 'Doctor of Medicine (MD) — Faculty of General Medicine',
+      az: 'Müalicə-Profilaktika fakültəsi (Fərqlənmə Diplomu)',
+      ru: 'Лечебно-профилактический факультет (диплом с отличием)',
+      en: 'Faculty of Preventive Medicine — MD (Graduated with Honors)',
     },
     organization: {
       az: 'Azərbaycan Tibb Universiteti',
@@ -850,68 +851,174 @@ const PILOT_MILESTONES = [
     },
     location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
     description: {
-      az: 'Fundamental kliniki təhsil və dermatovenerologiya üzrə elmi istiqamət.',
-      ru: 'Фундаментальная клиническая подготовка и специализация в дерматовенерологии.',
-      en: 'Core medical training with clinical focus in dermatology and venereology.',
+      az: 'Fundamental tibb təhsilini fərqlənmə diplomu ilə bitirmişdir.',
+      ru: 'Окончил с отличием базовое высшее медицинское образование.',
+      en: 'Completed undergraduate medical education with honors distinction.',
     },
     sortOrder: 1,
   },
   {
-    slug: 'dermatovenerology-residency',
-    yearStart: 2014,
-    yearEnd: 2018,
+    slug: 'dermatovenerology-internship-2010',
+    yearStart: 2010,
+    yearEnd: 2011,
     roleTitle: {
-      az: 'Dermatovenerologiya üzrə Rezidentura',
-      ru: 'Резидентура по дерматовенерологии',
-      en: 'Residency in Dermatology & Venereology',
+      az: 'Dermatovenerologiya üzrə internatura',
+      ru: 'Интернатура по дерматовенерологии',
+      en: 'Internship in Dermatology & Venereology',
     },
     organization: {
-      az: 'İxtisaslaşmış Klinik Bazalar',
-      ru: 'Специализированные клинические базы',
-      en: 'Specialized Teaching Hospitals',
+      az: 'Klinik Dermatovenerologiya Bazası',
+      ru: 'Клиническая база дерматовенерологии',
+      en: 'Clinical Dermatology & Venereology Teaching Center',
     },
-    location: {
-      az: 'Bakı / Beynəlxalq stajlar',
-      ru: 'Баку / Международные стажировки',
-      en: 'Baku & International Rotations',
-    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
     description: {
-      az: 'Klinik dermatologiya, dermatoskopiya, trixologiya və dermatocərrahiyyə üzrə tam ixtisaslaşma.',
-      ru: 'Полная клиническая подготовка по дерматологии, дерматоскопии, трихологии и дерматохирургии.',
-      en: 'Comprehensive specialty training across clinical dermatology, dermoscopy, trichology, and dermatosurgery.',
+      az: 'Dəri və zöhrəvi xəstəliklərin diaqnostika və müalicəsi üzrə ixtisaslaşmış internatura.',
+      ru: 'Специализированная интернатура по диагностике и лечению кожных и венерических заболеваний.',
+      en: 'Postgraduate clinical internship focused on dermatological and venereological care.',
     },
     sortOrder: 2,
   },
   {
-    slug: 'laser-and-aesthetic-fellowship',
-    yearStart: 2018,
-    yearEnd: 2021,
+    slug: 'national-army-medical-chief-2011',
+    yearStart: 2011,
+    yearEnd: 2013,
     roleTitle: {
-      az: 'Lazer Dermatologiyası və Estetik Tibb İxtisaslaşması',
-      ru: 'Специализация по лазерной дерматологии и эстетической медицине',
-      en: 'Advanced Training in Laser & Aesthetic Dermatology',
+      az: 'Tibb xidməti rəisi — N saylı hərbi hissə',
+      ru: 'Начальник медицинской службы — воинская часть N',
+      en: 'Chief of Medical Services — Military Unit N',
     },
     organization: {
-      az: 'Avropa Dermatologiya Təlim Proqramları',
-      ru: 'Европейские образовательные программы по дерматологии',
-      en: 'European Dermatology Continuing Education Programs',
+      az: 'Azərbaycan Milli Ordusu',
+      ru: 'Национальная Армия Азербайджана',
+      en: 'Azerbaijan National Army',
     },
-    location: { az: 'Avropa / Türkiyə', ru: 'Европа / Турция', en: 'Europe & Türkiye' },
+    location: { az: 'Azərbaycan', ru: 'Азербайджан', en: 'Azerbaijan' },
     description: {
-      az: 'Fraksional lazer protokolları, rəqəmsal dermatoskopiya və təhlükəsiz inyeksiya metodikaları.',
-      ru: 'Протоколы фракционной лазерной терапии, цифровой дерматоскопии и безопасных инъекций.',
-      en: 'Focused certification in fractional laser protocols, digital dermoscopy, and physician-led injectables.',
+      az: 'Hərbi tibbi xidmətin təşkili, profilaktik müayinələr və təcili tibbi nəzarət.',
+      ru: 'Организация медицинской службы, профилактических осмотров и клинического наблюдения.',
+      en: 'Led unit medical operations, preventive clinical screening, and primary medical care.',
     },
     sortOrder: 3,
   },
   {
-    slug: 'melhem-hospital-specialist',
+    slug: 'turkey-dermatology-fellowship-2013',
+    yearStart: 2013,
+    yearEnd: 2016,
+    roleTitle: {
+      az: 'Dermatologiya və dermatokosmetologiya üzrə ixtisasartırma kursları',
+      ru: 'Курсы повышения квалификации по дерматологии и дерматокосметологии',
+      en: 'Advanced Postgraduate Training in Dermatology & Dermato-Cosmetology',
+    },
+    organization: {
+      az: 'Türkiyə Klinik Təlim Mərkəzləri',
+      ru: 'Клинические учебные центры Турции',
+      en: 'Turkish Clinical Dermatology Training Centers',
+    },
+    location: { az: 'Türkiyə', ru: 'Турция', en: 'Türkiye' },
+    description: {
+      az: 'Müasir klinik dermatologiya, dermatoskopiya, lazer və tibbi kosmetologiya protokolları üzrə təlimlər.',
+      ru: 'Углублённая подготовка по клинической дерматологии, дерматоскопии, лазерным и инъекционным методам.',
+      en: 'Intensive clinical fellowships in dermoscopy, laser dermatology, and medical cosmetology.',
+    },
+    sortOrder: 4,
+  },
+  {
+    slug: 'international-sos-2016',
+    yearStart: 2016,
+    yearEnd: 2019,
+    roleTitle: {
+      az: 'Dermatoveneroloq',
+      ru: 'Врач-дерматовенеролог',
+      en: 'Consultant Dermatovenerologist',
+    },
+    organization: {
+      az: 'International SOS',
+      ru: 'International SOS',
+      en: 'International SOS',
+    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
+    description: {
+      az: 'Beynəlxalq korporativ tibbi standartlar əsasında dermatoloji konsultasiya və müalicə.',
+      ru: 'Дерматологические консультации и лечение в соответствии с международными корпоративными стандартами.',
+      en: 'Delivered dermatology consultations adhering to international corporate healthcare protocols.',
+    },
+    sortOrder: 5,
+  },
+  {
+    slug: 'bp-uk-dermatovenerologist-2019',
+    yearStart: 2019,
+    yearEnd: 2020,
+    roleTitle: {
+      az: 'Dermatoveneroloq',
+      ru: 'Врач-дерматовенеролог',
+      en: 'Specialist Dermatovenerologist',
+    },
+    organization: {
+      az: 'BP (İngiltərə)',
+      ru: 'BP (Великобритания)',
+      en: 'BP (United Kingdom)',
+    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
+    description: {
+      az: 'Yerli və əcnəbi əməkdaşlar üçün ixtisaslaşmış dermatoveneroloji tibbi xidmət.',
+      ru: 'Специализированная дерматовенерологическая помощь для локальных и международных сотрудников.',
+      en: 'Provided specialist dermatological care for domestic and expatriate personnel.',
+    },
+    sortOrder: 6,
+  },
+  {
+    slug: 'saipem-italy-dermatovenerologist-2020',
+    yearStart: 2020,
+    yearEnd: 2021,
+    roleTitle: {
+      az: 'Dermatoveneroloq',
+      ru: 'Врач-дерматовенеролог',
+      en: 'Specialist Dermatovenerologist',
+    },
+    organization: {
+      az: 'Saipem (İtaliya)',
+      ru: 'Saipem (Италия)',
+      en: 'Saipem (Italy)',
+    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
+    description: {
+      az: 'Beynəlxalq enerji sektorunun tibbi bölməsində dermatoloji müayinə və profilaktika.',
+      ru: 'Дерматологические осмотры и профилактика в медицинской службе международного проекта.',
+      en: 'Clinical dermatology evaluations and preventive skin care within international operations.',
+    },
+    sortOrder: 7,
+  },
+  {
+    slug: 'olimp-paramed-2021',
     yearStart: 2021,
+    yearEnd: 2023,
+    roleTitle: {
+      az: 'Dermatoveneroloq',
+      ru: 'Врач-дерматовенеролог',
+      en: 'Dermatovenerologist & Laser Specialist',
+    },
+    organization: {
+      az: 'Olimp Hospital & Paramed Lazer Klinikası',
+      ru: 'Olimp Hospital и лазерная клиника Paramed',
+      en: 'Olimp Hospital & Paramed Laser Clinic',
+    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
+    description: {
+      az: 'Klinik dermatologiya, dermatocərrahiyyə və müasir tibbi lazer prosedurlarının icrası.',
+      ru: 'Клиническая дерматология, дерматохирургия и проведение современных лазерных процедур.',
+      en: 'Combined clinical dermatology, minor dermatosurgery, and medical laser interventions.',
+    },
+    sortOrder: 8,
+  },
+  {
+    slug: 'melhem-hospital-2023',
+    yearStart: 2023,
     yearEnd: null,
     roleTitle: {
-      az: 'Həkim Dermatoveneroloq — Trixoloq — Kosmetoloq',
-      ru: 'Врач дерматовенеролог — трихолог — косметолог',
-      en: 'Consultant Dermatologist, Trichologist & Laser Specialist',
+      az: 'Həkim Dermatoveneroloq',
+      ru: 'Врач-дерматовенеролог',
+      en: 'Attending Dermatovenerologist',
     },
     organization: {
       az: 'Məlhəm Beynəlxalq Hospital',
@@ -924,11 +1031,33 @@ const PILOT_MILESTONES = [
       en: 'Baku & Regional Visits',
     },
     description: {
-      az: 'Həftəiçi Bakıda əsas qəbul, həftəsonları isə Lənkəran, Şəki, Gəncə və Salyanda regional pasiyent qəbulları.',
-      ru: 'Приём в Баку по будням и регулярные выездные приёмы в Лянкяране, Шеки, Гяндже и Сальяне по выходным.',
-      en: 'Weekday practice in Baku alongside scheduled weekend regional clinics in Lənkəran, Şəki, Gəncə, and Salyan.',
+      az: 'Həftəiçi Bakıda əsas hospital qəbulu, həftəsonları isə Lənkəran, Şəki, Gəncə və Salyanda regional pasiyent qəbulları.',
+      ru: 'Приём в Баку по будням и выездные консультации в Лянкяране, Шеки, Гяндже и Сальяне по выходным.',
+      en: 'Weekday hospital practice in Baku alongside weekend regional consultations in Lənkəran, Şəki, Gəncə, and Salyan.',
     },
-    sortOrder: 4,
+    sortOrder: 9,
+  },
+  {
+    slug: 'cohre-estetik-2025',
+    yearStart: 2025,
+    yearEnd: null,
+    roleTitle: {
+      az: 'Dermatokosmetoloq',
+      ru: 'Дерматокосметолог',
+      en: 'Dermato-Cosmetologist',
+    },
+    organization: {
+      az: 'Çöhrə Estetik Klinikası',
+      ru: 'Эстетическая клиника Çöhrə',
+      en: 'Çöhrə Aesthetic Clinic',
+    },
+    location: { az: 'Bakı, Azərbaycan', ru: 'Баку, Азербайджан', en: 'Baku, Azerbaijan' },
+    description: {
+      az: 'Həkim nəzarətli estetik dermatologiya, lazer korreksiyası və dəri keyfiyyəti protokolları.',
+      ru: 'Врачебная эстетическая дерматология, лазерная коррекция и протоколы восстановления качества кожи.',
+      en: 'Physician-supervised aesthetic dermatology, laser resurfacing, and skin quality protocols.',
+    },
+    sortOrder: 10,
   },
 ];
 
@@ -1100,74 +1229,74 @@ const PILOT_DEMO_CASES = [
 
 const PILOT_ARTICLES = [
   {
-    slug: 'xallarin-dermatoskopik-yoxlanmasi-ne-vaxt-vacibdir',
-    specialtySlug: 'dermatocerrahiyye',
+    slug: 'gunes-lekesi-olanlar-ucun-vacib-melumatlar',
+    specialtySlug: 'lazer-dermatologiyasi',
     title: {
-      az: 'Xalların dermatoskopik yoxlanması nə vaxt vacibdir? ABCDE meyarları',
-      ru: 'Когда важно пройти дерматоскопию родинок? Критерии ABCDE',
-      en: 'When Should You Schedule a Dermoscopy Mole Check? The ABCDE Criteria',
+      az: 'Günəş ləkəsi olanlar üçün vacib məlumatlar',
+      ru: 'Важная информация для пациентов с солнечной пигментацией',
+      en: 'Essential Clinical Guide for Patients with Sun Spots and Melasma',
     },
     excerpt: {
-      az: 'Dəri xallarında diqqət edilməli erkən vizual dəyişikliklər və illik profilaktik dermatoskopiyanın əhəmiyyəti.',
-      ru: 'Ранние визуальные признаки изменений родинок и роль ежегодной профилактической дерматоскопии.',
-      en: 'Key visual changes to watch for in pigmented lesions and why annual dermoscopic mapping matters.',
+      az: 'Melanin və melazmanın yaranma səbəbləri, ləkə növləri, düzgün SPF qorunması və qış aylarında tətbiq olunan müasir lazer və dəri müalicə üsulları.',
+      ru: 'Причины мелазмы и солнечных пятен, виды пигментации, правила фотозащиты и современные методы лечения в осенне-зимний период.',
+      en: 'Understanding melanin, melasma triggers, photoprotection rules, and evidence-based winter laser and medical therapies.',
     },
     bodyMarkdown: {
-      az: 'Xalların əksəriyyəti xoşxassəlidir, lakin forma, rəng və ya ölçüdə yeni dəyişikliklər mütləq dermatoloq tərəfindən qiymətləndirilməlidir.\n\n### ABCDE meyarları\n- **A (Asimmetriya):** Xalın bir yarısının digərinə bənzəməməsi.\n- **B (Sərhədlər):** Kənarların nahamar və ya qeyri-dəqiq olması.\n- **C (Rəng):** Eyni xalda birdən çox tünd-açıq çaların görünməsi.\n- **D (Diametr):** 6 mm-dən böyük və ya sürətlə böyüyən törəmələr.\n- **E (Təkamül):** Son aylarda qanama, qaşınma, qabıqlanma və ya forma dəyişikliyi.\n\nRəqəmsal dermatoskopiya ağrısızdır və şübhəli dəyişiklikləri gözlə görünmədən əvvəl aşkarlamağa kömək edir.',
-      ru: 'Большинство родинок доброкачественны, однако любое изменение формы, цвета или размера требует осмотра дерматолога.\n\n### Критерии ABCDE\n- **A (Асимметрия):** Одна половина не совпадает с другой.\n- **B (Границы):** Неровные или размытые края.\n- **C (Цвет):** Неравномерная окраска в пределах одного образования.\n- **D (Диаметр):** Более 6 мм или активный рост.\n- **E (Эволюция):** Кровоточивость, зуд или изменение формы в динамике.',
-      en: 'Most moles are benign, yet any new change in shape, color, or size warrants dermatologic evaluation.\n\n### The ABCDE Criteria\n- **A (Asymmetry):** One half does not match the other.\n- **B (Border):** Irregular, scalloped, or poorly defined edges.\n- **C (Color):** Multiple shades within a single lesion.\n- **D (Diameter):** Larger than 6 mm or actively expanding.\n- **E (Evolving):** Recent bleeding, crusting, itching, or structural change.',
+      az: 'Dərimizə rəng verən əsas piqment **melanin** adlanır. Melanin miqdarının müəyyən nahiyələrdə normadan artıq toplanması nəticəsində dəridə qəhvəyi və ya tünd rəngli ləkələr yaranır. Xüsusilə 30-lu yaşlarda və qadınlarda estrogen hormonunun təsiri ilə daha sıx müşahidə olunan **melazma** yay aylarında günəş şüalarının tətikləyici rolu ilə daha da tündləşir.\n\n### Günəş ləkələrinin əsas səbəbləri\n- **Genetik meyl** və dəri fototipi\n- **Günəş işığı (UV şüalanma)** və qorunmasız açıq hava məruzqalması\n- **Hormonal dəyişikliklər:** hamiləlik dövrü və hormon müalicələri\n- **Yaşlanma prosesi** və dəri baryerinin zəifləməsi\n- **Bəzi dərman vasitələri** (fotohəssaslıq yaradan preparatlar)\n- **Şüursuz kosmetik vasitələr və nəzarətsiz pilinqlər**\n- **Dəri infeksiyaları** və iltihab sonrası hiperpiqmentasiya\n\n### Ən çox rast gəlinən ləkə növləri\n- **Melazma:** Əksər hallarda yanaqlarda, alında və üst dodaq üzərində simmetrik yayılan ləkələr.\n- **Xloazma:** Hamiləlik və hormonal dəyişikliklərlə əlaqəli piqmentasiya.\n- **Lentigo:** Günəşə uzunmüddətli məruzqalma və yaşla bağlı yaranan dəqiq sərhədli günəş ləkələri.\n- **Çillər:** İrsi meylli, günəşlə tündləşən xırda səthi piqment ocaqları.\n\n### Qorunma yolları\n- İlin bütün fəsillərində **SPF 30+** geniş spektrli günəşdən qoruyucu krem istifadə edin və açıq havada hər **2 saatdan bir** yeniləyin.\n- Solaryumdan tamamilə uzaq durun.\n- Günəşə çıxmazdan əvvəl dəriyə ətir, spirtli tonik və ya fotosensitiv kosmetika çəkməyin.\n- Lazer və ya pilinq prosedurlarından sonra həkimin təyin etdiyi bərpaedici və qoruyucu rejimə ciddi əməl edin.\n\n### Müalicə zamanı və müasir üsullar\nPiqment ləkələrinin aktiv müalicəsi üçün ən uyğun dövr **payız və qış aylarıdır**. Dərinin və ləkənin dərinliyindən asılı olaraq klinikamızda fərdi və ya kombinə olunmuş terapiya planlaşdırılır:\n- **Mezoterapiya və PRP** (dərinin bərpası və piqment sintezinin tənzimlənməsi)\n- **Həkim nəzarətli rəngaçıcı kremlər** və tibbi pilinqlər\n- **Krioterapiya** (seçilmiş səthi lentigo ocaqlarında)\n- **Lazer sistemləri:** Fraksional CO2 lazer, IPL, Q-Switched Nd:YAG və KTP lazer texnologiyaları',
+      ru: 'Основной пигмент, определяющий оттенок кожи, называется **меланином**. При избыточном локальном накоплении меланина формируются пигментные пятна. **Мелазма**, особенно часто встречающаяся у женщин в возрасте около 30 лет на фоне влияния эстрогенов, заметно темнеет летом под воздействием ультрафиолета.\n\n### Основные причины пигментации\n- **Генетическая предрасположенность** и фототип кожи\n- **Ультрафиолетовое излучение** и отсутствие регулярной фотозащиты\n- **Гормональные факторы:** беременность и приём гормональных препаратов\n- **Возрастные изменения кожи**\n- **Фотосенсибилизирующие лекарственные средства**\n- **Бесконтрольная косметика и агрессивные пилинги**\n- **Перенесённые воспаления и инфекции кожи**\n\n### Основные виды пятен\n- **Мелазма и хлоазма:** симметричная пигментация на лице, часто связанная с солнцем и гормональным фоном.\n- **Лентиго:** чётко очерченные солнечные или возрастные пятна.\n- **Веснушки:** поверхностная пигментация, усиливающаяся летом.\n\n### Правила профилактики\n- Ежедневно используйте крем с **SPF 30+** и обновляйте защиту каждые **2 часа** на улице.\n- Полностью исключите солярий.\n- Не наносите парфюм и спиртовые тоники на кожу перед выходом на солнце.\n- Строго соблюдайте постпроцедурный режим после пилингов и лазера.\n\n### Сроки и методы лечения\nОптимальное время для коррекции пигментации — **осенне-зимний период**. По показаниям применяется комбинированная терапия:\n- **Мезотерапия и PRP-терапия**\n- **Осветляющие средства под контролем врача**\n- **Криотерапия** (при отдельных очагах лентиго)\n- **Лазерные платформы:** фракционный CO2, IPL, Q-Switched Nd:YAG и KTP-лазер',
+      en: 'The primary pigment responsible for skin tone is **melanin**. When melanin accumulates unevenly in localized areas, brown or dark patches appear. **Melasma**, frequently seen in women in their 30s under estrogen influence, commonly darkens during sunny summer months.\n\n### Key Causes of Sun Spots & Hyperpigmentation\n- **Genetic predisposition** and baseline skin phototype\n- **Solar UV exposure** without consistent broad-spectrum protection\n- **Hormonal shifts:** pregnancy and hormonal therapy\n- **Natural skin aging** and cumulative photo-damage\n- **Photosensitizing medications**\n- **Unsupervised cosmetic products or aggressive peels**\n- **Skin infections and post-inflammatory reactions**\n\n### Common Types of Pigmentation\n- **Melasma & Chloasma:** Symmetrical facial patches triggered by UV light and hormonal activity.\n- **Lentigo:** Well-demarcated sun-induced or age-related spots.\n- **Ephelides (Freckles):** Superficial inherited spots that darken in summer.\n\n### Photoprotection Essentials\n- Apply broad-spectrum **SPF 30+** daily and reapply every **2 hours** outdoors.\n- Avoid tanning beds completely.\n- Do not apply perfume or alcohol-based toners before sun exposure.\n- Follow physician-directed post-procedure care after any peel or laser session.\n\n### Optimal Timing & Treatment Options\nActive pigment correction is safest during **autumn and winter months**. Depending on pigment depth, individualized or combination therapy is selected:\n- **Mesotherapy and PRP** to support dermal repair\n- **Physician-supervised topical brightening regimens**\n- **Cryotherapy** for selected superficial lentigines\n- **Medical lasers:** Fractional CO2, IPL, Q-Switched Nd:YAG, and KTP laser platforms',
     },
     coverImageUrl: '/media/pilot/guide-dermoscopy.jpg',
-    readingTimeMinutes: 4,
-    publishedAt: new Date('2026-10-10T09:00:00Z'),
-    isFeatured: true,
-    isPublished: true,
-  },
-  {
-    slug: 'akne-mualicesinde-en-cox-edilen-5-sehv',
-    specialtySlug: 'dermatologiya',
-    title: {
-      az: 'Akne (sızanaq) müalicəsində ən çox edilən 5 səhv',
-      ru: '5 самых частых ошибок при лечении акне',
-      en: '5 Common Mistakes That Delay Acne Recovery',
-    },
-    excerpt: {
-      az: 'Aqressiv skrablar, özbaşına antibiotik məlhəmlər və müalicəni erkən dayandırmaq niyə çapıq riskini artırır?',
-      ru: 'Почему агрессивные скрабы, бесконтрольные антибиотики и ранняя отмена терапии повышают риск рубцов.',
-      en: 'Why harsh scrubs, unguided topical antibiotics, and stopping therapy early increase post-acne scarring.',
-    },
-    bodyMarkdown: {
-      az: 'Akne kosmetik qüsur deyil, pilosebase vahidin xroniki iltihablı xəstəliyidir. Sübuta əsaslanan müalicədə səbir və dəri baryerini qorumaq əsas şərtdir.\n\n1. Sızanaqları mexaniki sıxmaq — dərin iltihab və atrofik çapıq riskini kəskin artırır.\n2. Spirtli losyonlar və sərt skrablar — dəri baryerini pozaraq yağ ifrazını daha da stimullaşdırır.\n3. Müalicəni 2–3 həftədə dayandırmaq — klinik dəyişiklik adətən 6–8 həftədən sonra sabitləşir.\n4. Günəşdən qorunmamaq — post-iltihabi piqment ləkələrini tündləşdirir.\n5. Özbaşına antibiotik kremlər — bakterial rezistentliyə səbəb olur.',
-      ru: 'Акне — хроническое воспалительное заболевание, а не косметический дефект. Защита кожного барьера и регулярность терапии критически важны для профилактики рубцов.',
-      en: 'Acne is a chronic inflammatory follicular disorder rather than a hygiene issue. Protecting the skin barrier and maintaining consistent evidence-based therapy for 8–12 weeks prevents permanent scarring.',
-    },
-    coverImageUrl: '/media/pilot/guide-acne.jpg',
     readingTimeMinutes: 5,
-    publishedAt: new Date('2026-10-22T09:00:00Z'),
+    publishedAt: new Date('2023-08-22T09:00:00Z'),
     isFeatured: true,
     isPublished: true,
   },
   {
-    slug: 'psoriaz-zamani-gundelik-deri-qullugu',
+    slug: 'dermatoloq-secilerken-nelere-diqqet-edilmelidir',
     specialtySlug: 'dermatologiya',
     title: {
-      az: 'Psoriaz (sədəf) zamanı gündəlik dəri qulluğu və kəskinləşmə amilləri',
-      ru: 'Ежедневный уход за кожей при псориазе и триггеры обострений',
-      en: 'Daily Skin Barrier Care and Flare Triggers in Psoriasis',
+      az: 'Dermatoloq seçilərkən nələrə diqqət edilməlidir?',
+      ru: 'На что обратить внимание при выборе врача-дерматолога?',
+      en: 'What to Look for When Choosing a Dermatologist',
     },
     excerpt: {
-      az: 'Emolyent seçimi, stress və mövsümi amillərin psoriaz gedişatına təsiri haqqında pasiyent bələdçisi.',
-      ru: 'Руководство для пациентов по выбору эмолентов и контролю сезонных и стрессовых триггеров псориаза.',
-      en: 'A practical patient guide to emollient selection, seasonal shifts, and flare prevention in psoriasis.',
+      az: 'Doğru diaqnoz və təhlükəsiz müalicə üçün həkimin təhsili, ixtisaslaşma sahəsi, ünsiyyət keyfiyyəti və klinikanın texniki bazası necə qiymətləndirilməlidir?',
+      ru: 'Как оценить образование, клинический профиль, коммуникацию с пациентом и оснащение клиники при выборе дерматолога.',
+      en: 'Six key clinical pillars to evaluate when selecting a dermatologist: training, subspecialty focus, communication, reputation, equipment, and clinic quality.',
     },
     bodyMarkdown: {
-      az: 'Psoriaz müalicəsində dərman terapiyası ilə yanaşı gündəlik nəmləndirmə (emolyentlər), ilıq duş vərdişi və mexaniki sürtünmənin azaldılması remissiya müddətini uzadır.\n\n### Əsas tövsiyələr\n- Duşdan dərhal sonra ətirsiz emolyent tətbiq edin.\n- Qabıqları zorla qoparmayın (Köbner fenomeni yeni ocaqlar yarada bilər).\n- Boğaz infeksiyaları və yüksək stress dövrlərində həkiminizlə planı yeniləyin.',
-      ru: 'Помимо медикаментозной терапии, регулярное применение эмолентов без отдушек, тёплый душ и бережное отношение к коже существенно продлевают ремиссию при псориазе.',
-      en: 'Alongside prescription therapy, fragrance-free emollients immediately after lukewarm bathing and avoiding mechanical scratching (Koebner phenomenon) meaningfully prolong remission.',
+      az: 'Dəri, saç və dırnaq sağlamlığı ilə bağlı müraciətlərdə düzgün həkim seçimi həm diaqnozun dəqiqliyini, həm də müalicənin təhlükəsizliyini müəyyən edir. Qərar verərkən aşağıdakı 6 əsas meyara diqqət etmək tövsiyə olunur.\n\n### 1. Tibbi təhsil və klinik təcrübə\nHəkimin ali tibbi təhsilini, dermatovenerologiya üzrə rəsmi ixtisaslaşmasını və beynəlxalq təlim proqramlarını araşdırın. Uzunillik klinik təcrübə fərqli dəri xəstəliklərini dəqiq ayırd etməyə imkan verir.\n\n### 2. İxtisaslaşma sahəsi\nDermatologiya geniş sahədir: klinik dermatologiya, trixologiya, dermatocərrahiyyə, lazer prosedurları və tibbi kosmetologiya fərqli bacarıqlar tələb edir. Müraciət etdiyiniz problemin həkimin əsas təcrübə istiqamətinə uyğunluğuna baxın.\n\n### 3. Kommunikasiya bacarığı\nYaxşı dermatoloq pasiyenti səbrlə dinləyir, diaqnozu və müalicə mərhələlərini sadə, aydın dildə izah edir. Pasiyentin suallarına açıq cavab verilməsi müalicəyə uyğunluğu gücləndirir.\n\n### 4. Pasiyent rəyləri və peşəkar reputasiya\nReal pasiyent təcrübələri və peşəkar tibbi cəmiyyətlərdəki üzvlüklər həkimin klinik yanaşması və pasiyent məmnuniyyəti barədə obyektiv təsəvvür yaradır.\n\n### 5. Müasir tibbi texnologiya və komanda\nRəqəmsal dermatoskopiya, trixoskopiya və sertifikatlı lazer sistemləri diaqnostikanın dəqiqliyini artırır. Peşəkar tibbi heyət və steril klinik mühit prosedurların təhlükəsizliyi üçün vacibdir.\n\n### 6. Klinikanın məkanı və təşkilati keyfiyyət\nMüalicə prosesi tez-tez nəzarət müayinələri tələb etdiyi üçün klinikanın əlçatanlığı, qəbul saatlarının aydınlığı və koordinasiya xidmətinin nizamlı olması vacib amildir.',
+      ru: 'Выбор квалифицированного дерматолога напрямую влияет на точность диагноза и безопасность терапии. При выборе специалиста стоит опираться на шесть ключевых критериев.\n\n### 1. Медицинское образование и опыт\nУбедитесь в наличии профильного медицинского образования, официальной специализации по дерматовенерологии и регулярного повышения квалификации.\n\n### 2. Направление специализации\nДерматология включает клинический приём, трихологию, дерматохирургию, лазерную и эстетическую медицину. Важно, чтобы ваш запрос соответствовал практическому профилю врача.\n\n### 3. Коммуникация с пациентом\nВнимательный сбор анамнеза, понятное объяснение диагноза и чёткий письменный план лечения формируют доверие и повышают эффективность терапии.\n\n### 4. Отзывы пациентов и репутация\nРеальные отзывы пациентов и участие врача в профессиональных ассоциациях отражают стабильность клинических результатов.\n\n### 5. Современное оборудование и команда\nЦифровая дерматоскопия, трихоскопия и сертифицированные лазерные платформы обеспечивают высокую точность диагностики и безопасность процедур.\n\n### 6. Организация приёма и расположение клиники\nУдобный график, понятная запись и сопровождение координатора особенно важны при курсовом лечении и динамическом наблюдении.',
+      en: 'Selecting the right dermatologist directly shapes diagnostic accuracy and treatment safety. Consider these six essential pillars before scheduling your consultation.\n\n### 1. Medical Education & Clinical Experience\nVerify formal medical licensure, specialist training in dermatovenerology, and ongoing international medical education.\n\n### 2. Subspecialty Alignment\nDermatology spans medical skin disease, trichology, dermatosurgery, laser protocols, and aesthetic dermatology. Ensure the physician has dedicated experience in your specific concern.\n\n### 3. Clear Patient Communication\nAn effective dermatologist listens carefully, explains the diagnosis in plain language, and provides a structured written care plan.\n\n### 4. Patient Reviews & Professional Standing\nVerified patient feedback alongside membership in recognized medical academies reflects consistent clinical care.\n\n### 5. Modern Diagnostic & Laser Technology\nDigital dermoscopy, trichoscopy, and CE-certified laser platforms improve diagnostic precision and procedural safety.\n\n### 6. Clinic Accessibility & Care Coordination\nClear clinic hours, convenient location, and organized follow-up coordination make multi-visit care seamless.',
     },
     coverImageUrl: '/media/pilot/guide-psoriasis.jpg',
     readingTimeMinutes: 4,
-    publishedAt: new Date('2026-11-05T09:00:00Z'),
+    publishedAt: new Date('2023-08-22T09:00:00Z'),
+    isFeatured: true,
+    isPublished: true,
+  },
+  {
+    slug: 'dermatoloqa-en-cox-muraciet-olunan-xestelikler',
+    specialtySlug: 'dermatologiya',
+    title: {
+      az: 'Dermatoloqa ən çox müraciət olunan xəstəliklər',
+      ru: 'Наиболее частые причины обращения к дерматологу',
+      en: 'Most Common Dermatological Conditions Seen in Clinical Practice',
+    },
+    excerpt: {
+      az: 'Sızanaq (Akne Vulgaris), post-akne çapıqların kompleks müalicəsi, xalların dermatoskopik yoxlanması, ksantelazma və ziyil/papillomaların vaxtında müalicəsi.',
+      ru: 'Акне, комплексная коррекция рубцов постакне, дерматоскопия родинок, удаление ксантелазм и своевременное лечение бородавок и папиллом.',
+      en: 'An overview of frequent dermatology consultations: acne vulgaris, post-acne scar therapy, dermoscopic mole checks, xanthelasma, and HPV warts.',
+    },
+    bodyMarkdown: {
+      az: 'Klinik praktikada pasiyentlərin dermatoloqa ən sıx müraciət etdiyi xəstəliklər vaxtında düzgün müalicə edilmədikdə həm estetik, həm də tibbi fəsadlara yol aça bilər.\n\n### Sızanaq (Akne Vulgaris)\nƏn çox yeniyetməlik dövründə və gənc yaşlarda rast gəlinir. Klinik müayinədən sonra xəstəliyin ağırlıq dərəcəsindən asılı olaraq adətən **3 aylıq sistemli və ya yerli müalicə kursu** planlaşdırılır. Müalicəni gecikdirmək dəridə qalıcı çapıq izlərinin əmələ gəlmə riskini artırır.\n\n### Post-akne çapıqların kompleks müalicəsi\nVaxtında müalicə olunmamış və ya sıxılmış sızanaqlardan sonra qalan çökək izlər tək üsulla deyil, dəri tipinə uyğun **kompleks protokollarla** bərpa olunur:\n- **Erbium və Fraksional CO2 lazer** yenilənməsi\n- **TCA Cross kimyəvi pilinqi**\n- **PRP plazmaterapiya** (kollagen bərpasını gücləndirmək üçün)\n\n### Xalların dermatoskopik yoxlanması və götürülməsi\nBədəndəki xalların forma, rəng və sərhəd dəyişiklikləri əvvəlcə ağrısız **dermatoskopiya** ilə qiymətləndirilir. Yalnız tibbi və ya estetik göstəriş olduqda xallar cərrahi və ya lazer üsulu ilə təhlükəsiz şəkildə götürülür.\n\n### Ksantelazma (göz qapaqlarında sarımtıl ləkələr)\nGöz ətrafında yaranan ksantelazma törəmələri **CO2 lazer** vasitəsilə dəqiq şəkildə təmizlənə bilir. Eyni zamanda bu əlamət bəzən qanda xolesterin və lipid mübadiləsi pozğunluğu ilə əlaqəli olduğu üçün **qanda lipid profilinin yoxlanması** vacibdir.\n\n### Ziyillər və Papillomalar (HPV)\nİnsan Papilloma Virusu (HPV) mənşəli ziyil və papillomalar əl, ayaq, üz və genital nahiyədə yarana bilər. Öz-özünə yayılmasının və yaxın təmasla yoluxmasının qarşısını almaq üçün vaxtında dermatoloji müalicə aparılması effektivdir.',
+      ru: 'Среди наиболее частых причин визита к дерматологу — состояния, которые при своевременном лечении хорошо поддаются контролю без остаточных последствий.\n\n### Акне (Acne Vulgaris)\nЧаще развивается в подростковом и молодом возрасте. После осмотра назначается курс лечения продолжительностью обычно около **3 месяцев**. Затягивание терапии повышает риск стойких рубцов.\n\n### Комплексная коррекция рубцов постакне\nАтрофические рубцы после акне требуют комбинированного подхода:\n- **Эрбиевый и фракционный CO2-лазер**\n- **Локальный пилинг TCA Cross**\n- **PRP-терапия** для стимуляции коллагена\n\n### Дерматоскопия и удаление родинок\nПеред любым удалением родинки обязательно проводится безболезненная **дерматоскопия** для оценки структуры образования и выбора безопасной тактики.\n\n### Ксантелазма век\nЖелтоватые бляшки на веках деликатно удаляются **CO2-лазером**, при этом пациенту рекомендуется проверить **липидный профиль крови**.\n\n### Бородавки и папилломы (ВПЧ)\nОбразования на руках, стопах, лице и в интимной зоне склонны к распространению, поэтому своевременное врачебное удаление особенно эффективно.',
+      en: 'Several common skin conditions account for a large share of dermatology visits, and early evaluation prevents long-term complications.\n\n### Acne Vulgaris\nCommon in adolescents and young adults, acne typically requires a structured **3-month medical regimen** after clinical grading. Delaying evidence-based treatment increases the likelihood of permanent scarring.\n\n### Comprehensive Post-Acne Scar Therapy\nAtrophic acne scars respond best to tailored combination protocols:\n- **Erbium and Fractional CO2 laser resurfacing**\n- **TCA Cross focal chemical reconstruction**\n- **PRP therapy** to support collagen remodeling\n\n### Dermoscopic Mole Evaluation & Removal\nPigmented moles are first examined with painless **digital dermoscopy** before any surgical or laser removal is considered.\n\n### Xanthelasma\nYellowish lipid plaques on the eyelids can be precisely treated with **CO2 laser**, alongside testing the patient’s **blood lipid profile**.\n\n### Warts and Papillomas (HPV)\nViral warts and papillomas on the hands, feet, face, or genital area should be treated promptly to prevent autoinoculation and spread.',
+    },
+    coverImageUrl: '/media/pilot/guide-acne.jpg',
+    readingTimeMinutes: 5,
+    publishedAt: new Date('2021-07-06T09:00:00Z'),
     isFeatured: true,
     isPublished: true,
   },
@@ -1178,20 +1307,20 @@ const PILOT_MEDIA = [
     slug: 'tv-interview-skin-cancer-prevention',
     kind: 'tv_interview' as const,
     title: {
-      az: 'Günəşdən qorunma və xalların erkən diaqnostikası haqqında televiziya müsahibəsi',
-      ru: 'Телевизионное интервью о фотозащите и ранней диагностике родинок',
-      en: 'Television Interview on Photoprotection and Early Mole Screening',
+      az: 'Dermatoloq Dr. Pərviz Dadaşov — Dəri sağlamlığı və klinik tövsiyələr (TV Müsahibə)',
+      ru: 'Др. Парвиз Дадашов — Здоровье кожи и клинические рекомендации (ТВ-интервью)',
+      en: 'Dr. Parviz Dadashov — Skin Health & Clinical Dermatology Recommendations (TV Interview)',
     },
-    outletName: 'Sağlamlıq TV / Baku',
+    outletName: 'TV Müsahibə · YouTube',
     summary: {
-      az: 'Yay və payız aylarında SPF seçimi və dermatoskopik yoxlama tezliyi.',
-      ru: 'Выбор SPF и частота профилактических осмотров у дерматолога.',
-      en: 'Practical SPF guidance and recommended dermoscopy screening intervals.',
+      az: 'Dəri xəstəliklərinin erkən diaqnostikası, günəşdən qorunma və müasir müalicə yanaşmaları.',
+      ru: 'Ранняя диагностика кожных заболеваний, фотозащита и современные методы лечения.',
+      en: 'Early diagnosis of skin conditions, sun protection habits, and evidence-based treatments.',
     },
-    externalUrl: 'https://www.youtube.com/@dermatoloqparviz',
-    embedUrl: null,
+    externalUrl: 'https://www.youtube.com/watch?v=L-Z_wV9YK3U',
+    embedUrl: 'https://www.youtube-nocookie.com/embed/L-Z_wV9YK3U?autoplay=1&rel=0',
     thumbnailUrl: '/media/pilot/media-tv-1.jpg',
-    publishedAt: '2026-08-18',
+    publishedAt: '2024-05-18',
     isFeatured: true,
     sortOrder: 1,
   },
@@ -1209,10 +1338,10 @@ const PILOT_MEDIA = [
       ru: 'Роль дефицитов, генетики и трихоскопии в диагностике алопеции.',
       en: 'Separating nutritional deficiencies, genetics, and evidence-based trichology care.',
     },
-    externalUrl: 'https://www.youtube.com/@dermatoloqparviz',
+    externalUrl: 'https://www.youtube.com/watch?v=L-Z_wV9YK3U',
     embedUrl: null,
     thumbnailUrl: '/media/pilot/media-yt-1.jpg',
-    publishedAt: '2026-09-25',
+    publishedAt: '2024-09-25',
     isFeatured: true,
     sortOrder: 2,
   },
@@ -1230,16 +1359,61 @@ const PILOT_MEDIA = [
       ru: 'Как правильный подбор протокола предотвращает ожоги и гиперпигментацию.',
       en: 'How proper phototype assessment prevents burns and post-laser pigmentation.',
     },
-    externalUrl: 'https://www.youtube.com/@dermatoloqparviz',
+    externalUrl: 'https://www.youtube.com/watch?v=L-Z_wV9YK3U',
     embedUrl: null,
     thumbnailUrl: '/media/pilot/media-tv-2.jpg',
-    publishedAt: '2026-10-30',
+    publishedAt: '2025-01-30',
     isFeatured: false,
     sortOrder: 3,
   },
 ];
 
 const PILOT_FAQS = [
+  {
+    slug: 'faq-who-is-dermatologist',
+    groupKey: 'clinical',
+    question: {
+      az: 'Dermatoloq həkim kimdir?',
+      ru: 'Кто такой врач-дерматолог?',
+      en: 'Who is a dermatologist?',
+    },
+    answer: {
+      az: 'Dəri, dəri törəmələri və selikli qişa xəstəliklərinin diaqnostikası, müalicəsi və profilaktikası ilə məşğul olan ixtisaslı həkimdir.',
+      ru: 'Это профильный врач-специалист, занимающийся диагностикой, лечением и профилактикой заболеваний кожи, её придатков (волос, ногтей) и слизистых оболочек.',
+      en: 'A dermatologist is a medical specialist trained in the diagnosis, treatment, and prevention of diseases of the skin, skin appendages (hair and nails), and mucous membranes.',
+    },
+    sortOrder: 1,
+  },
+  {
+    slug: 'faq-what-does-dermatologist-do',
+    groupKey: 'clinical',
+    question: {
+      az: 'Dermatoloq həkim nə edir?',
+      ru: 'Чем занимается врач-дерматолог на приёме?',
+      en: 'What does a dermatologist do during a consultation?',
+    },
+    answer: {
+      az: 'Pasiyentdən ətraflı anamnez toplayır, kliniki müayinə aparır, ilkin diaqnoz qoyur və ehtiyac olduqda qan testləri, allergiya testləri, dermatoskopiya və ya dəri biopsiyası təyin edir.',
+      ru: 'Собирает подробный анамнез, проводит клинический осмотр, устанавливает предварительный диагноз и при необходимости назначает анализы крови, аллергопробы, дерматоскопию или биопсию кожи.',
+      en: 'Takes a detailed medical history, performs a thorough clinical examination, establishes a working diagnosis, and orders blood panels, allergy tests, dermoscopy, or skin biopsy when indicated.',
+    },
+    sortOrder: 2,
+  },
+  {
+    slug: 'faq-when-to-visit-dermatologist',
+    groupKey: 'clinical',
+    question: {
+      az: 'Dermatoloq həkimə nə vaxt müraciət edilir?',
+      ru: 'Когда следует обратиться к дерматологу?',
+      en: 'When should you consult a dermatologist?',
+    },
+    answer: {
+      az: 'Dəridə, saçda, dırnaqda və ağız boşluğunda yaralar və ya narahatedici dəyişikliklər; genital/qasıq nahiyəsində qızartı və şişkinlik; saç tökülməsi; sistemik xəstəliklərin dəri əlamətləri; və ya həkim nəzarətli kosmetoloji prosedurlara ehtiyac olduqda.',
+      ru: 'При появлении высыпаний, язв или изменений кожи, волос, ногтей и слизистой полости рта; покраснении и отёчности в интимной или паховой зоне; выпадении волос; кожных проявлениях внутренних болезней; а также для врачебных косметологических процедур.',
+      en: 'Whenever you notice sores, rashes, or persistent changes on the skin, hair, nails, or oral mucosa; redness or swelling in the genital or groin area; hair loss; skin signs of systemic illness; or when seeking physician-supervised aesthetic procedures.',
+    },
+    sortOrder: 3,
+  },
   {
     slug: 'faq-first-visit-prep',
     groupKey: 'preparation',
@@ -1253,7 +1427,7 @@ const PILOT_FAQS = [
       ru: 'По возможности приходите без тонального крема и окрашивающих мазей на проблемных зонах. Возьмите результаты прошлых анализов и список или фото используемых препаратов.',
       en: 'Arrive without makeup or tinted ointments on affected areas when possible, and bring prior lab results plus a list or photos of current creams and medications.',
     },
-    sortOrder: 1,
+    sortOrder: 4,
   },
   {
     slug: 'faq-optional-intake',
@@ -1268,7 +1442,7 @@ const PILOT_FAQS = [
       ru: 'Нет, анкета полностью добровольная. Заявку на приём можно оставить за 20 секунд, а при желании заполнить 2-минутную анкету на экране подтверждения.',
       en: 'No, it is completely optional. You can submit an appointment request in 20 seconds and optionally complete the 2-minute questionnaire afterward.',
     },
-    sortOrder: 2,
+    sortOrder: 5,
   },
   {
     slug: 'faq-regional-schedule',
@@ -1282,51 +1456,6 @@ const PILOT_FAQS = [
       az: 'Həftəiçi (Bazar ertəsi–Cümə, 09:00–16:00) Bakıda Məlhəm Beynəlxalq Hospitalda qəbul aparılır. Şənbə günləri Lənkəran və Şəki, Bazar günləri isə Gəncə və Salyan üzrə planlaşdırılmış tarixlərdə regional qəbullar keçirilir.',
       ru: 'По будням (09:00–16:00) приём проходит в Баку в госпитале Məlhəm. По субботам — выездные приёмы в Лянкяране и Шеки, по воскресеньям — в Гяндже и Сальяне по графику.',
       en: 'Weekdays (Mon–Fri, 09:00–16:00) are held in Baku at Məlhəm International Hospital. Regional visits run on scheduled Saturdays (Lənkəran / Şəki) and Sundays (Gəncə / Salyan).',
-    },
-    sortOrder: 3,
-  },
-  {
-    slug: 'faq-booking-confirmation',
-    groupKey: 'booking',
-    question: {
-      az: 'Saytdan göndərdiyim qəbul sorğusu necə təsdiqlənir?',
-      ru: 'Как подтверждается заявка на приём с сайта?',
-      en: 'How is my online appointment request confirmed?',
-    },
-    answer: {
-      az: 'Sorğunuz qeydiyyata alındıqdan sonra sizə fərdi istinad kodu təqdim olunur və klinika koordinatoru seçdiyiniz saat aralığını dəqiqləşdirmək üçün qısa müddətdə telefon və ya WhatsApp ilə əlaqə saxlayır.',
-      ru: 'После отправки заявки вы получаете индивидуальный код обращения, и координатор клиники связывается с вами по телефону или WhatsApp для подтверждения точного времени.',
-      en: 'You immediately receive a personal reference code, and the clinic coordinator contacts you via phone or WhatsApp to confirm your exact visit time.',
-    },
-    sortOrder: 4,
-  },
-  {
-    slug: 'faq-children-consultations',
-    groupKey: 'first_visit',
-    question: {
-      az: 'Uşaqlar üçün dermatoloji qəbul aparılırmı?',
-      ru: 'Проводится ли приём детей у дерматолога?',
-      en: 'Do you see pediatric dermatology patients?',
-    },
-    answer: {
-      az: 'Bəli, uşaqlarda atopik dermatit, allergik səpgilər, ziyillər və digər dəri problemləri üzrə valideyn müşayiəti ilə müayinə aparılır.',
-      ru: 'Да, проводится приём детей с атопическим дерматитом, аллергическими высыпаниями, бородавками и другими кожными заболеваниями в сопровождении родителей.',
-      en: 'Yes, pediatric evaluations for atopic dermatitis, allergic rashes, warts, and common skin conditions are conducted with a parent or guardian present.',
-    },
-    sortOrder: 5,
-  },
-  {
-    slug: 'faq-privacy-encryption',
-    groupKey: 'preparation',
-    question: {
-      az: 'Onlayn doldurduğum sağlamlıq məlumatlarının təhlükəsizliyi necə təmin olunur?',
-      ru: 'Как защищены медицинские данные, переданные через форму?',
-      en: 'How is my submitted health information protected?',
-    },
-    answer: {
-      az: 'Bütün əlaqə və ön anamnez məlumatları müasir şifrələmə standartları ilə qorunur, üçüncü tərəflərlə paylaşılmır və yalnız məhdud saxlama müddəti ərzində həkim baxışı üçün saxlanılır.',
-      ru: 'Все контактные данные и ответы анкеты хранятся в зашифрованном виде, не передаются третьим лицам и подлежат ограниченному сроку хранения.',
-      en: 'All contact details and pre-visit intake answers are encrypted at rest, never shared with third parties, and automatically subject to a strict data retention policy.',
     },
     sortOrder: 6,
   },
@@ -1627,6 +1756,12 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
         },
       });
   }
+  await db.delete(careerMilestones).where(
+    notInArray(
+      careerMilestones.slug,
+      PILOT_MILESTONES.map((m) => m.slug)
+    )
+  );
 
   // 5. Credentials
   for (const item of PILOT_CREDENTIALS) {
@@ -1764,6 +1899,12 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
         },
       });
   }
+  await db.delete(articles).where(
+    notInArray(
+      articles.slug,
+      PILOT_ARTICLES.map((a) => a.slug)
+    )
+  );
 
   // 9. Media Appearances
   for (const item of PILOT_MEDIA) {
@@ -1826,6 +1967,12 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
         },
       });
   }
+  await db.delete(generalFaqs).where(
+    notInArray(
+      generalFaqs.slug,
+      PILOT_FAQS.map((f) => f.slug)
+    )
+  );
 
   // 11. Practice Locations
   const locationIdBySlug = new Map<string, string>();
