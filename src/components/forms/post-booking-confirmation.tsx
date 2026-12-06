@@ -1,9 +1,11 @@
 'use client';
 
 import { ArrowRight, CheckCircle2, ClipboardList } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import type { Locale } from '@/lib/db/types';
+import { formatHumanDate } from '@/lib/i18n/format-date';
 import type { AppointmentCreatedDTO } from '@/modules/scheduling';
 
 interface PostBookingConfirmationProps {
@@ -16,6 +18,7 @@ export function PostBookingConfirmation({
   onStartOptionalIntake,
 }: PostBookingConfirmationProps) {
   const t = useTranslations('booking');
+  const locale = useLocale() as Locale;
 
   return (
     <div className="space-y-8 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8">
@@ -49,8 +52,8 @@ export function PostBookingConfirmation({
           <div>
             <dt className="text-xs text-ink-muted">{t('preferredDate')}</dt>
             <dd className="mt-1 space-y-0.5">
-              <span className="block font-mono text-sm font-medium text-ink tabular-nums">
-                {created.summary.preferredDate}
+              <span className="block text-sm font-medium text-ink tabular-nums">
+                {formatHumanDate(created.summary.preferredDate, locale, { includeYear: true })}
               </span>
               <span className="block text-xs text-ink-secondary tabular-nums">
                 {t(`windows.${created.summary.preferredTimeWindow}`)}

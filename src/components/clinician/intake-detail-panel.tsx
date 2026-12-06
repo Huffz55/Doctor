@@ -107,11 +107,10 @@ export function IntakeDetailPanel({
       <div className="space-y-4 rounded-[var(--radius-md)] border border-hairline bg-canvas p-5 lg:col-span-5">
         <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
           <div>
-            <h4 className="font-serif text-lg font-medium text-ink">Şifrələnmiş Ön Anamnez</h4>
+            <h4 className="font-serif text-lg font-medium text-ink">Ön Müayinə Məlumatları</h4>
             <p className="text-xs text-ink-muted">
               İxtisas:{' '}
-              <span className="font-medium text-ink-secondary">{intake.specialtySlug}</span> ·
-              Razılıq: <span className="font-mono">{intake.consentVersion}</span>
+              <span className="font-medium text-ink-secondary">{intake.specialtySlug}</span>
             </p>
           </div>
           <Badge variant="neutral">
@@ -144,19 +143,14 @@ export function IntakeDetailPanel({
       {/* Right: AI Clinical Brief Card */}
       <div className="space-y-4 rounded-[var(--radius-md)] border border-hairline bg-canvas p-5 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
               <h4 className="font-serif text-lg font-medium text-ink">AI Klinik Xülasə</h4>
               <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+              {assessment?.status === 'completed' && (
+                <Badge variant="neutral">AI köməkçi xülasəsi</Badge>
+              )}
             </div>
-            {assessment && (
-              <p className="font-mono text-xs text-ink-muted">
-                {assessment.provider}
-                {assessment.modelName ? ` · ${assessment.modelName}` : ''}
-                {assessment.latencyMs ? ` · ${assessment.latencyMs}ms` : ''}
-                {assessment.errorCode ? ` · ${assessment.errorCode}` : ''}
-              </p>
-            )}
           </div>
 
           <Button
@@ -281,7 +275,7 @@ export function IntakeDetailPanel({
               {assessment?.status === 'skipped'
                 ? 'AI analiz provayderi aktiv olmadığı üçün avtomatik xülasə yaradılmayıb. Provayder aktiv edildikdən sonra "AI analizini yenilə" düyməsi ilə işə sala bilərsiniz.'
                 : assessment?.status === 'failed'
-                  ? `AI analizi zamanı xəta baş verdi (${assessment.errorCode ?? 'PROVIDER_ERROR'}). Yenidən cəhd edə bilərsiniz.`
+                  ? 'AI xülasəsi hazırda yaradıla bilmədi. Zəhmət olmasa bir qədər sonra yenidən cəhd edin.'
                   : 'AI analiz nəticəsi hələ hazır deyil.'}
             </p>
             <div className="flex items-start gap-2.5 rounded-[var(--radius-md)] border border-warning-fg/25 bg-warning-bg p-3 text-xs text-warning-fg">

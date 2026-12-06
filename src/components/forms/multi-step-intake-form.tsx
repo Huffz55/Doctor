@@ -252,7 +252,7 @@ export function MultiStepIntakeForm({
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="scroll-mt-24 space-y-8 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8"
+      className="scroll-mt-32 space-y-8 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 md:p-8"
     >
       <div className="space-y-4 border-b border-hairline pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -677,7 +677,7 @@ export function MultiStepIntakeForm({
               />
               <div className="space-y-1 text-sm leading-relaxed text-ink-secondary">
                 <Label htmlFor="intake-consent" className="cursor-pointer font-normal text-ink">
-                  {tIntake('consentLabel', { version: consentVersion })}
+                  {tIntake('consentLabel')}
                 </Label>
                 <div>
                   <Link

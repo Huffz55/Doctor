@@ -225,6 +225,55 @@ describe('Provider-Agnostic AI Adapters & Fallback Rules', () => {
     }
   });
 
+  it('falls back to gemini-3.5-flash-lite on HTTP 404 and skips thought parts in Gemini response', async () => {
+    const config = getSiteConfig();
+    const expectedDisclaimer = config.disclaimers.clinicianAi.az;
+    const requestedUrls: string[] = [];
+
+    const fallbackFetcher = vi.fn(async (input: string | URL | Request) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      requestedUrls.push(url);
+      if (url.includes('gemini-2.5-flash')) {
+        return new Response(JSON.stringify({ error: { code: 404, status: 'NOT_FOUND' } }), {
+          status: 404,
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: 'Internal reasoning text that is not JSON' },
+                  { text: JSON.stringify(SAMPLE_BRIEF_JSON) },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+
+    const adapter = new GeminiFlashAdapter({
+      apiKey: 'test',
+      model: 'gemini-2.5-flash',
+      fetcher: fallbackFetcher,
+    });
+    const controller = new AbortController();
+    const brief = await adapter.generateClinicalBrief(sampleSnapshot, {
+      outputLocale: 'az',
+      enforcedDisclaimer: expectedDisclaimer,
+      signal: controller.signal,
+    });
+
+    expect(requestedUrls).toHaveLength(2);
+    expect(requestedUrls[0]).toContain('gemini-2.5-flash');
+    expect(requestedUrls[1]).toContain('gemini-3.5-flash-lite');
+    expect(ClinicalBriefSchema.safeParse(brief).success).toBe(true);
+    expect(brief.mandatoryDisclaimer).toBe(expectedDisclaimer);
+  });
+
   it('blocks unsafe Ollama metadata SSRF hosts', () => {
     expect(
       () =>

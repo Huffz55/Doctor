@@ -183,7 +183,7 @@
   "booking": {
     "eyebrow": "Quick Appointment Request",
     "title": "Request an appointment",
-    "subtitle": "No mandatory questionnaire. Share your contact details and preferred window — our clinic coordinator will confirm your exact time.",
+    "subtitle": "Share your contact details and preferred date — our clinic coordinator will confirm your exact visit time.",
     "patientName": "Full name",
     "patientNamePlaceholder": "e.g. Aysel Mammadova",
     "patientPhone": "Phone number",
@@ -210,8 +210,8 @@
     "confirmedTitle": "Appointment request received",
     "confirmedBody": "Our clinic coordinator will reach out shortly via phone or WhatsApp to confirm your exact visit slot.",
     "referenceCodeLabel": "Reference code",
-    "optionalIntakeTitle": "Optional 2-minute pre-visit questionnaire",
-    "optionalIntakeBody": "Sharing brief background notes helps your physician prepare ahead of your visit. This step is completely optional — you may close this page safely.",
+    "optionalIntakeTitle": "If you wish, complete a 2-minute pre-visit questionnaire",
+    "optionalIntakeBody": "Sharing brief background notes helps your physician prepare ahead of your visit. You may also skip this step and close the page.",
     "startOptionalIntake": "Complete optional intake",
     "skipOptionalIntake": "Skip for now, return home",
     "reassurance": {
@@ -225,13 +225,13 @@
       "nextTitle": "What happens after you send your request?",
       "step1": "Your request is recorded and a reference code appears on screen.",
       "step2": "Our coordinator phones you to confirm the date and time you chose.",
-      "step3": "If you wish, complete the pre-visit questionnaire before your visit (optional)."
+      "step3": "If you wish, you can complete the short pre-visit questionnaire ahead of your visit."
     }
   },
   "intake": {
     "eyebrow": "Optional Pre-Visit Intake",
     "title": "Pre-visit health questionnaire",
-    "subtitle": "Your responses are encrypted at rest and reserved strictly for physician review. Completing this form is entirely optional.",
+    "subtitle": "Your responses are kept confidential and used strictly for your physician's pre-visit review.",
     "linkedBadge": "Automatically linked to request · {referenceCode}",
     "standaloneHint": "If you booked by phone or WhatsApp, enter your name and phone number so we can match this intake to your visit.",
     "referenceCodeOptional": "Reference code (if provided, optional)",
@@ -239,12 +239,12 @@
     "nextStep": "Continue",
     "prevStep": "Back",
     "consentTitle": "Health data processing & explicit consent",
-    "consentLabel": "I explicitly consent to the encrypted storage of my health responses for pre-visit clinician review under the clinic privacy notice (version {version}).",
+    "consentLabel": "I consent to the processing of my personal and health information under the clinic's privacy policy for pre-visit evaluation by my physician.",
     "consentLink": "Read privacy & data retention notice",
     "submit": "Submit questionnaire",
-    "submitting": "Encrypting and submitting...",
-    "successTitle": "Pre-visit intake securely received",
-    "successBody": "Your responses have been encrypted and saved for your physician to review ahead of your in-person consultation.",
+    "submitting": "Submitting...",
+    "successTitle": "Pre-visit questionnaire received",
+    "successBody": "Your information has been recorded for your physician's review and will be evaluated thoroughly during your visit.",
     "backHome": "Return to home"
   },
   "disclaimer": {

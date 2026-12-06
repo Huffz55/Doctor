@@ -194,11 +194,21 @@ export function AppointmentsInboxTab({
                 variant: 'neutral' as const,
               };
               const isExpanded = expandedId === appt.id;
+              const hasIntake = Boolean(appt.intake);
               const redFlags = appt.intake?.aiAssessment?.redFlagCount ?? 0;
 
               return (
                 <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
-                  <div className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
+                  <div
+                    onClick={
+                      hasIntake ? () => setExpandedId(isExpanded ? null : appt.id) : undefined
+                    }
+                    className={
+                      hasIntake
+                        ? 'flex cursor-pointer flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/60 lg:flex-row lg:items-center'
+                        : 'flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center'
+                    }
+                  >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-ink">
@@ -239,13 +249,14 @@ export function AppointmentsInboxTab({
                         href={buildWhatsappConfirmationUrl(appt)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
                       >
                         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>WhatsApp təsdiq</span>
                       </a>
 
-                      <div className="w-40">
+                      <div className="w-40" onClick={(e) => e.stopPropagation()}>
                         <NativeSelect
                           aria-label={`${appt.referenceCode} statusu`}
                           value={appt.status}
@@ -263,7 +274,10 @@ export function AppointmentsInboxTab({
                       {appt.intake && (
                         <button
                           type="button"
-                          onClick={() => setExpandedId(isExpanded ? null : appt.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedId(isExpanded ? null : appt.id);
+                          }}
                           aria-expanded={isExpanded}
                           className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
                         >
@@ -306,7 +320,10 @@ export function AppointmentsInboxTab({
 
               return (
                 <div key={intake.id}>
-                  <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
+                  <div
+                    onClick={() => setExpandedId(isExpanded ? null : intake.id)}
+                    className="flex cursor-pointer flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-subtle/60 sm:flex-row sm:items-center"
+                  >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-ink">
@@ -332,7 +349,10 @@ export function AppointmentsInboxTab({
 
                     <button
                       type="button"
-                      onClick={() => setExpandedId(isExpanded ? null : intake.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setExpandedId(isExpanded ? null : intake.id);
+                      }}
                       aria-expanded={isExpanded}
                       className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary"
                     >

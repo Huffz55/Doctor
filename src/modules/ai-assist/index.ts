@@ -65,7 +65,7 @@ export function resolveAiProviderAdapter(
     }
     return new GeminiFlashAdapter({
       apiKey,
-      model: env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
+      model: env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
     });
   }
 

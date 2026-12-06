@@ -183,7 +183,7 @@
   "booking": {
     "eyebrow": "Sürətli Qəbul Sorğusu",
     "title": "Qəbula yazılın",
-    "subtitle": "Məcburi anket yoxdur. Yalnız əsas əlaqə və tarix seçiminizi göndərin; klinika sizinlə əlaqə saxlayıb dəqiq saatı təsdiqləyəcək.",
+    "subtitle": "Əlaqə məlumatlarınızı və uyğun tarixi seçib göndərin; klinika koordinatoru sizinlə əlaqə saxlayıb dəqiq saatı təsdiqləyəcək.",
     "patientName": "Ad və soyad",
     "patientNamePlaceholder": "Məsələn: Aysel Məmmədova",
     "patientPhone": "Əlaqə nömrəsi",
@@ -210,7 +210,7 @@
     "confirmedTitle": "Qəbul sorğunuz qeydə alındı",
     "confirmedBody": "Klinika koordinatoru seçdiyiniz tarix və saat aralığını təsdiqləmək üçün qısa müddətdə sizinlə əlaqə saxlayacaq.",
     "referenceCodeLabel": "İstinad kodunuz",
-    "optionalIntakeTitle": "İstəsəniz 2 dəqiqəlik ön anamnez anketini doldurun (məcburi deyil)",
+    "optionalIntakeTitle": "İstəsəniz, müayinədən əvvəl 2 dəqiqəlik qısa anketi doldura bilərsiniz",
     "optionalIntakeBody": "Şikayətlərinizi əvvəlcədən qeyd etmək həkimin müayinəyə daha yaxşı hazırlaşmasına kömək edir. İstəmirsinizsə bu mərhələni keçib çıxa bilərsiniz.",
     "startOptionalIntake": "Ön anamnez anketini doldur",
     "skipOptionalIntake": "İndi lazım deyil, əsas səhifəyə qayıt",
@@ -225,13 +225,13 @@
       "nextTitle": "Sorğu göndərildikdən sonra nə baş verir?",
       "step1": "Sorğunuz qeydə alınır və istinad kodunuz ekranda göstərilir.",
       "step2": "Koordinator seçdiyiniz tarix və saatı telefonla təsdiqləyir.",
-      "step3": "İstəsəniz, qəbuldan əvvəl ön müayinə anketini doldurursunuz (məcburi deyil)."
+      "step3": "İstəsəniz, müayinədən əvvəl qısa ön anamnez anketini doldura bilərsiniz."
     }
   },
   "intake": {
     "eyebrow": "İstəyə Bağlı Ön Anamnez",
     "title": "Müayinəöncəsi sağlamlıq anketi",
-    "subtitle": "Cavablarınız şifrələnmiş şəkildə saxlanılır və yalnız həkim baxışı üçün istifadə olunur. Doldurmaq tamamilə könüllüdür.",
+    "subtitle": "Cavablarınız məxfi saxlanılır və yalnız həkiminizin müayinə öncəsi dəyərləndirməsi üçün istifadə olunur.",
     "linkedBadge": "Qəbul sorğusuna avtomatik bağlandı · {referenceCode}",
     "standaloneHint": "Telefon və ya WhatsApp ilə qəbul almısınızsa, adınızı və əlaqə nömrənizi qeyd edin ki, anketiniz müayinənizə bağlansın.",
     "referenceCodeOptional": "İstinad kodu (varsa, istəyə bağlı)",
@@ -239,12 +239,12 @@
     "nextStep": "Növbəti addım",
     "prevStep": "Geri",
     "consentTitle": "Məlumatların emalı və açıq razılıq",
-    "consentLabel": "Daxil etdiyim sağlamlıq məlumatlarının müayinəöncəsi həkim qiymətləndirməsi məqsədilə şifrələnmiş şəkildə saxlanmasına və məxfilik qaydalarına razılıq verirəm (versiya {version}).",
+    "consentLabel": "Şəxsi və sağlamlıq məlumatlarımın müayinə öncəsi həkim tərəfindən dəyərləndirilməsi məqsədilə məxfilik qaydaları çərçivəsində emalına razılıq verirəm.",
     "consentLink": "Məxfilik və məlumatların qorunması qaydaları",
     "submit": "Anketi göndər",
-    "submitting": "Şifrələnərək göndərilir...",
-    "successTitle": "Ön anamnez anketiniz təhlükəsiz şəkildə qəbul edildi",
-    "successBody": "Məlumatlarınız şifrələnərək həkiminizin baxışı üçün qeydə alındı. Müayinə zamanı ətraflı qiymətləndiriləcək.",
+    "submitting": "Göndərilir...",
+    "successTitle": "Ön anamnez anketiniz qəbul edildi",
+    "successBody": "Məlumatlarınız həkiminizin baxışı üçün qeydə alındı. Müayinə zamanı ətraflı qiymətləndiriləcək.",
     "backHome": "Əsas səhifəyə qayıt"
   },
   "disclaimer": {
