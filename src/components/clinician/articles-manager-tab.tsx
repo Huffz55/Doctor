@@ -421,8 +421,6 @@ export function ArticlesManagerTab({
                   )}
                 </div>
                 <p className="text-xs text-ink-muted">
-                  <span className="font-mono">/guides/{article.slug}</span>
-                  {' · '}
                   {article.publishedAt
                     ? formatHumanDate(article.publishedAt, 'az', { includeYear: true })
                     : formatHumanDate(article.createdAt, 'az', { includeYear: true })}

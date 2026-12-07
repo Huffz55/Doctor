@@ -108,8 +108,7 @@ export function RegionalSchedulesTab({
       <div>
         <h2 className="font-serif text-2xl font-medium text-ink">Regional Qəbul Tarixləri</h2>
         <p className="text-sm text-ink-secondary">
-          Əlavə edilən və ya silinən tarixlər əsas səhifədəki, Əlaqə və Qəbul səhifələrindəki 2×2
-          regional kartlarda dərhal yenilənir.
+          Əlavə edilən və ya silinən tarixlər saytdakı qəbul cədvəlində dərhal yenilənir.
         </p>
       </div>
 
@@ -125,9 +124,9 @@ export function RegionalSchedulesTab({
       {/* Inline Add Schedule Form */}
       <form
         onSubmit={handleAdd}
-        className="grid grid-cols-1 items-end gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 md:grid-cols-12"
+        className="grid grid-cols-1 items-end gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 md:grid-cols-2 xl:flex xl:items-end"
       >
-        <div className="space-y-1.5 md:col-span-3">
+        <div className="space-y-1.5 xl:w-[204px] xl:shrink-0">
           <Label htmlFor="regional-city">Şəhər</Label>
           <NativeSelect
             id="regional-city"
@@ -142,7 +141,7 @@ export function RegionalSchedulesTab({
           </NativeSelect>
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5 xl:w-[168px] xl:shrink-0">
           <Label htmlFor="regional-date">Tarix</Label>
           <Input
             id="regional-date"
@@ -155,7 +154,7 @@ export function RegionalSchedulesTab({
           />
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5 xl:w-[136px] xl:shrink-0">
           <Label htmlFor="regional-start">Başlama</Label>
           <Input
             id="regional-start"
@@ -167,7 +166,7 @@ export function RegionalSchedulesTab({
           />
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5 xl:w-[136px] xl:shrink-0">
           <Label htmlFor="regional-end">Bitmə</Label>
           <Input
             id="regional-end"
@@ -179,14 +178,15 @@ export function RegionalSchedulesTab({
           />
         </div>
 
-        <div className="space-y-1.5 md:col-span-3">
+        <div className="space-y-1.5 md:col-span-2 xl:min-w-0 xl:flex-1">
           <Label htmlFor="regional-note">Qeyd (istəyə bağlı)</Label>
           <div className="flex gap-2">
             <Input
               id="regional-note"
               value={notesAz}
               onChange={(e) => setNotesAz(e.target.value)}
-              placeholder="Məs: Mərkəzi klinika"
+              placeholder="Məs: Klinika adı"
+              className="min-w-0 flex-1"
             />
             <Button type="submit" disabled={submitting} className="shrink-0">
               <Plus className="h-4 w-4" aria-hidden="true" />
