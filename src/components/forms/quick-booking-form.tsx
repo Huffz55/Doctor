@@ -15,7 +15,7 @@ import type {
   TimeWindow,
 } from '@/modules/scheduling';
 import { cn } from '@/lib/utils';
-import { MultiStepIntakeForm } from './multi-step-intake-form';
+import { MultiStepIntakeForm, type IntakeFormMode } from './multi-step-intake-form';
 import { PostBookingConfirmation } from './post-booking-confirmation';
 import { TurnstileField } from './turnstile-field';
 
@@ -35,6 +35,10 @@ interface QuickBookingFlowProps {
 }
 
 function splitWindowLabel(label: string): [string, string | null] {
+  if (label.includes(' · ')) {
+    const [head, hours] = label.split(' · ');
+    return head && hours ? [head, hours] : [label, null];
+  }
   const match = /^(.*?)\s*\((.+)\)$/.exec(label);
   return match && match[1] && match[2] ? [match[1], match[2]] : [label, null];
 }
@@ -124,7 +128,7 @@ export function QuickBookingFlow({
 
   // Post-booking state (token lives strictly in client memory, never URL params)
   const [created, setCreated] = useState<AppointmentCreatedDTO | null>(null);
-  const [showOptionalIntake, setShowOptionalIntake] = useState(false);
+  const [optionalIntakeMode, setOptionalIntakeMode] = useState<IntakeFormMode | null>(null);
 
   const handleTypeChange = (nextType: ConsultationType) => {
     setConsultationType(nextType);
@@ -223,7 +227,7 @@ export function QuickBookingFlow({
     }
   };
 
-  if (created && showOptionalIntake) {
+  if (created && optionalIntakeMode) {
     return (
       <MultiStepIntakeForm
         locale={locale}
@@ -236,6 +240,7 @@ export function QuickBookingFlow({
         devBypassTurnstile={devBypassTurnstile}
         intakeLinkToken={created.intakeLinkToken}
         linkedReferenceCode={created.referenceCode}
+        initialMode={optionalIntakeMode}
       />
     );
   }
@@ -244,7 +249,8 @@ export function QuickBookingFlow({
     return (
       <PostBookingConfirmation
         created={created}
-        onStartOptionalIntake={() => setShowOptionalIntake(true)}
+        onStartQuickPhoto={() => setOptionalIntakeMode('quick_photo')}
+        onStartOptionalIntake={() => setOptionalIntakeMode('full')}
       />
     );
   }
@@ -363,7 +369,7 @@ export function QuickBookingFlow({
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
-                  {visit.visitDate} ({visit.startTime}–{visit.endTime})
+                  {visit.visitDate} · {visit.startTime}–{visit.endTime}
                 </option>
               ))}
             </NativeSelect>

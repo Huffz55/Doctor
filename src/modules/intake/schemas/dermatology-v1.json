@@ -32,9 +32,9 @@
           "type": "select",
           "required": false,
           "label": {
-            "az": "Cins (istəyə bağlı)",
-            "ru": "Пол (необязательно)",
-            "en": "Sex (optional)"
+            "az": "Cins",
+            "ru": "Пол",
+            "en": "Sex"
           },
           "options": [
             { "value": "female", "label": { "az": "Qadın", "ru": "Женский", "en": "Female" } },
@@ -70,7 +70,7 @@
             {
               "value": "acne_spots",
               "label": {
-                "az": "Sızanaq (akne) və ya izlər",
+                "az": "Sızanaq və ya akne izləri",
                 "ru": "Акне или постакне",
                 "en": "Acne or post-acne marks"
               }
@@ -111,7 +111,7 @@
               "value": "confidential_sti",
               "label": {
                 "az": "Məxfi veneroloji yoxlama",
-                "ru": "Конфиденциальное обследование (венерология)",
+                "ru": "Конфиденциальное обследование по венерологии",
                 "en": "Confidential venereology consultation"
               }
             }
@@ -136,32 +136,53 @@
                 "en": "Scalp / Hair"
               }
             },
+            { "value": "neck", "label": { "az": "Boyun", "ru": "Шея", "en": "Neck" } },
             {
-              "value": "trunk",
+              "value": "chest_abdomen",
               "label": {
-                "az": "Gövdə / Bel / Sinə",
-                "ru": "Туловище / Спина / Грудь",
-                "en": "Trunk / Back / Chest"
+                "az": "Sinə və qarın",
+                "ru": "Грудь и живот",
+                "en": "Chest and abdomen"
               }
             },
             {
-              "value": "limbs",
-              "label": { "az": "Əllər / Ayaqlar", "ru": "Руки / Ноги", "en": "Hands / Arms / Legs" }
+              "value": "back",
+              "label": {
+                "az": "Bel və kürək",
+                "ru": "Спина и поясница",
+                "en": "Back"
+              }
+            },
+            {
+              "value": "arms_hands",
+              "label": {
+                "az": "Qollar və əllər",
+                "ru": "Руки и кисти",
+                "en": "Arms and hands"
+              }
+            },
+            {
+              "value": "legs_feet",
+              "label": {
+                "az": "Ayaqlar",
+                "ru": "Ноги и стопы",
+                "en": "Legs and feet"
+              }
             },
             { "value": "nails", "label": { "az": "Dırnaqlar", "ru": "Ногти", "en": "Nails" } },
             {
               "value": "mucosal",
               "label": {
-                "az": "Selikli qişa / İntim nahiyə",
-                "ru": "Слизистые / Интимная зона",
-                "en": "Mucosal / Intimate area"
+                "az": "Həssas nahiyə",
+                "ru": "Деликатная зона",
+                "en": "Sensitive area"
               }
             },
             {
               "value": "widespread",
               "label": {
-                "az": "Yayğın (bir neçə nahiyə)",
-                "ru": "Распространённое (несколько зон)",
+                "az": "Yayğın, bir neçə nahiyə",
+                "ru": "Распространённое, несколько зон",
                 "en": "Widespread"
               }
             }
@@ -202,8 +223,8 @@
             {
               "value": "over_6_months",
               "label": {
-                "az": "6 aydan çox (xroniki)",
-                "ru": "Более 6 месяцев (хронически)",
+                "az": "6 aydan çox, xroniki",
+                "ru": "Более 6 месяцев, хронически",
                 "en": "More than 6 months"
               }
             }
@@ -216,9 +237,9 @@
           "min": 1,
           "max": 10,
           "label": {
-            "az": "Narahatlıq dərəcəsi (1 — yüngül, 10 — şiddətli)",
-            "ru": "Выраженность дискомфорта (1 — слабый, 10 — сильный)",
-            "en": "Discomfort severity (1 — mild, 10 — severe)"
+            "az": "Narahatlıq dərəcəsi, 1-dən 10-a qədər",
+            "ru": "Выраженность дискомфорта от 1 до 10",
+            "en": "Discomfort severity, 1 to 10"
           }
         },
         {
@@ -410,9 +431,9 @@
           "type": "textarea",
           "required": false,
           "label": {
-            "az": "Əlavə qeydləriniz (istəyə bağlı — şəxsi əlaqə nömrəsi yazmayın)",
-            "ru": "Дополнительные заметки (необязательно — не указывайте контакты)",
-            "en": "Additional clinical notes (optional — please omit personal contact info)"
+            "az": "Əlavə qeyd",
+            "ru": "Дополнительная заметка",
+            "en": "Additional note"
           }
         }
       ]

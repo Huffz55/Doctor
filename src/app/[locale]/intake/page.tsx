@@ -15,7 +15,7 @@ export default async function StandaloneIntakePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ specialty?: string }>;
+  searchParams: Promise<{ specialty?: string; mode?: string }>;
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -23,6 +23,7 @@ export default async function StandaloneIntakePage({
 
   const query = await searchParams;
   const specialtySlug = query.specialty?.trim() || 'dermatologiya';
+  const initialMode = query.mode === 'quick-photo' ? 'quick_photo' : 'full';
   const config = getSiteConfig();
   const publicEnv = getPublicEnv();
   const serverEnv = getServerEnv();
@@ -36,11 +37,11 @@ export default async function StandaloneIntakePage({
   const nonce = headerStore.get('x-nonce') ?? undefined;
 
   return (
-    <section className="bg-surface-subtle py-10 md:py-14 lg:py-16">
-      <div className="mx-auto w-full max-w-[820px] space-y-8 px-4 sm:px-6 lg:px-8">
-        <header className="space-y-3">
+    <section className="bg-surface-subtle py-6 md:py-8 lg:py-10">
+      <div className="mx-auto w-full max-w-[820px] space-y-5 px-4 sm:px-6 lg:px-8">
+        <header className="space-y-1.5">
           <h1 className="type-h1">{tIntake('title')}</h1>
-          <p className="max-w-prose text-base leading-relaxed text-ink-secondary">
+          <p className="max-w-prose text-sm leading-relaxed text-ink-secondary sm:text-base">
             {tIntake('subtitle')}
           </p>
         </header>
@@ -54,6 +55,7 @@ export default async function StandaloneIntakePage({
           turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
           nonce={nonce}
           devBypassTurnstile={devBypassTurnstile}
+          initialMode={initialMode}
         />
       </div>
     </section>

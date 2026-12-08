@@ -17,12 +17,21 @@ import { getDb, type DrizzleDb } from '@/lib/db/client';
 import {
   aiAssessments,
   appointmentRequests,
+  intakeAttachments,
   intakeSubmissions,
   practiceLocations,
   specialties,
 } from '@/lib/db/schema';
 import { SUPPORTED_LOCALES, type Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import {
+  ATTACHMENT_ANGLE_LABELS,
+  AttachmentValidationError,
+  decodeAndValidateBase64Attachment,
+  encryptAttachmentPayload,
+  MAX_ATTACHMENTS_PER_INTAKE,
+  type ValidatedAttachment,
+} from '@/lib/media/image-validation';
 import { checkRateLimit, type RateLimitResult } from '@/lib/security/rate-limit';
 import { verifyTurnstileToken, type TurnstileVerifyResult } from '@/lib/security/turnstile';
 import {
@@ -49,7 +58,10 @@ export type IntakeErrorCode =
   | 'CONSENT_REQUIRED'
   | 'TURNSTILE_FAILED'
   | 'RATE_LIMITED'
-  | 'INVALID_OR_EXPIRED_LINK';
+  | 'INVALID_OR_EXPIRED_LINK'
+  | 'INVALID_ATTACHMENT'
+  | 'ATTACHMENT_TOO_LARGE'
+  | 'TOO_MANY_ATTACHMENTS';
 
 export class IntakeError extends Error {
   constructor(
@@ -64,12 +76,21 @@ export class IntakeError extends Error {
   }
 }
 
+const JsonAttachmentInputSchema = z
+  .object({
+    dataBase64: z.string().min(1),
+    mimeType: z.string().max(64).optional(),
+    angleLabel: z.enum(ATTACHMENT_ANGLE_LABELS).optional(),
+  })
+  .strict();
+
 const BaseIntakeSubmissionSchema = z.object({
   specialtySlug: z.string().trim().min(1).max(64).default('dermatologiya'),
   locale: z.enum(SUPPORTED_LOCALES).default('az'),
   consentAccepted: z.boolean(),
   consentVersion: z.string().trim().min(1).max(32),
   answers: ClinicalAnswersSchema,
+  attachments: z.array(JsonAttachmentInputSchema).max(MAX_ATTACHMENTS_PER_INTAKE).optional(),
   turnstileToken: z.string().default(''),
 });
 
@@ -132,6 +153,7 @@ export interface IntakeDeps {
   notifier?: NotificationAdapter;
   verifyTurnstile?: (token: string, remoteIp?: string) => Promise<TurnstileVerifyResult>;
   rateLimiter?: (ipHmac: string) => Promise<RateLimitResult>;
+  attachments?: ValidatedAttachment[];
 }
 
 const INTAKE_RATE_LIMIT = {
@@ -240,6 +262,52 @@ export async function submitPreVisitIntake(
   }
 
   const input = parsed.data;
+
+  // 2b. Validate photo attachments (from multipart or JSON base64)
+  let validatedAttachments: ValidatedAttachment[] = [];
+  try {
+    if (deps.attachments !== undefined) {
+      if (deps.attachments.length > MAX_ATTACHMENTS_PER_INTAKE) {
+        throw new AttachmentValidationError(
+          'TOO_MANY_ATTACHMENTS',
+          `At most ${MAX_ATTACHMENTS_PER_INTAKE} attachments allowed`
+        );
+      }
+      validatedAttachments = deps.attachments;
+    } else if (input.attachments && input.attachments.length > 0) {
+      if (input.attachments.length > MAX_ATTACHMENTS_PER_INTAKE) {
+        throw new AttachmentValidationError(
+          'TOO_MANY_ATTACHMENTS',
+          `At most ${MAX_ATTACHMENTS_PER_INTAKE} attachments allowed`
+        );
+      }
+      validatedAttachments = input.attachments.map((att) => decodeAndValidateBase64Attachment(att));
+    }
+  } catch (err) {
+    if (err instanceof AttachmentValidationError) {
+      const mappedCode: IntakeErrorCode =
+        err.code === 'ATTACHMENT_TOO_LARGE'
+          ? 'ATTACHMENT_TOO_LARGE'
+          : err.code === 'TOO_MANY_ATTACHMENTS'
+            ? 'TOO_MANY_ATTACHMENTS'
+            : 'INVALID_ATTACHMENT';
+      throw new IntakeError(mappedCode, 400, err.message, { photos: err.code.toLowerCase() });
+    }
+    throw err;
+  }
+
+  // Mode-specific requirements: quick_photo needs >=1 photo; full intake needs >=1 affected area
+  if (input.answers.intakeMode === 'quick_photo') {
+    if (validatedAttachments.length === 0) {
+      throw new IntakeError('VALIDATION_FAILED', 400, 'At least one photo is required', {
+        photos: 'photo_required',
+      });
+    }
+  } else if (input.answers.affectedAreas.length === 0) {
+    throw new IntakeError('VALIDATION_FAILED', 400, 'At least one affected area is required', {
+      'answers.affectedAreas': 'areas_required',
+    });
+  }
 
   // 3. Versioned explicit consent gate
   if (!input.consentAccepted || input.consentVersion !== config.consent.currentVersion) {
@@ -387,6 +455,23 @@ export async function submitPreVisitIntake(
       completedAt: initialAiStatus === 'skipped' ? now : null,
       retentionExpiresAt,
     });
+
+    if (validatedAttachments.length > 0) {
+      const attachmentRows = validatedAttachments.map((att) => {
+        const attachmentId = randomUUID();
+        return {
+          id: attachmentId,
+          intakeSubmissionId: intakeId,
+          payloadEnc: encryptAttachmentPayload(att.buffer, attachmentId, deps.keyRing),
+          mimeType: att.mimeType,
+          byteSize: att.byteSize,
+          angleLabel: att.angleLabel,
+          retentionExpiresAt,
+          createdAt: now,
+        };
+      });
+      await tx.insert(intakeAttachments).values(attachmentRows);
+    }
   });
 
   // 6. Build strictly allowlisted PII-stripped snapshot for async clinician AI review
@@ -394,6 +479,7 @@ export async function submitPreVisitIntake(
     {
       ...input.answers,
       specialtySlug: input.specialtySlug,
+      photoCount: validatedAttachments.length,
     },
     knownPii
   );

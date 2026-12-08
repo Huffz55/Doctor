@@ -98,9 +98,17 @@ export function stripPiiForClinicalAnalysis(
       : 5;
 
   const rawNotes = typeof rawAnswers.clinicalNotes === 'string' ? rawAnswers.clinicalNotes : '';
+  const intakeMode = rawAnswers.intakeMode === 'quick_photo' ? 'quick_photo' : 'full';
+  const rawPhotoCount = Number(rawAnswers.photoCount);
+  const photoCount =
+    Number.isFinite(rawPhotoCount) && rawPhotoCount > 0
+      ? Math.min(3, Math.round(rawPhotoCount))
+      : undefined;
 
   return {
     specialtySlug: sanitizeSafeToken(rawAnswers.specialtySlug, 'dermatologiya'),
+    ...(intakeMode === 'quick_photo' ? { intakeMode } : {}),
+    ...(photoCount !== undefined ? { photoCount } : {}),
     ageBand: sanitizeSafeToken(rawAnswers.ageBand, 'unspecified'),
     sexAtBirth:
       typeof rawAnswers.sexAtBirth === 'string' && rawAnswers.sexAtBirth.trim()

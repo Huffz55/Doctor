@@ -36,6 +36,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/api/clinician/attachments/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Content-Security-Policy', value: buildApiCspHeader() },
+          { key: 'Cache-Control', value: 'no-store, private' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
         source: '/clinician',
         headers: [
           ...baseHeaders,

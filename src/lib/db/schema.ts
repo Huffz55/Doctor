@@ -66,6 +66,8 @@ export const credentialKindEnum = pgEnum('credential_kind', [
 
 export const mediaKindEnum = pgEnum('media_kind', ['tv_interview', 'youtube', 'press']);
 
+export const attachmentAngleEnum = pgEnum('attachment_angle', ['overview', 'closeup']);
+
 // ---------------------------------------------------------------------------
 // Domain A — Clinical Showcase CMS
 // ---------------------------------------------------------------------------
@@ -474,6 +476,27 @@ export const aiAssessments = pgTable(
     uniqueIndex('ai_assessment_intake_uidx').on(t.intakeSubmissionId),
     index('ai_assessment_status_idx').on(t.status, t.createdAt),
     index('ai_assessment_retention_idx').on(t.retentionExpiresAt),
+  ]
+);
+
+export const intakeAttachments = pgTable(
+  'intake_attachments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    intakeSubmissionId: uuid('intake_submission_id')
+      .notNull()
+      .references(() => intakeSubmissions.id, { onDelete: 'cascade' }),
+    payloadEnc: text('payload_enc').notNull(),
+    mimeType: text('mime_type').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    angleLabel: attachmentAngleEnum('angle_label').notNull().default('overview'),
+    retentionExpiresAt: timestamp('retention_expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('intake_attachments_intake_idx').on(t.intakeSubmissionId, t.createdAt),
+    index('intake_attachments_retention_idx').on(t.retentionExpiresAt),
+    check('intake_attachments_size_chk', sql`${t.byteSize} > 0 AND ${t.byteSize} <= 3145728`),
   ]
 );
 

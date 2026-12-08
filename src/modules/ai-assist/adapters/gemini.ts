@@ -4,6 +4,7 @@ import {
   type AIProviderAdapter,
   type AnonymizedClinicalSnapshot,
   type ClinicalBrief,
+  type ClinicalImageInput,
   type GenerateBriefOptions,
 } from '../types';
 import { classifyHttpFailure, parseAndFinalizeBrief } from './shared';
@@ -20,6 +21,9 @@ const CLINICAL_BRIEF_RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
     clinicalSummary: { type: 'STRING' },
+    visualFindings: { type: 'STRING', nullable: true },
+    abcdeAssessment: { type: 'STRING', nullable: true },
+    imageQualityNote: { type: 'STRING', nullable: true },
     differentialConsiderations: {
       type: 'ARRAY',
       items: {
@@ -70,6 +74,8 @@ interface GeminiCandidatePart {
   thought?: boolean;
 }
 
+type GeminiRequestPart = { text: string } | { inlineData: { mimeType: string; data: string } };
+
 export class GeminiFlashAdapter implements AIProviderAdapter {
   public readonly provider = 'gemini' as const;
   public readonly modelName: string;
@@ -85,7 +91,7 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
   private async requestModel(
     model: string,
     systemPrompt: string,
-    userPrompt: string,
+    userParts: GeminiRequestPart[],
     signal: AbortSignal
   ): Promise<Response> {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -98,7 +104,7 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        contents: [{ role: 'user', parts: userParts }],
         generationConfig: {
           temperature: 0.2,
           maxOutputTokens: 2048,
@@ -110,29 +116,46 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
     });
   }
 
+  private buildUserParts(userPrompt: string, images: ClinicalImageInput[]): GeminiRequestPart[] {
+    const parts: GeminiRequestPart[] = [{ text: userPrompt }];
+    for (const img of images) {
+      parts.push({
+        text:
+          img.angleLabel === 'closeup'
+            ? 'Clinical photograph: close-up view'
+            : 'Clinical photograph: overview',
+      });
+      parts.push({
+        inlineData: {
+          mimeType: img.mimeType,
+          data: img.dataBase64,
+        },
+      });
+    }
+    return parts;
+  }
+
   async generateClinicalBrief(
     snapshot: AnonymizedClinicalSnapshot,
     options: GenerateBriefOptions
   ): Promise<ClinicalBrief> {
+    const images = options.images ?? [];
     const { systemPrompt, userPrompt } = buildClinicalBriefPrompts(
       snapshot,
       options.outputLocale,
-      options.enforcedDisclaimer
+      options.enforcedDisclaimer,
+      { hasImages: images.length > 0 }
     );
+    const userParts = this.buildUserParts(userPrompt, images);
 
-    let response = await this.requestModel(
-      this.modelName,
-      systemPrompt,
-      userPrompt,
-      options.signal
-    );
+    let response = await this.requestModel(this.modelName, systemPrompt, userParts, options.signal);
 
     // Gracefully fall back if a previously configured Gemini model is retired (HTTP 404)
     if (response.status === 404 && this.modelName !== FALLBACK_GEMINI_MODEL) {
       response = await this.requestModel(
         FALLBACK_GEMINI_MODEL,
         systemPrompt,
-        userPrompt,
+        userParts,
         options.signal
       );
     }

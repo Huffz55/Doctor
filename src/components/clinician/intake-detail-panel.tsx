@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Camera, Eye, RefreshCw, ShieldAlert } from 'lucide-react';
+import { BodyMapPicker, resolveBodyRegionLabel } from '@/components/forms/body-map-picker';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type { InspectedAiAssessment, InspectedIntake } from '../../../scripts/lib/clinic-ops';
+import { ClinicalImageLightbox } from './clinical-image-lightbox';
 
 interface IntakeDetailPanelProps {
   intake: InspectedIntake;
@@ -41,13 +43,22 @@ function formatAnswerValue(
   field: IntakeSchemaDefinition['steps'][number]['fields'][number],
   rawValue: unknown
 ): string {
-  if (rawValue === undefined || rawValue === null || rawValue === '') {
+  if (
+    rawValue === undefined ||
+    rawValue === null ||
+    rawValue === '' ||
+    rawValue === 'unspecified' ||
+    rawValue === 'quick_photo_submission'
+  ) {
     return '—';
   }
   const optionLabelByValue = new Map((field.options ?? []).map((opt) => [opt.value, opt.label.az]));
 
   if (Array.isArray(rawValue)) {
     if (rawValue.length === 0) return 'Qeyd edilməyib';
+    if (field.name === 'affectedAreas') {
+      return rawValue.map((item) => resolveBodyRegionLabel(String(item), 'az')).join(', ');
+    }
     return rawValue.map((item) => optionLabelByValue.get(String(item)) ?? String(item)).join(', ');
   }
 
@@ -67,6 +78,7 @@ export function IntakeDetailPanel({
 }: IntakeDetailPanelProps) {
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const handleRetryAi = async () => {
     setRetrying(true);
@@ -99,13 +111,19 @@ export function IntakeDetailPanel({
         variant: 'neutral' as const,
       })
     : { label: 'Yoxdur', variant: 'neutral' as const };
+
   const answersRecord = intake.answers as unknown as Record<string, unknown>;
+  const isQuickPhoto = intake.answers.intakeMode === 'quick_photo';
+  const attachments = intake.attachments ?? [];
+  const affectedAreas = Array.isArray(intake.answers.affectedAreas)
+    ? intake.answers.affectedAreas
+    : [];
 
   return (
     <div className="grid grid-cols-1 gap-6 border-t border-hairline bg-surface-subtle/60 p-5 lg:grid-cols-12">
-      {/* Left: Decrypted Intake Answers */}
-      <div className="space-y-4 rounded-[var(--radius-md)] border border-hairline bg-canvas p-5 lg:col-span-5">
-        <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
+      {/* Left: Patient Photos + Body Map + Decrypted Intake Answers */}
+      <div className="space-y-5 rounded-[var(--radius-md)] border border-hairline bg-canvas p-5 lg:col-span-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <div>
             <h4 className="font-serif text-lg font-medium text-ink">Ön Müayinə Məlumatları</h4>
             <p className="text-xs text-ink-muted">
@@ -113,17 +131,91 @@ export function IntakeDetailPanel({
               <span className="font-medium text-ink-secondary">{intake.specialtySlug}</span>
             </p>
           </div>
-          <Badge variant="neutral">
-            {intake.source === 'post_booking' ? 'Qəbula bağlı' : 'Müstəqil'}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isQuickPhoto && <Badge variant="primary">Sürətli foto göndərişi</Badge>}
+            <Badge variant="neutral">
+              {intake.source === 'post_booking' ? 'Qəbula bağlı' : 'Müstəqil'}
+            </Badge>
+          </div>
         </div>
 
+        {/* Patient Photos Strip */}
+        {attachments.length > 0 && (
+          <div className="space-y-2.5" data-testid="clinician-photos-section">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Pasiyent fotoları</span>
+              </p>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {attachments.length} foto
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {attachments.map((att, idx) => (
+                <button
+                  key={att.id}
+                  type="button"
+                  data-testid={`clinician-photo-thumb-${idx}`}
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group relative overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-surface-backdrop text-left transition-all hover:border-primary"
+                >
+                  <div className="aspect-square w-full overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/clinician/attachments/${att.id}`}
+                      alt={`Pasiyent fotosu ${idx + 1}`}
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <span className="block border-t border-hairline bg-canvas px-2 py-1 text-[11px] font-medium text-ink-secondary">
+                    {att.angleLabel === 'closeup' ? 'Yaxın' : 'Ümumi'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Read-only 2D Body Map Mini Preview when regions are marked */}
+        {affectedAreas.length > 0 && (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {affectedAreas.map((region) => (
+                <Badge key={region} variant="primary">
+                  {resolveBodyRegionLabel(region, 'az')}
+                </Badge>
+              ))}
+            </div>
+            <BodyMapPicker
+              selected={affectedAreas}
+              locale="az"
+              readOnly
+              compact
+              frontLabel="Ön"
+              backLabel="Arxa"
+            />
+          </div>
+        )}
+
+        {/* Decrypted Answers List */}
         <dl className="space-y-3 text-sm">
           {schema.steps.flatMap((step) =>
             step.fields.map((field) => {
+              if (
+                isQuickPhoto &&
+                field.name !== 'clinicalNotes' &&
+                field.name !== 'affectedAreas'
+              ) {
+                return null;
+              }
+              if (field.name === 'affectedAreas' && affectedAreas.length > 0) {
+                return null;
+              }
               const value = answersRecord[field.name];
               const formatted = formatAnswerValue(field, value);
-              if (formatted === '—' && !field.required) {
+              if (formatted === '—' || formatted === 'Qeyd edilməyib') {
                 return null;
               }
               return (
@@ -187,12 +279,54 @@ export function IntakeDetailPanel({
               <p className="leading-relaxed text-ink">{assessment.brief.clinicalSummary}</p>
             </div>
 
+            {/* Visual Findings / ABCDE / Image Quality when photos analyzed */}
+            {(assessment.brief.visualFindings ||
+              assessment.brief.abcdeAssessment ||
+              assessment.brief.imageQualityNote) && (
+              <div
+                data-testid="ai-visual-findings-card"
+                className="space-y-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/50 p-3.5"
+              >
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Vizual qiymətləndirmə</span>
+                </p>
+
+                {assessment.brief.visualFindings && (
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-semibold text-ink">Vizual müşahidələr</p>
+                    <p className="text-xs leading-relaxed text-ink-secondary">
+                      {assessment.brief.visualFindings}
+                    </p>
+                  </div>
+                )}
+
+                {assessment.brief.abcdeAssessment && (
+                  <div className="space-y-0.5 border-t border-primary-border/60 pt-2">
+                    <p className="text-xs font-semibold text-ink">ABCDE ilkin qiymətləndirmə</p>
+                    <p className="text-xs leading-relaxed text-ink-secondary">
+                      {assessment.brief.abcdeAssessment}
+                    </p>
+                  </div>
+                )}
+
+                {assessment.brief.imageQualityNote && (
+                  <div className="space-y-0.5 border-t border-primary-border/60 pt-2">
+                    <p className="text-xs font-semibold text-ink">Görüntü keyfiyyəti qeydi</p>
+                    <p className="text-xs leading-relaxed text-ink-secondary">
+                      {assessment.brief.imageQualityNote}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Red Flags */}
             {assessment.brief.redFlags.length > 0 && (
               <div className="space-y-2">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-danger-fg">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                  <span>Diqqət tələb edən əlamətlər ({assessment.brief.redFlags.length})</span>
+                  <span>Diqqət tələb edən əlamətlər · {assessment.brief.redFlags.length}</span>
                 </p>
                 <ul className="space-y-2">
                   {assessment.brief.redFlags.map((flag, idx) => {
@@ -273,7 +407,7 @@ export function IntakeDetailPanel({
           <div className="space-y-3">
             <p className="text-sm text-ink-secondary">
               {assessment?.status === 'skipped'
-                ? 'AI analiz provayderi aktiv olmadığı üçün avtomatik xülasə yaradılmayıb. Provayder aktiv edildikdən sonra "AI analizini yenilə" düyməsi ilə işə sala bilərsiniz.'
+                ? 'Avtomatik klinik xülasə hazırda aktiv deyil. Aktiv edildikdən sonra "AI analizini yenilə" düyməsi ilə işə sala bilərsiniz.'
                 : assessment?.status === 'failed'
                   ? 'AI xülasəsi hazırda yaradıla bilmədi. Zəhmət olmasa bir qədər sonra yenidən cəhd edin.'
                   : 'AI analiz nəticəsi hələ hazır deyil.'}
@@ -285,6 +419,15 @@ export function IntakeDetailPanel({
           </div>
         )}
       </div>
+
+      {/* Clinical Image Lightbox */}
+      {lightboxIndex !== null && attachments.length > 0 && (
+        <ClinicalImageLightbox
+          attachments={attachments}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 }

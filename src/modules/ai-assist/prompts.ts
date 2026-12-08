@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/db/types';
 import type { AnonymizedClinicalSnapshot } from './types';
 
-export const CLINICAL_PROMPT_VERSION = 'clinical-brief-v1';
+export const CLINICAL_PROMPT_VERSION = 'clinical-brief-v2';
 
 const LOCALE_LANGUAGE_NAMES: Record<Locale, string> = {
   az: 'Azerbaijani (Azərbaycan dili, using proper Ə/ə orthography)',
@@ -12,29 +12,49 @@ const LOCALE_LANGUAGE_NAMES: Record<Locale, string> = {
 export function buildClinicalBriefPrompts(
   snapshot: AnonymizedClinicalSnapshot,
   outputLocale: Locale,
-  enforcedDisclaimer: string
+  enforcedDisclaimer: string,
+  opts?: { hasImages?: boolean }
 ): { systemPrompt: string; userPrompt: string } {
   const targetLanguage = LOCALE_LANGUAGE_NAMES[outputLocale];
+  const hasImages = Boolean(opts?.hasImages);
 
-  const systemPrompt = [
+  const systemLines = [
     'You are a clinical decision-support assistant preparing a concise pre-visit review brief strictly for a licensed specialist dermatologist.',
     'This output is NEVER shown to the patient and is NOT a medical diagnosis.',
     `Write all prose fields strictly in ${targetLanguage}.`,
+    ...(hasImages
+      ? [
+          'Anonymized patient clinical photographs are attached alongside this intake summary.',
+          'Examine the visible dermatological morphology carefully without claiming a definitive diagnosis:',
+          '- Populate "visualFindings" with concise dermatological morphology observations (lesion appearance, color uniformity, border regularity, scaling, erythema, distribution).',
+          '- Populate "abcdeAssessment" with a concise ABCDE screening note ONLY if a pigmented lesion or mole is visible; otherwise set it to null.',
+          '- Populate "imageQualityNote" with a calm note ONLY if lighting, focus, or framing limits visual assessment and in-person dermoscopy is needed; otherwise set it to null.',
+          '- Evaluate visual red flags (marked asymmetry, irregular borders, multicolored pigmentation, ulceration/bleeding, rapid spreading edema/erythema) together with any reported symptoms to assign accurate urgency levels, even for photo-only quick submissions.',
+        ]
+      : [
+          'No clinical photographs are attached to this submission; set "visualFindings", "abcdeAssessment", and "imageQualityNote" to null.',
+        ]),
     'Return ONLY a valid JSON object matching this exact structure:',
     '{',
     '  "clinicalSummary": "concise clinician summary (20-1200 chars)",',
+    '  "visualFindings": "concise dermatological morphology observations or null",',
+    '  "abcdeAssessment": "concise ABCDE screening summary for pigmented lesion/mole or null",',
+    '  "imageQualityNote": "calm note if lighting/focus is limited and dermoscopy is needed, or null",',
     '  "differentialConsiderations": [{"condition": "name", "rationale": "brief clinical reasoning", "likelihoodBand": "primary_consideration | secondary_consideration | rule_out"}],',
     '  "redFlags": [{"finding": "warning sign", "urgency": "urgent_same_day | priority_review | monitor", "reason": "clinical reason"}],',
     '  "suggestedFollowUpQuestions": ["2 to 8 targeted history/exam questions"],',
     `  "mandatoryDisclaimer": "${enforcedDisclaimer}"`,
     '}',
     'Do not wrap JSON in markdown fences. Do not invent personal identifiers or definitive diagnoses.',
-  ].join('\n');
+  ];
+
+  const systemPrompt = systemLines.join('\n');
 
   const userPrompt = JSON.stringify(
     {
-      task: 'pre_visit_clinician_brief',
+      task: hasImages ? 'pre_visit_clinician_visual_brief' : 'pre_visit_clinician_brief',
       outputLocale,
+      hasAttachedClinicalPhotos: hasImages,
       anonymizedClinicalSnapshot: snapshot,
     },
     null,

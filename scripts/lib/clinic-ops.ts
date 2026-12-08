@@ -1,9 +1,10 @@
-import { count, desc, eq, isNull, lt } from 'drizzle-orm';
+import { asc, count, desc, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { buildFieldAad, decryptField, type EncryptionKeyRing } from '@/lib/crypto/aes-gcm';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import {
   aiAssessments,
   appointmentRequests,
+  intakeAttachments,
   intakeSubmissions,
   practiceLocations,
   rateLimitBuckets,
@@ -34,6 +35,14 @@ export interface InspectedAiAssessment {
   brief: ClinicalBrief | null;
 }
 
+export interface InspectedAttachment {
+  id: string;
+  mimeType: string;
+  byteSize: number;
+  angleLabel: 'overview' | 'closeup';
+  createdAt: string;
+}
+
 export interface InspectedIntake {
   id: string;
   source: 'post_booking' | 'standalone';
@@ -46,6 +55,7 @@ export interface InspectedIntake {
   consentVersion: string;
   consentAcceptedAt: string;
   answers: ClinicalAnswers;
+  attachments: InspectedAttachment[];
   aiAssessment: InspectedAiAssessment | null;
   retentionExpiresAt: string;
   createdAt: string;
@@ -129,6 +139,49 @@ export async function inspectClinicRecords(
   const allAssessments = await db.select().from(aiAssessments);
   const assessmentByIntakeId = new Map(allAssessments.map((a) => [a.intakeSubmissionId, a]));
 
+  const standaloneRows = opts.refCode
+    ? []
+    : await db
+        .select()
+        .from(intakeSubmissions)
+        .where(isNull(intakeSubmissions.appointmentRequestId))
+        .orderBy(desc(intakeSubmissions.createdAt))
+        .limit(limit);
+
+  const visibleIntakeIds = Array.from(
+    new Set([...allIntakes.map((row) => row.id), ...standaloneRows.map((row) => row.id)])
+  );
+
+  // Batch fetch attachment metadata ONLY (never pulling encrypted image payloads into list view)
+  const attachmentRows =
+    visibleIntakeIds.length > 0
+      ? await db
+          .select({
+            id: intakeAttachments.id,
+            intakeSubmissionId: intakeAttachments.intakeSubmissionId,
+            mimeType: intakeAttachments.mimeType,
+            byteSize: intakeAttachments.byteSize,
+            angleLabel: intakeAttachments.angleLabel,
+            createdAt: intakeAttachments.createdAt,
+          })
+          .from(intakeAttachments)
+          .where(inArray(intakeAttachments.intakeSubmissionId, visibleIntakeIds))
+          .orderBy(asc(intakeAttachments.createdAt))
+      : [];
+
+  const attachmentsByIntakeId = new Map<string, InspectedAttachment[]>();
+  for (const att of attachmentRows) {
+    const existing = attachmentsByIntakeId.get(att.intakeSubmissionId) ?? [];
+    existing.push({
+      id: att.id,
+      mimeType: att.mimeType,
+      byteSize: att.byteSize,
+      angleLabel: att.angleLabel,
+      createdAt: att.createdAt.toISOString(),
+    });
+    attachmentsByIntakeId.set(att.intakeSubmissionId, existing);
+  }
+
   const mapIntake = (row: (typeof allIntakes)[number]): InspectedIntake => {
     const assessment = assessmentByIntakeId.get(row.id);
     const answers = JSON.parse(
@@ -187,6 +240,7 @@ export async function inspectClinicRecords(
       consentVersion: row.consentVersion,
       consentAcceptedAt: row.consentAcceptedAt.toISOString(),
       answers,
+      attachments: attachmentsByIntakeId.get(row.id) ?? [],
       aiAssessment: mappedAssessment,
       retentionExpiresAt: row.retentionExpiresAt.toISOString(),
       createdAt: row.createdAt.toISOString(),
@@ -227,15 +281,6 @@ export async function inspectClinicRecords(
       intake: intakeByApptId.get(appointment.id) ?? null,
     })
   );
-
-  const standaloneRows = opts.refCode
-    ? []
-    : await db
-        .select()
-        .from(intakeSubmissions)
-        .where(isNull(intakeSubmissions.appointmentRequestId))
-        .orderBy(desc(intakeSubmissions.createdAt))
-        .limit(limit);
 
   let standaloneIntakes = standaloneRows.map(mapIntake);
 
@@ -324,8 +369,17 @@ export async function retryAiAssessmentForIntake(opts: RetryAiOptions): Promise<
     }
   }
 
+  const [attCountRow] = await db
+    .select({ value: count() })
+    .from(intakeAttachments)
+    .where(eq(intakeAttachments.intakeSubmissionId, intake.id));
+
   const snapshot = stripPiiForClinicalAnalysis(
-    { ...answers, specialtySlug: intake.specialtySlug },
+    {
+      ...answers,
+      specialtySlug: intake.specialtySlug,
+      photoCount: attCountRow?.value ?? 0,
+    },
     knownPii
   );
 

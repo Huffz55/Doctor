@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, FileText, MessageCircle } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, FileText, MessageCircle, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { formatHumanDate } from '@/lib/i18n/format-date';
@@ -35,9 +35,9 @@ const STATUS_META: Record<
 };
 
 const TIME_WINDOW_LABELS: Record<string, string> = {
-  morning: 'Səhər (09:00–11:30)',
-  midday: 'Günorta (11:30–14:00)',
-  afternoon: 'Günortadan sonra (14:00–16:00)',
+  morning: 'Səhər · 09:00–11:30',
+  midday: 'Günorta · 11:30–14:00',
+  afternoon: 'Günortadan sonra · 14:00–16:00',
   any: 'İstənilən uyğun saat',
 };
 
@@ -68,13 +68,20 @@ export function AppointmentsInboxTab({
     const confirmed = appointments.filter((a) => a.status === 'confirmed').length;
     const withIntake =
       appointments.filter((a) => a.intake !== null).length + standaloneIntakes.length;
-    return { total, pending, confirmed, withIntake };
+    const urgentCount =
+      appointments.filter((a) => (a.intake?.aiAssessment?.redFlagCount ?? 0) > 0).length +
+      standaloneIntakes.filter((i) => (i.aiAssessment?.redFlagCount ?? 0) > 0).length;
+    return { total, pending, confirmed, withIntake, urgentCount };
   }, [appointments, standaloneIntakes]);
 
   const filteredAppointments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return appointments.filter((appt) => {
-      if (statusFilter !== 'all' && appt.status !== statusFilter) return false;
+      if (statusFilter === 'urgent') {
+        if ((appt.intake?.aiAssessment?.redFlagCount ?? 0) === 0) return false;
+      } else if (statusFilter !== 'all' && appt.status !== statusFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         appt.referenceCode.toLowerCase().includes(q) ||
@@ -84,6 +91,22 @@ export function AppointmentsInboxTab({
       );
     });
   }, [appointments, statusFilter, searchQuery]);
+
+  const filteredStandaloneIntakes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return standaloneIntakes.filter((intake) => {
+      if (statusFilter === 'urgent' && (intake.aiAssessment?.redFlagCount ?? 0) === 0) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        (intake.patientName ?? '').toLowerCase().includes(q) ||
+        (intake.patientPhone ?? '').toLowerCase().includes(q) ||
+        (intake.referenceCodeProvided ?? '').toLowerCase().includes(q) ||
+        intake.specialtySlug.toLowerCase().includes(q)
+      );
+    });
+  }, [standaloneIntakes, statusFilter, searchQuery]);
 
   const handleStatusChange = async (appointmentId: string, nextStatus: string) => {
     setUpdatingId(appointmentId);
@@ -140,24 +163,41 @@ export function AppointmentsInboxTab({
         <div className="flex flex-wrap gap-2">
           {[
             { key: 'all', label: 'Hamısı' },
+            { key: 'urgent', label: 'Təcili diqqət' },
             { key: 'pending', label: 'Gözləmədə' },
             { key: 'confirmed', label: 'Təsdiqlənmiş' },
             { key: 'completed', label: 'Tamamlanmış' },
             { key: 'cancelled', label: 'Ləğv edilib' },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setStatusFilter(item.key)}
-              className={
-                statusFilter === item.key
-                  ? 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3.5 text-xs font-semibold text-primary'
-                  : 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink-secondary hover:border-border-strong'
-              }
-            >
-              {item.label}
-            </button>
-          ))}
+          ].map((item) => {
+            const isUrgentPill = item.key === 'urgent';
+            const isActive = statusFilter === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                data-testid={`inbox-filter-${item.key}`}
+                aria-pressed={isActive}
+                onClick={() => setStatusFilter(item.key)}
+                className={
+                  isUrgentPill
+                    ? isActive
+                      ? 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-danger-fg bg-danger-bg px-3.5 text-xs font-semibold text-danger-fg'
+                      : 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-danger-fg/35 bg-canvas px-3.5 text-xs font-medium text-danger-fg hover:bg-danger-bg/60'
+                    : isActive
+                      ? 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3.5 text-xs font-semibold text-primary'
+                      : 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink-secondary hover:border-border-strong'
+                }
+              >
+                {isUrgentPill && <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{item.label}</span>
+                {isUrgentPill && kpis.urgentCount > 0 && (
+                  <span className="rounded-[var(--radius-sm)] bg-danger-fg px-1.5 py-0.5 font-mono text-[11px] font-semibold text-canvas tabular-nums">
+                    {kpis.urgentCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <div className="w-full sm:w-72">
@@ -196,6 +236,7 @@ export function AppointmentsInboxTab({
               const isExpanded = expandedId === appt.id;
               const hasIntake = Boolean(appt.intake);
               const redFlags = appt.intake?.aiAssessment?.redFlagCount ?? 0;
+              const photoCount = appt.intake?.attachments?.length ?? 0;
 
               return (
                 <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
@@ -223,6 +264,15 @@ export function AppointmentsInboxTab({
                           <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
                             <FileText className="mr-1 h-3 w-3" aria-hidden="true" />
                             {redFlags > 0 ? `Ön anamnez · ${redFlags} xəbərdarlıq` : 'Ön anamnezli'}
+                          </Badge>
+                        )}
+                        {photoCount > 0 && (
+                          <Badge
+                            variant="neutral"
+                            data-testid={`photo-badge-${appt.referenceCode}`}
+                          >
+                            <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                            {photoCount} foto
                           </Badge>
                         )}
                       </div>
@@ -308,18 +358,22 @@ export function AppointmentsInboxTab({
       </div>
 
       {/* Standalone Intakes Section */}
-      {standaloneIntakes.length > 0 && (
+      {filteredStandaloneIntakes.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-serif text-xl font-medium text-ink">
-            Müstəqil ön anamnez müraciətləri ({standaloneIntakes.length})
+            Müstəqil ön anamnez müraciətləri ·{' '}
+            <span className="font-mono text-base text-ink-secondary tabular-nums">
+              {filteredStandaloneIntakes.length}
+            </span>
           </h3>
           <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
-            {standaloneIntakes.map((intake) => {
+            {filteredStandaloneIntakes.map((intake) => {
               const isExpanded = expandedId === intake.id;
               const redFlags = intake.aiAssessment?.redFlagCount ?? 0;
+              const photoCount = intake.attachments?.length ?? 0;
 
               return (
-                <div key={intake.id}>
+                <div key={intake.id} data-testid={`standalone-intake-row-${intake.id}`}>
                   <div
                     onClick={() => setExpandedId(isExpanded ? null : intake.id)}
                     className="flex cursor-pointer flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-subtle/60 sm:flex-row sm:items-center"
@@ -338,6 +392,15 @@ export function AppointmentsInboxTab({
                           <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-secondary">
                             {intake.referenceCodeProvided}
                           </span>
+                        )}
+                        {photoCount > 0 && (
+                          <Badge
+                            variant="neutral"
+                            data-testid={`standalone-photo-badge-${intake.id}`}
+                          >
+                            <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                            {photoCount} foto
+                          </Badge>
                         )}
                         {redFlags > 0 && <Badge variant="danger">{redFlags} xəbərdarlıq</Badge>}
                       </div>

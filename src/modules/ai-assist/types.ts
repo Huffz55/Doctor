@@ -1,8 +1,26 @@
 import { z } from 'zod';
 import type { Locale } from '@/lib/db/types';
 
+function optionalClinicalVisualNote(max: number) {
+  return z
+    .string()
+    .nullable()
+    .transform((val) => {
+      if (val === null) return null;
+      const trimmed = val.trim();
+      return trimmed.length === 0 ? null : trimmed;
+    })
+    .refine((val) => val === null || (val.length >= 5 && val.length <= max), {
+      message: `Must be null or between 5 and ${max} characters`,
+    })
+    .optional();
+}
+
 export const ClinicalBriefSchema = z.object({
   clinicalSummary: z.string().trim().min(20).max(1200),
+  visualFindings: optionalClinicalVisualNote(800),
+  abcdeAssessment: optionalClinicalVisualNote(600),
+  imageQualityNote: optionalClinicalVisualNote(400),
   differentialConsiderations: z
     .array(
       z.object({
@@ -28,8 +46,16 @@ export const ClinicalBriefSchema = z.object({
 
 export type ClinicalBrief = z.infer<typeof ClinicalBriefSchema>;
 
+export interface ClinicalImageInput {
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+  dataBase64: string;
+  angleLabel: 'overview' | 'closeup';
+}
+
 export interface AnonymizedClinicalSnapshot {
   specialtySlug: string;
+  intakeMode?: 'full' | 'quick_photo';
+  photoCount?: number;
   ageBand: string;
   sexAtBirth?: string;
   chiefComplaintCategory: string;
@@ -54,6 +80,7 @@ export interface GenerateBriefOptions {
   outputLocale: Locale;
   enforcedDisclaimer: string;
   signal: AbortSignal;
+  images?: ClinicalImageInput[];
 }
 
 export type AiProviderKind = 'gemini' | 'groq' | 'ollama' | 'disabled';

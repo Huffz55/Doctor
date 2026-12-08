@@ -1,8 +1,14 @@
-import { eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { buildFieldAad, encryptField, type EncryptionKeyRing } from '@/lib/crypto/aes-gcm';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
-import { aiAssessments } from '@/lib/db/schema';
+import { aiAssessments, intakeAttachments } from '@/lib/db/schema';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import {
+  ALLOWED_ATTACHMENT_MIMES,
+  decryptAttachmentPayload,
+  MAX_ATTACHMENTS_PER_INTAKE,
+  type AllowedAttachmentMime,
+} from '@/lib/media/image-validation';
 import { getSiteConfig, type SiteConfig } from '@/modules/site-config';
 import { DisabledAdapter } from './adapters/disabled';
 import { GeminiFlashAdapter } from './adapters/gemini';
@@ -17,6 +23,7 @@ import {
   type AIProviderAdapter,
   type AnonymizedClinicalSnapshot,
   type ClinicalBrief,
+  type ClinicalImageInput,
   type KnownPatientPii,
 } from './types';
 
@@ -28,7 +35,13 @@ export {
   assertNoPiiInPayload,
   stripPiiForClinicalAnalysis,
 };
-export type { AIProviderAdapter, AnonymizedClinicalSnapshot, ClinicalBrief, KnownPatientPii };
+export type {
+  AIProviderAdapter,
+  AnonymizedClinicalSnapshot,
+  ClinicalBrief,
+  ClinicalImageInput,
+  KnownPatientPii,
+};
 
 export interface AiEnvConfig {
   AI_PROVIDER?: string;
@@ -42,6 +55,7 @@ export interface AiEnvConfig {
 }
 
 const DEFAULT_AI_TIMEOUT_MS = 12_000;
+const MULTIMODAL_AI_TIMEOUT_MS = 22_000;
 
 export function resolveAiProviderAdapter(
   env: AiEnvConfig = process.env,
@@ -115,6 +129,39 @@ export interface ProcessAssessmentDeps {
   adapter?: AIProviderAdapter;
   keyRing?: EncryptionKeyRing;
   timeoutMs?: number;
+  images?: ClinicalImageInput[];
+}
+
+async function loadDecryptedIntakeImages(
+  db: DrizzleDb,
+  intakeSubmissionId: string,
+  keyRing?: EncryptionKeyRing
+): Promise<ClinicalImageInput[]> {
+  const rows = await db
+    .select({
+      id: intakeAttachments.id,
+      payloadEnc: intakeAttachments.payloadEnc,
+      mimeType: intakeAttachments.mimeType,
+      angleLabel: intakeAttachments.angleLabel,
+    })
+    .from(intakeAttachments)
+    .where(eq(intakeAttachments.intakeSubmissionId, intakeSubmissionId))
+    .orderBy(asc(intakeAttachments.createdAt))
+    .limit(MAX_ATTACHMENTS_PER_INTAKE);
+
+  const images: ClinicalImageInput[] = [];
+  for (const row of rows) {
+    if (!ALLOWED_ATTACHMENT_MIMES.includes(row.mimeType as AllowedAttachmentMime)) {
+      continue;
+    }
+    const bytes = decryptAttachmentPayload(row.payloadEnc, row.id, keyRing);
+    images.push({
+      mimeType: row.mimeType as AllowedAttachmentMime,
+      dataBase64: bytes.toString('base64'),
+      angleLabel: row.angleLabel,
+    });
+  }
+  return images;
 }
 
 /**
@@ -130,7 +177,6 @@ export async function processIntakeAssessmentAsync(
   const db = deps.db ?? getDb();
   const config = deps.config ?? getSiteConfig();
   const adapter = deps.adapter ?? resolveAiProviderAdapter(process.env, config);
-  const timeoutMs = deps.timeoutMs ?? DEFAULT_AI_TIMEOUT_MS;
   const outputLocale = config.locales.doctorWorkingLocale;
   const enforcedDisclaimer = resolveLocalized(config.disclaimers.clinicianAi, outputLocale);
 
@@ -174,6 +220,18 @@ export async function processIntakeAssessmentAsync(
     })
     .where(eq(aiAssessments.id, assessment.id));
 
+  let images: ClinicalImageInput[] = [];
+  try {
+    images =
+      deps.images !== undefined
+        ? deps.images
+        : await loadDecryptedIntakeImages(db, intakeSubmissionId, deps.keyRing);
+  } catch {
+    images = [];
+  }
+
+  const timeoutMs =
+    deps.timeoutMs ?? (images.length > 0 ? MULTIMODAL_AI_TIMEOUT_MS : DEFAULT_AI_TIMEOUT_MS);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -185,6 +243,7 @@ export async function processIntakeAssessmentAsync(
       outputLocale,
       enforcedDisclaimer,
       signal: controller.signal,
+      images: images.length > 0 ? images : undefined,
     });
 
     const validatedBrief = ClinicalBriefSchema.parse({

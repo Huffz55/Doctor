@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, gte } from 'drizzle-orm';
 import { z } from 'zod';
-import { buildFieldAad, decryptField } from '@/lib/crypto/aes-gcm';
+import { buildFieldAad, decryptField, type EncryptionKeyRing } from '@/lib/crypto/aes-gcm';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import {
   aiAssessments,
   appointmentRequests,
   articles,
+  intakeAttachments,
   intakeSubmissions,
   practiceLocations,
   regionalVisitDates,
@@ -13,6 +14,7 @@ import {
 } from '@/lib/db/schema';
 import type { LocalizedText } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { decryptAttachmentPayload } from '@/lib/media/image-validation';
 import type { ClinicalBrief } from '@/modules/ai-assist';
 import { getSiteConfig } from '@/modules/site-config';
 import {
@@ -589,6 +591,47 @@ export async function retryClinicianIntakeAi(
     latencyMs: assessment.latencyMs,
     completedAt: assessment.completedAt ? assessment.completedAt.toISOString() : null,
     brief,
+  };
+}
+
+export async function getDecryptedClinicianAttachment(
+  attachmentId: string,
+  db: DrizzleDb = getDb(),
+  keyRing?: EncryptionKeyRing
+): Promise<{
+  id: string;
+  mimeType: string;
+  byteSize: number;
+  angleLabel: 'overview' | 'closeup';
+  bytes: Buffer;
+}> {
+  if (!z.string().uuid().safeParse(attachmentId).success) {
+    throw new ClinicianOperationError('INVALID_ID', 400, 'Yanlış şəkil identifikatoru');
+  }
+
+  const [row] = await db
+    .select({
+      id: intakeAttachments.id,
+      payloadEnc: intakeAttachments.payloadEnc,
+      mimeType: intakeAttachments.mimeType,
+      byteSize: intakeAttachments.byteSize,
+      angleLabel: intakeAttachments.angleLabel,
+    })
+    .from(intakeAttachments)
+    .where(eq(intakeAttachments.id, attachmentId))
+    .limit(1);
+
+  if (!row) {
+    throw new ClinicianOperationError('NOT_FOUND', 404, 'Şəkil tapılmadı');
+  }
+
+  const bytes = decryptAttachmentPayload(row.payloadEnc, row.id, keyRing);
+  return {
+    id: row.id,
+    mimeType: row.mimeType,
+    byteSize: row.byteSize,
+    angleLabel: row.angleLabel,
+    bytes,
   };
 }
 
