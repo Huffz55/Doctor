@@ -1,10 +1,10 @@
-import { requireClinicianApiAuth } from '@/lib/auth/clinician-session';
+import { requireDoctorApiAuth } from '@/lib/auth/clinician-session';
 import { invalidatePublicCmsCache } from '@/lib/cache/public-read-cache';
 import { deleteClinicianCase, updateClinicianCase } from '@/modules/clinician';
 import { clinicianJson, handleClinicianRouteError } from '@/modules/clinician/http';
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -19,7 +19,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {

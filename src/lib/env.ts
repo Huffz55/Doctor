@@ -78,6 +78,7 @@ const ServerEnvSchema = z
       .optional()
       .transform((v) => (v === undefined || v === '' ? true : v === 'true' || v === '1')),
     CLINICIAN_ADMIN_PASSWORD: z.string().optional().default(''),
+    COORDINATOR_PASSWORD: z.string().optional().default(''),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.TURNSTILE_BYPASS_DEV) {
@@ -101,6 +102,8 @@ const ServerEnvSchema = z
     CLINICIAN_ADMIN_PASSWORD:
       env.CLINICIAN_ADMIN_PASSWORD.trim() ||
       (env.NODE_ENV !== 'production' ? 'ClinicDemo2026!' : ''),
+    COORDINATOR_PASSWORD:
+      env.COORDINATOR_PASSWORD.trim() || (env.NODE_ENV !== 'production' ? 'ClinicCoord2026!' : ''),
   }));
 
 const PublicEnvSchema = z.object({

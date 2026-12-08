@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  authenticateClinicianPassword,
   buildClinicianSessionCookieOptions,
   CLINICIAN_NO_STORE_HEADERS,
   createClinicianSessionToken,
-  verifyClinicianPassword,
 } from '@/lib/auth/clinician-session';
 import { computeIpHmac } from '@/lib/crypto/blind-index';
 import { extractClientIp, verifyRequestOrigin } from '@/lib/security/origin-check';
@@ -72,21 +72,22 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  if (!verifyClinicianPassword(parsed.data.password)) {
+  const role = authenticateClinicianPassword(parsed.data.password);
+  if (!role) {
     return NextResponse.json(
       { ok: false, code: 'INVALID_CREDENTIALS', message: 'Şifrə yanlışdır' },
       { status: 401, headers: CLINICIAN_NO_STORE_HEADERS }
     );
   }
 
-  const { token, session } = createClinicianSessionToken();
+  const { token, session } = createClinicianSessionToken({ role });
   const cookieOpts = buildClinicianSessionCookieOptions({
     requestProtocol:
       request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', ''),
   });
 
   const response = NextResponse.json(
-    { ok: true, data: { expiresAt: session.expiresAt } },
+    { ok: true, data: { expiresAt: session.expiresAt, role: session.role } },
     { status: 200, headers: CLINICIAN_NO_STORE_HEADERS }
   );
   response.cookies.set(cookieOpts.name, token, {

@@ -1,6 +1,12 @@
 import { and, asc, desc, eq, gte } from 'drizzle-orm';
 import { z } from 'zod';
-import { buildFieldAad, decryptField, type EncryptionKeyRing } from '@/lib/crypto/aes-gcm';
+import {
+  buildFieldAad,
+  decryptField,
+  encryptField,
+  type EncryptionKeyRing,
+} from '@/lib/crypto/aes-gcm';
+import type { ClinicianRole } from '@/lib/auth/clinician-session';
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import {
   aiAssessments,
@@ -105,6 +111,7 @@ export interface ClinicianRegionalLocationDTO {
 }
 
 export interface ClinicianDashboardDTO {
+  role: ClinicianRole;
   clinicianDisclaimer: string;
   appointments: InspectedAppointment[];
   standaloneIntakes: InspectedIntake[];
@@ -112,16 +119,21 @@ export interface ClinicianDashboardDTO {
   reviews: ClinicianReviewDTO[];
   faqs: ClinicianFaqDTO[];
   cases: ClinicianCaseDTO[];
-  settings: ClinicSettingsDTO;
+  settings: ClinicSettingsDTO | null;
   specialties: ClinicianSpecialtyOptionDTO[];
   regionalSchedules: ClinicianRegionalScheduleDTO[];
   regionalLocations: ClinicianRegionalLocationDTO[];
   waitlist: ClinicianWaitlistEntryDTO[];
 }
 
-export const UpdateAppointmentStatusSchema = z.object({
-  status: z.enum(ALLOWED_APPOINTMENT_STATUSES),
-});
+export const UpdateAppointmentStatusSchema = z
+  .object({
+    status: z.enum(ALLOWED_APPOINTMENT_STATUSES).optional(),
+    clinicianNote: z.string().max(4000).nullable().optional(),
+  })
+  .refine((val) => val.status !== undefined || val.clinicianNote !== undefined, {
+    message: 'Ən azı bir sahə göndərilməlidir',
+  });
 
 export const ArticlePayloadSchema = z.object({
   titleAz: z.string().trim().min(3, 'Başlıq ən azı 3 simvol olmalıdır').max(200),
@@ -590,20 +602,55 @@ export async function deleteClinicianRegionalSchedule(
 export async function updateClinicianAppointmentStatus(
   id: string,
   rawInput: unknown,
-  db: DrizzleDb = getDb()
-): Promise<{ id: string; status: ClinicianManagedStatus }> {
+  db: DrizzleDb = getDb(),
+  opts?: { role?: ClinicianRole; keyRing?: EncryptionKeyRing }
+): Promise<{ id: string; status: ClinicianManagedStatus; clinicianNote?: string | null }> {
   if (!z.string().uuid().safeParse(id).success) {
     throw new ClinicianOperationError('INVALID_ID', 400, 'Yanlış müraciət identifikatoru');
   }
 
   const parsed = UpdateAppointmentStatusSchema.safeParse(rawInput);
   if (!parsed.success) {
-    throw new ClinicianOperationError('VALIDATION_FAILED', 400, 'Status düzgün deyil');
+    throw new ClinicianOperationError(
+      'VALIDATION_FAILED',
+      400,
+      parsed.error.issues[0]?.message ?? 'Yeniləmə məlumatı düzgün deyil'
+    );
+  }
+
+  const role = opts?.role ?? 'doctor';
+  if (parsed.data.clinicianNote !== undefined && role !== 'doctor') {
+    throw new ClinicianOperationError(
+      'FORBIDDEN',
+      403,
+      'Həkim qeydləri yalnız həkim girişi üçün əlçatandır'
+    );
+  }
+
+  const updateValues: Partial<typeof appointmentRequests.$inferInsert> = {
+    updatedAt: new Date(),
+  };
+
+  if (parsed.data.status !== undefined) {
+    updateValues.status = parsed.data.status;
+  }
+
+  let normalizedNote: string | null | undefined = undefined;
+  if (parsed.data.clinicianNote !== undefined) {
+    const trimmed = parsed.data.clinicianNote?.trim() ?? '';
+    normalizedNote = trimmed.length > 0 ? trimmed : null;
+    updateValues.clinicianNoteCiphertext = normalizedNote
+      ? encryptField(
+          normalizedNote,
+          buildFieldAad('appointment_requests', id, 'clinician_note_ciphertext'),
+          opts?.keyRing
+        )
+      : null;
   }
 
   const [updated] = await db
     .update(appointmentRequests)
-    .set({ status: parsed.data.status, updatedAt: new Date() })
+    .set(updateValues)
     .where(eq(appointmentRequests.id, id))
     .returning({ id: appointmentRequests.id, status: appointmentRequests.status });
 
@@ -611,7 +658,11 @@ export async function updateClinicianAppointmentStatus(
     throw new ClinicianOperationError('NOT_FOUND', 404, 'Qəbul müraciəti tapılmadı');
   }
 
-  return { id: updated.id, status: parsed.data.status };
+  return {
+    id: updated.id,
+    status: updated.status as ClinicianManagedStatus,
+    ...(normalizedNote !== undefined ? { clinicianNote: normalizedNote } : {}),
+  };
 }
 
 export async function retryClinicianIntakeAi(
@@ -710,9 +761,34 @@ export async function getDecryptedClinicianAttachment(
 }
 
 export async function getClinicianDashboardData(
-  db: DrizzleDb = getDb()
+  db: DrizzleDb = getDb(),
+  role: ClinicianRole = 'doctor'
 ): Promise<ClinicianDashboardDTO> {
   const config = await getResolvedClinicConfig({ db });
+
+  if (role === 'coordinator') {
+    const [report, regional, waitlist] = await Promise.all([
+      inspectClinicRecords({ db, config, limit: 100, includeClinicalDetails: false }),
+      listClinicianRegionalSchedules(db),
+      listClinicianWaitlist(db),
+    ]);
+
+    return {
+      role: 'coordinator',
+      clinicianDisclaimer: '',
+      appointments: report.appointments,
+      standaloneIntakes: [],
+      articles: [],
+      reviews: [],
+      faqs: [],
+      cases: [],
+      settings: null,
+      specialties: [],
+      regionalSchedules: regional.schedules,
+      regionalLocations: regional.locations,
+      waitlist,
+    };
+  }
 
   const [
     report,
@@ -725,7 +801,7 @@ export async function getClinicianDashboardData(
     regional,
     waitlist,
   ] = await Promise.all([
-    inspectClinicRecords({ db, config, limit: 100 }),
+    inspectClinicRecords({ db, config, limit: 100, includeClinicalDetails: true }),
     listClinicianArticles(db),
     listClinicianReviews(db),
     listClinicianFaqs(db),
@@ -741,6 +817,7 @@ export async function getClinicianDashboardData(
   ]);
 
   return {
+    role: 'doctor',
     clinicianDisclaimer: report.clinicianDisclaimer,
     appointments: report.appointments,
     standaloneIntakes: report.standaloneIntakes,

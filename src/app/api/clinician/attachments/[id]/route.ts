@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireClinicianApiAuth } from '@/lib/auth/clinician-session';
+import { requireDoctorApiAuth } from '@/lib/auth/clinician-session';
 import { getDecryptedClinicianAttachment } from '@/modules/clinician';
 import { handleClinicianRouteError } from '@/modules/clinician/http';
 
@@ -7,7 +7,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {

@@ -426,6 +426,7 @@ export async function createAppointmentRequest(
         patientNameEnc,
         patientPhoneEnc,
         patientPhoneHmac,
+        phoneHash: patientPhoneHmac,
         patientLocale: input.locale,
         intakeLinkTokenHash,
         intakeLinkExpiresAt,

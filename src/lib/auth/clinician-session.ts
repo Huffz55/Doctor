@@ -13,15 +13,17 @@ export const CLINICIAN_NO_STORE_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
 } as const;
 
+export type ClinicianRole = 'doctor' | 'coordinator';
+
 export interface ClinicianSession {
-  role: 'clinician';
+  role: ClinicianRole;
   issuedAt: number;
   expiresAt: number;
   sessionId: string;
 }
 
 interface SessionTokenPayload {
-  role: 'clinician';
+  role: ClinicianRole | 'clinician';
   iat: number;
   exp: number;
   jti: string;
@@ -51,7 +53,31 @@ export function verifyClinicianPassword(inputPassword: string, expectedPassword?
   return timingSafeEqual(inputDigest, targetDigest);
 }
 
+export function authenticateClinicianPassword(
+  inputPassword: string,
+  opts?: { doctorPassword?: string; coordinatorPassword?: string }
+): ClinicianRole | null {
+  if (!inputPassword) {
+    return null;
+  }
+  const env =
+    opts?.doctorPassword === undefined || opts?.coordinatorPassword === undefined
+      ? getServerEnv()
+      : null;
+  const doctorTarget = opts?.doctorPassword ?? env!.CLINICIAN_ADMIN_PASSWORD;
+  const coordinatorTarget = opts?.coordinatorPassword ?? env!.COORDINATOR_PASSWORD;
+
+  if (doctorTarget && verifyClinicianPassword(inputPassword, doctorTarget)) {
+    return 'doctor';
+  }
+  if (coordinatorTarget && verifyClinicianPassword(inputPassword, coordinatorTarget)) {
+    return 'coordinator';
+  }
+  return null;
+}
+
 export function createClinicianSessionToken(opts?: {
+  role?: ClinicianRole;
   hmacSecret?: string;
   now?: Date;
   ttlSeconds?: number;
@@ -61,9 +87,10 @@ export function createClinicianSessionToken(opts?: {
   const nowSec = Math.floor((opts?.now ?? new Date()).getTime() / 1000);
   const ttl = opts?.ttlSeconds ?? CLINICIAN_SESSION_TTL_SECONDS;
   const sessionId = opts?.sessionId ?? randomUUID();
+  const role: ClinicianRole = opts?.role ?? 'doctor';
 
   const payload: SessionTokenPayload = {
-    role: 'clinician',
+    role,
     iat: nowSec,
     exp: nowSec + ttl,
     jti: sessionId,
@@ -75,7 +102,7 @@ export function createClinicianSessionToken(opts?: {
   return {
     token: `v1.${payloadB64}.${signatureB64}`,
     session: {
-      role: 'clinician',
+      role,
       issuedAt: payload.iat,
       expiresAt: payload.exp,
       sessionId: payload.jti,
@@ -128,8 +155,14 @@ export function verifyClinicianSessionToken(
   }
 
   const candidate = parsed as Partial<SessionTokenPayload>;
+  const resolvedRole: ClinicianRole | null =
+    candidate.role === 'doctor' || candidate.role === 'clinician'
+      ? 'doctor'
+      : candidate.role === 'coordinator'
+        ? 'coordinator'
+        : null;
   if (
-    candidate.role !== 'clinician' ||
+    !resolvedRole ||
     typeof candidate.iat !== 'number' ||
     !Number.isFinite(candidate.iat) ||
     typeof candidate.exp !== 'number' ||
@@ -146,7 +179,7 @@ export function verifyClinicianSessionToken(
   }
 
   return {
-    role: 'clinician',
+    role: resolvedRole,
     issuedAt: candidate.iat,
     expiresAt: candidate.exp,
     sessionId: candidate.jti,
@@ -240,4 +273,28 @@ export async function requireClinicianApiAuth(
   }
 
   return { ok: true, session };
+}
+
+export async function requireDoctorApiAuth(
+  request: Request,
+  opts?: { requireOrigin?: boolean }
+): Promise<{ ok: true; session: ClinicianSession } | { ok: false; response: NextResponse }> {
+  const auth = await requireClinicianApiAuth(request, opts);
+  if (!auth.ok) {
+    return auth;
+  }
+  if (auth.session.role !== 'doctor') {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          ok: false,
+          code: 'FORBIDDEN',
+          message: 'Bu bölmə yalnız həkim girişi üçün əlçatandır.',
+        },
+        { status: 403, headers: CLINICIAN_NO_STORE_HEADERS }
+      ),
+    };
+  }
+  return auth;
 }

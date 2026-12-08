@@ -37,7 +37,7 @@ describe('clinician-session auth', () => {
       now: new Date('2026-12-06T21:59:59Z'),
     });
     expect(verified).toEqual({
-      role: 'clinician',
+      role: 'doctor',
       issuedAt: session.issuedAt,
       expiresAt: session.expiresAt,
       sessionId: 'sess-123',

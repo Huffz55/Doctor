@@ -34,6 +34,7 @@ type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases';
 
 export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioProps) {
   const router = useRouter();
+  const isDoctor = initialData.role === 'doctor';
   const [activeTab, setActiveTab] = useState<StudioTab>('appointments');
   const [contentTab, setContentTab] = useState<ContentSubTab>('articles');
   const [appointments, setAppointments] = useState(initialData.appointments);
@@ -42,7 +43,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const [reviews, setReviews] = useState<ClinicianReviewDTO[]>(initialData.reviews);
   const [faqs, setFaqs] = useState<ClinicianFaqDTO[]>(initialData.faqs);
   const [cases, setCases] = useState<ClinicianCaseDTO[]>(initialData.cases);
-  const [settings, setSettings] = useState<ClinicSettingsDTO>(initialData.settings);
+  const [settings, setSettings] = useState<ClinicSettingsDTO | null>(initialData.settings);
   const [regionalSchedules, setRegionalSchedules] = useState<ClinicianRegionalScheduleDTO[]>(
     initialData.regionalSchedules
   );
@@ -52,6 +53,12 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const handleStatusUpdated = (appointmentId: string, nextStatus: string) => {
     setAppointments((prev) =>
       prev.map((a) => (a.id === appointmentId ? { ...a, status: nextStatus } : a))
+    );
+  };
+
+  const handleClinicianNoteUpdated = (appointmentId: string, nextNote: string | null) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === appointmentId ? { ...a, clinicianNote: nextNote } : a))
     );
   };
 
@@ -88,23 +95,31 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
       icon: Inbox,
       count: appointments.length,
     },
-    {
-      id: 'content',
-      label: 'Məzmun',
-      icon: FileEdit,
-      count: contentCount,
-    },
+    ...(isDoctor
+      ? [
+          {
+            id: 'content' as const,
+            label: 'Məzmun',
+            icon: FileEdit,
+            count: contentCount,
+          },
+        ]
+      : []),
     {
       id: 'schedule',
       label: 'Qəbul cədvəli',
       icon: CalendarDays,
       count: regionalSchedules.length,
     },
-    {
-      id: 'settings',
-      label: 'Klinika ayarları',
-      icon: Settings,
-    },
+    ...(isDoctor
+      ? [
+          {
+            id: 'settings' as const,
+            label: 'Klinika ayarları',
+            icon: Settings,
+          },
+        ]
+      : []),
   ];
 
   const contentSubTabs: Array<{ id: ContentSubTab; label: string; count: number }> = [
@@ -121,8 +136,11 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="font-serif text-lg font-medium text-ink">Dr. Pərviz Dadaşov</span>
-            <span className="rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
-              Həkim Paneli
+            <span
+              data-testid="studio-role-badge"
+              className="rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary"
+            >
+              {isDoctor ? 'Həkim paneli' : 'Koordinator paneli'}
             </span>
           </div>
 
@@ -190,16 +208,18 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
       <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
         {activeTab === 'appointments' && (
           <AppointmentsInboxTab
+            role={initialData.role}
             appointments={appointments}
-            standaloneIntakes={standaloneIntakes}
+            standaloneIntakes={isDoctor ? standaloneIntakes : []}
             intakeSchema={intakeSchema}
             clinicianDisclaimer={initialData.clinicianDisclaimer}
             onStatusUpdated={handleStatusUpdated}
+            onClinicianNoteUpdated={handleClinicianNoteUpdated}
             onAssessmentUpdated={handleAssessmentUpdated}
           />
         )}
 
-        {activeTab === 'content' && (
+        {isDoctor && activeTab === 'content' && (
           <div className="space-y-6">
             <div
               role="tablist"
@@ -266,7 +286,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           />
         )}
 
-        {activeTab === 'settings' && (
+        {isDoctor && activeTab === 'settings' && settings && (
           <ClinicSettingsTab initialSettings={settings} onSettingsSaved={setSettings} />
         )}
       </main>

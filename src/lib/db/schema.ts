@@ -393,6 +393,8 @@ export const appointmentRequests = pgTable(
     patientNameEnc: text('patient_name_enc').notNull(),
     patientPhoneEnc: text('patient_phone_enc').notNull(),
     patientPhoneHmac: text('patient_phone_hmac').notNull(),
+    phoneHash: text('phone_hash'),
+    clinicianNoteCiphertext: text('clinician_note_ciphertext'),
     patientLocale: text('patient_locale').notNull().default('az'),
     intakeLinkTokenHash: text('intake_link_token_hash'),
     intakeLinkExpiresAt: timestamp('intake_link_expires_at', { withTimezone: true }),
@@ -414,6 +416,7 @@ export const appointmentRequests = pgTable(
     uniqueIndex('appt_intake_token_uidx').on(t.intakeLinkTokenHash),
     index('appt_status_date_idx').on(t.status, t.preferredDate),
     index('appt_phone_hmac_idx').on(t.patientPhoneHmac),
+    index('appt_phone_hash_idx').on(t.phoneHash),
     index('appt_retention_idx').on(t.retentionExpiresAt),
     check(
       'appt_patient_request_type_chk',

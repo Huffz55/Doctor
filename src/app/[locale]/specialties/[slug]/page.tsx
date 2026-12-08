@@ -1,6 +1,15 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { ArrowRight, ClipboardList, Clock, MapPin, Phone } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarRange,
+  ClipboardList,
+  Clock,
+  HeartPulse,
+  MapPin,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -15,6 +24,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/overlays';
 import { routing } from '@/i18n/routing';
+import { getProcedureOverview } from '@/lib/clinical/procedure-overview';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { buildSpecialtyJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
@@ -72,6 +82,7 @@ export default async function SpecialtyDetailPage({
   const jsonLd = buildSpecialtyJsonLd(detail, locale, config);
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
+  const overview = getProcedureOverview(detail.slug, locale);
 
   return (
     <>
@@ -115,6 +126,44 @@ export default async function SpecialtyDetailPage({
               <p className="max-w-prose text-lg leading-relaxed text-ink-secondary">
                 {detail.shortSummary}
               </p>
+
+              <div
+                data-testid="procedure-overview-pills"
+                className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+              >
+                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{tSpec('overviewDuration')}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.duration}</p>
+                </div>
+                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{tSpec('overviewAnesthesia')}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.anesthesia}</p>
+                </div>
+                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                    <CalendarRange
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{tSpec('overviewSessions')}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.sessions}</p>
+                </div>
+                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                    <HeartPulse className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{tSpec('overviewRecovery')}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.recovery}</p>
+                </div>
+              </div>
+
               <MarkdownProse content={detail.bodyMarkdown} />
 
               {detail.preparationNotes && (

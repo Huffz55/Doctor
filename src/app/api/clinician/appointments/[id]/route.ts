@@ -9,7 +9,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   try {
     const { id } = await context.params;
     const body = (await request.json()) as unknown;
-    const updated = await updateClinicianAppointmentStatus(id, body);
+    const updated = await updateClinicianAppointmentStatus(id, body, undefined, {
+      role: auth.session.role,
+    });
     return clinicianJson({ ok: true, data: updated });
   } catch (error) {
     return handleClinicianRouteError(error, 'PATCH /api/clinician/appointments/[id]');

@@ -1,4 +1,4 @@
-import { requireClinicianApiAuth } from '@/lib/auth/clinician-session';
+import { requireDoctorApiAuth } from '@/lib/auth/clinician-session';
 import { computeIpHmac } from '@/lib/crypto/blind-index';
 import { extractClientIp } from '@/lib/security/origin-check';
 import { checkRateLimit } from '@/lib/security/rate-limit';
@@ -16,7 +16,7 @@ const TRANSLATE_RATE_LIMIT = {
 } as const;
 
 export async function POST(request: Request) {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {

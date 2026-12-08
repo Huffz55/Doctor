@@ -77,6 +77,8 @@ export interface InspectedAppointment {
   patientRequestType: 'reschedule' | 'cancel' | null;
   patientRequestedDate: string | null;
   patientRequestNote: string | null;
+  phoneHash: string | null;
+  clinicianNote: string | null;
   retentionExpiresAt: string;
   createdAt: string;
   intake: InspectedIntake | null;
@@ -96,6 +98,7 @@ export interface InspectOptions {
   refCode?: string;
   redFlagsOnly?: boolean;
   limit?: number;
+  includeClinicalDetails?: boolean;
 }
 
 function safeDecryptJson<T>(
@@ -114,6 +117,7 @@ export async function inspectClinicRecords(
   const db = opts.db ?? getDb();
   const config = opts.config ?? getSiteConfig();
   const limit = opts.limit ?? 25;
+  const includeClinicalDetails = opts.includeClinicalDetails ?? true;
   const workingLocale = config.locales.doctorWorkingLocale;
 
   const apptQuery = db
@@ -133,23 +137,26 @@ export async function inspectClinicRecords(
         .limit(1)
     : await apptQuery.orderBy(desc(appointmentRequests.createdAt)).limit(limit);
 
-  const allIntakes = await db
-    .select()
-    .from(intakeSubmissions)
-    .orderBy(desc(intakeSubmissions.createdAt))
-    .limit(limit * 2);
-
-  const allAssessments = await db.select().from(aiAssessments);
-  const assessmentByIntakeId = new Map(allAssessments.map((a) => [a.intakeSubmissionId, a]));
-
-  const standaloneRows = opts.refCode
-    ? []
-    : await db
+  const allIntakes = includeClinicalDetails
+    ? await db
         .select()
         .from(intakeSubmissions)
-        .where(isNull(intakeSubmissions.appointmentRequestId))
         .orderBy(desc(intakeSubmissions.createdAt))
-        .limit(limit);
+        .limit(limit * 2)
+    : [];
+
+  const allAssessments = includeClinicalDetails ? await db.select().from(aiAssessments) : [];
+  const assessmentByIntakeId = new Map(allAssessments.map((a) => [a.intakeSubmissionId, a]));
+
+  const standaloneRows =
+    !includeClinicalDetails || opts.refCode
+      ? []
+      : await db
+          .select()
+          .from(intakeSubmissions)
+          .where(isNull(intakeSubmissions.appointmentRequestId))
+          .orderBy(desc(intakeSubmissions.createdAt))
+          .limit(limit);
 
   const visibleIntakeIds = Array.from(
     new Set([...allIntakes.map((row) => row.id), ...standaloneRows.map((row) => row.id)])
@@ -292,9 +299,18 @@ export async function inspectClinicRecords(
             opts.keyRing
           )
         : null,
+      phoneHash: appointment.phoneHash ?? appointment.patientPhoneHmac ?? null,
+      clinicianNote:
+        includeClinicalDetails && appointment.clinicianNoteCiphertext
+          ? decryptField(
+              appointment.clinicianNoteCiphertext,
+              buildFieldAad('appointment_requests', appointment.id, 'clinician_note_ciphertext'),
+              opts.keyRing
+            )
+          : null,
       retentionExpiresAt: appointment.retentionExpiresAt.toISOString(),
       createdAt: appointment.createdAt.toISOString(),
-      intake: intakeByApptId.get(appointment.id) ?? null,
+      intake: includeClinicalDetails ? (intakeByApptId.get(appointment.id) ?? null) : null,
     })
   );
 

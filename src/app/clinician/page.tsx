@@ -6,10 +6,10 @@ import { getIntakeSchema } from '@/modules/intake';
 export const dynamic = 'force-dynamic';
 
 export default async function ClinicianDashboardPage() {
-  await requireClinicianSession();
+  const session = await requireClinicianSession();
 
   const [initialData, intakeSchema] = await Promise.all([
-    getClinicianDashboardData(),
+    getClinicianDashboardData(undefined, session.role),
     Promise.resolve(getIntakeSchema()),
   ]);
 

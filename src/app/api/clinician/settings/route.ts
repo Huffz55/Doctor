@@ -1,4 +1,4 @@
-import { requireClinicianApiAuth } from '@/lib/auth/clinician-session';
+import { requireDoctorApiAuth } from '@/lib/auth/clinician-session';
 import {
   invalidateClinicSettingsCache,
   invalidateSchedulingCache,
@@ -7,7 +7,7 @@ import { getClinicianSettings, updateClinicianSettings } from '@/modules/clinici
 import { clinicianJson, handleClinicianRouteError } from '@/modules/clinician/http';
 
 export async function GET(request: Request) {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireClinicianApiAuth(request);
+  const auth = await requireDoctorApiAuth(request);
   if (!auth.ok) return auth.response;
 
   try {

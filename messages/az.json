@@ -10,6 +10,7 @@
     "guides": "Bloq və Media",
     "guidesArticles": "Məqalələr",
     "guidesMedia": "TV və Video",
+    "guidesTools": "Öz-yoxlama bələdçisi",
     "contact": "Əlaqə",
     "book": "Qəbula yazıl",
     "intake": "Ön anamnez",
@@ -132,7 +133,11 @@
     "relatedConditions": "Bu sahədə əsas vəziyyətlər və prosedurlar",
     "faqTitle": "Tez-tez verilən suallar",
     "bookThisSpecialty": "Bu sahə üzrə qəbula yazıl",
-    "intakeShortcut": "Müayinə öncəsi qısa anket"
+    "intakeShortcut": "Müayinə öncəsi qısa anket",
+    "overviewDuration": "Prosedur müddəti",
+    "overviewAnesthesia": "Anesteziya",
+    "overviewSessions": "Seans sayı",
+    "overviewRecovery": "Bərpa müddəti"
   },
   "cases": {
     "eyebrow": "Klinik Nəticələr",
@@ -390,5 +395,145 @@
     "locationsLabel": "regional mərkəz",
     "membershipValue": "EADV",
     "membershipLabel": "beynəlxalq üzvlük"
+  },
+  "tools": {
+    "eyebrow": "Klinik Öz-Yoxlama",
+    "title": "Dəri fototipi və xal öz-yoxlama bələdçisi",
+    "subtitle": "Müayinəyə hazırlıq məqsədilə dəri günəş həssaslığınızı öyrənin və ya xallarınızı beynəlxalq ABCDE meyarları ilə qiymətləndirin.",
+    "tabsAriaLabel": "Klinik öz-yoxlama alətləri",
+    "bookCta": "Qəbula yazıl",
+    "disclaimer": "Bu bələdçi yalnız maarifləndirmə məqsədi daşıyır və həkim müayinəsini əvəz etmir.",
+    "disabledTitle": "Öz-yoxlama bələdçisi hazırda aktiv deyil",
+    "disabledBody": "Dəri və xal müayinəsi üçün birbaşa dermatoloq qəbuluna yazıla bilərsiniz.",
+    "fitzpatrick": {
+      "tabTitle": "Dəri fototipi və günəş həssaslığı testi",
+      "tabSubtitle": "6 sual · Fitspatrik I–VI qiymətləndirməsi",
+      "eyebrow": "Dəri fototipi testi",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "finish": "Nəticəni göstər",
+      "restart": "Yenidən başla",
+      "resultBadge": "Fitspatrik Fototip {type}",
+      "spfTitle": "Gündəlik günəşdən qorunma",
+      "laserTitle": "Lazer prosedurlarına həssaslıq",
+      "laserLevels": {
+        "standard": "Standart parametr aralığı",
+        "calibrated": "Fərdi enerji tənzimlənməsi tələb olunur",
+        "specialized": "Xüsusi dalğa uzunluğu və ehtiyatlı protokol"
+      },
+      "questions": {
+        "eyeColor": { "prompt": "Təbii göz rənginiz hansıdır?" },
+        "hairColor": { "prompt": "Təbii saç rənginiz hansıdır?" },
+        "skinTone": { "prompt": "Günəşə məruz qalmayan dəri tonunuz necədir?" },
+        "freckles": { "prompt": "Günəşə çıxan nahiyələrdə çilləriniz varmı?" },
+        "sunReaction": { "prompt": "Qoruyucusuz günəş altında dəriniz necə reaksiya verir?" },
+        "tanning": { "prompt": "Dəriniz nə dərəcədə qaralır?" }
+      },
+      "options": {
+        "eye_0": "Açıq mavi, açıq boz və ya açıq yaşıl",
+        "eye_1": "Mavi, boz və ya yaşıl",
+        "eye_2": "Açıq qəhvəyi və ya ela",
+        "eye_3": "Tünd qəhvəyi",
+        "eye_4": "Çox tünd qəhvəyi və ya qara",
+        "hair_0": "Kürən və ya çox açıq sarı",
+        "hair_1": "Sarı",
+        "hair_2": "Açıq şabalıdı və ya tünd sarı",
+        "hair_3": "Tünd şabalıdı",
+        "hair_4": "Qara",
+        "skin_0": "Çox açıq, çəhrayıya çalan ağ",
+        "skin_1": "Açıq bej",
+        "skin_2": "Açıq buğdayı",
+        "skin_3": "Buğdayı və ya zeytun tonlu",
+        "skin_4": "Tünd qəhvəyi",
+        "freckles_0": "Çoxlu çil var",
+        "freckles_1": "Orta sayda çil var",
+        "freckles_2": "Tək-tük çil olur",
+        "freckles_3": "Çox nadir hallarda",
+        "freckles_4": "Heç vaxt olmur",
+        "burn_0": "Həmişə tez yanır və qızarır, heç qaralmır",
+        "burn_1": "Çox vaxt yanır, azca qaralır",
+        "burn_2": "Bəzən yüngül yanır, tədricən qaralır",
+        "burn_3": "Nadir hallarda yanır, asanlıqla qaralır",
+        "burn_4": "Demək olar ki, yanmır, dərhal qaralır",
+        "tan_0": "Heç vaxt qaralmır",
+        "tan_1": "Çox zəif qaralır",
+        "tan_2": "Orta səviyyədə qaralır",
+        "tan_3": "Asanlıqla və tünd qaralır",
+        "tan_4": "Həmişə çox tez və dərin qaralır"
+      },
+      "results": {
+        "I": {
+          "title": "Çox həssas açıq dəri fototipi",
+          "summary": "Dəriniz ultrabənövşəyi şüalara qarşı çox yüksək həssaslığa malikdir və günəş yanığına meyllidir.",
+          "spfNote": "İlin bütün fəsillərində geniş spektrli SPF 50+ kremdən istifadə edin və günəşdə hər 2 saatdan bir yeniləyin.",
+          "laserNote": "Açıq dəri tonu əksər lazer sistemləri üçün əlverişlidir, lakin prosedurdan əvvəl və sonra ciddi günəşdən qorunma vacibdir."
+        },
+        "II": {
+          "title": "Həssas açıq dəri fototipi",
+          "summary": "Dəriniz günəşdə tez qızarır və uzunmüddətli piqmentasiya riskinə qarşı qorunma tələb edir.",
+          "spfNote": "Gündəlik SPF 50+ istifadəsi və günorta saatlarında birbaşa günəşdən uzaq durmaq tövsiyə olunur.",
+          "laserNote": "Damar və piqment lazerlərinə yaxşı cavab verir; prosedur öncəsi günəşlənmədən çəkinmək lazımdır."
+        },
+        "III": {
+          "title": "Orta buğdayı dəri fototipi",
+          "summary": "Dəriniz bəzən yüngül qızara bilər, lakin tədricən bərabər qaralır; melazma və ləkəyə meyllilik ola bilər.",
+          "spfNote": "Hər gün SPF 50+ tətbiqi piqment ləkələrinin və erkən fotoqocalmanın qarşısını alır.",
+          "laserNote": "Lazer prosedurlarında fərdi enerji seçimi və soyutma sistemi ilə yüksək təhlükəsizlik təmin edilir."
+        },
+        "IV": {
+          "title": "Zeytun və buğdayı dəri fototipi",
+          "summary": "Dəriniz günəşə nisbətən davamlıdır, lakin iltihab sonrası tünd ləkə əmələ gəlməsinə meylli ola bilər.",
+          "spfNote": "Gündəlik geniş spektrli SPF 30–50 istifadəsi bərabər dəri tonunu qorumağa kömək edir.",
+          "laserNote": "Ləkə riskini minimuma endirmək üçün dəri tonuna uyğun dalğa uzunluğu və həkim nəzarəti tövsiyə olunur."
+        },
+        "V": {
+          "title": "Tünd buğdayı dəri fototipi",
+          "summary": "Təbii melanin qoruması yüksək olsa da, günəş şüaları ton bərabərsizliyini və tünd ləkələri artıra bilər.",
+          "spfNote": "Ağ iz buraxmayan geniş spektrli SPF 30–50 günəş qoruyucusu gündəlik qulluqda vacibdir.",
+          "laserNote": "Lazer prosedurları yalnız tünd fototiplərə uyğun xüsusi dalğa uzunluğu və dermatoloq nəzarəti ilə aparılmalıdır."
+        },
+        "VI": {
+          "title": "Dərin piqmentli dəri fototipi",
+          "summary": "Dəriniz günəş yanığına qarşı təbii davamlıdır, lakin piqment dəyişiklikləri və fotoqocalma üçün qorunma əhəmiyyətlidir.",
+          "spfNote": "Geniş spektrli SPF 30–50 qoruyucu gündəlik istifadə üçün uyğundur.",
+          "laserNote": "Təhlükəsiz nəticə üçün yalnız dərin fototiplər üçün sertifikatlı xüsusi lazer protokolları seçilməlidir."
+        }
+      }
+    },
+    "abcde": {
+      "tabTitle": "Xal öz-yoxlama bələdçisi",
+      "tabSubtitle": "5 meyar · Beynəlxalq ABCDE qiymətləndirməsi",
+      "eyebrow": "Xal öz-yoxlama bələdçisi",
+      "heading": "Xallarınızda aşağıdakı əlamətlərdən biri varmı?",
+      "intro": "Dərinizdəki yeni və ya dəyişən xalları sakit şəkildə gözdən keçirin və uyğun gələn bəndləri işarələyin.",
+      "reset": "Seçimləri təmizlə",
+      "bookDermoscopy": "Dermatoskopiya üçün qəbula yazıl",
+      "warningTitle": "{count} diqqət əlaməti işarələndi",
+      "warningBody": "Bu əlamətlərin olması mütləq ciddi xəstəlik demək deyil, lakin dəqiq dəyərləndirmə üçün dermatoloq tərəfindən ağrısız rəqəmsal dermatoskopiya müayinəsi tövsiyə olunur.",
+      "calmTitle": "Hazırda xəbərdarlıq əlaməti işarələnməyib",
+      "calmBody": "Xallarınızda gələcəkdə forma, rəng və ya ölçü dəyişikliyi müşahidə etsəniz və ya illik profilaktik baxış istəsəniz, dermatoloq müayinəsinə yazıla bilərsiniz.",
+      "criteria": {
+        "asymmetry": {
+          "title": "Asimmetriya",
+          "description": "Xalın bir yarısı forma və ya ölçü baxımından digər yarısına uyğun gəlmir."
+        },
+        "border": {
+          "title": "Qeyri-bərabər kənarlar",
+          "description": "Kənarlar girintili-çıxıntılı, bulanıq və ya aydın sərhədsiz görünür."
+        },
+        "color": {
+          "title": "Rəng müxtəlifliyi",
+          "description": "Bir xalın daxilində açıq və tünd qəhvəyi, qara, qırmızı və ya ağ çalarlar yanaşıdır."
+        },
+        "diameter": {
+          "title": "6 millimetrdən böyük ölçü",
+          "description": "Xalın diametri təxminən karandaş pozanından böyükdür və ya böyüməyə davam edir."
+        },
+        "evolving": {
+          "title": "Zamanla dəyişiklik",
+          "description": "Son həftə və ya aylarda ölçü, forma, rəng dəyişib, yaxud qaşınma, qabıqlanma və ya qanama yaranıb."
+        }
+      }
+    }
   }
 }

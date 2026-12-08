@@ -10,6 +10,7 @@
     "guides": "Blog & Media",
     "guidesArticles": "Articles",
     "guidesMedia": "TV & Video",
+    "guidesTools": "Self-Check Guide",
     "contact": "Contact",
     "book": "Book Visit",
     "intake": "Pre-Visit Intake",
@@ -132,7 +133,11 @@
     "relatedConditions": "Core conditions & procedures",
     "faqTitle": "Frequently asked questions",
     "bookThisSpecialty": "Request visit for this specialty",
-    "intakeShortcut": "Short pre-visit questionnaire"
+    "intakeShortcut": "Short pre-visit questionnaire",
+    "overviewDuration": "Duration",
+    "overviewAnesthesia": "Anesthesia",
+    "overviewSessions": "Sessions",
+    "overviewRecovery": "Recovery"
   },
   "cases": {
     "eyebrow": "Clinical Outcomes",
@@ -390,5 +395,145 @@
     "locationsLabel": "regional centers",
     "membershipValue": "EADV",
     "membershipLabel": "international membership"
+  },
+  "tools": {
+    "eyebrow": "Clinical Self-Check",
+    "title": "Skin Phototype & Mole Self-Check Guide",
+    "subtitle": "Learn your skin sun sensitivity or review moles using the international ABCDE criteria before your consultation.",
+    "tabsAriaLabel": "Clinical self-check tools",
+    "bookCta": "Book appointment",
+    "disclaimer": "This guide is for educational preparation only and does not replace an in-person dermatology examination.",
+    "disabledTitle": "Self-check tools are currently unavailable",
+    "disabledBody": "You can book an in-person dermatology appointment directly for skin or mole evaluation.",
+    "fitzpatrick": {
+      "tabTitle": "Skin Phototype & Sun Sensitivity Quiz",
+      "tabSubtitle": "6 questions · Fitzpatrick I–VI assessment",
+      "eyebrow": "Skin Phototype Quiz",
+      "prev": "Back",
+      "next": "Next",
+      "finish": "See result",
+      "restart": "Start again",
+      "resultBadge": "Fitzpatrick Phototype {type}",
+      "spfTitle": "Daily sun protection",
+      "laserTitle": "Laser sensitivity guidance",
+      "laserLevels": {
+        "standard": "Standard parameter range",
+        "calibrated": "Individual energy calibration required",
+        "specialized": "Specialized wavelength and gentle protocol"
+      },
+      "questions": {
+        "eyeColor": { "prompt": "What is your natural eye color?" },
+        "hairColor": { "prompt": "What is your natural hair color?" },
+        "skinTone": { "prompt": "What is your untanned skin tone?" },
+        "freckles": { "prompt": "Do you have freckles on sun-exposed areas?" },
+        "sunReaction": { "prompt": "How does your skin react to unprotected sun exposure?" },
+        "tanning": { "prompt": "How easily does your skin tan?" }
+      },
+      "options": {
+        "eye_0": "Light blue, light gray, or light green",
+        "eye_1": "Blue, gray, or green",
+        "eye_2": "Light brown or hazel",
+        "eye_3": "Dark brown",
+        "eye_4": "Very dark brown or black",
+        "hair_0": "Red or very light blonde",
+        "hair_1": "Blonde",
+        "hair_2": "Light brown or dark blonde",
+        "hair_3": "Dark brown",
+        "hair_4": "Black",
+        "skin_0": "Very fair or porcelain",
+        "skin_1": "Fair beige",
+        "skin_2": "Light olive or light tan",
+        "skin_3": "Olive or medium brown",
+        "skin_4": "Dark brown",
+        "freckles_0": "Many freckles",
+        "freckles_1": "Several freckles",
+        "freckles_2": "A few freckles",
+        "freckles_3": "Very rarely",
+        "freckles_4": "None",
+        "burn_0": "Always burns quickly, never tans",
+        "burn_1": "Usually burns, tans minimally",
+        "burn_2": "Sometimes burns mildly, tans gradually",
+        "burn_3": "Rarely burns, tans easily",
+        "burn_4": "Almost never burns, darkens right away",
+        "tan_0": "Never tans",
+        "tan_1": "Tans very lightly",
+        "tan_2": "Tans moderately",
+        "tan_3": "Tans easily and evenly",
+        "tan_4": "Always tans quickly and deeply"
+      },
+      "results": {
+        "I": {
+          "title": "Very sun-sensitive fair phototype",
+          "summary": "Your skin is highly sensitive to ultraviolet light and burns easily without protection.",
+          "spfNote": "Apply broad-spectrum SPF 50+ daily year-round and reapply every 2 hours outdoors.",
+          "laserNote": "Fair skin responds well to most laser platforms when paired with strict sun protection before and after visits."
+        },
+        "II": {
+          "title": "Sun-sensitive fair phototype",
+          "summary": "Your skin reddens quickly in sunlight and benefits from consistent daily photoprotection.",
+          "spfNote": "Use daily broad-spectrum SPF 50+ and limit direct midday sun exposure.",
+          "laserNote": "Responds predictably to vascular and pigment lasers when performed on untanned skin."
+        },
+        "III": {
+          "title": "Medium light-olive phototype",
+          "summary": "Your skin may experience mild redness initially before tanning gradually, with moderate pigment reactivity.",
+          "spfNote": "Daily SPF 50+ helps prevent melasma, uneven tone, and premature photoaging.",
+          "laserNote": "Individualized energy calibration and active cooling maintain safe, effective laser outcomes."
+        },
+        "IV": {
+          "title": "Olive and warm-tan phototype",
+          "summary": "Your skin tolerates sun better but can be prone to post-inflammatory dark spots.",
+          "spfNote": "Broad-spectrum SPF 30–50 daily supports even skin tone and pigment stability.",
+          "laserNote": "Physician-selected wavelengths tailored to your skin tone minimize pigment rebound."
+        },
+        "V": {
+          "title": "Rich brown phototype",
+          "summary": "Natural melanin offers baseline burn protection, yet UV exposure can deepen dark patches.",
+          "spfNote": "Daily sheer broad-spectrum SPF 30–50 helps prevent uneven pigmentation.",
+          "laserNote": "Laser treatments should use specialized wavelengths calibrated specifically for deeper skin tones."
+        },
+        "VI": {
+          "title": "Deeply pigmented phototype",
+          "summary": "Your skin rarely burns, while consistent UV protection remains important for pigment balance.",
+          "spfNote": "Daily broad-spectrum SPF 30–50 is recommended for ongoing skin health.",
+          "laserNote": "Only physician-supervised laser protocols certified for deep phototypes should be used."
+        }
+      }
+    },
+    "abcde": {
+      "tabTitle": "Mole Self-Check Guide",
+      "tabSubtitle": "5 criteria · International ABCDE checklist",
+      "eyebrow": "Mole Self-Check Guide",
+      "heading": "Do you notice any of these signs on a mole?",
+      "intro": "Review any new or changing spots calmly and check every criterion that applies.",
+      "reset": "Clear selections",
+      "bookDermoscopy": "Book a dermoscopy visit",
+      "warningTitle": "{count} warning sign checked",
+      "warningBody": "Checking a criterion does not mean a serious condition is present, but a painless digital dermoscopy exam by a dermatologist is recommended for certainty.",
+      "calmTitle": "No warning criteria selected",
+      "calmBody": "If you ever notice changes in shape, color, or size, or would like a routine annual skin check, you can book a dermatology visit.",
+      "criteria": {
+        "asymmetry": {
+          "title": "Asymmetry",
+          "description": "One half of the mole does not match the other half in shape or size."
+        },
+        "border": {
+          "title": "Irregular border",
+          "description": "The edges appear scalloped, notched, blurred, or poorly defined."
+        },
+        "color": {
+          "title": "Multiple colors",
+          "description": "Shades of light brown, dark brown, black, red, or white appear within the same spot."
+        },
+        "diameter": {
+          "title": "Diameter over 6 millimeters",
+          "description": "The spot is wider than a pencil eraser or continues to grow."
+        },
+        "evolving": {
+          "title": "Evolving over time",
+          "description": "Recent changes in size, shape, or color, or new itching, crusting, or bleeding."
+        }
+      }
+    }
   }
 }

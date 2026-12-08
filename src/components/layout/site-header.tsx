@@ -25,6 +25,7 @@ interface NavItemConfig {
 interface SiteHeaderProps {
   doctorName: string;
   enableBeforeAfter: boolean;
+  enableSelfCheckTools: boolean;
   specialties: SpecialtySummaryDTO[];
   searchIndex: GlobalSearchIndexDTO;
 }
@@ -32,6 +33,7 @@ interface SiteHeaderProps {
 export function SiteHeader({
   doctorName,
   enableBeforeAfter,
+  enableSelfCheckTools,
   specialties,
   searchIndex,
 }: SiteHeaderProps) {
@@ -108,6 +110,7 @@ export function SiteHeader({
       children: [
         { href: '/guides#articles', label: t('guidesArticles') },
         { href: '/guides#media', label: t('guidesMedia') },
+        ...(enableSelfCheckTools ? [{ href: '/tools', label: t('guidesTools') }] : []),
       ],
     },
     { key: 'contact', href: '/contact', label: t('contact') },

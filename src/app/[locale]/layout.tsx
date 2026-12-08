@@ -111,6 +111,7 @@ export default async function LocaleLayout({
         <SiteHeader
           doctorName={doctorName}
           enableBeforeAfter={config.features.enableBeforeAfter}
+          enableSelfCheckTools={config.features.enableSelfCheckTools}
           specialties={specialties}
           searchIndex={searchIndex}
         />

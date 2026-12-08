@@ -7,12 +7,16 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
+  History,
+  Lock,
   MessageCircle,
   ShieldAlert,
   Video,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Input, NativeSelect } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input, NativeSelect, Textarea } from '@/components/ui/input';
+import type { ClinicianRole } from '@/lib/auth/clinician-session';
 import { formatHumanDate } from '@/lib/i18n/format-date';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
@@ -23,11 +27,13 @@ import type {
 import { IntakeDetailPanel } from './intake-detail-panel';
 
 interface AppointmentsInboxTabProps {
+  role: ClinicianRole;
   appointments: InspectedAppointment[];
   standaloneIntakes: InspectedIntake[];
   intakeSchema: IntakeSchemaDefinition;
   clinicianDisclaimer: string;
   onStatusUpdated: (appointmentId: string, nextStatus: string) => void;
+  onClinicianNoteUpdated: (appointmentId: string, nextNote: string | null) => void;
   onAssessmentUpdated: (intakeId: string, nextAssessment: InspectedAiAssessment) => void;
 }
 
@@ -62,18 +68,41 @@ function buildWhatsappConfirmationUrl(appt: InspectedAppointment): string {
 }
 
 export function AppointmentsInboxTab({
+  role,
   appointments,
   standaloneIntakes,
   intakeSchema,
   clinicianDisclaimer,
   onStatusUpdated,
+  onClinicianNoteUpdated,
   onAssessmentUpdated,
 }: AppointmentsInboxTabProps) {
+  const isDoctor = role === 'doctor';
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [savedNoteId, setSavedNoteId] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const visitsByPhoneHash = useMemo(() => {
+    const map = new Map<string, InspectedAppointment[]>();
+    for (const appt of appointments) {
+      if (!appt.phoneHash) continue;
+      const list = map.get(appt.phoneHash) ?? [];
+      list.push(appt);
+      map.set(appt.phoneHash, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => {
+        const dateCmp = b.preferredDate.localeCompare(a.preferredDate);
+        return dateCmp !== 0 ? dateCmp : b.createdAt.localeCompare(a.createdAt);
+      });
+    }
+    return map;
+  }, [appointments]);
 
   const kpis = useMemo(() => {
     const total = appointments.length;
@@ -143,10 +172,47 @@ export function AppointmentsInboxTab({
     }
   };
 
+  const handleSaveClinicianNote = async (appt: InspectedAppointment) => {
+    const draft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
+    setSavingNoteId(appt.id);
+    setSavedNoteId(null);
+    setErrorBanner(null);
+    try {
+      const res = await fetch(`/api/clinician/appointments/${appt.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clinicianNote: draft }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: { clinicianNote?: string | null };
+      };
+      if (!res.ok || !json.ok) {
+        setErrorBanner(json.message ?? 'Həkim qeydi yadda saxlanıla bilmədi.');
+        return;
+      }
+      const nextNote = json.data?.clinicianNote ?? null;
+      onClinicianNoteUpdated(appt.id, nextNote);
+      setNoteDrafts((prev) => ({ ...prev, [appt.id]: nextNote ?? '' }));
+      setSavedNoteId(appt.id);
+    } catch {
+      setErrorBanner('Şəbəkə xətası baş verdi.');
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* KPI Summary Row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div
+        className={
+          isDoctor
+            ? 'grid grid-cols-2 gap-4 lg:grid-cols-4'
+            : 'grid grid-cols-1 gap-4 sm:grid-cols-3'
+        }
+      >
         <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
           <p className="text-xs font-medium text-ink-muted">Ümumi sorğular</p>
           <p className="mt-2 font-serif text-3xl font-medium text-ink tabular-nums">{kpis.total}</p>
@@ -163,12 +229,14 @@ export function AppointmentsInboxTab({
             {kpis.confirmed}
           </p>
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
-          <p className="text-xs font-medium text-ink-muted">Ön anamnezli</p>
-          <p className="mt-2 font-serif text-3xl font-medium text-success-fg tabular-nums">
-            {kpis.withIntake}
-          </p>
-        </div>
+        {isDoctor && (
+          <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <p className="text-xs font-medium text-ink-muted">Ön anamnezli</p>
+            <p className="mt-2 font-serif text-3xl font-medium text-success-fg tabular-nums">
+              {kpis.withIntake}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Filter + Search Bar */}
@@ -176,7 +244,7 @@ export function AppointmentsInboxTab({
         <div className="flex flex-wrap gap-2">
           {[
             { key: 'all', label: 'Hamısı' },
-            { key: 'urgent', label: 'Təcili diqqət' },
+            ...(isDoctor ? [{ key: 'urgent', label: 'Təcili diqqət' }] : []),
             { key: 'pending', label: 'Gözləmədə' },
             { key: 'confirmed', label: 'Təsdiqlənmiş' },
             { key: 'completed', label: 'Tamamlanmış' },
@@ -247,18 +315,24 @@ export function AppointmentsInboxTab({
                 variant: 'neutral' as const,
               };
               const isExpanded = expandedId === appt.id;
-              const hasIntake = Boolean(appt.intake);
-              const redFlags = appt.intake?.aiAssessment?.redFlagCount ?? 0;
-              const photoCount = appt.intake?.attachments?.length ?? 0;
+              const relatedVisits = appt.phoneHash
+                ? (visitsByPhoneHash.get(appt.phoneHash) ?? [])
+                : [];
+              const isReturning = relatedVisits.length >= 2;
+              const hasIntake = isDoctor && Boolean(appt.intake);
+              const canExpand = isDoctor || isReturning;
+              const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
+              const photoCount = isDoctor ? (appt.intake?.attachments?.length ?? 0) : 0;
+              const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
 
               return (
                 <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
                   <div
                     onClick={
-                      hasIntake ? () => setExpandedId(isExpanded ? null : appt.id) : undefined
+                      canExpand ? () => setExpandedId(isExpanded ? null : appt.id) : undefined
                     }
                     className={
-                      hasIntake
+                      canExpand
                         ? 'flex cursor-pointer flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/60 lg:flex-row lg:items-center'
                         : 'flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center'
                     }
@@ -273,6 +347,15 @@ export function AppointmentsInboxTab({
                           {appt.patientPhone}
                         </span>
                         <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                        {isReturning && (
+                          <Badge
+                            variant="primary"
+                            data-testid={`returning-patient-badge-${appt.referenceCode}`}
+                          >
+                            <History className="mr-1 h-3 w-3" aria-hidden="true" />
+                            Təkrar pasiyent
+                          </Badge>
+                        )}
                         {appt.consultationType === 'online' && (
                           <Badge
                             variant="primary"
@@ -302,7 +385,7 @@ export function AppointmentsInboxTab({
                             Ləğv etmə istəyi
                           </Badge>
                         )}
-                        {appt.intake && (
+                        {hasIntake && (
                           <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
                             <FileText className="mr-1 h-3 w-3" aria-hidden="true" />
                             {redFlags > 0 ? `Ön anamnez · ${redFlags} xəbərdarlıq` : 'Ön anamnezli'}
@@ -375,9 +458,10 @@ export function AppointmentsInboxTab({
                         </NativeSelect>
                       </div>
 
-                      {appt.intake && (
+                      {canExpand && (
                         <button
                           type="button"
+                          data-testid={`expand-appointment-${appt.referenceCode}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             setExpandedId(isExpanded ? null : appt.id);
@@ -385,7 +469,13 @@ export function AppointmentsInboxTab({
                           aria-expanded={isExpanded}
                           className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
                         >
-                          <span>Anamnez və AI</span>
+                          <span>
+                            {hasIntake
+                              ? 'Anamnez və AI'
+                              : isDoctor
+                                ? 'Həkim qeydi'
+                                : 'Müraciət tarixçəsi'}
+                          </span>
                           {isExpanded ? (
                             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
@@ -396,13 +486,120 @@ export function AppointmentsInboxTab({
                     </div>
                   </div>
 
-                  {isExpanded && appt.intake && (
-                    <IntakeDetailPanel
-                      intake={appt.intake}
-                      schema={intakeSchema}
-                      clinicianDisclaimer={clinicianDisclaimer}
-                      onAssessmentUpdated={onAssessmentUpdated}
-                    />
+                  {isExpanded && canExpand && (
+                    <div className="space-y-4 border-t border-hairline bg-surface-subtle/60 p-5">
+                      {isReturning && (
+                        <div
+                          data-testid={`visit-history-${appt.referenceCode}`}
+                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                        >
+                          <div className="mb-3 flex items-center justify-between gap-2">
+                            <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink">
+                              <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                              <span>Müraciət tarixçəsi</span>
+                            </h4>
+                            <span className="font-mono text-xs text-ink-muted tabular-nums">
+                              {relatedVisits.length} qəbul
+                            </span>
+                          </div>
+                          <ol className="space-y-2 border-l-2 border-primary-border pl-3.5">
+                            {relatedVisits.map((visit) => {
+                              const visitStatus = STATUS_META[visit.status] ?? {
+                                label: visit.status,
+                                variant: 'neutral' as const,
+                              };
+                              const isCurrent = visit.id === appt.id;
+                              return (
+                                <li
+                                  key={visit.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                                >
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-mono font-medium text-ink tabular-nums">
+                                      {formatHumanDate(visit.preferredDate, 'az', {
+                                        includeYear: true,
+                                      })}
+                                    </span>
+                                    <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
+                                      {visit.referenceCode}
+                                    </span>
+                                    <span className="text-ink-secondary">
+                                      {visit.consultationType === 'online'
+                                        ? 'Onlayn konsultasiya'
+                                        : visit.city}
+                                      {visit.specialtyTitle ? ` · ${visit.specialtyTitle}` : ''}
+                                    </span>
+                                    {isCurrent && (
+                                      <span className="text-[11px] font-semibold text-primary">
+                                        Cari müraciət
+                                      </span>
+                                    )}
+                                  </div>
+                                  <Badge variant={visitStatus.variant}>{visitStatus.label}</Badge>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </div>
+                      )}
+
+                      {isDoctor && (
+                        <div
+                          data-testid={`clinician-note-panel-${appt.referenceCode}`}
+                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                        >
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <label
+                              htmlFor={`clinician-note-${appt.id}`}
+                              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink"
+                            >
+                              <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                              <span>Şəxsi həkim qeydi</span>
+                            </label>
+                            <span className="text-[11px] text-ink-muted">
+                              Yalnız həkim üçün şifrələnmiş saxlanılır
+                            </span>
+                          </div>
+                          <Textarea
+                            id={`clinician-note-${appt.id}`}
+                            data-testid={`clinician-note-input-${appt.referenceCode}`}
+                            rows={3}
+                            value={noteDraft}
+                            onChange={(e) => {
+                              setNoteDrafts((prev) => ({ ...prev, [appt.id]: e.target.value }));
+                              if (savedNoteId === appt.id) setSavedNoteId(null);
+                            }}
+                            placeholder="Müayinə sonrası müşahidə, müalicə planı və ya nəzarət tarixi qeydi..."
+                            className="text-sm"
+                          />
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-success-fg">
+                              {savedNoteId === appt.id ? 'Həkim qeydi yadda saxlanıldı.' : ''}
+                            </span>
+                            <Button
+                              type="button"
+                              size="sm"
+                              data-testid={`clinician-note-save-${appt.referenceCode}`}
+                              disabled={savingNoteId === appt.id}
+                              onClick={() => handleSaveClinicianNote(appt)}
+                            >
+                              {savingNoteId === appt.id
+                                ? 'Yadda saxlanılır...'
+                                : 'Qeydi yadda saxla'}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+
+                      {hasIntake && appt.intake && (
+                        <IntakeDetailPanel
+                          intake={appt.intake}
+                          schema={intakeSchema}
+                          clinicianDisclaimer={clinicianDisclaimer}
+                          onAssessmentUpdated={onAssessmentUpdated}
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
               );
@@ -412,7 +609,7 @@ export function AppointmentsInboxTab({
       </div>
 
       {/* Standalone Intakes Section */}
-      {filteredStandaloneIntakes.length > 0 && (
+      {isDoctor && filteredStandaloneIntakes.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-serif text-xl font-medium text-ink">
             Müstəqil ön anamnez müraciətləri ·{' '}
