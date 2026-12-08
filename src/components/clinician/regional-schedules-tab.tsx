@@ -135,7 +135,7 @@ export function RegionalSchedulesTab({
           >
             {locations.map((loc) => (
               <option key={loc.id} value={loc.id}>
-                {loc.city} ({WEEKDAY_BY_SLUG[loc.slug] ?? ''})
+                {loc.city} · {WEEKDAY_BY_SLUG[loc.slug] ?? 'Regional'}
               </option>
             ))}
           </NativeSelect>
@@ -179,7 +179,7 @@ export function RegionalSchedulesTab({
         </div>
 
         <div className="space-y-1.5 md:col-span-2 xl:min-w-0 xl:flex-1">
-          <Label htmlFor="regional-note">Qeyd (istəyə bağlı)</Label>
+          <Label htmlFor="regional-note">Qeyd</Label>
           <div className="flex gap-2">
             <Input
               id="regional-note"

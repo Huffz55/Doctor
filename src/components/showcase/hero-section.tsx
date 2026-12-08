@@ -26,7 +26,9 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         <div className="clinical-hero-enter space-y-5 lg:col-span-7">
           <div className="space-y-3">
-            <p className="type-eyebrow text-primary">{t('eyebrow')}</p>
+            <p className="type-eyebrow text-primary">
+              {clinicName} · {city}
+            </p>
             <h1 className="type-h1 lg:text-[clamp(2rem,3.4vw,3rem)]">{doctorName}</h1>
             <p className="text-lg font-medium text-primary">{doctorTitle}</p>
             <p className="max-w-[58ch] text-base leading-relaxed text-ink-secondary">{subtitle}</p>

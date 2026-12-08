@@ -93,12 +93,14 @@ export function SiteHeader({
       key: 'specialties',
       href: '/specialties',
       label: t('specialties'),
-      children: specialties.map((s) => ({
-        href: `/specialties/${s.slug}`,
-        label: s.title,
-      })),
+      children: [
+        ...specialties.map((s) => ({
+          href: `/specialties/${s.slug}`,
+          label: s.title,
+        })),
+        ...(enableBeforeAfter ? [{ href: '/cases', label: t('cases') }] : []),
+      ],
     },
-    ...(enableBeforeAfter ? [{ key: 'cases', href: '/cases', label: t('cases') }] : []),
     {
       key: 'guides',
       href: '/guides',

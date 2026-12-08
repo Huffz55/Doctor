@@ -21,7 +21,11 @@ import { resolveLocalized } from '@/lib/i18n/localize';
 import { checkRateLimit, type RateLimitResult } from '@/lib/security/rate-limit';
 import { verifyTurnstileToken, type TurnstileVerifyResult } from '@/lib/security/turnstile';
 import { getNotificationAdapter, type NotificationAdapter } from '@/modules/notifications';
-import { getRetentionDeadline, getSiteConfig, type SiteConfig } from '@/modules/site-config';
+import {
+  getResolvedClinicConfig,
+  getRetentionDeadline,
+  type SiteConfig,
+} from '@/modules/site-config';
 import { formatUtcIsoDate, validateLocationScheduleMatch } from './schedule-rules';
 import { CreateAppointmentInputSchema, type ConsultationType, type TimeWindow } from './validation';
 
@@ -126,7 +130,7 @@ async function loadSchedulingOptions(
   opts: SchedulingOptionsQuery = {}
 ): Promise<SchedulingOptionsDTO> {
   const db = opts.db ?? getDb();
-  const config = opts.config ?? getSiteConfig();
+  const config = opts.config ?? (await getResolvedClinicConfig({ db: opts.db }));
   const now = opts.now ?? new Date();
   const todayIso = formatUtcIsoDate(now);
 
@@ -234,7 +238,7 @@ export async function createAppointmentRequest(
   deps: SchedulingDeps = {}
 ): Promise<AppointmentCreatedDTO> {
   const db = deps.db ?? getDb();
-  const config = deps.config ?? getSiteConfig();
+  const config = deps.config ?? (await getResolvedClinicConfig({ db: deps.db }));
   const now = deps.now ?? new Date();
   const notifier = deps.notifier ?? getNotificationAdapter();
 

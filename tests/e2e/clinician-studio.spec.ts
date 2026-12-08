@@ -168,7 +168,7 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     await expect(apptRow).toContainText('Təsdiqlənmiş');
 
     // Tab 2: publish temporary article, verify live on /guides, then delete cleanly
-    await page.getByRole('tab', { name: /Bloq və Məqalələr/i }).click();
+    await page.getByRole('tab', { name: /Məzmun/i }).click();
     await page.getByRole('button', { name: /Yeni məqalə/i }).click();
 
     await page.locator('#article-title').fill(TEST_ARTICLE_TITLE);
@@ -196,8 +196,8 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     await expect(page.locator('main')).toContainText(TEST_ARTICLE_TITLE);
 
     // Return to /clinician and delete the temporary article cleanly
-    await page.goto('/clinician', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /Bloq və Məqalələr/i }).click();
+    await page.goto('/clinician', { waitUntil: 'load' });
+    await page.getByRole('tab', { name: /Məzmun/i }).click();
     const articleRow = page.getByTestId(`clinician-article-${TEST_ARTICLE_SLUG}`);
     await expect(articleRow).toBeVisible();
 
@@ -216,8 +216,8 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     await expect(page.locator('main')).not.toContainText(TEST_ARTICLE_TITLE);
 
     // Also verify Tab 3 loads regional schedule manager cleanly
-    await page.goto('/clinician', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /Regional Qəbul Tarixləri/i }).click();
+    await page.goto('/clinician', { waitUntil: 'load' });
+    await page.getByRole('tab', { name: /Qəbul cədvəli/i }).click();
     await expect(page.locator('main')).toContainText('Lənkəran');
 
     await collectCspViolations(page, telemetry);

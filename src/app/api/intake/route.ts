@@ -9,6 +9,7 @@ import {
 import { extractClientIp, verifyRequestOrigin } from '@/lib/security/origin-check';
 import { processIntakeAssessmentAsync } from '@/modules/ai-assist';
 import { IntakeError, submitPreVisitIntake } from '@/modules/intake';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 const MAX_TEXT_ONLY_JSON_BYTES = 64 * 1024;
 const MAX_JSON_WITH_ATTACHMENTS_BYTES = 13 * 1024 * 1024;
@@ -163,12 +164,25 @@ export async function POST(request: Request): Promise<NextResponse> {
       }
     }
 
+    const clinicConfig = await getResolvedClinicConfig();
+    if (!clinicConfig.features.enablePhotoIntake) {
+      if (parsedMultipartAttachments && parsedMultipartAttachments.length > 0) {
+        parsedMultipartAttachments = [];
+      }
+      if (body && typeof body === 'object' && 'attachments' in body) {
+        body = { ...(body as Record<string, unknown>), attachments: [] };
+      }
+    }
+
     const result = await submitPreVisitIntake(
       body,
       { clientIp: extractClientIp(request) },
-      parsedMultipartAttachments !== undefined
-        ? { attachments: parsedMultipartAttachments }
-        : undefined
+      {
+        config: clinicConfig,
+        ...(parsedMultipartAttachments !== undefined
+          ? { attachments: parsedMultipartAttachments }
+          : {}),
+      }
     );
 
     // Non-blocking background AI clinician brief generation:

@@ -86,7 +86,12 @@ export interface GenerateBriefOptions {
 export type AiProviderKind = 'gemini' | 'groq' | 'ollama' | 'disabled';
 
 export type AiErrorCode =
-  'TIMEOUT' | 'RATE_LIMITED' | 'INVALID_JSON' | 'PII_GUARD_ABORT' | 'PROVIDER_ERROR';
+  | 'TIMEOUT'
+  | 'RATE_LIMITED'
+  | 'INVALID_JSON'
+  | 'PII_GUARD_ABORT'
+  | 'PROVIDER_ERROR'
+  | 'CONFIG_MISSING';
 
 export class AiProviderError extends Error {
   constructor(

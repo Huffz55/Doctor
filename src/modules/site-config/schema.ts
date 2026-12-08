@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import { LocalizedTextSchema, SUPPORTED_LOCALES } from '@/lib/db/types';
 
+export const AnnouncementToneSchema = z.enum(['info', 'warning']);
+export type AnnouncementTone = z.infer<typeof AnnouncementToneSchema>;
+
+export const OptionalLocalizedTextSchema = z.object({
+  az: z.string().trim(),
+  ru: z.string().trim().optional(),
+  en: z.string().trim().optional(),
+});
+
 export const FeatureFlagsSchema = z.object({
   enableDevices: z.boolean(),
   enableBeforeAfter: z.boolean(),
@@ -9,6 +18,8 @@ export const FeatureFlagsSchema = z.object({
   enableOnlineConsultation: z.boolean(),
   enableRegionalSchedule: z.boolean(),
   enableAiAssist: z.boolean(),
+  enablePhotoIntake: z.boolean().default(true),
+  enableSelfCheckTools: z.boolean().default(true),
 });
 
 export type FeatureFlags = z.infer<typeof FeatureFlagsSchema>;
@@ -82,6 +93,17 @@ export const SiteConfigSchema = z.object({
     publicMedical: LocalizedTextSchema,
     clinicianAi: LocalizedTextSchema,
   }),
+  announcement: z
+    .object({
+      enabled: z.boolean(),
+      text: OptionalLocalizedTextSchema,
+      tone: AnnouncementToneSchema,
+    })
+    .default({
+      enabled: false,
+      text: { az: '', ru: '', en: '' },
+      tone: 'info',
+    }),
   features: FeatureFlagsSchema,
 });
 

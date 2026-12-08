@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { getSchedulingOptions } from '@/modules/scheduling';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +18,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const config = getSiteConfig();
-  const [options, tContact, tHome, tNav] = await Promise.all([
+  const [config, options, tContact, tHome, tNav] = await Promise.all([
+    getResolvedClinicConfig(),
     getSchedulingOptions(locale),
     getTranslations({ locale, namespace: 'contact' }),
     getTranslations({ locale, namespace: 'home' }),
@@ -32,7 +32,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const district = resolveLocalized(config.primaryClinic.district, locale);
   const city = resolveLocalized(config.primaryClinic.city, locale);
   const fullAddress = `${addressLine}, ${city}, ${district}, ${config.primaryClinic.postalCode}`;
-  const directionsUrl = primary?.mapDirectionsUrl ?? config.primaryClinic.mapDirectionsUrl;
+  const directionsUrl = config.primaryClinic.mapDirectionsUrl || primary?.mapDirectionsUrl || '';
 
   return (
     <>

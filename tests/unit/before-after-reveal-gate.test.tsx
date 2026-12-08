@@ -75,6 +75,14 @@ describe('Ethical Before/After Reveal Gate', () => {
     expect(visualRegion?.getAttribute('data-revealed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Gizlət' })).toBeTruthy();
 
+    const slider = screen.getByRole('slider');
+    expect(slider.getAttribute('aria-valuenow')).toBe('50');
+    slider.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(slider.getAttribute('aria-valuenow')).toBe('55');
+    await user.keyboard('{ArrowLeft}');
+    expect(slider.getAttribute('aria-valuenow')).toBe('50');
+
     await user.click(screen.getByRole('button', { name: 'Gizlət' }));
     expect(visualRegion?.getAttribute('data-revealed')).toBe('false');
   });

@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import { AnnouncementBanner } from '@/components/layout/announcement-banner';
 import { BackToTop } from '@/components/layout/back-to-top';
 import { MobileStickyBar } from '@/components/layout/mobile-sticky-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
@@ -13,7 +14,7 @@ import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { buildPhysicianClinicJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
 import { getGlobalSearchIndex, listActiveSpecialties } from '@/modules/clinical-cms';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export async function generateMetadata({
   params,
@@ -22,7 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = hasLocale(routing.locales, rawLocale) ? rawLocale : 'az';
-  const config = getSiteConfig();
+  const config = await getResolvedClinicConfig();
   const baseUrl = (process.env.APP_URL ?? `https://${config.domain}`).replace(/\/$/, '');
 
   const doctorName = resolveLocalized(config.doctor.fullName, locale);
@@ -69,9 +70,10 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const [messages, headerStore, specialties, searchIndex] = await Promise.all([
+  const [messages, headerStore, config, specialties, searchIndex] = await Promise.all([
     getMessages(),
     headers(),
+    getResolvedClinicConfig(),
     listActiveSpecialties(locale).catch(() => []),
     getGlobalSearchIndex(locale).catch(() => ({
       specialties: [],
@@ -82,10 +84,14 @@ export default async function LocaleLayout({
     })),
   ]);
 
-  const config = getSiteConfig();
   const nonce = headerStore.get('x-nonce') ?? undefined;
   const doctorName = resolveLocalized(config.doctor.fullName, locale);
   const jsonLd = buildPhysicianClinicJsonLd(locale, specialties, config);
+  const announcementText = config.announcement.enabled
+    ? resolveLocalized(config.announcement.text, locale)
+    : '';
+  const dismissLabel =
+    locale === 'ru' ? 'Скрыть уведомление' : locale === 'en' ? 'Dismiss notice' : 'Bildirişi bağla';
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
@@ -95,6 +101,13 @@ export default async function LocaleLayout({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <div className="flex min-h-screen flex-col bg-canvas">
+        {config.announcement.enabled && announcementText.trim().length > 0 && (
+          <AnnouncementBanner
+            text={announcementText}
+            tone={config.announcement.tone}
+            dismissLabel={dismissLabel}
+          />
+        )}
         <SiteHeader
           doctorName={doctorName}
           enableBeforeAfter={config.features.enableBeforeAfter}

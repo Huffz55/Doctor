@@ -6,7 +6,7 @@ import { MultiStepIntakeForm } from '@/components/forms/multi-step-intake-form';
 import { routing } from '@/i18n/routing';
 import { getPublicEnv, getServerEnv } from '@/lib/env';
 import { getIntakeSchema } from '@/modules/intake';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,16 +23,18 @@ export default async function StandaloneIntakePage({
 
   const query = await searchParams;
   const specialtySlug = query.specialty?.trim() || 'dermatologiya';
-  const initialMode = query.mode === 'quick-photo' ? 'quick_photo' : 'full';
-  const config = getSiteConfig();
   const publicEnv = getPublicEnv();
   const serverEnv = getServerEnv();
   const devBypassTurnstile = serverEnv.NODE_ENV !== 'production' && serverEnv.TURNSTILE_BYPASS_DEV;
 
-  const [headerStore, tIntake] = await Promise.all([
+  const [config, headerStore, tIntake] = await Promise.all([
+    getResolvedClinicConfig(),
     headers(),
     getTranslations({ locale, namespace: 'intake' }),
   ]);
+
+  const enablePhotoIntake = config.features.enablePhotoIntake;
+  const initialMode = enablePhotoIntake && query.mode === 'quick-photo' ? 'quick_photo' : 'full';
 
   const nonce = headerStore.get('x-nonce') ?? undefined;
 
@@ -56,6 +58,7 @@ export default async function StandaloneIntakePage({
           nonce={nonce}
           devBypassTurnstile={devBypassTurnstile}
           initialMode={initialMode}
+          enablePhotoIntake={enablePhotoIntake}
         />
       </div>
     </section>

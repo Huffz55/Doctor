@@ -116,6 +116,15 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
       en: 'Not a medical diagnosis; strictly for pre-visit clinician decision support.',
     },
   },
+  announcement: {
+    enabled: false,
+    text: {
+      az: '',
+      ru: '',
+      en: '',
+    },
+    tone: 'info',
+  },
   features: {
     enableDevices: true,
     // Safe production default: stays off until clinic drops final consented photography
@@ -125,5 +134,7 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
     enableOnlineConsultation: false,
     enableRegionalSchedule: true,
     enableAiAssist: true,
+    enablePhotoIntake: true,
+    enableSelfCheckTools: true,
   },
 };

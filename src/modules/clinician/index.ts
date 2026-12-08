@@ -16,7 +16,7 @@ import type { LocalizedText } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { decryptAttachmentPayload } from '@/lib/media/image-validation';
 import type { ClinicalBrief } from '@/modules/ai-assist';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig, type ClinicSettingsDTO } from '@/modules/site-config';
 import {
   inspectClinicRecords,
   retryAiAssessmentForIntake,
@@ -24,6 +24,19 @@ import {
   type InspectedAppointment,
   type InspectedIntake,
 } from '../../../scripts/lib/clinic-ops';
+import {
+  getClinicianSettings,
+  listClinicianCases,
+  listClinicianFaqs,
+  listClinicianReviews,
+  type ClinicianCaseDTO,
+  type ClinicianFaqDTO,
+  type ClinicianReviewDTO,
+} from './cms-managers';
+import { ClinicianOperationError } from './errors';
+
+export { ClinicianOperationError };
+export * from './cms-managers';
 
 export const ALLOWED_GUIDE_COVER_IMAGES = [
   '/media/pilot/guide-dermoscopy.jpg',
@@ -46,8 +59,14 @@ export interface ClinicianArticleDTO {
   specialtyId: string | null;
   specialtyTitle: string | null;
   titleAz: string;
+  titleRu: string;
+  titleEn: string;
   excerptAz: string;
+  excerptRu: string;
+  excerptEn: string;
   bodyMarkdownAz: string;
+  bodyMarkdownRu: string;
+  bodyMarkdownEn: string;
   coverImageUrl: string | null;
   readingTimeMinutes: number;
   publishedAt: string | null;
@@ -88,20 +107,13 @@ export interface ClinicianDashboardDTO {
   appointments: InspectedAppointment[];
   standaloneIntakes: InspectedIntake[];
   articles: ClinicianArticleDTO[];
+  reviews: ClinicianReviewDTO[];
+  faqs: ClinicianFaqDTO[];
+  cases: ClinicianCaseDTO[];
+  settings: ClinicSettingsDTO;
   specialties: ClinicianSpecialtyOptionDTO[];
   regionalSchedules: ClinicianRegionalScheduleDTO[];
   regionalLocations: ClinicianRegionalLocationDTO[];
-}
-
-export class ClinicianOperationError extends Error {
-  constructor(
-    public readonly code: string,
-    public readonly statusCode: number,
-    message: string
-  ) {
-    super(message);
-    this.name = 'ClinicianOperationError';
-  }
 }
 
 export const UpdateAppointmentStatusSchema = z.object({
@@ -110,6 +122,8 @@ export const UpdateAppointmentStatusSchema = z.object({
 
 export const ArticlePayloadSchema = z.object({
   titleAz: z.string().trim().min(3, 'Başlıq ən azı 3 simvol olmalıdır').max(200),
+  titleRu: z.string().trim().max(240).optional(),
+  titleEn: z.string().trim().max(240).optional(),
   slug: z
     .string()
     .trim()
@@ -117,11 +131,15 @@ export const ArticlePayloadSchema = z.object({
     .max(160)
     .regex(
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      'Slug yalnız kiçik latın hərfləri, rəqəm və "-" ola bilər'
+      'Səhifə ünvanı yalnız kiçik latın hərfləri, rəqəm və tire simvolundan ibarət ola bilər'
     ),
   specialtyId: z.string().uuid().nullable().optional(),
   excerptAz: z.string().trim().min(10, 'Qısa xülasə ən azı 10 simvol olmalıdır').max(600),
+  excerptRu: z.string().trim().max(900).optional(),
+  excerptEn: z.string().trim().max(900).optional(),
   bodyMarkdownAz: z.string().trim().min(20, 'Məqalə mətni ən azı 20 simvol olmalıdır').max(40000),
+  bodyMarkdownRu: z.string().trim().max(48000).optional(),
+  bodyMarkdownEn: z.string().trim().max(48000).optional(),
   coverImageUrl: z.enum(ALLOWED_GUIDE_COVER_IMAGES).nullable().optional(),
   readingTimeMinutes: z.number().int().min(1).max(60).optional(),
   isFeatured: z.boolean().optional(),
@@ -156,15 +174,29 @@ function computeReadingMinutes(markdown: string): number {
   return Math.max(1, Math.min(30, Math.ceil(words / 180)));
 }
 
-function buildLocalizedWithFallback(azValue: string, existing?: LocalizedText): LocalizedText {
+function buildLocalizedWithFallback(
+  azValue: string,
+  existing?: LocalizedText,
+  overrides?: { ru?: string; en?: string }
+): LocalizedText {
+  const overrideRu = overrides?.ru?.trim();
+  const overrideEn = overrides?.en?.trim();
   const ru =
-    existing?.ru && existing.ru !== existing.az && existing.ru.trim().length > 0
-      ? existing.ru
-      : azValue;
+    overrideRu !== undefined
+      ? overrideRu.length > 0
+        ? overrideRu
+        : azValue
+      : existing?.ru && existing.ru !== existing.az && existing.ru.trim().length > 0
+        ? existing.ru
+        : azValue;
   const en =
-    existing?.en && existing.en !== existing.az && existing.en.trim().length > 0
-      ? existing.en
-      : azValue;
+    overrideEn !== undefined
+      ? overrideEn.length > 0
+        ? overrideEn
+        : azValue
+      : existing?.en && existing.en !== existing.az && existing.en.trim().length > 0
+        ? existing.en
+        : azValue;
   return { az: azValue, ru, en };
 }
 
@@ -192,8 +224,16 @@ export async function listClinicianArticles(
     specialtyId: row.specialtyId,
     specialtyTitle: row.specialtyId ? (specialtyTitleById.get(row.specialtyId) ?? null) : null,
     titleAz: resolveLocalized(row.title, 'az'),
+    titleRu: row.title.ru && row.title.ru !== row.title.az ? row.title.ru : '',
+    titleEn: row.title.en && row.title.en !== row.title.az ? row.title.en : '',
     excerptAz: resolveLocalized(row.excerpt, 'az'),
+    excerptRu: row.excerpt.ru && row.excerpt.ru !== row.excerpt.az ? row.excerpt.ru : '',
+    excerptEn: row.excerpt.en && row.excerpt.en !== row.excerpt.az ? row.excerpt.en : '',
     bodyMarkdownAz: resolveLocalized(row.bodyMarkdown, 'az'),
+    bodyMarkdownRu:
+      row.bodyMarkdown.ru && row.bodyMarkdown.ru !== row.bodyMarkdown.az ? row.bodyMarkdown.ru : '',
+    bodyMarkdownEn:
+      row.bodyMarkdown.en && row.bodyMarkdown.en !== row.bodyMarkdown.az ? row.bodyMarkdown.en : '',
     coverImageUrl: row.coverImageUrl,
     readingTimeMinutes: row.readingTimeMinutes,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
@@ -230,9 +270,18 @@ export async function createClinicianArticle(
       .values({
         slug: input.slug,
         specialtyId: input.specialtyId ?? null,
-        title: buildLocalizedWithFallback(input.titleAz),
-        excerpt: buildLocalizedWithFallback(input.excerptAz),
-        bodyMarkdown: buildLocalizedWithFallback(input.bodyMarkdownAz),
+        title: buildLocalizedWithFallback(input.titleAz, undefined, {
+          ru: input.titleRu,
+          en: input.titleEn,
+        }),
+        excerpt: buildLocalizedWithFallback(input.excerptAz, undefined, {
+          ru: input.excerptRu,
+          en: input.excerptEn,
+        }),
+        bodyMarkdown: buildLocalizedWithFallback(input.bodyMarkdownAz, undefined, {
+          ru: input.bodyMarkdownRu,
+          en: input.bodyMarkdownEn,
+        }),
         coverImageUrl: input.coverImageUrl ?? null,
         readingTimeMinutes,
         publishedAt: isPublished ? now : null,
@@ -254,7 +303,7 @@ export async function createClinicianArticle(
       throw new ClinicianOperationError(
         'SLUG_CONFLICT',
         409,
-        'Bu slug ilə məqalə artıq mövcuddur. Fərqli slug daxil edin.'
+        'Bu səhifə ünvanı ilə məqalə artıq mövcuddur. Fərqli ünvan daxil edin.'
       );
     }
     throw error;
@@ -295,15 +344,37 @@ export async function updateClinicianArticle(
       .set({
         ...(input.slug !== undefined ? { slug: input.slug } : {}),
         ...(input.specialtyId !== undefined ? { specialtyId: input.specialtyId } : {}),
-        ...(input.titleAz !== undefined
-          ? { title: buildLocalizedWithFallback(input.titleAz, existing.title) }
-          : {}),
-        ...(input.excerptAz !== undefined
-          ? { excerpt: buildLocalizedWithFallback(input.excerptAz, existing.excerpt) }
-          : {}),
-        ...(input.bodyMarkdownAz !== undefined
+        ...(input.titleAz !== undefined ||
+        input.titleRu !== undefined ||
+        input.titleEn !== undefined
           ? {
-              bodyMarkdown: buildLocalizedWithFallback(input.bodyMarkdownAz, existing.bodyMarkdown),
+              title: buildLocalizedWithFallback(
+                input.titleAz ?? resolveLocalized(existing.title, 'az'),
+                existing.title,
+                { ru: input.titleRu, en: input.titleEn }
+              ),
+            }
+          : {}),
+        ...(input.excerptAz !== undefined ||
+        input.excerptRu !== undefined ||
+        input.excerptEn !== undefined
+          ? {
+              excerpt: buildLocalizedWithFallback(
+                input.excerptAz ?? resolveLocalized(existing.excerpt, 'az'),
+                existing.excerpt,
+                { ru: input.excerptRu, en: input.excerptEn }
+              ),
+            }
+          : {}),
+        ...(input.bodyMarkdownAz !== undefined ||
+        input.bodyMarkdownRu !== undefined ||
+        input.bodyMarkdownEn !== undefined
+          ? {
+              bodyMarkdown: buildLocalizedWithFallback(
+                input.bodyMarkdownAz ?? resolveLocalized(existing.bodyMarkdown, 'az'),
+                existing.bodyMarkdown,
+                { ru: input.bodyMarkdownRu, en: input.bodyMarkdownEn }
+              ),
             }
           : {}),
         ...(input.coverImageUrl !== undefined ? { coverImageUrl: input.coverImageUrl } : {}),
@@ -327,7 +398,7 @@ export async function updateClinicianArticle(
       throw new ClinicianOperationError(
         'SLUG_CONFLICT',
         409,
-        'Bu slug ilə başqa məqalə artıq mövcuddur.'
+        'Bu səhifə ünvanı ilə başqa məqalə artıq mövcuddur.'
       );
     }
     throw error;
@@ -638,24 +709,33 @@ export async function getDecryptedClinicianAttachment(
 export async function getClinicianDashboardData(
   db: DrizzleDb = getDb()
 ): Promise<ClinicianDashboardDTO> {
-  const config = getSiteConfig();
+  const config = await getResolvedClinicConfig({ db });
 
-  const [report, allArticles, specialtyRows, regional] = await Promise.all([
-    inspectClinicRecords({ db, config, limit: 100 }),
-    listClinicianArticles(db),
-    db
-      .select()
-      .from(specialties)
-      .where(eq(specialties.isPublished, true))
-      .orderBy(asc(specialties.sortOrder)),
-    listClinicianRegionalSchedules(db),
-  ]);
+  const [report, allArticles, allReviews, allFaqs, allCases, settings, specialtyRows, regional] =
+    await Promise.all([
+      inspectClinicRecords({ db, config, limit: 100 }),
+      listClinicianArticles(db),
+      listClinicianReviews(db),
+      listClinicianFaqs(db),
+      listClinicianCases(db),
+      getClinicianSettings(db),
+      db
+        .select()
+        .from(specialties)
+        .where(eq(specialties.isPublished, true))
+        .orderBy(asc(specialties.sortOrder)),
+      listClinicianRegionalSchedules(db),
+    ]);
 
   return {
     clinicianDisclaimer: report.clinicianDisclaimer,
     appointments: report.appointments,
     standaloneIntakes: report.standaloneIntakes,
     articles: allArticles,
+    reviews: allReviews,
+    faqs: allFaqs,
+    cases: allCases,
+    settings,
     specialties: specialtyRows.map((s) => ({
       id: s.id,
       slug: s.slug,

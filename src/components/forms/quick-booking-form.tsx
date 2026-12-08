@@ -32,6 +32,7 @@ interface QuickBookingFlowProps {
   initialLocationSlug?: string;
   initialSpecialtySlug?: string;
   initialDate?: string;
+  enablePhotoIntake?: boolean;
 }
 
 function splitWindowLabel(label: string): [string, string | null] {
@@ -71,6 +72,7 @@ export function QuickBookingFlow({
   initialLocationSlug,
   initialSpecialtySlug,
   initialDate,
+  enablePhotoIntake = true,
 }: QuickBookingFlowProps) {
   const t = useTranslations('booking');
   const tErrors = useTranslations('errors');
@@ -240,7 +242,8 @@ export function QuickBookingFlow({
         devBypassTurnstile={devBypassTurnstile}
         intakeLinkToken={created.intakeLinkToken}
         linkedReferenceCode={created.referenceCode}
-        initialMode={optionalIntakeMode}
+        initialMode={enablePhotoIntake ? optionalIntakeMode : 'full'}
+        enablePhotoIntake={enablePhotoIntake}
       />
     );
   }
@@ -249,6 +252,7 @@ export function QuickBookingFlow({
     return (
       <PostBookingConfirmation
         created={created}
+        enablePhotoIntake={enablePhotoIntake}
         onStartQuickPhoto={() => setOptionalIntakeMode('quick_photo')}
         onStartOptionalIntake={() => setOptionalIntakeMode('full')}
       />

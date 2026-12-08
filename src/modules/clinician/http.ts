@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { CLINICIAN_NO_STORE_HEADERS } from '@/lib/auth/clinician-session';
-import { ClinicianOperationError } from './index';
+import { ClinicianOperationError } from './errors';
 
 export function clinicianJson(body: unknown, status = 200, extraHeaders?: Record<string, string>) {
   return NextResponse.json(body, {

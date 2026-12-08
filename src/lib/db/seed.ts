@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import { notInArray } from 'drizzle-orm';
+import { getOrSeedClinicSettingsRow } from '@/modules/site-config';
 import { closeDb, getDb, type DrizzleDb } from './client';
 import {
   articles,
@@ -2068,6 +2069,9 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
         },
       });
   }
+
+  // 13. Singleton Clinic Settings (auto-seeded from clinic.config.ts if empty)
+  await getOrSeedClinicSettingsRow(db);
 }
 
 const isDirectExecution =

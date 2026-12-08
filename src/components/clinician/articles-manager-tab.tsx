@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, ExternalLink, Eye, EyeOff, Languages, Pencil, Plus, Trash2 } from 'lucide-react';
 import { MarkdownProse } from '@/components/showcase/markdown-prose';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,14 @@ const COVER_OPTIONS = [
   { url: '/media/pilot/guide-acne.jpg', label: 'Akne və dəri qulluğu' },
 ] as const;
 
+type EditorLang = 'az' | 'ru' | 'en';
+
+const LANG_TABS: Array<{ key: EditorLang; label: string }> = [
+  { key: 'az', label: 'Azərbaycan' },
+  { key: 'ru', label: 'Русский' },
+  { key: 'en', label: 'English' },
+];
+
 interface ArticlesManagerTabProps {
   articles: ClinicianArticleDTO[];
   specialties: ClinicianSpecialtyOptionDTO[];
@@ -26,11 +34,17 @@ interface ArticlesManagerTabProps {
 interface ArticleFormState {
   id: string | null;
   titleAz: string;
+  titleRu: string;
+  titleEn: string;
   slug: string;
   slugEditedManually: boolean;
   specialtyId: string;
   excerptAz: string;
+  excerptRu: string;
+  excerptEn: string;
   bodyMarkdownAz: string;
+  bodyMarkdownRu: string;
+  bodyMarkdownEn: string;
   coverImageUrl: string;
   isFeatured: boolean;
   isPublished: boolean;
@@ -39,11 +53,17 @@ interface ArticleFormState {
 const EMPTY_FORM: ArticleFormState = {
   id: null,
   titleAz: '',
+  titleRu: '',
+  titleEn: '',
   slug: '',
   slugEditedManually: false,
   specialtyId: '',
   excerptAz: '',
+  excerptRu: '',
+  excerptEn: '',
   bodyMarkdownAz: '',
+  bodyMarkdownRu: '',
+  bodyMarkdownEn: '',
   coverImageUrl: '/media/pilot/guide-dermoscopy.jpg',
   isFeatured: true,
   isPublished: true,
@@ -56,14 +76,19 @@ export function ArticlesManagerTab({
 }: ArticlesManagerTabProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ArticleFormState>(EMPTY_FORM);
+  const [activeLang, setActiveLang] = useState<EditorLang>('az');
   const [editorMode, setEditorMode] = useState<'write' | 'preview'>('write');
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translationNotice, setTranslationNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const openCreateForm = () => {
     setForm(EMPTY_FORM);
+    setActiveLang('az');
     setEditorMode('write');
+    setTranslationNotice(null);
     setError(null);
     setFormOpen(true);
   };
@@ -72,18 +97,86 @@ export function ArticlesManagerTab({
     setForm({
       id: article.id,
       titleAz: article.titleAz,
+      titleRu: article.titleRu,
+      titleEn: article.titleEn,
       slug: article.slug,
       slugEditedManually: true,
       specialtyId: article.specialtyId ?? '',
       excerptAz: article.excerptAz,
+      excerptRu: article.excerptRu,
+      excerptEn: article.excerptEn,
       bodyMarkdownAz: article.bodyMarkdownAz,
+      bodyMarkdownRu: article.bodyMarkdownRu,
+      bodyMarkdownEn: article.bodyMarkdownEn,
       coverImageUrl: article.coverImageUrl ?? '',
       isFeatured: article.isFeatured,
       isPublished: article.isPublished,
     });
+    setActiveLang('az');
     setEditorMode('write');
+    setTranslationNotice(null);
     setError(null);
     setFormOpen(true);
+  };
+
+  const handleTranslate = async () => {
+    setError(null);
+    setTranslationNotice(null);
+
+    if (
+      form.titleAz.trim().length < 3 ||
+      form.excerptAz.trim().length < 10 ||
+      form.bodyMarkdownAz.trim().length < 20
+    ) {
+      setError(
+        'Tərcümə etmək üçün əvvəlcə Azərbaycan dilində başlıq, qısa xülasə və məqalə mətni daxil edin.'
+      );
+      return;
+    }
+
+    setTranslating(true);
+    try {
+      const res = await fetch('/api/clinician/articles/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          titleAz: form.titleAz.trim(),
+          excerptAz: form.excerptAz.trim(),
+          bodyMarkdownAz: form.bodyMarkdownAz.trim(),
+        }),
+      });
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: {
+          ru: { title: string; excerpt: string; bodyMarkdown: string };
+          en: { title: string; excerpt: string; bodyMarkdown: string };
+        };
+      };
+
+      if (!res.ok || !json.ok || !json.data) {
+        setError(json.message ?? 'Tərcümə hazırlana bilmədi.');
+        return;
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        titleRu: json.data!.ru.title,
+        excerptRu: json.data!.ru.excerpt,
+        bodyMarkdownRu: json.data!.ru.bodyMarkdown,
+        titleEn: json.data!.en.title,
+        excerptEn: json.data!.en.excerpt,
+        bodyMarkdownEn: json.data!.en.bodyMarkdown,
+      }));
+      setTranslationNotice(
+        'Rus və ingilis qaralamaları hazırlandı. Yuxarıdakı dil bölmələrindən yoxlayıb dərc edə bilərsiniz.'
+      );
+    } catch {
+      setError('Tərcümə zamanı şəbəkə xətası baş verdi.');
+    } finally {
+      setTranslating(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -93,10 +186,16 @@ export function ArticlesManagerTab({
 
     const payload = {
       titleAz: form.titleAz.trim(),
+      titleRu: form.titleRu.trim() || undefined,
+      titleEn: form.titleEn.trim() || undefined,
       slug: form.slug.trim(),
       specialtyId: form.specialtyId || null,
       excerptAz: form.excerptAz.trim(),
+      excerptRu: form.excerptRu.trim() || undefined,
+      excerptEn: form.excerptEn.trim() || undefined,
       bodyMarkdownAz: form.bodyMarkdownAz.trim(),
+      bodyMarkdownRu: form.bodyMarkdownRu.trim() || undefined,
+      bodyMarkdownEn: form.bodyMarkdownEn.trim() || undefined,
       coverImageUrl: form.coverImageUrl || null,
       isFeatured: form.isFeatured,
       isPublished: form.isPublished,
@@ -183,11 +282,56 @@ export function ArticlesManagerTab({
     }
   };
 
+  const currentTitle =
+    activeLang === 'az' ? form.titleAz : activeLang === 'ru' ? form.titleRu : form.titleEn;
+  const currentExcerpt =
+    activeLang === 'az' ? form.excerptAz : activeLang === 'ru' ? form.excerptRu : form.excerptEn;
+  const currentBody =
+    activeLang === 'az'
+      ? form.bodyMarkdownAz
+      : activeLang === 'ru'
+        ? form.bodyMarkdownRu
+        : form.bodyMarkdownEn;
+
+  const setCurrentTitle = (val: string) => {
+    if (activeLang === 'az') {
+      setForm((prev) => ({
+        ...prev,
+        titleAz: val,
+        slug: prev.slugEditedManually ? prev.slug : slugifyAz(val),
+      }));
+    } else if (activeLang === 'ru') {
+      setForm((prev) => ({ ...prev, titleRu: val }));
+    } else {
+      setForm((prev) => ({ ...prev, titleEn: val }));
+    }
+  };
+
+  const setCurrentExcerpt = (val: string) => {
+    if (activeLang === 'az') {
+      setForm((prev) => ({ ...prev, excerptAz: val }));
+    } else if (activeLang === 'ru') {
+      setForm((prev) => ({ ...prev, excerptRu: val }));
+    } else {
+      setForm((prev) => ({ ...prev, excerptEn: val }));
+    }
+  };
+
+  const setCurrentBody = (val: string) => {
+    if (activeLang === 'az') {
+      setForm((prev) => ({ ...prev, bodyMarkdownAz: val }));
+    } else if (activeLang === 'ru') {
+      setForm((prev) => ({ ...prev, bodyMarkdownRu: val }));
+    } else {
+      setForm((prev) => ({ ...prev, bodyMarkdownEn: val }));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-medium text-ink">Bloq və Tibbi Məqalələr</h2>
+          <h2 className="font-serif text-2xl font-medium text-ink">Bloq və tibbi məqalələr</h2>
           <p className="text-sm text-ink-secondary">
             Dərc edilən məqalələr dərhal əsas səhifədə və Bloq bölməsində yayımlanır.
           </p>
@@ -215,7 +359,7 @@ export function ArticlesManagerTab({
           className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
           data-testid="article-editor-form"
         >
-          <div className="flex items-center justify-between border-b border-hairline pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             <h3 className="font-serif text-xl font-medium text-ink">
               {form.id ? 'Məqaləni redaktə et' : 'Yeni məqalə yarat'}
             </h3>
@@ -228,27 +372,88 @@ export function ArticlesManagerTab({
             </button>
           </div>
 
+          {/* Language Switcher + One-Click Translation */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/60 p-3">
+            <div
+              role="tablist"
+              aria-label="Məqalə dili"
+              className="inline-flex rounded-[var(--radius-md)] border border-hairline bg-canvas p-0.5"
+            >
+              {LANG_TABS.map((item) => {
+                const isSelected = activeLang === item.key;
+                const hasContent =
+                  item.key === 'az'
+                    ? Boolean(form.titleAz.trim())
+                    : item.key === 'ru'
+                      ? Boolean(form.titleRu.trim())
+                      : Boolean(form.titleEn.trim());
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveLang(item.key)}
+                    className={
+                      isSelected
+                        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary'
+                        : 'inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink'
+                    }
+                  >
+                    <span>{item.label}</span>
+                    {hasContent && item.key !== 'az' && (
+                      <Check className="h-3 w-3 text-success-fg" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleTranslate}
+              disabled={translating}
+              data-testid="translate-article-btn"
+            >
+              <Languages className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {translating ? 'Tərcümə hazırlanır...' : 'Rus və ingilis dillərinə tərcümə et'}
+              </span>
+            </Button>
+          </div>
+
+          {translationNotice && (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-[var(--radius-md)] border border-success-fg/25 bg-success-bg px-3.5 py-2.5 text-xs font-medium text-success-fg"
+            >
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{translationNotice}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="article-title">Məqalə başlığı (AZ)</Label>
+              <Label htmlFor="article-title">Məqalə başlığı</Label>
               <Input
                 id="article-title"
-                value={form.titleAz}
-                onChange={(e) => {
-                  const titleAz = e.target.value;
-                  setForm((prev) => ({
-                    ...prev,
-                    titleAz,
-                    slug: prev.slugEditedManually ? prev.slug : slugifyAz(titleAz),
-                  }));
-                }}
-                placeholder="Məsələn: Qış aylarında dəri quruluğuna qarşı qulluq"
-                required
+                value={currentTitle}
+                onChange={(e) => setCurrentTitle(e.target.value)}
+                placeholder={
+                  activeLang === 'az'
+                    ? 'Məsələn: Qış aylarında dəri quruluğuna qarşı qulluq'
+                    : activeLang === 'ru'
+                      ? 'Заголовок статьи на русском языке'
+                      : 'Article title in English'
+                }
+                required={activeLang === 'az'}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="article-slug">Səhifə linki (avtomatik)</Label>
+              <Label htmlFor="article-slug">Səhifə ünvanı</Label>
               <Input
                 id="article-slug"
                 className="font-mono text-sm"
@@ -310,10 +515,16 @@ export function ArticlesManagerTab({
               id="article-excerpt"
               rows={2}
               className="min-h-[68px]"
-              value={form.excerptAz}
-              onChange={(e) => setForm((prev) => ({ ...prev, excerptAz: e.target.value }))}
-              placeholder="Məqalənin əsas məğzini izah edən 1-2 cümlə..."
-              required
+              value={currentExcerpt}
+              onChange={(e) => setCurrentExcerpt(e.target.value)}
+              placeholder={
+                activeLang === 'az'
+                  ? 'Məqalənin əsas məğzini izah edən 1-2 cümlə...'
+                  : activeLang === 'ru'
+                    ? 'Краткое описание статьи...'
+                    : 'Brief summary of the article...'
+              }
+              required={activeLang === 'az'}
             />
           </div>
 
@@ -350,15 +561,15 @@ export function ArticlesManagerTab({
               <Textarea
                 id="article-body"
                 rows={6}
-                value={form.bodyMarkdownAz}
-                onChange={(e) => setForm((prev) => ({ ...prev, bodyMarkdownAz: e.target.value }))}
+                value={currentBody}
+                onChange={(e) => setCurrentBody(e.target.value)}
                 placeholder="### Alt başlıq&#10;Məqalə mətni... **vacib qeyd**&#10;- Bənd 1&#10;- Bənd 2"
-                required
+                required={activeLang === 'az'}
               />
             ) : (
               <div className="min-h-[168px] rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/40 p-4">
-                {form.bodyMarkdownAz.trim() ? (
-                  <MarkdownProse content={form.bodyMarkdownAz} />
+                {currentBody.trim() ? (
+                  <MarkdownProse content={currentBody} />
                 ) : (
                   <p className="text-sm text-ink-muted">Önizləmə üçün mətn daxil edin.</p>
                 )}

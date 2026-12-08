@@ -514,3 +514,74 @@ export const rateLimitBuckets = pgTable(
   },
   (t) => [index('rate_limit_expires_idx').on(t.windowExpiresAt)]
 );
+
+// ---------------------------------------------------------------------------
+// Domain E — Dynamic Clinic Settings & Validated Case Media Storage
+// ---------------------------------------------------------------------------
+
+export const clinicSettings = pgTable(
+  'clinic_settings',
+  {
+    id: text('id').primaryKey().default('default'),
+    clinicName: jsonb('clinic_name').$type<LocalizedText>().notNull(),
+    addressLine: jsonb('address_line').$type<LocalizedText>().notNull(),
+    district: jsonb('district').$type<LocalizedText>().notNull(),
+    city: jsonb('city').$type<LocalizedText>().notNull(),
+    postalCode: text('postal_code').notNull(),
+    phoneDisplay: text('phone_display').notNull(),
+    whatsappDigits: text('whatsapp_digits').notNull(),
+    email: text('email').notNull(),
+    mapDirectionsUrl: text('map_directions_url').notNull(),
+    weekdayHours: text('weekday_hours').notNull(),
+    saturdayCities: jsonb('saturday_cities').$type<LocalizedText>().notNull(),
+    sundayCities: jsonb('sunday_cities').$type<LocalizedText>().notNull(),
+    doctorTitle: jsonb('doctor_title').$type<LocalizedText>().notNull(),
+    experienceYears: smallint('experience_years').notNull().default(15),
+    mission: jsonb('mission').$type<LocalizedText>().notNull(),
+    socialWhatsapp: text('social_whatsapp').notNull(),
+    socialInstagram: text('social_instagram').notNull(),
+    socialFacebook: text('social_facebook').notNull(),
+    socialTiktok: text('social_tiktok').notNull(),
+    socialYoutube: text('social_youtube').notNull(),
+    announcementEnabled: boolean('announcement_enabled').notNull().default(false),
+    announcementText: jsonb('announcement_text')
+      .$type<LocalizedText>()
+      .notNull()
+      .default({ az: '', ru: '', en: '' }),
+    announcementTone: text('announcement_tone').notNull().default('info'),
+    showBeforeAfter: boolean('show_before_after').notNull().default(false),
+    enablePhotoIntake: boolean('enable_photo_intake').notNull().default(true),
+    enableOnlineConsultation: boolean('enable_online_consultation').notNull().default(false),
+    enableSelfCheckTools: boolean('enable_self_check_tools').notNull().default(true),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('clinic_settings_singleton_chk', sql`${t.id} = 'default'`),
+    check(
+      'clinic_settings_announcement_tone_chk',
+      sql`${t.announcementTone} IN ('info', 'warning')`
+    ),
+    check(
+      'clinic_settings_experience_years_chk',
+      sql`${t.experienceYears} >= 1 AND ${t.experienceYears} <= 80`
+    ),
+  ]
+);
+
+export const caseMediaAssets = pgTable(
+  'case_media_assets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    mimeType: text('mime_type').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    dataBase64: text('data_base64').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('case_media_assets_size_chk', sql`${t.byteSize} > 0 AND ${t.byteSize} <= 3145728`),
+    check(
+      'case_media_assets_mime_chk',
+      sql`${t.mimeType} IN ('image/jpeg', 'image/png', 'image/webp')`
+    ),
+  ]
+);

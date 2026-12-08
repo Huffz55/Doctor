@@ -3,12 +3,19 @@ import { revalidateTag, unstable_cache } from 'next/cache';
 export const PUBLIC_READ_REVALIDATE_SECONDS = 300;
 export const CMS_CACHE_TAG = 'clinical-cms';
 export const SCHEDULING_CACHE_TAG = 'scheduling-options';
+export const CLINIC_SETTINGS_CACHE_TAG = 'clinic-settings';
 
 export function invalidatePublicCmsCache(): void {
   revalidateTag(CMS_CACHE_TAG, { expire: 0 });
 }
 
 export function invalidateSchedulingCache(): void {
+  revalidateTag(CMS_CACHE_TAG, { expire: 0 });
+  revalidateTag(SCHEDULING_CACHE_TAG, { expire: 0 });
+}
+
+export function invalidateClinicSettingsCache(): void {
+  revalidateTag(CLINIC_SETTINGS_CACHE_TAG, { expire: 0 });
   revalidateTag(CMS_CACHE_TAG, { expire: 0 });
   revalidateTag(SCHEDULING_CACHE_TAG, { expire: 0 });
 }

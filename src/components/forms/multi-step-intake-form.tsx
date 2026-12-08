@@ -31,6 +31,7 @@ interface MultiStepIntakeFormProps {
   intakeLinkToken?: string;
   linkedReferenceCode?: string;
   initialMode?: IntakeFormMode;
+  enablePhotoIntake?: boolean;
 }
 
 function parseCommaList(raw: string): string[] {
@@ -53,13 +54,14 @@ export function MultiStepIntakeForm({
   intakeLinkToken,
   linkedReferenceCode,
   initialMode = 'full',
+  enablePhotoIntake = true,
 }: MultiStepIntakeFormProps) {
   const tIntake = useTranslations('intake');
   const tBooking = useTranslations('booking');
   const tErrors = useTranslations('errors');
 
   const formRef = useRef<HTMLFormElement | null>(null);
-  const [mode, setMode] = useState<IntakeFormMode>(initialMode);
+  const [mode, setMode] = useState<IntakeFormMode>(enablePhotoIntake ? initialMode : 'full');
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -443,59 +445,61 @@ export function MultiStepIntakeForm({
       {/* Mode Switcher: Quick Photo vs Full Intake */}
       <div className="space-y-4 border-b border-hairline pb-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
-            role="tablist"
-            aria-label={tIntake('title')}
-            className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'quick_photo'}
-              data-testid="intake-mode-quick-photo"
-              onClick={() => handleModeChange('quick_photo')}
-              className={cn(
-                'flex min-h-[54px] cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 text-left transition-colors',
-                mode === 'quick_photo'
-                  ? 'border-primary bg-primary-subtle text-primary'
-                  : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
-              )}
+          {enablePhotoIntake && (
+            <div
+              role="tablist"
+              aria-label={tIntake('title')}
+              className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2"
             >
-              <Camera className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="space-y-0.5">
-                <span className="block text-sm font-semibold leading-tight">
-                  {tIntake('modeQuickPhoto')}
-                </span>
-                <span className="block text-xs leading-snug opacity-85">
-                  {tIntake('modeQuickPhotoDesc')}
-                </span>
-              </div>
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'quick_photo'}
+                data-testid="intake-mode-quick-photo"
+                onClick={() => handleModeChange('quick_photo')}
+                className={cn(
+                  'flex min-h-[54px] cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 text-left transition-colors',
+                  mode === 'quick_photo'
+                    ? 'border-primary bg-primary-subtle text-primary'
+                    : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
+                )}
+              >
+                <Camera className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <span className="block text-sm font-semibold leading-tight">
+                    {tIntake('modeQuickPhoto')}
+                  </span>
+                  <span className="block text-xs leading-snug opacity-85">
+                    {tIntake('modeQuickPhotoDesc')}
+                  </span>
+                </div>
+              </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'full'}
-              data-testid="intake-mode-full"
-              onClick={() => handleModeChange('full')}
-              className={cn(
-                'flex min-h-[54px] cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 text-left transition-colors',
-                mode === 'full'
-                  ? 'border-primary bg-primary-subtle text-primary'
-                  : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
-              )}
-            >
-              <ClipboardList className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="space-y-0.5">
-                <span className="block text-sm font-semibold leading-tight">
-                  {tIntake('modeFull')}
-                </span>
-                <span className="block text-xs leading-snug opacity-85">
-                  {tIntake('modeFullDesc')}
-                </span>
-              </div>
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'full'}
+                data-testid="intake-mode-full"
+                onClick={() => handleModeChange('full')}
+                className={cn(
+                  'flex min-h-[54px] cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 text-left transition-colors',
+                  mode === 'full'
+                    ? 'border-primary bg-primary-subtle text-primary'
+                    : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
+                )}
+              >
+                <ClipboardList className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <span className="block text-sm font-semibold leading-tight">
+                    {tIntake('modeFull')}
+                  </span>
+                  <span className="block text-xs leading-snug opacity-85">
+                    {tIntake('modeFullDesc')}
+                  </span>
+                </div>
+              </button>
+            </div>
+          )}
 
           {source === 'post_booking' && linkedReferenceCode && (
             <Badge variant="primary">
@@ -887,12 +891,14 @@ export function MultiStepIntakeForm({
               })}
 
               {/* Optional Clinical Photo Uploader inside Full Intake */}
-              <ClinicalPhotoUploader
-                photos={photos}
-                onChange={setPhotos}
-                required={false}
-                error={fieldErrors.photos}
-              />
+              {enablePhotoIntake && (
+                <ClinicalPhotoUploader
+                  photos={photos}
+                  onChange={setPhotos}
+                  required={false}
+                  error={fieldErrors.photos}
+                />
+              )}
 
               {consentAndTurnstileBlock}
             </div>

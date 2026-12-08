@@ -2,7 +2,7 @@ import { CMS_CACHE_TAG, cachePublicRead, hasOverrides } from '@/lib/cache/public
 import { getDb, type DrizzleDb } from '@/lib/db/client';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized, resolveLocalizedArray } from '@/lib/i18n/localize';
-import { getSiteConfig, isSectionEnabled, type SiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig, isSectionEnabled, type SiteConfig } from '@/modules/site-config';
 import {
   queryActivePracticeLocations,
   queryConsentedBeforeAfterCases,
@@ -41,10 +41,12 @@ export interface CmsQueryOptions {
   now?: Date;
 }
 
-function resolveCtx(opts: CmsQueryOptions = {}) {
+async function resolveCtx(opts: CmsQueryOptions = {}) {
+  const db = opts.db ?? getDb();
+  const config = opts.config ?? (await getResolvedClinicConfig({ db: opts.db }));
   return {
-    db: opts.db ?? getDb(),
-    config: opts.config ?? getSiteConfig(),
+    db,
+    config,
     now: opts.now ?? new Date(),
   };
 }
@@ -53,7 +55,7 @@ async function loadListActiveSpecialties(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<SpecialtySummaryDTO[]> {
-  const { db } = resolveCtx(opts);
+  const { db } = await resolveCtx(opts);
   const rows = await queryPublishedSpecialties(db);
 
   return rows.map((row) => ({
@@ -68,7 +70,7 @@ async function loadListActiveSpecialties(
 }
 
 async function loadListPublishedArticleSlugs(opts: CmsQueryOptions = {}): Promise<string[]> {
-  const { db } = resolveCtx(opts);
+  const { db } = await resolveCtx(opts);
   const rows = await queryPublishedArticles(db, false);
   return rows.map((row) => row.slug);
 }
@@ -77,7 +79,7 @@ async function loadHomeShowcaseData(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<HomeShowcaseDTO> {
-  const { db, config, now } = resolveCtx(opts);
+  const { db, config, now } = await resolveCtx(opts);
   const todayIso = now.toISOString().slice(0, 10);
 
   const [specialtyRows, deviceRows, reviewRows, caseRows, articleRows, faqRows, regionalRows] =
@@ -208,7 +210,7 @@ async function loadAboutProfileData(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<AboutProfileDTO> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
 
   const [milestoneRows, credentialRows, specialtyRows, conditionRows] = await Promise.all([
     queryPublishedMilestones(db),
@@ -275,7 +277,7 @@ async function loadSpecialtyBySlug(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<SpecialtyDetailDTO | null> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
   const row = await queryPublishedSpecialtyBySlug(db, slug);
   if (!row) return null;
 
@@ -321,7 +323,7 @@ async function loadBeforeAfterGallery(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<BeforeAfterGalleryDTO> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
   const disclaimer = resolveLocalized(config.disclaimers.publicMedical, locale);
 
   if (!config.features.enableBeforeAfter) {
@@ -365,7 +367,7 @@ async function loadGuidesAndMedia(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<GuidesAndMediaDTO> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
   const [articleRows, mediaRows, specialtyRows] = await Promise.all([
     queryPublishedArticles(db, false),
     queryPublishedMediaAppearances(db),
@@ -415,7 +417,7 @@ async function loadArticleBySlug(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<ArticleDetailDTO | null> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
   const row = await queryPublishedArticleBySlug(db, slug);
   if (!row) return null;
 
@@ -449,7 +451,7 @@ async function loadGlobalSearchIndex(
   locale: Locale,
   opts: CmsQueryOptions = {}
 ): Promise<GlobalSearchIndexDTO> {
-  const { db, config } = resolveCtx(opts);
+  const { db, config } = await resolveCtx(opts);
   const [specialtyRows, articleRows, conditionRows, faqRows, locationRows] = await Promise.all([
     queryPublishedSpecialties(db),
     queryPublishedArticles(db, false),

@@ -3,6 +3,18 @@ import path from 'node:path';
 
 const assetCache = new Map<string, boolean>();
 
+const CASE_MEDIA_API_REGEX =
+  /^\/api\/media\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function resolveCaseAssetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (CASE_MEDIA_API_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+  return resolveVerifiedPublicAsset(trimmed);
+}
+
 /**
  * Checks whether a local /media/... asset file exists under public/ so
  * drop-in clinic photography works with zero code changes while preventing

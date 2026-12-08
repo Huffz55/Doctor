@@ -9,7 +9,7 @@ import { getPublicEnv, getServerEnv } from '@/lib/env';
 import { listActiveSpecialties } from '@/modules/clinical-cms';
 import { getIntakeSchema } from '@/modules/intake';
 import { getSchedulingOptions, type ConsultationType } from '@/modules/scheduling';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,12 +25,12 @@ export default async function BookPage({
   setRequestLocale(locale);
 
   const query = await searchParams;
-  const config = getSiteConfig();
   const publicEnv = getPublicEnv();
   const serverEnv = getServerEnv();
   const devBypassTurnstile = serverEnv.NODE_ENV !== 'production' && serverEnv.TURNSTILE_BYPASS_DEV;
 
-  const [options, specialties, headerStore, tBooking] = await Promise.all([
+  const [config, options, specialties, headerStore, tBooking] = await Promise.all([
+    getResolvedClinicConfig(),
     getSchedulingOptions(locale),
     listActiveSpecialties(locale),
     headers(),
@@ -68,6 +68,7 @@ export default async function BookPage({
               initialLocationSlug={query.location}
               initialSpecialtySlug={query.specialty}
               initialDate={query.date}
+              enablePhotoIntake={config.features.enablePhotoIntake}
             />
           </div>
 

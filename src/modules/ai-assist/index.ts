@@ -35,6 +35,15 @@ export {
   assertNoPiiInPayload,
   stripPiiForClinicalAnalysis,
 };
+export {
+  parseTranslatedArticleJson,
+  TranslateArticleInputSchema,
+  TranslatedArticleOutputSchema,
+  translateArticleFromAz,
+  type TranslateArticleInput,
+  type TranslateArticleOptions,
+  type TranslatedArticleOutput,
+} from './article-translator';
 export type {
   AIProviderAdapter,
   AnonymizedClinicalSnapshot,

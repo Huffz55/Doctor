@@ -2,32 +2,46 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, ExternalLink, FileEdit, Inbox, LogOut } from 'lucide-react';
+import { CalendarDays, ExternalLink, FileEdit, Inbox, LogOut, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type {
   ClinicianArticleDTO,
+  ClinicianCaseDTO,
   ClinicianDashboardDTO,
+  ClinicianFaqDTO,
   ClinicianRegionalScheduleDTO,
+  ClinicianReviewDTO,
 } from '@/modules/clinician';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
+import type { ClinicSettingsDTO } from '@/modules/site-config';
 import type { InspectedAiAssessment } from '../../../scripts/lib/clinic-ops';
 import { AppointmentsInboxTab } from './appointments-inbox-tab';
 import { ArticlesManagerTab } from './articles-manager-tab';
+import { CasesManagerTab } from './cases-manager-tab';
+import { ClinicSettingsTab } from './clinic-settings-tab';
+import { FaqsManagerTab } from './faqs-manager-tab';
 import { RegionalSchedulesTab } from './regional-schedules-tab';
+import { ReviewsManagerTab } from './reviews-manager-tab';
 
 interface ClinicianStudioProps {
   initialData: ClinicianDashboardDTO;
   intakeSchema: IntakeSchemaDefinition;
 }
 
-type StudioTab = 'appointments' | 'articles' | 'regional';
+type StudioTab = 'appointments' | 'content' | 'schedule' | 'settings';
+type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases';
 
 export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<StudioTab>('appointments');
+  const [contentTab, setContentTab] = useState<ContentSubTab>('articles');
   const [appointments, setAppointments] = useState(initialData.appointments);
   const [standaloneIntakes, setStandaloneIntakes] = useState(initialData.standaloneIntakes);
   const [articles, setArticles] = useState<ClinicianArticleDTO[]>(initialData.articles);
+  const [reviews, setReviews] = useState<ClinicianReviewDTO[]>(initialData.reviews);
+  const [faqs, setFaqs] = useState<ClinicianFaqDTO[]>(initialData.faqs);
+  const [cases, setCases] = useState<ClinicianCaseDTO[]>(initialData.cases);
+  const [settings, setSettings] = useState<ClinicSettingsDTO>(initialData.settings);
   const [regionalSchedules, setRegionalSchedules] = useState<ClinicianRegionalScheduleDTO[]>(
     initialData.regionalSchedules
   );
@@ -63,25 +77,39 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     }
   };
 
-  const tabs: Array<{ id: StudioTab; label: string; icon: typeof Inbox; count: number }> = [
+  const contentCount = articles.length + reviews.length + faqs.length + cases.length;
+
+  const tabs: Array<{ id: StudioTab; label: string; icon: typeof Inbox; count?: number }> = [
     {
       id: 'appointments',
-      label: 'Qəbullar və Ön Anamnez',
+      label: 'Qəbullar',
       icon: Inbox,
       count: appointments.length,
     },
     {
-      id: 'articles',
-      label: 'Bloq və Məqalələr',
+      id: 'content',
+      label: 'Məzmun',
       icon: FileEdit,
-      count: articles.length,
+      count: contentCount,
     },
     {
-      id: 'regional',
-      label: 'Regional Qəbul Tarixləri',
+      id: 'schedule',
+      label: 'Qəbul cədvəli',
       icon: CalendarDays,
       count: regionalSchedules.length,
     },
+    {
+      id: 'settings',
+      label: 'Klinika ayarları',
+      icon: Settings,
+    },
+  ];
+
+  const contentSubTabs: Array<{ id: ContentSubTab; label: string; count: number }> = [
+    { id: 'articles', label: 'Məqalələr', count: articles.length },
+    { id: 'reviews', label: 'Pasiyent rəyləri', count: reviews.length },
+    { id: 'faqs', label: 'Çox verilən suallar', count: faqs.length },
+    { id: 'cases', label: 'Müalicə nəticələri', count: cases.length },
   ];
 
   return (
@@ -120,7 +148,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           </div>
         </div>
 
-        {/* 3-Tab Navigation */}
+        {/* Clean 4-Tab Navigation */}
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <nav
             role="tablist"
@@ -145,9 +173,11 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{tab.label}</span>
-                  <span className="rounded-[var(--radius-sm)] bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink-muted tabular-nums">
-                    {tab.count}
-                  </span>
+                  {tab.count !== undefined && (
+                    <span className="rounded-[var(--radius-sm)] bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink-muted tabular-nums">
+                      {tab.count}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -167,20 +197,73 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           />
         )}
 
-        {activeTab === 'articles' && (
-          <ArticlesManagerTab
-            articles={articles}
-            specialties={initialData.specialties}
-            onArticlesChanged={setArticles}
-          />
+        {activeTab === 'content' && (
+          <div className="space-y-6">
+            <div
+              role="tablist"
+              aria-label="Məzmun bölmələri"
+              className="inline-flex max-w-full flex-wrap gap-1 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-1"
+            >
+              {contentSubTabs.map((sub) => {
+                const isSelected = contentTab === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setContentTab(sub.id)}
+                    className={
+                      isSelected
+                        ? 'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] bg-primary-subtle px-3.5 text-sm font-semibold text-primary'
+                        : 'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] px-3.5 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink'
+                    }
+                  >
+                    <span>{sub.label}</span>
+                    <span className="font-mono text-xs opacity-80 tabular-nums">{sub.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {contentTab === 'articles' && (
+              <ArticlesManagerTab
+                articles={articles}
+                specialties={initialData.specialties}
+                onArticlesChanged={setArticles}
+              />
+            )}
+
+            {contentTab === 'reviews' && (
+              <ReviewsManagerTab
+                reviews={reviews}
+                specialties={initialData.specialties}
+                onReviewsChanged={setReviews}
+              />
+            )}
+
+            {contentTab === 'faqs' && <FaqsManagerTab faqs={faqs} onFaqsChanged={setFaqs} />}
+
+            {contentTab === 'cases' && (
+              <CasesManagerTab
+                cases={cases}
+                specialties={initialData.specialties}
+                onCasesChanged={setCases}
+              />
+            )}
+          </div>
         )}
 
-        {activeTab === 'regional' && (
+        {activeTab === 'schedule' && (
           <RegionalSchedulesTab
             schedules={regionalSchedules}
             locations={initialData.regionalLocations}
             onSchedulesChanged={setRegionalSchedules}
           />
+        )}
+
+        {activeTab === 'settings' && (
+          <ClinicSettingsTab initialSettings={settings} onSettingsSaved={setSettings} />
         )}
       </main>
     </div>

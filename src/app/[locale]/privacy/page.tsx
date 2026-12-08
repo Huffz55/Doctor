@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { MedicalDisclaimer } from '@/components/showcase/medical-disclaimer';
 import { routing } from '@/i18n/routing';
 import { resolveLocalized } from '@/lib/i18n/localize';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +13,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const config = getSiteConfig();
-  const [tPrivacy, tDisclaimer] = await Promise.all([
+  const [config, tPrivacy, tDisclaimer] = await Promise.all([
+    getResolvedClinicConfig(),
     getTranslations({ locale, namespace: 'privacy' }),
     getTranslations({ locale, namespace: 'disclaimer' }),
   ]);

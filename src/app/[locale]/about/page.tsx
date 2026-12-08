@@ -12,7 +12,7 @@ import { routing } from '@/i18n/routing';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { getAboutProfileData } from '@/modules/clinical-cms';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +31,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const config = getSiteConfig();
-  const [about, tAbout, tNav, tHero, tMetrics] = await Promise.all([
+  const [config, about, tAbout, tNav, tHero, tMetrics] = await Promise.all([
+    getResolvedClinicConfig(),
     getAboutProfileData(locale),
     getTranslations({ locale, namespace: 'about' }),
     getTranslations({ locale, namespace: 'nav' }),

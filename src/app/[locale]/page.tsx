@@ -16,7 +16,7 @@ import { SpecialtyGrid } from '@/components/showcase/specialty-grid';
 import { routing } from '@/i18n/routing';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { getHomeShowcaseData } from '@/modules/clinical-cms';
-import { getSiteConfig } from '@/modules/site-config';
+import { getResolvedClinicConfig } from '@/modules/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,8 +27,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }
   setRequestLocale(locale);
 
-  const config = getSiteConfig();
-  const home = await getHomeShowcaseData(locale);
+  const [config, home] = await Promise.all([
+    getResolvedClinicConfig(),
+    getHomeShowcaseData(locale),
+  ]);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
 
   const bands: BandDescriptor[] = [

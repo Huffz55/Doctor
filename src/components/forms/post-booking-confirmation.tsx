@@ -10,12 +10,14 @@ import type { AppointmentCreatedDTO } from '@/modules/scheduling';
 
 interface PostBookingConfirmationProps {
   created: AppointmentCreatedDTO;
+  enablePhotoIntake?: boolean;
   onStartQuickPhoto: () => void;
   onStartOptionalIntake: () => void;
 }
 
 export function PostBookingConfirmation({
   created,
+  enablePhotoIntake = true,
   onStartQuickPhoto,
   onStartOptionalIntake,
 }: PostBookingConfirmationProps) {
@@ -73,25 +75,31 @@ export function PostBookingConfirmation({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            aria-label={t('startQuickPhoto')}
-            aria-describedby="quick-photo-mode-hint"
-            onClick={onStartQuickPhoto}
-            className="flex min-h-[68px] cursor-pointer flex-col justify-between gap-2 rounded-[var(--radius-md)] border border-primary bg-primary p-4 text-left text-on-primary transition-colors hover:bg-primary-hover"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold">
-                <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {t('startQuickPhoto')}
+        <div
+          className={
+            enablePhotoIntake ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-1 gap-3'
+          }
+        >
+          {enablePhotoIntake && (
+            <button
+              type="button"
+              aria-label={t('startQuickPhoto')}
+              aria-describedby="quick-photo-mode-hint"
+              onClick={onStartQuickPhoto}
+              className="flex min-h-[68px] cursor-pointer flex-col justify-between gap-2 rounded-[var(--radius-md)] border border-primary bg-primary p-4 text-left text-on-primary transition-colors hover:bg-primary-hover"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-sm font-semibold">
+                  <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t('startQuickPhoto')}
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </div>
+              <span id="quick-photo-mode-hint" className="text-xs text-on-anchor-muted">
+                {t('startQuickPhotoHint')}
               </span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </div>
-            <span id="quick-photo-mode-hint" className="text-xs text-on-anchor-muted">
-              {t('startQuickPhotoHint')}
-            </span>
-          </button>
+            </button>
+          )}
 
           <button
             type="button"

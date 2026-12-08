@@ -1,12 +1,29 @@
 import { PILOT_CLINIC_CONFIG } from './clinic.config';
 import {
   SiteConfigSchema,
+  type AnnouncementTone,
   type FeatureFlagKey,
   type FeatureFlags,
   type SiteConfig,
 } from './schema';
 
-export type { FeatureFlagKey, FeatureFlags, SiteConfig };
+export type { AnnouncementTone, FeatureFlagKey, FeatureFlags, SiteConfig };
+export {
+  buildDefaultClinicSettingsValues,
+  buildPhoneHref,
+  CLINIC_SETTINGS_SINGLETON_ID,
+  getOrSeedClinicSettingsRow,
+  getResolvedClinicConfig,
+  mergeClinicSettingsIntoConfig,
+  normalizeWhatsappDigits,
+  serializeClinicSettingsRow,
+  updateClinicSettingsRecord,
+  UpdateClinicSettingsSchema,
+  type ClinicSettingsDTO,
+  type ClinicSettingsRow,
+  type ResolvedClinicConfigOptions,
+  type UpdateClinicSettingsInput,
+} from './settings-store';
 
 export interface SiteConfigEnvOverrides {
   ENABLE_BEFORE_AFTER?: string;
