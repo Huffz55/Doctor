@@ -1,7 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, Camera, Eye, RefreshCw, ShieldAlert } from 'lucide-react';
+import {
+  AlertTriangle,
+  Camera,
+  Download,
+  Eye,
+  FileText,
+  RefreshCw,
+  ShieldAlert,
+} from 'lucide-react';
 import { BodyMapPicker, resolveBodyRegionLabel } from '@/components/forms/body-map-picker';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -70,6 +78,13 @@ function formatAnswerValue(
   return optionLabelByValue.get(str) ?? str;
 }
 
+function formatAttachmentSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 export function IntakeDetailPanel({
   intake,
   schema,
@@ -115,6 +130,8 @@ export function IntakeDetailPanel({
   const answersRecord = intake.answers as unknown as Record<string, unknown>;
   const isQuickPhoto = intake.answers.intakeMode === 'quick_photo';
   const attachments = intake.attachments ?? [];
+  const imageAttachments = attachments.filter((att) => att.mimeType !== 'application/pdf');
+  const documentAttachments = attachments.filter((att) => att.mimeType === 'application/pdf');
   const affectedAreas = Array.isArray(intake.answers.affectedAreas)
     ? intake.answers.affectedAreas
     : [];
@@ -140,7 +157,7 @@ export function IntakeDetailPanel({
         </div>
 
         {/* Patient Photos Strip */}
-        {attachments.length > 0 && (
+        {imageAttachments.length > 0 && (
           <div className="space-y-2.5" data-testid="clinician-photos-section">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
@@ -148,12 +165,12 @@ export function IntakeDetailPanel({
                 <span>Pasiyent fotoları</span>
               </p>
               <span className="font-mono text-xs text-ink-muted tabular-nums">
-                {attachments.length} foto
+                {imageAttachments.length} foto
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {attachments.map((att, idx) => (
+              {imageAttachments.map((att, idx) => (
                 <button
                   key={att.id}
                   type="button"
@@ -173,6 +190,51 @@ export function IntakeDetailPanel({
                     {att.angleLabel === 'closeup' ? 'Yaxın' : 'Ümumi'}
                   </span>
                 </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Patient Medical PDF Documents */}
+        {documentAttachments.length > 0 && (
+          <div className="space-y-2.5" data-testid="clinician-documents-section">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Analiz və hesabat sənədləri</span>
+              </p>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {documentAttachments.length} PDF
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {documentAttachments.map((doc, idx) => (
+                <a
+                  key={doc.id}
+                  href={`/api/clinician/attachments/${doc.id}`}
+                  download="pasiyent-senedi.pdf"
+                  data-testid={`clinician-pdf-download-${idx}`}
+                  className="flex min-h-[44px] items-center justify-between gap-3 rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/60 px-3.5 py-2.5 transition-colors hover:border-primary hover:bg-primary-subtle/40"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle text-primary">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-ink">
+                        Analiz və ya hesabat · {idx + 1}
+                      </p>
+                      <p className="font-mono text-[11px] text-ink-muted tabular-nums">
+                        PDF · {formatAttachmentSize(doc.byteSize)}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-primary/35 bg-canvas px-2.5 py-1 text-xs font-medium text-primary">
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Yüklə</span>
+                  </span>
+                </a>
               ))}
             </div>
           </div>
@@ -321,6 +383,22 @@ export function IntakeDetailPanel({
               </div>
             )}
 
+            {/* Document Findings when PDF lab/medical reports analyzed */}
+            {assessment.brief.documentFindings && (
+              <div
+                data-testid="ai-document-findings-card"
+                className="space-y-1.5 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/40 p-3.5"
+              >
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Analiz və hesabat xülasəsi</span>
+                </p>
+                <p className="text-xs leading-relaxed text-ink">
+                  {assessment.brief.documentFindings}
+                </p>
+              </div>
+            )}
+
             {/* Red Flags */}
             {assessment.brief.redFlags.length > 0 && (
               <div className="space-y-2">
@@ -421,9 +499,9 @@ export function IntakeDetailPanel({
       </div>
 
       {/* Clinical Image Lightbox */}
-      {lightboxIndex !== null && attachments.length > 0 && (
+      {lightboxIndex !== null && imageAttachments.length > 0 && (
         <ClinicalImageLightbox
-          attachments={attachments}
+          attachments={imageAttachments}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
         />

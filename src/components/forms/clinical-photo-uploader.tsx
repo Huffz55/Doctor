@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Camera, ImagePlus, Ruler, Sun, X, ZapOff } from 'lucide-react';
+import { Camera, FileText, ImagePlus, Ruler, Sun, X, ZapOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   CLIENT_MAX_PHOTOS,
@@ -15,6 +15,13 @@ interface ClinicalPhotoUploaderProps {
   onChange: (next: ProcessedClinicalPhoto[]) => void;
   required?: boolean;
   error?: string;
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export function ClinicalPhotoUploader({
@@ -138,7 +145,7 @@ export function ClinicalPhotoUploader({
       <input
         ref={galleryInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
         multiple
         data-testid="photo-upload-input"
         aria-label={tIntake('photosUploadButton')}
@@ -173,54 +180,95 @@ export function ClinicalPhotoUploader({
 
       {/* Thumbnail Strip */}
       {photos.length > 0 && (
-        <div className="grid grid-cols-3 gap-3" data-testid="photo-thumbnails">
-          {photos.map((photo, idx) => (
-            <div
-              key={photo.id}
-              className="group relative overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-canvas"
-            >
-              <div className="aspect-square w-full overflow-hidden bg-surface-backdrop">
-                {photo.previewUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={photo.previewUrl}
-                    alt={`${tIntake('photosTitle')} ${idx + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
-                    {idx + 1}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="photo-thumbnails">
+          {photos.map((photo, idx) => {
+            const isPdf = photo.kind === 'pdf' || photo.mimeType === 'application/pdf';
+            if (isPdf) {
+              return (
+                <div
+                  key={photo.id}
+                  data-testid={`pdf-attachment-card-${idx}`}
+                  className="flex flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-canvas"
+                >
+                  <div className="flex flex-1 flex-col items-start justify-center gap-2 bg-surface-subtle/50 p-3.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle text-primary">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="w-full space-y-0.5">
+                      <p className="truncate text-xs font-medium text-ink" title={photo.fileName}>
+                        {photo.fileName}
+                      </p>
+                      <p className="font-mono text-[11px] text-ink-muted tabular-nums">
+                        PDF · {formatFileSize(photo.byteSize)}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              <div className="flex items-center justify-between gap-1 border-t border-hairline bg-canvas px-2 py-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleToggleAngle(photo.id)}
-                  className={cn(
-                    'cursor-pointer rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-medium transition-colors',
-                    photo.angleLabel === 'closeup'
-                      ? 'bg-primary-subtle text-primary'
-                      : 'bg-surface-muted text-ink-secondary hover:text-ink'
+                  <div className="flex items-center justify-between gap-1 border-t border-hairline bg-canvas px-2 py-1.5">
+                    <span className="truncate rounded-[var(--radius-sm)] bg-primary-subtle px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                      {tIntake('photosDocumentBadge')}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={tIntake('photosRemove')}
+                      onClick={() => handleRemove(photo.id)}
+                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={photo.id}
+                className="group relative overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-canvas"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-surface-backdrop">
+                  {photo.previewUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photo.previewUrl}
+                      alt={`${tIntake('photosTitle')} ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
+                      {idx + 1}
+                    </div>
                   )}
-                >
-                  {photo.angleLabel === 'closeup'
-                    ? tIntake('photosAngleCloseup')
-                    : tIntake('photosAngleOverview')}
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  aria-label={tIntake('photosRemove')}
-                  onClick={() => handleRemove(photo.id)}
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <div className="flex items-center justify-between gap-1 border-t border-hairline bg-canvas px-2 py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAngle(photo.id)}
+                    className={cn(
+                      'cursor-pointer rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-medium transition-colors',
+                      photo.angleLabel === 'closeup'
+                        ? 'bg-primary-subtle text-primary'
+                        : 'bg-surface-muted text-ink-secondary hover:text-ink'
+                    )}
+                  >
+                    {photo.angleLabel === 'closeup'
+                      ? tIntake('photosAngleCloseup')
+                      : tIntake('photosAngleOverview')}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label={tIntake('photosRemove')}
+                    onClick={() => handleRemove(photo.id)}
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:bg-danger-bg hover:text-danger-fg"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

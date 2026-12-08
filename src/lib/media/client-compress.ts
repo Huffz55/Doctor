@@ -2,6 +2,7 @@
 
 export const CLIENT_MAX_PHOTOS = 3;
 export const CLIENT_MAX_BYTES = 3 * 1024 * 1024;
+export const CLIENT_MAX_PDF_BYTES = 5 * 1024 * 1024;
 const MAX_LONGEST_SIDE_PX = 1400;
 const JPEG_QUALITY = 0.84;
 
@@ -15,7 +16,9 @@ export interface ProcessedClinicalPhoto {
   previewUrl: string;
   mimeType: string;
   byteSize: number;
-  angleLabel: 'overview' | 'closeup';
+  angleLabel: 'overview' | 'closeup' | 'document';
+  kind: 'image' | 'pdf';
+  fileName: string;
 }
 
 function loadImageElement(blobUrl: string): Promise<HTMLImageElement> {
@@ -49,6 +52,45 @@ export async function prepareClinicalPhoto(
   { ok: true; photo: ProcessedClinicalPhoto } | { ok: false; code: ClientPhotoErrorCode }
 > {
   const normalizedType = inputFile.type.toLowerCase();
+  const isPdf =
+    normalizedType === 'application/pdf' ||
+    (normalizedType === '' && inputFile.name.toLowerCase().endsWith('.pdf'));
+
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+  // Skip canvas compression for medical PDF reports (lab results, ultrasound/biopsy reports)
+  if (isPdf) {
+    if (inputFile.size === 0) {
+      return { ok: false, code: 'PROCESSING_FAILED' };
+    }
+    if (inputFile.size > CLIENT_MAX_PDF_BYTES) {
+      return { ok: false, code: 'TOO_LARGE' };
+    }
+    const pdfFile =
+      inputFile.type === 'application/pdf'
+        ? inputFile
+        : new File([inputFile], inputFile.name || 'sened.pdf', {
+            type: 'application/pdf',
+            lastModified: inputFile.lastModified || Date.now(),
+          });
+    return {
+      ok: true,
+      photo: {
+        id,
+        file: pdfFile,
+        previewUrl: '',
+        mimeType: 'application/pdf',
+        byteSize: pdfFile.size,
+        angleLabel: 'document',
+        kind: 'pdf',
+        fileName: pdfFile.name || 'sened.pdf',
+      },
+    };
+  }
+
   if (!normalizedType.startsWith('image/') || normalizedType === 'image/svg+xml') {
     return { ok: false, code: 'INVALID_TYPE' };
   }
@@ -111,11 +153,6 @@ export async function prepareClinicalPhoto(
   const previewUrl =
     typeof URL.createObjectURL === 'function' ? URL.createObjectURL(outputFile) : '';
 
-  const id =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
   return {
     ok: true,
     photo: {
@@ -125,6 +162,8 @@ export async function prepareClinicalPhoto(
       mimeType: outputFile.type,
       byteSize: outputFile.size,
       angleLabel: defaultAngle,
+      kind: 'image',
+      fileName: outputFile.name || 'photo.jpg',
     },
   };
 }

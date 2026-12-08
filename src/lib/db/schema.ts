@@ -66,7 +66,7 @@ export const credentialKindEnum = pgEnum('credential_kind', [
 
 export const mediaKindEnum = pgEnum('media_kind', ['tv_interview', 'youtube', 'press']);
 
-export const attachmentAngleEnum = pgEnum('attachment_angle', ['overview', 'closeup']);
+export const attachmentAngleEnum = pgEnum('attachment_angle', ['overview', 'closeup', 'document']);
 
 // ---------------------------------------------------------------------------
 // Domain A — Clinical Showcase CMS
@@ -402,6 +402,10 @@ export const appointmentRequests = pgTable(
     patientRequestType: text('patient_request_type').$type<'reschedule' | 'cancel'>(),
     patientRequestedDate: date('patient_requested_date'),
     patientRequestNoteCiphertext: text('patient_request_note_ciphertext'),
+    patientConfirmedAt: timestamp('patient_confirmed_at', { withTimezone: true }),
+    followUpDate: text('follow_up_date'),
+    followUpReason: text('follow_up_reason'),
+    followUpStatus: text('follow_up_status').$type<'pending' | 'contacted' | 'booked'>(),
     // Phase 2 zero-refactor hooks
     slotId: uuid('slot_id'),
     confirmedStartAt: timestamp('confirmed_start_at', { withTimezone: true }),
@@ -418,9 +422,14 @@ export const appointmentRequests = pgTable(
     index('appt_phone_hmac_idx').on(t.patientPhoneHmac),
     index('appt_phone_hash_idx').on(t.phoneHash),
     index('appt_retention_idx').on(t.retentionExpiresAt),
+    index('appt_follow_up_idx').on(t.followUpStatus, t.followUpDate),
     check(
       'appt_patient_request_type_chk',
       sql`${t.patientRequestType} IS NULL OR ${t.patientRequestType} IN ('reschedule', 'cancel')`
+    ),
+    check(
+      'appt_follow_up_status_chk',
+      sql`${t.followUpStatus} IS NULL OR ${t.followUpStatus} IN ('pending', 'contacted', 'booked')`
     ),
   ]
 );
@@ -523,7 +532,7 @@ export const intakeAttachments = pgTable(
   (t) => [
     index('intake_attachments_intake_idx').on(t.intakeSubmissionId, t.createdAt),
     index('intake_attachments_retention_idx').on(t.retentionExpiresAt),
-    check('intake_attachments_size_chk', sql`${t.byteSize} > 0 AND ${t.byteSize} <= 3145728`),
+    check('intake_attachments_size_chk', sql`${t.byteSize} > 0 AND ${t.byteSize} <= 5242880`),
   ]
 );
 

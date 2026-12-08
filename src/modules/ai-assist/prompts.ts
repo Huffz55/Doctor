@@ -13,10 +13,11 @@ export function buildClinicalBriefPrompts(
   snapshot: AnonymizedClinicalSnapshot,
   outputLocale: Locale,
   enforcedDisclaimer: string,
-  opts?: { hasImages?: boolean }
+  opts?: { hasImages?: boolean; hasDocuments?: boolean }
 ): { systemPrompt: string; userPrompt: string } {
   const targetLanguage = LOCALE_LANGUAGE_NAMES[outputLocale];
   const hasImages = Boolean(opts?.hasImages);
+  const hasDocuments = Boolean(opts?.hasDocuments);
 
   const systemLines = [
     'You are a clinical decision-support assistant preparing a concise pre-visit review brief strictly for a licensed specialist dermatologist.',
@@ -34,12 +35,22 @@ export function buildClinicalBriefPrompts(
       : [
           'No clinical photographs are attached to this submission; set "visualFindings", "abcdeAssessment", and "imageQualityNote" to null.',
         ]),
+    ...(hasDocuments
+      ? [
+          'One or more patient laboratory or medical PDF reports are attached.',
+          '- Populate "documentFindings" with a concise summary in the target language highlighting out-of-range lab values, key biopsy/ultrasound conclusions, or clinically relevant findings without copying personal identifiers.',
+          '- Incorporate urgent lab or pathology red flags into "redFlags" if present.',
+        ]
+      : [
+          'No medical PDF reports are attached to this submission; set "documentFindings" to null.',
+        ]),
     'Return ONLY a valid JSON object matching this exact structure:',
     '{',
     '  "clinicalSummary": "concise clinician summary (20-1200 chars)",',
     '  "visualFindings": "concise dermatological morphology observations or null",',
     '  "abcdeAssessment": "concise ABCDE screening summary for pigmented lesion/mole or null",',
     '  "imageQualityNote": "calm note if lighting/focus is limited and dermoscopy is needed, or null",',
+    '  "documentFindings": "concise summary of out-of-range lab values or key medical report points, or null",',
     '  "differentialConsiderations": [{"condition": "name", "rationale": "brief clinical reasoning", "likelihoodBand": "primary_consideration | secondary_consideration | rule_out"}],',
     '  "redFlags": [{"finding": "warning sign", "urgency": "urgent_same_day | priority_review | monitor", "reason": "clinical reason"}],',
     '  "suggestedFollowUpQuestions": ["2 to 8 targeted history/exam questions"],',
@@ -50,11 +61,21 @@ export function buildClinicalBriefPrompts(
 
   const systemPrompt = systemLines.join('\n');
 
+  const task =
+    hasImages && hasDocuments
+      ? 'pre_visit_clinician_multimodal_brief'
+      : hasDocuments
+        ? 'pre_visit_clinician_document_brief'
+        : hasImages
+          ? 'pre_visit_clinician_visual_brief'
+          : 'pre_visit_clinician_brief';
+
   const userPrompt = JSON.stringify(
     {
-      task: hasImages ? 'pre_visit_clinician_visual_brief' : 'pre_visit_clinician_brief',
+      task,
       outputLocale,
       hasAttachedClinicalPhotos: hasImages,
+      hasAttachedMedicalDocuments: hasDocuments,
       anonymizedClinicalSnapshot: snapshot,
     },
     null,

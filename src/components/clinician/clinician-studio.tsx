@@ -62,6 +62,17 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     );
   };
 
+  const handleFollowUpUpdated = (
+    appointmentId: string,
+    next: {
+      followUpDate: string | null;
+      followUpReason: string | null;
+      followUpStatus: 'pending' | 'contacted' | 'booked' | null;
+    }
+  ) => {
+    setAppointments((prev) => prev.map((a) => (a.id === appointmentId ? { ...a, ...next } : a)));
+  };
+
   const handleAssessmentUpdated = (intakeId: string, nextAssessment: InspectedAiAssessment) => {
     setAppointments((prev) =>
       prev.map((a) =>
@@ -215,6 +226,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
             clinicianDisclaimer={initialData.clinicianDisclaimer}
             onStatusUpdated={handleStatusUpdated}
             onClinicianNoteUpdated={handleClinicianNoteUpdated}
+            onFollowUpUpdated={handleFollowUpUpdated}
             onAssessmentUpdated={handleAssessmentUpdated}
           />
         )}

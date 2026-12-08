@@ -39,7 +39,7 @@ export interface InspectedAttachment {
   id: string;
   mimeType: string;
   byteSize: number;
-  angleLabel: 'overview' | 'closeup';
+  angleLabel: 'overview' | 'closeup' | 'document';
   createdAt: string;
 }
 
@@ -77,6 +77,10 @@ export interface InspectedAppointment {
   patientRequestType: 'reschedule' | 'cancel' | null;
   patientRequestedDate: string | null;
   patientRequestNote: string | null;
+  patientConfirmedAt: string | null;
+  followUpDate: string | null;
+  followUpReason: string | null;
+  followUpStatus: 'pending' | 'contacted' | 'booked' | null;
   phoneHash: string | null;
   clinicianNote: string | null;
   retentionExpiresAt: string;
@@ -299,6 +303,12 @@ export async function inspectClinicRecords(
             opts.keyRing
           )
         : null,
+      patientConfirmedAt: appointment.patientConfirmedAt
+        ? appointment.patientConfirmedAt.toISOString()
+        : null,
+      followUpDate: appointment.followUpDate ?? null,
+      followUpReason: appointment.followUpReason ?? null,
+      followUpStatus: appointment.followUpStatus ?? null,
       phoneHash: appointment.phoneHash ?? appointment.patientPhoneHmac ?? null,
       clinicianNote:
         includeClinicalDetails && appointment.clinicianNoteCiphertext

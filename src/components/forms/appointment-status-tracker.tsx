@@ -51,6 +51,7 @@ export function AppointmentStatusTracker({
   const [record, setRecord] = useState<AppointmentStatusDTO | null>(null);
 
   const [downloadingCal, setDownloadingCal] = useState(false);
+  const [confirmingAttendance, setConfirmingAttendance] = useState(false);
 
   const [showChangeForm, setShowChangeForm] = useState(false);
   const [changeType, setChangeType] = useState<'reschedule' | 'cancel'>('reschedule');
@@ -136,6 +137,38 @@ export function AppointmentStatusTracker({
       setError(tErrors('generic'));
     } finally {
       setDownloadingCal(false);
+    }
+  };
+
+  const handleConfirmAttendance = async () => {
+    if (!record) return;
+    setConfirmingAttendance(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/appointments/confirm-attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          referenceCode: record.referenceCode,
+          phoneLast4: phoneLast4.replace(/\D/g, ''),
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { patientConfirmedAt: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setError(res.status === 429 ? tErrors('rateLimited') : tErrors('generic'));
+        return;
+      }
+      setRecord({
+        ...record,
+        patientConfirmedAt: json.data.patientConfirmedAt,
+      });
+    } catch {
+      setError(tErrors('generic'));
+    } finally {
+      setConfirmingAttendance(false);
     }
   };
 
@@ -281,19 +314,43 @@ export function AppointmentStatusTracker({
               {record.patientRequestType === 'cancel' && (
                 <Badge variant="danger">{t('pendingRequestCancel')}</Badge>
               )}
+              {record.patientConfirmedAt && (
+                <Badge variant="success" data-testid="attendance-confirmed-badge">
+                  <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                  {t('attendanceConfirmed')}
+                </Badge>
+              )}
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleDownloadCalendar}
-              disabled={downloadingCal}
-              data-testid="add-to-calendar-button"
-            >
-              <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-              <span>{downloadingCal ? t('downloadingCalendar') : t('addToCalendar')}</span>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {(record.status === 'pending' || record.status === 'confirmed') &&
+                !record.patientConfirmedAt && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleConfirmAttendance}
+                    disabled={confirmingAttendance}
+                    data-testid="confirm-attendance-button"
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {confirmingAttendance ? t('confirmingAttendance') : t('confirmAttendance')}
+                    </span>
+                  </Button>
+                )}
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleDownloadCalendar}
+                disabled={downloadingCal}
+                data-testid="add-to-calendar-button"
+              >
+                <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                <span>{downloadingCal ? t('downloadingCalendar') : t('addToCalendar')}</span>
+              </Button>
+            </div>
           </div>
 
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">

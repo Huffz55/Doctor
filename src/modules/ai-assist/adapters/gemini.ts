@@ -71,6 +71,7 @@ const CLINICAL_BRIEF_RESPONSE_SCHEMA = {
     visualFindings: { type: 'STRING', nullable: true },
     abcdeAssessment: { type: 'STRING', nullable: true },
     imageQualityNote: { type: 'STRING', nullable: true },
+    documentFindings: { type: 'STRING', nullable: true },
     differentialConsiderations: {
       type: 'ARRAY',
       items: {
@@ -167,17 +168,23 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
 
   private buildUserParts(userPrompt: string, images: ClinicalImageInput[]): GeminiRequestPart[] {
     const parts: GeminiRequestPart[] = [{ text: userPrompt }];
-    for (const img of images) {
-      parts.push({
-        text:
-          img.angleLabel === 'closeup'
-            ? 'Clinical photograph: close-up view'
-            : 'Clinical photograph: overview',
-      });
+    for (const item of images) {
+      if (item.mimeType === 'application/pdf') {
+        parts.push({
+          text: 'Attached medical document or lab report (PDF)',
+        });
+      } else {
+        parts.push({
+          text:
+            item.angleLabel === 'closeup'
+              ? 'Clinical photograph: close-up view'
+              : 'Clinical photograph: overview',
+        });
+      }
       parts.push({
         inlineData: {
-          mimeType: img.mimeType,
-          data: img.dataBase64,
+          mimeType: item.mimeType,
+          data: item.dataBase64,
         },
       });
     }
@@ -248,16 +255,17 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
     snapshot: AnonymizedClinicalSnapshot,
     options: GenerateBriefOptions
   ): Promise<ClinicalBrief> {
-    const images = options.images ?? [];
-    const hasImages = images.length > 0;
+    const attachments = options.images ?? [];
+    const hasImages = attachments.some((item) => item.mimeType !== 'application/pdf');
+    const hasDocuments = attachments.some((item) => item.mimeType === 'application/pdf');
     const { systemPrompt, userPrompt } = buildClinicalBriefPrompts(
       snapshot,
       options.outputLocale,
       options.enforcedDisclaimer,
-      { hasImages }
+      { hasImages, hasDocuments }
     );
-    const userParts = this.buildUserParts(userPrompt, images);
-    const attemptTimeoutMs = hasImages ? MULTIMODAL_TIMEOUT_MS : TEXT_ONLY_TIMEOUT_MS;
+    const userParts = this.buildUserParts(userPrompt, attachments);
+    const attemptTimeoutMs = attachments.length > 0 ? MULTIMODAL_TIMEOUT_MS : TEXT_ONLY_TIMEOUT_MS;
 
     let lastError: unknown;
     for (let attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt += 1) {

@@ -21,6 +21,7 @@ import {
 import type { LocalizedText } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { decryptAttachmentPayload } from '@/lib/media/image-validation';
+import { FOLLOW_UP_STATUSES, type FollowUpStatus } from '@/lib/scheduling/clinic-dates';
 import type { ClinicalBrief } from '@/modules/ai-assist';
 import { getResolvedClinicConfig, type ClinicSettingsDTO } from '@/modules/site-config';
 import { listClinicianWaitlist, type ClinicianWaitlistEntryDTO } from '@/modules/waitlist';
@@ -130,10 +131,26 @@ export const UpdateAppointmentStatusSchema = z
   .object({
     status: z.enum(ALLOWED_APPOINTMENT_STATUSES).optional(),
     clinicianNote: z.string().max(4000).nullable().optional(),
+    followUpDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarix YYYY-MM-DD formatında olmalıdır')
+      .nullable()
+      .optional(),
+    followUpReason: z.string().trim().max(120).nullable().optional(),
+    followUpStatus: z.enum(FOLLOW_UP_STATUSES).nullable().optional(),
   })
-  .refine((val) => val.status !== undefined || val.clinicianNote !== undefined, {
-    message: 'Ən azı bir sahə göndərilməlidir',
-  });
+  .refine(
+    (val) =>
+      val.status !== undefined ||
+      val.clinicianNote !== undefined ||
+      val.followUpDate !== undefined ||
+      val.followUpReason !== undefined ||
+      val.followUpStatus !== undefined,
+    {
+      message: 'Ən azı bir sahə göndərilməlidir',
+    }
+  );
 
 export const ArticlePayloadSchema = z.object({
   titleAz: z.string().trim().min(3, 'Başlıq ən azı 3 simvol olmalıdır').max(200),
@@ -604,7 +621,14 @@ export async function updateClinicianAppointmentStatus(
   rawInput: unknown,
   db: DrizzleDb = getDb(),
   opts?: { role?: ClinicianRole; keyRing?: EncryptionKeyRing }
-): Promise<{ id: string; status: ClinicianManagedStatus; clinicianNote?: string | null }> {
+): Promise<{
+  id: string;
+  status: ClinicianManagedStatus;
+  clinicianNote?: string | null;
+  followUpDate: string | null;
+  followUpReason: string | null;
+  followUpStatus: FollowUpStatus | null;
+}> {
   if (!z.string().uuid().safeParse(id).success) {
     throw new ClinicianOperationError('INVALID_ID', 400, 'Yanlış müraciət identifikatoru');
   }
@@ -635,6 +659,24 @@ export async function updateClinicianAppointmentStatus(
     updateValues.status = parsed.data.status;
   }
 
+  if (parsed.data.followUpDate !== undefined) {
+    updateValues.followUpDate = parsed.data.followUpDate;
+    if (parsed.data.followUpDate === null && parsed.data.followUpStatus === undefined) {
+      updateValues.followUpStatus = null;
+    } else if (parsed.data.followUpDate !== null && parsed.data.followUpStatus === undefined) {
+      updateValues.followUpStatus = 'pending';
+    }
+  }
+
+  if (parsed.data.followUpReason !== undefined) {
+    const trimmedReason = parsed.data.followUpReason?.trim() ?? '';
+    updateValues.followUpReason = trimmedReason.length > 0 ? trimmedReason : null;
+  }
+
+  if (parsed.data.followUpStatus !== undefined) {
+    updateValues.followUpStatus = parsed.data.followUpStatus;
+  }
+
   let normalizedNote: string | null | undefined = undefined;
   if (parsed.data.clinicianNote !== undefined) {
     const trimmed = parsed.data.clinicianNote?.trim() ?? '';
@@ -652,7 +694,13 @@ export async function updateClinicianAppointmentStatus(
     .update(appointmentRequests)
     .set(updateValues)
     .where(eq(appointmentRequests.id, id))
-    .returning({ id: appointmentRequests.id, status: appointmentRequests.status });
+    .returning({
+      id: appointmentRequests.id,
+      status: appointmentRequests.status,
+      followUpDate: appointmentRequests.followUpDate,
+      followUpReason: appointmentRequests.followUpReason,
+      followUpStatus: appointmentRequests.followUpStatus,
+    });
 
   if (!updated) {
     throw new ClinicianOperationError('NOT_FOUND', 404, 'Qəbul müraciəti tapılmadı');
@@ -662,6 +710,9 @@ export async function updateClinicianAppointmentStatus(
     id: updated.id,
     status: updated.status as ClinicianManagedStatus,
     ...(normalizedNote !== undefined ? { clinicianNote: normalizedNote } : {}),
+    followUpDate: updated.followUpDate ?? null,
+    followUpReason: updated.followUpReason ?? null,
+    followUpStatus: updated.followUpStatus ?? null,
   };
 }
 
@@ -727,7 +778,7 @@ export async function getDecryptedClinicianAttachment(
   id: string;
   mimeType: string;
   byteSize: number;
-  angleLabel: 'overview' | 'closeup';
+  angleLabel: 'overview' | 'closeup' | 'document';
   bytes: Buffer;
 }> {
   if (!z.string().uuid().safeParse(attachmentId).success) {

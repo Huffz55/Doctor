@@ -2,8 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import {
+  BellRing,
   CalendarClock,
+  CalendarPlus,
   Camera,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   FileText,
@@ -18,6 +21,12 @@ import { Button } from '@/components/ui/button';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import type { ClinicianRole } from '@/lib/auth/clinician-session';
 import { formatHumanDate } from '@/lib/i18n/format-date';
+import {
+  computeFollowUpPresetDate,
+  FOLLOW_UP_REASONS,
+  isTomorrowInBaku,
+  type FollowUpStatus,
+} from '@/lib/scheduling/clinic-dates';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
   InspectedAiAssessment,
@@ -34,6 +43,14 @@ interface AppointmentsInboxTabProps {
   clinicianDisclaimer: string;
   onStatusUpdated: (appointmentId: string, nextStatus: string) => void;
   onClinicianNoteUpdated: (appointmentId: string, nextNote: string | null) => void;
+  onFollowUpUpdated: (
+    appointmentId: string,
+    next: {
+      followUpDate: string | null;
+      followUpReason: string | null;
+      followUpStatus: FollowUpStatus | null;
+    }
+  ) => void;
   onAssessmentUpdated: (intakeId: string, nextAssessment: InspectedAiAssessment) => void;
 }
 
@@ -56,6 +73,22 @@ const TIME_WINDOW_LABELS: Record<string, string> = {
   any: 'İstənilən uyğun saat',
 };
 
+const FOLLOW_UP_STATUS_META: Record<
+  FollowUpStatus,
+  { label: string; variant: 'warning' | 'primary' | 'success' }
+> = {
+  pending: { label: 'Gözləyir', variant: 'warning' },
+  contacted: { label: 'Xəbər verildi', variant: 'primary' },
+  booked: { label: 'Qəbula yazıldı', variant: 'success' },
+};
+
+function getPublicOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin;
+  }
+  return 'https://drparviz.az';
+}
+
 function buildWhatsappConfirmationUrl(appt: InspectedAppointment): string {
   const digits = appt.patientPhone.replace(/\D/g, '');
   const formattedDate = formatHumanDate(appt.preferredDate, 'az', { includeYear: true });
@@ -67,6 +100,39 @@ function buildWhatsappConfirmationUrl(appt: InspectedAppointment): string {
   return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
 }
 
+function buildWhatsappTomorrowReminderUrl(appt: InspectedAppointment): string {
+  const digits = appt.patientPhone.replace(/\D/g, '');
+  const formattedDate = formatHumanDate(appt.preferredDate, 'az', { includeYear: true });
+  const statusUrl = `${getPublicOrigin()}/az/status?ref=${encodeURIComponent(appt.referenceCode)}`;
+  const locationText =
+    appt.consultationType === 'online'
+      ? 'Onlayn konsultasiya'
+      : `${appt.city} — ${appt.locationName}`;
+  const text = `Salam ${appt.patientName}, sabah ${formattedDate} tarixində Dr. Pərviz Dadaşovun qəbulunu xatırladırıq. Məkan: ${locationText}. İştirakınızı bir toxunuşla təsdiqləmək üçün keçidə daxil olun: ${statusUrl}`;
+  return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
+}
+
+function buildWhatsappRecallUrl(
+  appt: InspectedAppointment,
+  followUpDate: string,
+  followUpReason: string
+): string {
+  const digits = appt.patientPhone.replace(/\D/g, '');
+  const datePart = followUpDate
+    ? `${formatHumanDate(followUpDate, 'az', { includeYear: true })} tarixinə yaxın`
+    : 'yaxın günlərdə';
+  const reasonPart = followUpReason || 'Nəzarət müayinəsi';
+  const bookUrl = `${getPublicOrigin()}/az/book`;
+  const text = `Salam ${appt.patientName}, Dr. Pərviz Dadaşovun klinikasından yazırıq. ${datePart} ${reasonPart.toLowerCase()} üçün nəzarət qəbuluna yazılmağınız tövsiyə olunur. Uyğun vaxtı seçmək üçün: ${bookUrl}`;
+  return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
+}
+
+interface RecallDraft {
+  followUpDate: string;
+  followUpReason: string;
+  followUpStatus: FollowUpStatus;
+}
+
 export function AppointmentsInboxTab({
   role,
   appointments,
@@ -75,6 +141,7 @@ export function AppointmentsInboxTab({
   clinicianDisclaimer,
   onStatusUpdated,
   onClinicianNoteUpdated,
+  onFollowUpUpdated,
   onAssessmentUpdated,
 }: AppointmentsInboxTabProps) {
   const isDoctor = role === 'doctor';
@@ -85,6 +152,9 @@ export function AppointmentsInboxTab({
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
   const [savedNoteId, setSavedNoteId] = useState<string | null>(null);
+  const [recallDrafts, setRecallDrafts] = useState<Record<string, RecallDraft>>({});
+  const [savingRecallId, setSavingRecallId] = useState<string | null>(null);
+  const [savedRecallId, setSavedRecallId] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const visitsByPhoneHash = useMemo(() => {
@@ -108,19 +178,33 @@ export function AppointmentsInboxTab({
     const total = appointments.length;
     const pending = appointments.filter((a) => a.status === 'pending').length;
     const confirmed = appointments.filter((a) => a.status === 'confirmed').length;
+    const tomorrowCount = appointments.filter(
+      (a) =>
+        (a.status === 'pending' || a.status === 'confirmed') && isTomorrowInBaku(a.preferredDate)
+    ).length;
+    const recallCount = appointments.filter((a) => a.followUpStatus === 'pending').length;
     const withIntake =
       appointments.filter((a) => a.intake !== null).length + standaloneIntakes.length;
     const urgentCount =
       appointments.filter((a) => (a.intake?.aiAssessment?.redFlagCount ?? 0) > 0).length +
       standaloneIntakes.filter((i) => (i.aiAssessment?.redFlagCount ?? 0) > 0).length;
-    return { total, pending, confirmed, withIntake, urgentCount };
+    return { total, pending, confirmed, tomorrowCount, recallCount, withIntake, urgentCount };
   }, [appointments, standaloneIntakes]);
 
   const filteredAppointments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return appointments.filter((appt) => {
+    const list = appointments.filter((appt) => {
       if (statusFilter === 'urgent') {
         if ((appt.intake?.aiAssessment?.redFlagCount ?? 0) === 0) return false;
+      } else if (statusFilter === 'tomorrow') {
+        if (
+          (appt.status !== 'pending' && appt.status !== 'confirmed') ||
+          !isTomorrowInBaku(appt.preferredDate)
+        ) {
+          return false;
+        }
+      } else if (statusFilter === 'recall') {
+        if (appt.followUpStatus !== 'pending') return false;
       } else if (statusFilter !== 'all' && appt.status !== statusFilter) {
         return false;
       }
@@ -132,6 +216,15 @@ export function AppointmentsInboxTab({
         appt.city.toLowerCase().includes(q)
       );
     });
+
+    if (statusFilter === 'recall') {
+      return [...list].sort((a, b) => {
+        const aDate = a.followUpDate ?? '9999-12-31';
+        const bDate = b.followUpDate ?? '9999-12-31';
+        return aDate.localeCompare(bDate);
+      });
+    }
+    return list;
   }, [appointments, statusFilter, searchQuery]);
 
   const filteredStandaloneIntakes = useMemo(() => {
@@ -203,6 +296,72 @@ export function AppointmentsInboxTab({
     }
   };
 
+  const getRecallDraft = (appt: InspectedAppointment): RecallDraft =>
+    recallDrafts[appt.id] ?? {
+      followUpDate: appt.followUpDate ?? '',
+      followUpReason: appt.followUpReason ?? FOLLOW_UP_REASONS[0],
+      followUpStatus: appt.followUpStatus ?? 'pending',
+    };
+
+  const updateRecallDraft = (appt: InspectedAppointment, patch: Partial<RecallDraft>) => {
+    const current = getRecallDraft(appt);
+    setRecallDrafts((prev) => ({
+      ...prev,
+      [appt.id]: { ...current, ...patch },
+    }));
+    if (savedRecallId === appt.id) setSavedRecallId(null);
+  };
+
+  const handleSaveFollowUp = async (appt: InspectedAppointment) => {
+    const draft = getRecallDraft(appt);
+    setSavingRecallId(appt.id);
+    setSavedRecallId(null);
+    setErrorBanner(null);
+    try {
+      const hasDate = draft.followUpDate.trim().length === 10;
+      const res = await fetch(`/api/clinician/appointments/${appt.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          followUpDate: hasDate ? draft.followUpDate.trim() : null,
+          followUpReason: hasDate ? draft.followUpReason.trim() || FOLLOW_UP_REASONS[0] : null,
+          followUpStatus: hasDate ? draft.followUpStatus : null,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: {
+          followUpDate: string | null;
+          followUpReason: string | null;
+          followUpStatus: FollowUpStatus | null;
+        };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setErrorBanner(json.message ?? 'Nəzarət çağırışı yadda saxlanıla bilmədi.');
+        return;
+      }
+      onFollowUpUpdated(appt.id, {
+        followUpDate: json.data.followUpDate,
+        followUpReason: json.data.followUpReason,
+        followUpStatus: json.data.followUpStatus,
+      });
+      setRecallDrafts((prev) => ({
+        ...prev,
+        [appt.id]: {
+          followUpDate: json.data!.followUpDate ?? '',
+          followUpReason: json.data!.followUpReason ?? FOLLOW_UP_REASONS[0],
+          followUpStatus: json.data!.followUpStatus ?? 'pending',
+        },
+      }));
+      setSavedRecallId(appt.id);
+    } catch {
+      setErrorBanner('Şəbəkə xətası baş verdi.');
+    } finally {
+      setSavingRecallId(null);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* KPI Summary Row */}
@@ -245,12 +404,16 @@ export function AppointmentsInboxTab({
           {[
             { key: 'all', label: 'Hamısı' },
             ...(isDoctor ? [{ key: 'urgent', label: 'Təcili diqqət' }] : []),
+            { key: 'tomorrow', label: 'Sabahkı qəbullar' },
+            { key: 'recall', label: 'Nəzarət çağırışı' },
             { key: 'pending', label: 'Gözləmədə' },
             { key: 'confirmed', label: 'Təsdiqlənmiş' },
             { key: 'completed', label: 'Tamamlanmış' },
             { key: 'cancelled', label: 'Ləğv edilib' },
           ].map((item) => {
             const isUrgentPill = item.key === 'urgent';
+            const isTomorrowPill = item.key === 'tomorrow';
+            const isRecallPill = item.key === 'recall';
             const isActive = statusFilter === item.key;
             return (
               <button
@@ -265,15 +428,30 @@ export function AppointmentsInboxTab({
                       ? 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-danger-fg bg-danger-bg px-3.5 text-xs font-semibold text-danger-fg'
                       : 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-danger-fg/35 bg-canvas px-3.5 text-xs font-medium text-danger-fg hover:bg-danger-bg/60'
                     : isActive
-                      ? 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3.5 text-xs font-semibold text-primary'
-                      : 'min-h-[40px] cursor-pointer rounded-[var(--radius-md)] border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink-secondary hover:border-border-strong'
+                      ? 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3.5 text-xs font-semibold text-primary'
+                      : 'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink-secondary hover:border-border-strong'
                 }
               >
                 {isUrgentPill && <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />}
+                {isTomorrowPill && <BellRing className="h-3.5 w-3.5" aria-hidden="true" />}
+                {isRecallPill && <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />}
                 <span>{item.label}</span>
                 {isUrgentPill && kpis.urgentCount > 0 && (
                   <span className="rounded-[var(--radius-sm)] bg-danger-fg px-1.5 py-0.5 font-mono text-[11px] font-semibold text-canvas tabular-nums">
                     {kpis.urgentCount}
+                  </span>
+                )}
+                {isTomorrowPill && kpis.tomorrowCount > 0 && (
+                  <span className="rounded-[var(--radius-sm)] bg-primary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-canvas tabular-nums">
+                    {kpis.tomorrowCount}
+                  </span>
+                )}
+                {isRecallPill && kpis.recallCount > 0 && (
+                  <span
+                    data-testid="recall-filter-count"
+                    className="rounded-[var(--radius-sm)] bg-primary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-canvas tabular-nums"
+                  >
+                    {kpis.recallCount}
                   </span>
                 )}
               </button>
@@ -320,10 +498,20 @@ export function AppointmentsInboxTab({
                 : [];
               const isReturning = relatedVisits.length >= 2;
               const hasIntake = isDoctor && Boolean(appt.intake);
-              const canExpand = isDoctor || isReturning;
+              const canExpand = true;
+              const isTomorrow =
+                (appt.status === 'pending' || appt.status === 'confirmed') &&
+                isTomorrowInBaku(appt.preferredDate);
               const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
-              const photoCount = isDoctor ? (appt.intake?.attachments?.length ?? 0) : 0;
+              const allAttachments = isDoctor ? (appt.intake?.attachments ?? []) : [];
+              const photoCount = allAttachments.filter(
+                (a) => a.mimeType !== 'application/pdf'
+              ).length;
+              const pdfCount = allAttachments.filter(
+                (a) => a.mimeType === 'application/pdf'
+              ).length;
               const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
+              const recallDraft = getRecallDraft(appt);
 
               return (
                 <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
@@ -347,6 +535,25 @@ export function AppointmentsInboxTab({
                           {appt.patientPhone}
                         </span>
                         <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                        {appt.patientConfirmedAt && (
+                          <Badge
+                            variant="success"
+                            data-testid={`attendance-confirmed-badge-${appt.referenceCode}`}
+                          >
+                            <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                            İştirak təsdiqləndi
+                          </Badge>
+                        )}
+                        {appt.followUpDate && appt.followUpStatus === 'pending' && (
+                          <Badge
+                            variant="primary"
+                            data-testid={`recall-badge-${appt.referenceCode}`}
+                          >
+                            <CalendarPlus className="mr-1 h-3 w-3" aria-hidden="true" />
+                            Nəzarət ·{' '}
+                            {formatHumanDate(appt.followUpDate, 'az', { includeYear: true })}
+                          </Badge>
+                        )}
                         {isReturning && (
                           <Badge
                             variant="primary"
@@ -400,6 +607,12 @@ export function AppointmentsInboxTab({
                             {photoCount} foto
                           </Badge>
                         )}
+                        {pdfCount > 0 && (
+                          <Badge variant="neutral" data-testid={`pdf-badge-${appt.referenceCode}`}>
+                            <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                            {pdfCount} PDF
+                          </Badge>
+                        )}
                       </div>
 
                       <p className="text-sm text-ink-secondary">
@@ -432,6 +645,20 @@ export function AppointmentsInboxTab({
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
+                      {isTomorrow && (
+                        <a
+                          href={buildWhatsappTomorrowReminderUrl(appt)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
+                        >
+                          <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Sabah xatırlatma</span>
+                        </a>
+                      )}
+
                       <a
                         href={buildWhatsappConfirmationUrl(appt)}
                         target="_blank"
@@ -473,8 +700,8 @@ export function AppointmentsInboxTab({
                             {hasIntake
                               ? 'Anamnez və AI'
                               : isDoctor
-                                ? 'Həkim qeydi'
-                                : 'Müraciət tarixçəsi'}
+                                ? 'Qeyd və nəzarət'
+                                : 'Nəzarət çağırışı'}
                           </span>
                           {isExpanded ? (
                             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -542,6 +769,154 @@ export function AppointmentsInboxTab({
                           </ol>
                         </div>
                       )}
+
+                      {/* Follow-Up Recall Control — available to both doctor and coordinator */}
+                      <div
+                        data-testid={`recall-panel-${appt.referenceCode}`}
+                        className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                      >
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink">
+                            <CalendarPlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                            <span>Nəzarət çağırışı</span>
+                          </h4>
+                          {appt.followUpStatus && (
+                            <Badge variant={FOLLOW_UP_STATUS_META[appt.followUpStatus].variant}>
+                              {FOLLOW_UP_STATUS_META[appt.followUpStatus].label}
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="mb-3 flex flex-wrap gap-1.5">
+                          {(
+                            [
+                              { months: 1 as const, label: '1 ay sonra' },
+                              { months: 3 as const, label: '3 ay sonra' },
+                              { months: 6 as const, label: '6 ay sonra' },
+                            ] as const
+                          ).map((preset) => (
+                            <button
+                              key={preset.months}
+                              type="button"
+                              data-testid={`recall-preset-${preset.months}m-${appt.referenceCode}`}
+                              onClick={() =>
+                                updateRecallDraft(appt, {
+                                  followUpDate: computeFollowUpPresetDate(preset.months),
+                                  followUpStatus: 'pending',
+                                })
+                              }
+                              className="min-h-[34px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          <div className="space-y-1">
+                            <label
+                              htmlFor={`recall-date-${appt.id}`}
+                              className="block text-[11px] font-medium text-ink-muted"
+                            >
+                              Nəzarət tarixi
+                            </label>
+                            <Input
+                              id={`recall-date-${appt.id}`}
+                              type="date"
+                              data-testid={`recall-date-input-${appt.referenceCode}`}
+                              value={recallDraft.followUpDate}
+                              onChange={(e) =>
+                                updateRecallDraft(appt, { followUpDate: e.target.value })
+                              }
+                              className="min-h-[40px] font-mono text-xs tabular-nums"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label
+                              htmlFor={`recall-reason-${appt.id}`}
+                              className="block text-[11px] font-medium text-ink-muted"
+                            >
+                              Çağırış səbəbi
+                            </label>
+                            <NativeSelect
+                              id={`recall-reason-${appt.id}`}
+                              data-testid={`recall-reason-select-${appt.referenceCode}`}
+                              value={recallDraft.followUpReason}
+                              onChange={(e) =>
+                                updateRecallDraft(appt, { followUpReason: e.target.value })
+                              }
+                              className="min-h-[40px] py-1.5 text-xs"
+                            >
+                              {FOLLOW_UP_REASONS.map((reason) => (
+                                <option key={reason} value={reason}>
+                                  {reason}
+                                </option>
+                              ))}
+                            </NativeSelect>
+                          </div>
+
+                          <div className="space-y-1">
+                            <span className="block text-[11px] font-medium text-ink-muted">
+                              Vəziyyət
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {(['pending', 'contacted', 'booked'] as const).map((st) => {
+                                const active = recallDraft.followUpStatus === st;
+                                return (
+                                  <button
+                                    key={st}
+                                    type="button"
+                                    aria-pressed={active}
+                                    data-testid={`recall-status-${st}-${appt.referenceCode}`}
+                                    onClick={() => updateRecallDraft(appt, { followUpStatus: st })}
+                                    className={
+                                      active
+                                        ? 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-[11px] font-semibold text-primary'
+                                        : 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-[11px] font-medium text-ink-secondary hover:border-border-strong'
+                                    }
+                                  >
+                                    {FOLLOW_UP_STATUS_META[st].label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-success-fg">
+                            {savedRecallId === appt.id ? 'Nəzarət çağırışı yadda saxlanıldı.' : ''}
+                          </span>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={buildWhatsappRecallUrl(
+                                appt,
+                                recallDraft.followUpDate,
+                                recallDraft.followUpReason
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-testid={`whatsapp-recall-${appt.referenceCode}`}
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>WhatsApp dəvət</span>
+                            </a>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              data-testid={`recall-save-${appt.referenceCode}`}
+                              disabled={savingRecallId === appt.id}
+                              onClick={() => handleSaveFollowUp(appt)}
+                            >
+                              {savingRecallId === appt.id ? 'Yadda saxlanılır...' : 'Yadda saxla'}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
 
                       {isDoctor && (
                         <div
@@ -621,7 +996,9 @@ export function AppointmentsInboxTab({
             {filteredStandaloneIntakes.map((intake) => {
               const isExpanded = expandedId === intake.id;
               const redFlags = intake.aiAssessment?.redFlagCount ?? 0;
-              const photoCount = intake.attachments?.length ?? 0;
+              const allAtts = intake.attachments ?? [];
+              const photoCount = allAtts.filter((a) => a.mimeType !== 'application/pdf').length;
+              const pdfCount = allAtts.filter((a) => a.mimeType === 'application/pdf').length;
 
               return (
                 <div key={intake.id} data-testid={`standalone-intake-row-${intake.id}`}>
@@ -651,6 +1028,15 @@ export function AppointmentsInboxTab({
                           >
                             <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
                             {photoCount} foto
+                          </Badge>
+                        )}
+                        {pdfCount > 0 && (
+                          <Badge
+                            variant="neutral"
+                            data-testid={`standalone-pdf-badge-${intake.id}`}
+                          >
+                            <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                            {pdfCount} PDF
                           </Badge>
                         )}
                         {redFlags > 0 && <Badge variant="danger">{redFlags} xəbərdarlıq</Badge>}

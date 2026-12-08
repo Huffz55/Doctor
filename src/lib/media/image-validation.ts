@@ -5,14 +5,30 @@ import {
   type EncryptionKeyRing,
 } from '@/lib/crypto/aes-gcm';
 
-export const ALLOWED_ATTACHMENT_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export type AllowedImageMime = (typeof ALLOWED_IMAGE_MIMES)[number];
+
+export const ALLOWED_DOCUMENT_MIMES = ['application/pdf'] as const;
+export type AllowedDocumentMime = (typeof ALLOWED_DOCUMENT_MIMES)[number];
+
+export const ALLOWED_ATTACHMENT_MIMES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
 export type AllowedAttachmentMime = (typeof ALLOWED_ATTACHMENT_MIMES)[number];
 
-export const ATTACHMENT_ANGLE_LABELS = ['overview', 'closeup'] as const;
+export const ATTACHMENT_ANGLE_LABELS = ['overview', 'closeup', 'document'] as const;
 export type AttachmentAngleLabel = (typeof ATTACHMENT_ANGLE_LABELS)[number];
 
 export const MAX_ATTACHMENTS_PER_INTAKE = 3;
-export const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024; // 3 MB
+export const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024; // 3 MB for clinical images
+export const MAX_PDF_ATTACHMENT_BYTES = 5 * 1024 * 1024; // 5 MB for medical PDF reports
+
+export function isPdfMime(mimeType: string | null | undefined): boolean {
+  return mimeType?.trim().toLowerCase() === 'application/pdf';
+}
 
 export type AttachmentValidationCode =
   | 'TOO_MANY_ATTACHMENTS'
@@ -39,10 +55,15 @@ export interface ValidatedAttachment {
 }
 
 /**
- * Verifies real image binary magic bytes instead of trusting client MIME or extension.
- * Supports strictly JPEG, PNG, and WebP.
+ * Verifies real binary magic bytes instead of trusting client MIME or extension.
+ * Supports strictly JPEG, PNG, WebP, and PDF (%PDF-).
  */
 export function detectImageMimeFromMagicBytes(buf: Buffer): AllowedAttachmentMime | null {
+  // PDF: "%PDF-" (25 50 44 46 2D)
+  if (buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-') {
+    return 'application/pdf';
+  }
+
   if (buf.length < 12) {
     // Minimal valid JPEG/PNG/WebP headers are at least 12 bytes for reliable verification
     // Allow 8-byte PNG signature check as well
@@ -92,7 +113,11 @@ export function detectImageMimeFromMagicBytes(buf: Buffer): AllowedAttachmentMim
   return null;
 }
 
-export function normalizeAngleLabel(raw?: string | null): AttachmentAngleLabel {
+export function normalizeAngleLabel(
+  raw?: string | null,
+  detectedMime?: AllowedAttachmentMime
+): AttachmentAngleLabel {
+  if (detectedMime === 'application/pdf') return 'document';
   return raw === 'closeup' ? 'closeup' : 'overview';
 }
 
@@ -104,18 +129,20 @@ export function validateAttachmentBuffer(
     throw new AttachmentValidationError('ATTACHMENT_EMPTY', 'Attachment payload is empty');
   }
 
-  if (buffer.byteLength > MAX_ATTACHMENT_BYTES) {
-    throw new AttachmentValidationError(
-      'ATTACHMENT_TOO_LARGE',
-      `Attachment exceeds ${MAX_ATTACHMENT_BYTES} byte limit`
-    );
-  }
-
   const detectedMime = detectImageMimeFromMagicBytes(buffer);
   if (!detectedMime) {
     throw new AttachmentValidationError(
       'UNSUPPORTED_IMAGE_TYPE',
-      'File magic bytes do not match an allowed JPEG, PNG, or WebP image'
+      'File magic bytes do not match an allowed JPEG, PNG, WebP, or PDF file'
+    );
+  }
+
+  const maxAllowedBytes =
+    detectedMime === 'application/pdf' ? MAX_PDF_ATTACHMENT_BYTES : MAX_ATTACHMENT_BYTES;
+  if (buffer.byteLength > maxAllowedBytes) {
+    throw new AttachmentValidationError(
+      'ATTACHMENT_TOO_LARGE',
+      `Attachment exceeds ${maxAllowedBytes} byte limit`
     );
   }
 
@@ -128,7 +155,7 @@ export function validateAttachmentBuffer(
     ) {
       throw new AttachmentValidationError(
         'UNSUPPORTED_IMAGE_TYPE',
-        'Declared media type does not match verified image signature'
+        'Declared media type does not match verified file signature'
       );
     }
   }
@@ -137,7 +164,7 @@ export function validateAttachmentBuffer(
     buffer,
     mimeType: detectedMime,
     byteSize: buffer.byteLength,
-    angleLabel: normalizeAngleLabel(opts?.angleLabel),
+    angleLabel: normalizeAngleLabel(opts?.angleLabel, detectedMime),
   };
 }
 
@@ -154,17 +181,17 @@ export function decodeAndValidateBase64Attachment(input: {
     raw = raw.slice(dataUrlPrefix[0].length);
   }
 
-  // Fast upper-bound length check before Buffer.from allocation
-  const maxEncodedChars = Math.ceil((MAX_ATTACHMENT_BYTES * 4) / 3) + 16;
+  // Fast upper-bound length check before Buffer.from allocation (capped at 5 MB PDF upper bound)
+  const maxEncodedChars = Math.ceil((MAX_PDF_ATTACHMENT_BYTES * 4) / 3) + 16;
   if (raw.length === 0) {
-    throw new AttachmentValidationError('ATTACHMENT_EMPTY', 'Empty image payload');
+    throw new AttachmentValidationError('ATTACHMENT_EMPTY', 'Empty attachment payload');
   }
   if (raw.length > maxEncodedChars) {
-    throw new AttachmentValidationError('ATTACHMENT_TOO_LARGE', 'Image exceeds maximum size');
+    throw new AttachmentValidationError('ATTACHMENT_TOO_LARGE', 'Attachment exceeds maximum size');
   }
 
   if (!/^[A-Za-z0-9+/=\r\n]+$/.test(raw)) {
-    throw new AttachmentValidationError('INVALID_BASE64', 'Invalid encoded image payload');
+    throw new AttachmentValidationError('INVALID_BASE64', 'Invalid encoded attachment payload');
   }
 
   const buffer = Buffer.from(raw, 'base64');

@@ -75,6 +75,19 @@ export const RequestChangeInputSchema = z
     }
   );
 
+export const ConfirmAttendanceInputSchema = z.object({
+  referenceCode: z
+    .string()
+    .trim()
+    .min(4)
+    .max(32)
+    .transform((v) => v.toUpperCase()),
+  phoneLast4: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, 'last4_invalid'),
+});
+
 export interface AppointmentStatusDTO {
   referenceCode: string;
   status: string;
@@ -90,6 +103,7 @@ export interface AppointmentStatusDTO {
   preparationNotes: string | null;
   patientRequestType: 'reschedule' | 'cancel' | null;
   patientRequestedDate: string | null;
+  patientConfirmedAt: string | null;
 }
 
 export interface AppointmentCalendarInput {
@@ -128,6 +142,12 @@ const CALENDAR_RATE_LIMIT = {
 const CHANGE_RATE_LIMIT = {
   endpoint: 'appointment_change',
   limit: 5,
+  windowSeconds: 15 * 60,
+} as const;
+
+const CONFIRM_ATTENDANCE_RATE_LIMIT = {
+  endpoint: 'appointment_confirm_attendance',
+  limit: 8,
   windowSeconds: 15 * 60,
 } as const;
 
@@ -341,6 +361,9 @@ export async function lookupAppointmentStatus(
       : null,
     patientRequestType: row.appointment.patientRequestType ?? null,
     patientRequestedDate: row.appointment.patientRequestedDate ?? null,
+    patientConfirmedAt: row.appointment.patientConfirmedAt
+      ? row.appointment.patientConfirmedAt.toISOString()
+      : null,
   };
 }
 
@@ -438,5 +461,47 @@ export async function submitAppointmentChangeRequest(
     referenceCode: row.appointment.referenceCode,
     patientRequestType: requestType,
     patientRequestedDate: nextRequestedDate,
+  };
+}
+
+export async function confirmAppointmentAttendance(
+  rawInput: unknown,
+  clientIp: string,
+  deps: StatusServiceDeps = {}
+): Promise<{
+  referenceCode: string;
+  patientConfirmedAt: string;
+}> {
+  const db = deps.db ?? getDb();
+  const now = deps.now ?? new Date();
+
+  await enforceRateLimit(CONFIRM_ATTENDANCE_RATE_LIMIT, clientIp, deps, db, now);
+
+  const parsed = ConfirmAttendanceInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new AppointmentStatusError('VALIDATION_FAILED', 400, 'Invalid attendance confirmation');
+  }
+
+  const { referenceCode, phoneLast4 } = parsed.data;
+  const row = await verifyAppointmentOwnership(referenceCode, phoneLast4, db, deps.keyRing);
+
+  if (row.appointment.status !== 'pending' && row.appointment.status !== 'confirmed') {
+    throw new AppointmentStatusError('VALIDATION_FAILED', 400, 'Appointment is not active');
+  }
+
+  const confirmedAt = row.appointment.patientConfirmedAt ?? now;
+  if (!row.appointment.patientConfirmedAt) {
+    await db
+      .update(appointmentRequests)
+      .set({
+        patientConfirmedAt: confirmedAt,
+        updatedAt: now,
+      })
+      .where(eq(appointmentRequests.id, row.appointment.id));
+  }
+
+  return {
+    referenceCode: row.appointment.referenceCode,
+    patientConfirmedAt: confirmedAt.toISOString(),
   };
 }

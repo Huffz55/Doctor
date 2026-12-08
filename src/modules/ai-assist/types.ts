@@ -21,6 +21,7 @@ export const ClinicalBriefSchema = z.object({
   visualFindings: optionalClinicalVisualNote(800),
   abcdeAssessment: optionalClinicalVisualNote(600),
   imageQualityNote: optionalClinicalVisualNote(400),
+  documentFindings: optionalClinicalVisualNote(1000),
   differentialConsiderations: z
     .array(
       z.object({
@@ -47,9 +48,9 @@ export const ClinicalBriefSchema = z.object({
 export type ClinicalBrief = z.infer<typeof ClinicalBriefSchema>;
 
 export interface ClinicalImageInput {
-  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
   dataBase64: string;
-  angleLabel: 'overview' | 'closeup';
+  angleLabel: 'overview' | 'closeup' | 'document';
 }
 
 export interface AnonymizedClinicalSnapshot {

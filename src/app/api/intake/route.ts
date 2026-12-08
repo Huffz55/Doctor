@@ -1,8 +1,8 @@
 import { after, NextResponse } from 'next/server';
 import {
   AttachmentValidationError,
-  MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_INTAKE,
+  MAX_PDF_ATTACHMENT_BYTES,
   validateAttachmentBuffer,
   type ValidatedAttachment,
 } from '@/lib/media/image-validation';
@@ -12,8 +12,8 @@ import { IntakeError, submitPreVisitIntake } from '@/modules/intake';
 import { getResolvedClinicConfig } from '@/modules/site-config';
 
 const MAX_TEXT_ONLY_JSON_BYTES = 64 * 1024;
-const MAX_JSON_WITH_ATTACHMENTS_BYTES = 13 * 1024 * 1024;
-const MAX_MULTIPART_TOTAL_BYTES = 10 * 1024 * 1024;
+const MAX_JSON_WITH_ATTACHMENTS_BYTES = 21 * 1024 * 1024;
+const MAX_MULTIPART_TOTAL_BYTES = 16 * 1024 * 1024;
 
 function noStoreJson(body: unknown, status: number, extraHeaders?: Record<string, string>) {
   return NextResponse.json(body, {
@@ -85,8 +85,8 @@ async function parseMultipartIntake(request: Request): Promise<{
   const attachments: ValidatedAttachment[] = [];
   for (let i = 0; i < photoEntries.length; i++) {
     const file = photoEntries[i]!;
-    if (file.size > MAX_ATTACHMENT_BYTES) {
-      throw new IntakeError('ATTACHMENT_TOO_LARGE', 400, 'Attachment exceeds 3 MB limit', {
+    if (file.size > MAX_PDF_ATTACHMENT_BYTES) {
+      throw new IntakeError('ATTACHMENT_TOO_LARGE', 400, 'Attachment exceeds size limit', {
         photos: 'attachment_too_large',
       });
     }
