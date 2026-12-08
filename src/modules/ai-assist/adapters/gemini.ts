@@ -13,9 +13,56 @@ export interface GeminiAdapterConfig {
   apiKey: string;
   model: string;
   fetcher?: typeof fetch;
+  retryDelayMs?: number;
 }
 
 const FALLBACK_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const TEXT_ONLY_TIMEOUT_MS = 20_000;
+const MULTIMODAL_TIMEOUT_MS = 30_000;
+const DEFAULT_RETRY_DELAY_MS = 800;
+const MAX_TRANSIENT_RETRIES = 1;
+
+function isTransientFailure(error: unknown): boolean {
+  if (error instanceof AiProviderError) {
+    if (
+      error.code === 'TIMEOUT' ||
+      error.code === 'RATE_LIMITED' ||
+      error.code === 'INVALID_JSON'
+    ) {
+      return true;
+    }
+    if (error.code === 'PROVIDER_ERROR') {
+      return /HTTP 5\d\d/.test(error.message);
+    }
+    return false;
+  }
+
+  if (error instanceof Error) {
+    // AbortError / timeout or transient network/fetch errors
+    return true;
+  }
+
+  return false;
+}
+
+function delayWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 const CLINICAL_BRIEF_RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -81,11 +128,13 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
   public readonly modelName: string;
   private readonly apiKey: string;
   private readonly fetcher: typeof fetch;
+  private readonly retryDelayMs: number;
 
   constructor(config: GeminiAdapterConfig) {
     this.apiKey = config.apiKey;
     this.modelName = config.model;
     this.fetcher = config.fetcher ?? fetch;
+    this.retryDelayMs = config.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS;
   }
 
   private async requestModel(
@@ -135,50 +184,102 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
     return parts;
   }
 
+  private async executeAttempt(
+    systemPrompt: string,
+    userParts: GeminiRequestPart[],
+    enforcedDisclaimer: string,
+    outerSignal: AbortSignal,
+    timeoutMs: number
+  ): Promise<ClinicalBrief> {
+    const attemptController = new AbortController();
+    const onOuterAbort = () => attemptController.abort(outerSignal.reason);
+    if (outerSignal.aborted) {
+      attemptController.abort(outerSignal.reason);
+    } else {
+      outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+    }
+    const timeout = setTimeout(() => attemptController.abort(), timeoutMs);
+
+    try {
+      let response = await this.requestModel(
+        this.modelName,
+        systemPrompt,
+        userParts,
+        attemptController.signal
+      );
+
+      // Gracefully fall back if a previously configured Gemini model is retired (HTTP 404)
+      if (response.status === 404 && this.modelName !== FALLBACK_GEMINI_MODEL) {
+        response = await this.requestModel(
+          FALLBACK_GEMINI_MODEL,
+          systemPrompt,
+          userParts,
+          attemptController.signal
+        );
+      }
+
+      if (!response.ok) {
+        throw classifyHttpFailure(response.status, 'Gemini');
+      }
+
+      const body = (await response.json()) as {
+        candidates?: Array<{ content?: { parts?: GeminiCandidatePart[] } }>;
+      };
+      const parts = body.candidates?.[0]?.content?.parts ?? [];
+      const text =
+        parts
+          .filter((part) => !part.thought && typeof part.text === 'string')
+          .map((part) => part.text)
+          .join('')
+          .trim() || parts.find((part) => typeof part.text === 'string')?.text?.trim();
+
+      if (!text) {
+        throw new AiProviderError('INVALID_JSON', 'Gemini returned empty candidate text');
+      }
+
+      return parseAndFinalizeBrief(text, enforcedDisclaimer);
+    } finally {
+      clearTimeout(timeout);
+      outerSignal.removeEventListener('abort', onOuterAbort);
+    }
+  }
+
   async generateClinicalBrief(
     snapshot: AnonymizedClinicalSnapshot,
     options: GenerateBriefOptions
   ): Promise<ClinicalBrief> {
     const images = options.images ?? [];
+    const hasImages = images.length > 0;
     const { systemPrompt, userPrompt } = buildClinicalBriefPrompts(
       snapshot,
       options.outputLocale,
       options.enforcedDisclaimer,
-      { hasImages: images.length > 0 }
+      { hasImages }
     );
     const userParts = this.buildUserParts(userPrompt, images);
+    const attemptTimeoutMs = hasImages ? MULTIMODAL_TIMEOUT_MS : TEXT_ONLY_TIMEOUT_MS;
 
-    let response = await this.requestModel(this.modelName, systemPrompt, userParts, options.signal);
-
-    // Gracefully fall back if a previously configured Gemini model is retired (HTTP 404)
-    if (response.status === 404 && this.modelName !== FALLBACK_GEMINI_MODEL) {
-      response = await this.requestModel(
-        FALLBACK_GEMINI_MODEL,
-        systemPrompt,
-        userParts,
-        options.signal
-      );
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt += 1) {
+      try {
+        return await this.executeAttempt(
+          systemPrompt,
+          userParts,
+          options.enforcedDisclaimer,
+          options.signal,
+          attemptTimeoutMs
+        );
+      } catch (error) {
+        lastError = error;
+        const canRetry =
+          attempt < MAX_TRANSIENT_RETRIES && !options.signal.aborted && isTransientFailure(error);
+        if (!canRetry) {
+          throw error;
+        }
+        await delayWithAbort(this.retryDelayMs, options.signal);
+      }
     }
 
-    if (!response.ok) {
-      throw classifyHttpFailure(response.status, 'Gemini');
-    }
-
-    const body = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: GeminiCandidatePart[] } }>;
-    };
-    const parts = body.candidates?.[0]?.content?.parts ?? [];
-    const text =
-      parts
-        .filter((part) => !part.thought && typeof part.text === 'string')
-        .map((part) => part.text)
-        .join('')
-        .trim() || parts.find((part) => typeof part.text === 'string')?.text?.trim();
-
-    if (!text) {
-      throw new AiProviderError('INVALID_JSON', 'Gemini returned empty candidate text');
-    }
-
-    return parseAndFinalizeBrief(text, options.enforcedDisclaimer);
+    throw lastError;
   }
 }

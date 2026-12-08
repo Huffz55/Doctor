@@ -337,7 +337,7 @@ export function AppointmentsInboxTab({
                         : 'flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center'
                     }
                   >
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-ink">
                           {appt.referenceCode}
@@ -431,19 +431,19 @@ export function AppointmentsInboxTab({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
                       <a
                         href={buildWhatsappConfirmationUrl(appt)}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
                       >
                         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>WhatsApp təsdiq</span>
                       </a>
 
-                      <div className="w-40" onClick={(e) => e.stopPropagation()}>
+                      <div className="w-40 shrink-0" onClick={(e) => e.stopPropagation()}>
                         <NativeSelect
                           aria-label={`${appt.referenceCode} statusu`}
                           value={appt.status}
@@ -467,7 +467,7 @@ export function AppointmentsInboxTab({
                             setExpandedId(isExpanded ? null : appt.id);
                           }}
                           aria-expanded={isExpanded}
-                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
+                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
                         >
                           <span>
                             {hasIntake
@@ -557,7 +557,7 @@ export function AppointmentsInboxTab({
                               <span>Şəxsi həkim qeydi</span>
                             </label>
                             <span className="text-[11px] text-ink-muted">
-                              Yalnız həkim üçün şifrələnmiş saxlanılır
+                              Yalnız həkim üçün məxfi saxlanılır
                             </span>
                           </div>
                           <Textarea

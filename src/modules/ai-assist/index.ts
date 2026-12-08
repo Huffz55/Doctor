@@ -63,8 +63,9 @@ export interface AiEnvConfig {
   [key: string]: string | undefined;
 }
 
-const DEFAULT_AI_TIMEOUT_MS = 12_000;
-const MULTIMODAL_AI_TIMEOUT_MS = 22_000;
+const DEFAULT_AI_TIMEOUT_MS = 20_000;
+const MULTIMODAL_AI_TIMEOUT_MS = 30_000;
+const RETRY_BUFFER_MS = 2_000;
 
 export function resolveAiProviderAdapter(
   env: AiEnvConfig = process.env,
@@ -239,10 +240,15 @@ export async function processIntakeAssessmentAsync(
     images = [];
   }
 
-  const timeoutMs =
+  const perAttemptTimeoutMs =
     deps.timeoutMs ?? (images.length > 0 ? MULTIMODAL_AI_TIMEOUT_MS : DEFAULT_AI_TIMEOUT_MS);
+  // Allow room for 1 automatic transient retry inside GeminiFlashAdapter without premature outer abort
+  const outerTimeoutMs =
+    deps.timeoutMs !== undefined || adapter.provider !== 'gemini'
+      ? perAttemptTimeoutMs
+      : perAttemptTimeoutMs * 2 + RETRY_BUFFER_MS;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const timeout = setTimeout(() => controller.abort(), outerTimeoutMs);
 
   try {
     // Final pre-egress PII safety assertion right before external network call

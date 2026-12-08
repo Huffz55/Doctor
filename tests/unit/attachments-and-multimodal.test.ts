@@ -203,6 +203,73 @@ describe('Multimodal Gemini Clinical Visual Analysis', () => {
     expect(brief.redFlags).toHaveLength(1);
   });
 
+  it('retries once on a transient first failure and succeeds on the second attempt', async () => {
+    const config = getSiteConfig();
+    const expectedDisclaimer = config.disclaimers.clinicianAi.az;
+    const retrySuccessBrief = {
+      clinicalSummary:
+        'Pasiyentin təqdim etdiyi fotoda yanaq nahiyəsində piqmentli ocaq izlənilir; əyani dermatoskopiya ilə qiymətləndirmə tövsiyə olunur.',
+      visualFindings:
+        'Tək, tünd qəhvəyi rəngli piqmentli törəmə izlənilir; ətraf dəridə kəskin iltihab əlaməti görünmür.',
+      abcdeAssessment:
+        'Kənar düzənsizliyi və rəng paylanması üçün klinik dermatoskopiya zəruridir.',
+      imageQualityNote:
+        'Foto işıqlandırması qənaətbəxşdir; yekun qiymətləndirmə üçün əyani baxış tələb olunur.',
+      differentialConsiderations: [
+        {
+          condition: 'Atipik melanositik nevus',
+          rationale: 'Son həftələrdə böyümə və tündləşmə tarixçəsi.',
+          likelihoodBand: 'primary_consideration',
+        },
+      ],
+      redFlags: [],
+      suggestedFollowUpQuestions: [
+        'Törəmədə qanama, qaşınma və ya qabıqlanma müşahidə olunubmu?',
+        'Ailədə dəri xərçəngi və ya atipik xal tarixçəsi varmı?',
+      ],
+      mandatoryDisclaimer: 'Ignored override',
+    };
+
+    let attempt = 0;
+    const mockFetch = vi.fn(async () => {
+      attempt += 1;
+      if (attempt === 1) {
+        return new Response('Service Unavailable', { status: 503 });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: JSON.stringify(retrySuccessBrief) }] } }],
+        }),
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+
+    const adapter = new GeminiFlashAdapter({
+      apiKey: 'test-key',
+      model: 'gemini-3.5-flash-lite',
+      fetcher: mockFetch,
+      retryDelayMs: 10,
+    });
+
+    const brief = await adapter.generateClinicalBrief(quickPhotoSnapshot, {
+      outputLocale: 'az',
+      enforcedDisclaimer: expectedDisclaimer,
+      signal: new AbortController().signal,
+      images: [
+        {
+          mimeType: 'image/png',
+          dataBase64: VALID_PNG_BYTES.toString('base64'),
+          angleLabel: 'closeup',
+        },
+      ],
+    });
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(brief.clinicalSummary).toContain('piqmentli ocaq');
+    expect(brief.visualFindings).toContain('tünd qəhvəyi');
+    expect(brief.mandatoryDisclaimer).toBe(expectedDisclaimer);
+  });
+
   it('remains backward-compatible with legacy text-only briefs omitting visual fields', () => {
     const legacyBrief = {
       clinicalSummary:
