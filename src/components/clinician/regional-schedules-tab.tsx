@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Calendar, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Bell, Calendar, Check, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/form-primitives';
@@ -10,12 +10,20 @@ import { formatHumanDate } from '@/lib/i18n/format-date';
 import type {
   ClinicianRegionalLocationDTO,
   ClinicianRegionalScheduleDTO,
+  ClinicianWaitlistEntryDTO,
 } from '@/modules/clinician';
+import {
+  WAITLIST_CITIES,
+  WAITLIST_CITY_LABELS,
+  type WaitlistCitySlug,
+} from '@/modules/waitlist/constants';
 
 interface RegionalSchedulesTabProps {
   schedules: ClinicianRegionalScheduleDTO[];
   locations: ClinicianRegionalLocationDTO[];
+  waitlist: ClinicianWaitlistEntryDTO[];
   onSchedulesChanged: (nextSchedules: ClinicianRegionalScheduleDTO[]) => void;
+  onWaitlistChanged: (nextWaitlist: ClinicianWaitlistEntryDTO[]) => void;
 }
 
 const WEEKDAY_BY_SLUG: Record<string, string> = {
@@ -25,10 +33,24 @@ const WEEKDAY_BY_SLUG: Record<string, string> = {
   salyan: 'Bazar',
 };
 
+function buildWaitlistWhatsappUrl(
+  entry: ClinicianWaitlistEntryDTO,
+  nextSchedule?: ClinicianRegionalScheduleDTO
+): string {
+  const digits = entry.phone.replace(/\D/g, '');
+  const datePart = nextSchedule
+    ? `${formatHumanDate(nextSchedule.visitDate, 'az', { includeYear: true })} tarixində ${nextSchedule.startTime}–${nextSchedule.endTime} saatlarında`
+    : 'yaxın günlərdə';
+  const text = `Salam ${entry.fullName}, Dr. Pərviz Dadaşovun ${entry.cityLabel} üzrə növbəti qəbulu ${datePart} keçiriləcək. Qəbula yazılmaq üçün cavab yaza bilərsiniz.`;
+  return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
+}
+
 export function RegionalSchedulesTab({
   schedules,
   locations,
+  waitlist,
   onSchedulesChanged,
+  onWaitlistChanged,
 }: RegionalSchedulesTabProps) {
   const [locationId, setLocationId] = useState(locations[0]?.id ?? '');
   const [visitDate, setVisitDate] = useState('');
@@ -37,9 +59,78 @@ export function RegionalSchedulesTab({
   const [notesAz, setNotesAz] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [busyWaitlistId, setBusyWaitlistId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const todayIso = new Date().toISOString().slice(0, 10);
+
+  const nextScheduleByCity = useMemo(() => {
+    const map = new Map<string, ClinicianRegionalScheduleDTO>();
+    for (const s of schedules) {
+      if (!map.has(s.locationSlug)) {
+        map.set(s.locationSlug, s);
+      }
+    }
+    return map;
+  }, [schedules]);
+
+  const waitlistByCity = useMemo(() => {
+    const grouped = new Map<WaitlistCitySlug, ClinicianWaitlistEntryDTO[]>();
+    for (const city of WAITLIST_CITIES) {
+      grouped.set(city, []);
+    }
+    for (const item of waitlist) {
+      const list = grouped.get(item.city) ?? [];
+      list.push(item);
+      grouped.set(item.city, list);
+    }
+    return grouped;
+  }, [waitlist]);
+
+  const handleToggleWaitlistNotified = async (entry: ClinicianWaitlistEntryDTO) => {
+    const nextStatus = entry.status === 'notified' ? 'waiting' : 'notified';
+    setBusyWaitlistId(entry.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/clinician/waitlist/${entry.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.message ?? 'Status yenilənə bilmədi.');
+        return;
+      }
+      onWaitlistChanged(
+        waitlist.map((w) => (w.id === entry.id ? { ...w, status: nextStatus } : w))
+      );
+    } catch {
+      setError('Şəbəkə xətası baş verdi.');
+    } finally {
+      setBusyWaitlistId(null);
+    }
+  };
+
+  const handleDeleteWaitlist = async (id: string) => {
+    setBusyWaitlistId(id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/clinician/waitlist/${id}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.message ?? 'Qeyd silinə bilmədi.');
+        return;
+      }
+      onWaitlistChanged(waitlist.filter((w) => w.id !== id));
+    } catch {
+      setError('Şəbəkə xətası baş verdi.');
+    } finally {
+      setBusyWaitlistId(null);
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -244,6 +335,131 @@ export function RegionalSchedulesTab({
             </div>
           ))
         )}
+      </div>
+
+      {/* Regional Waitlist Grouped by City */}
+      <div className="space-y-4 pt-4" data-testid="clinician-waitlist-section">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="flex items-center gap-2 font-serif text-xl font-medium text-ink">
+              <Bell className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Gözləmə siyahısı</span>
+            </h3>
+            <p className="text-sm text-ink-secondary">
+              Növbəti regional qəbul günü açıldıqda xəbər almaq istəyən pasiyentlər.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {WAITLIST_CITIES.map((city) => {
+              const items = waitlistByCity.get(city) ?? [];
+              const waitingCount = items.filter((w) => w.status === 'waiting').length;
+              return (
+                <Badge key={city} variant={waitingCount > 0 ? 'primary' : 'neutral'}>
+                  {WAITLIST_CITY_LABELS[city]} · {waitingCount}
+                </Badge>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {WAITLIST_CITIES.map((city) => {
+            const items = waitlistByCity.get(city) ?? [];
+            const waitingCount = items.filter((w) => w.status === 'waiting').length;
+            const nextSchedule = nextScheduleByCity.get(city);
+
+            return (
+              <div
+                key={city}
+                data-testid={`waitlist-city-group-${city}`}
+                className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-hairline bg-surface-subtle px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-serif text-base font-medium text-ink">
+                      {WAITLIST_CITY_LABELS[city]}
+                    </span>
+                    <Badge variant={waitingCount > 0 ? 'warning' : 'neutral'}>
+                      {waitingCount} gözləyir
+                    </Badge>
+                  </div>
+                  {nextSchedule && (
+                    <span className="font-mono text-xs text-ink-muted tabular-nums">
+                      {formatHumanDate(nextSchedule.visitDate, 'az')}
+                    </span>
+                  )}
+                </div>
+
+                {items.length === 0 ? (
+                  <p className="p-4 text-xs text-ink-muted">Bu şəhər üzrə gözləyən yoxdur.</p>
+                ) : (
+                  <div className="divide-y divide-hairline">
+                    {items.map((entry) => (
+                      <div
+                        key={entry.id}
+                        data-testid={`waitlist-row-${entry.id}`}
+                        className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-ink">{entry.fullName}</span>
+                            <Badge variant={entry.status === 'notified' ? 'success' : 'warning'}>
+                              {entry.status === 'notified'
+                                ? 'Xəbər verildi'
+                                : entry.status === 'booked'
+                                  ? 'Qəbula yazılıb'
+                                  : 'Gözləyir'}
+                            </Badge>
+                          </div>
+                          <p className="font-mono text-xs text-ink-secondary tabular-nums">
+                            {entry.phone}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={buildWaitlistWhatsappUrl(entry, nextSchedule)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-2.5 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>WhatsApp dəvət</span>
+                          </a>
+
+                          <Button
+                            type="button"
+                            variant={entry.status === 'notified' ? 'secondary' : 'primary'}
+                            size="sm"
+                            disabled={busyWaitlistId === entry.id}
+                            onClick={() => handleToggleWaitlistNotified(entry)}
+                          >
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {entry.status === 'notified' ? 'Gözləyir et' : 'Xəbər verildi'}
+                            </span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            disabled={busyWaitlistId === entry.id}
+                            onClick={() => handleDeleteWaitlist(entry.id)}
+                            aria-label="Qeydi sil"
+                            className="text-danger-fg hover:border-danger-fg hover:bg-danger-bg"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

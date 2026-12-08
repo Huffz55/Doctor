@@ -164,13 +164,21 @@ export async function SiteFooter({ locale, config }: { locale: Locale; config: S
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 md:pr-14">
             <p>{tFooter('rights', { year: new Date().getFullYear(), doctorName })}</p>
-            <NextLink
-              href="/clinician"
-              prefetch={false}
-              className="text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
-            >
-              {tFooter('clinicianLogin')}
-            </NextLink>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/status"
+                className="text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
+              >
+                {tFooter('checkStatus')}
+              </Link>
+              <NextLink
+                href="/clinician"
+                prefetch={false}
+                className="text-on-anchor-muted transition-colors hover:text-on-anchor focus-visible:outline-on-anchor"
+              >
+                {tFooter('clinicianLogin')}
+              </NextLink>
+            </div>
           </div>
         </div>
       </div>

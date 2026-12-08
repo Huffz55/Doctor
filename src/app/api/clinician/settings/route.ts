@@ -1,5 +1,8 @@
 import { requireClinicianApiAuth } from '@/lib/auth/clinician-session';
-import { invalidateClinicSettingsCache } from '@/lib/cache/public-read-cache';
+import {
+  invalidateClinicSettingsCache,
+  invalidateSchedulingCache,
+} from '@/lib/cache/public-read-cache';
 import { getClinicianSettings, updateClinicianSettings } from '@/modules/clinician';
 import { clinicianJson, handleClinicianRouteError } from '@/modules/clinician/http';
 
@@ -23,6 +26,7 @@ export async function PATCH(request: Request) {
     const body = (await request.json()) as unknown;
     const updated = await updateClinicianSettings(body);
     invalidateClinicSettingsCache();
+    invalidateSchedulingCache();
     return clinicianJson({ ok: true, data: updated });
   } catch (error) {
     return handleClinicianRouteError(error, 'PATCH /api/clinician/settings');

@@ -11,6 +11,7 @@ import type {
   ClinicianFaqDTO,
   ClinicianRegionalScheduleDTO,
   ClinicianReviewDTO,
+  ClinicianWaitlistEntryDTO,
 } from '@/modules/clinician';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type { ClinicSettingsDTO } from '@/modules/site-config';
@@ -45,6 +46,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const [regionalSchedules, setRegionalSchedules] = useState<ClinicianRegionalScheduleDTO[]>(
     initialData.regionalSchedules
   );
+  const [waitlist, setWaitlist] = useState<ClinicianWaitlistEntryDTO[]>(initialData.waitlist);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleStatusUpdated = (appointmentId: string, nextStatus: string) => {
@@ -258,7 +260,9 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           <RegionalSchedulesTab
             schedules={regionalSchedules}
             locations={initialData.regionalLocations}
+            waitlist={waitlist}
             onSchedulesChanged={setRegionalSchedules}
+            onWaitlistChanged={setWaitlist}
           />
         )}
 

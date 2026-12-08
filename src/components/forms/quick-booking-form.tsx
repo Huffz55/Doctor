@@ -17,6 +17,7 @@ import type {
 import { cn } from '@/lib/utils';
 import { MultiStepIntakeForm, type IntakeFormMode } from './multi-step-intake-form';
 import { PostBookingConfirmation } from './post-booking-confirmation';
+import { RegionalWaitlistTrigger } from './regional-waitlist-modal';
 import { TurnstileField } from './turnstile-field';
 
 interface QuickBookingFlowProps {
@@ -271,11 +272,17 @@ export function QuickBookingFlow({
       {options.enabledConsultationTypes.length > 1 && (
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium text-ink">{t('consultationType')}</legend>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-2.5',
+              options.enabledConsultationTypes.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+            )}
+          >
             {options.enabledConsultationTypes.map((type) => (
               <button
                 key={type}
                 type="button"
+                data-testid={`consultation-type-${type}`}
                 aria-pressed={consultationType === type}
                 onClick={() => handleTypeChange(type)}
                 className={cn(
@@ -289,13 +296,36 @@ export function QuickBookingFlow({
               </button>
             ))}
           </div>
+          {consultationType === 'online' && (
+            <p className="rounded-[var(--radius-md)] border border-hairline bg-surface-subtle px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+              {t('onlineNote')}
+            </p>
+          )}
         </fieldset>
       )}
 
       {/* Regional City selector (only when regional chosen) */}
       {consultationType === 'regional' && (
         <div className="space-y-1">
-          <Label htmlFor="booking-location">{t('location')}</Label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label htmlFor="booking-location">{t('location')}</Label>
+            {(() => {
+              const selectedLoc =
+                options.regionalLocations.find((l) => l.id === locationId) ??
+                options.regionalLocations[0];
+              return selectedLoc ? (
+                <RegionalWaitlistTrigger
+                  citySlug={selectedLoc.slug}
+                  cityName={selectedLoc.city}
+                  locale={locale}
+                  turnstileSiteKey={turnstileSiteKey}
+                  devBypassTurnstile={devBypassTurnstile}
+                  nonce={nonce}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
+                />
+              ) : null;
+            })()}
+          </div>
           <NativeSelect
             id="booking-location"
             value={locationId}

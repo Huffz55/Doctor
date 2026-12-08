@@ -74,6 +74,9 @@ export interface InspectedAppointment {
   patientName: string;
   patientPhone: string;
   patientLocale: string;
+  patientRequestType: 'reschedule' | 'cancel' | null;
+  patientRequestedDate: string | null;
+  patientRequestNote: string | null;
   retentionExpiresAt: string;
   createdAt: string;
   intake: InspectedIntake | null;
@@ -276,6 +279,19 @@ export async function inspectClinicRecords(
         opts.keyRing
       ),
       patientLocale: appointment.patientLocale,
+      patientRequestType: appointment.patientRequestType ?? null,
+      patientRequestedDate: appointment.patientRequestedDate ?? null,
+      patientRequestNote: appointment.patientRequestNoteCiphertext
+        ? decryptField(
+            appointment.patientRequestNoteCiphertext,
+            buildFieldAad(
+              'appointment_requests',
+              appointment.id,
+              'patient_request_note_ciphertext'
+            ),
+            opts.keyRing
+          )
+        : null,
       retentionExpiresAt: appointment.retentionExpiresAt.toISOString(),
       createdAt: appointment.createdAt.toISOString(),
       intake: intakeByApptId.get(appointment.id) ?? null,

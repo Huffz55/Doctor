@@ -1,4 +1,5 @@
 import { ArrowRight, Calendar } from 'lucide-react';
+import { RegionalWaitlistTrigger } from '@/components/forms/regional-waitlist-modal';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
@@ -40,6 +41,8 @@ interface RegionalCityCardsProps {
   ctaLabel: string;
   followingLabel: string;
   noDateLabel: string;
+  turnstileSiteKey?: string;
+  devBypassTurnstile?: boolean;
 }
 
 export function RegionalCityCards({
@@ -48,6 +51,8 @@ export function RegionalCityCards({
   ctaLabel,
   followingLabel,
   noDateLabel,
+  turnstileSiteKey = '',
+  devBypassTurnstile = false,
 }: RegionalCityCardsProps) {
   const visitsBySlug = new Map<string, RegionalVisitSummaryDTO[]>();
   for (const visit of visits) {
@@ -104,7 +109,7 @@ export function RegionalCityCards({
               )}
             </div>
 
-            <div className="border-t border-hairline pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
               <Link
                 href={bookHref}
                 className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
@@ -112,6 +117,13 @@ export function RegionalCityCards({
                 <span>{ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+              <RegionalWaitlistTrigger
+                citySlug={meta.slug}
+                cityName={cityName}
+                locale={locale}
+                turnstileSiteKey={turnstileSiteKey}
+                devBypassTurnstile={devBypassTurnstile}
+              />
             </div>
           </div>
         );

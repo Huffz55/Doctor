@@ -1,7 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Camera, ChevronDown, ChevronUp, FileText, MessageCircle, ShieldAlert } from 'lucide-react';
+import {
+  CalendarClock,
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  MessageCircle,
+  ShieldAlert,
+  Video,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { formatHumanDate } from '@/lib/i18n/format-date';
@@ -44,7 +53,11 @@ const TIME_WINDOW_LABELS: Record<string, string> = {
 function buildWhatsappConfirmationUrl(appt: InspectedAppointment): string {
   const digits = appt.patientPhone.replace(/\D/g, '');
   const formattedDate = formatHumanDate(appt.preferredDate, 'az', { includeYear: true });
-  const text = `Salam ${appt.patientName}, Dr. Pərviz Dadaşovun klinikasına ${formattedDate} tarixli müraciətiniz (${appt.referenceCode}) təsdiqləndi. Qəbul məkanı: ${appt.city} (${appt.locationName}). Əlavə sualınız olarsa bu nömrəyə yaza bilərsiniz.`;
+  const locationText =
+    appt.consultationType === 'online'
+      ? 'Format: Onlayn konsultasiya.'
+      : `Qəbul məkanı: ${appt.city} — ${appt.locationName}.`;
+  const text = `Salam ${appt.patientName}, Dr. Pərviz Dadaşovun klinikasına ${formattedDate} tarixli müraciətiniz ${appt.referenceCode} təsdiqləndi. ${locationText} Əlavə sualınız olarsa bu nömrəyə yaza bilərsiniz.`;
   return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
 }
 
@@ -260,6 +273,35 @@ export function AppointmentsInboxTab({
                           {appt.patientPhone}
                         </span>
                         <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                        {appt.consultationType === 'online' && (
+                          <Badge
+                            variant="primary"
+                            data-testid={`online-badge-${appt.referenceCode}`}
+                          >
+                            <Video className="mr-1 h-3 w-3" aria-hidden="true" />
+                            Onlayn konsultasiya
+                          </Badge>
+                        )}
+                        {appt.patientRequestType === 'reschedule' && (
+                          <Badge
+                            variant="warning"
+                            data-testid={`change-request-badge-${appt.referenceCode}`}
+                          >
+                            <CalendarClock className="mr-1 h-3 w-3" aria-hidden="true" />
+                            Tarix dəyişikliyi istəyi
+                            {appt.patientRequestedDate
+                              ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az', { includeYear: true })}`
+                              : ''}
+                          </Badge>
+                        )}
+                        {appt.patientRequestType === 'cancel' && (
+                          <Badge
+                            variant="danger"
+                            data-testid={`change-request-badge-${appt.referenceCode}`}
+                          >
+                            Ləğv etmə istəyi
+                          </Badge>
+                        )}
                         {appt.intake && (
                           <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
                             <FileText className="mr-1 h-3 w-3" aria-hidden="true" />
@@ -278,9 +320,15 @@ export function AppointmentsInboxTab({
                       </div>
 
                       <p className="text-sm text-ink-secondary">
-                        <span className="font-medium text-ink">{appt.city}</span>
-                        {' · '}
-                        {appt.locationName}
+                        <span className="font-medium text-ink">
+                          {appt.consultationType === 'online' ? 'Onlayn konsultasiya' : appt.city}
+                        </span>
+                        {appt.consultationType !== 'online' && (
+                          <>
+                            {' · '}
+                            {appt.locationName}
+                          </>
+                        )}
                         {' · '}
                         <span className="tabular-nums">
                           {formatHumanDate(appt.preferredDate, 'az', { includeYear: true })}
@@ -292,6 +340,12 @@ export function AppointmentsInboxTab({
                           {appt.specialtyTitle ?? 'Ümumi dermatoloji qəbul'}
                         </span>
                       </p>
+                      {appt.patientRequestNote && (
+                        <p className="text-xs text-ink-secondary">
+                          <span className="font-medium text-ink">Pasiyent qeydi:</span>{' '}
+                          {appt.patientRequestNote}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">

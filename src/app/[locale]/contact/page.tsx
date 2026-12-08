@@ -7,6 +7,7 @@ import { MapFacade } from '@/components/showcase/map-facade';
 import { RegionalCityCards } from '@/components/showcase/regional-city-cards';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
+import { getPublicEnv, getServerEnv } from '@/lib/env';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { getSchedulingOptions } from '@/modules/scheduling';
 import { getResolvedClinicConfig } from '@/modules/site-config';
@@ -27,6 +28,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   ]);
 
   const primary = options.primaryLocation;
+  const publicEnv = getPublicEnv();
+  const serverEnv = getServerEnv();
+  const devBypassTurnstile = serverEnv.NODE_ENV !== 'production' && serverEnv.TURNSTILE_BYPASS_DEV;
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const addressLine = resolveLocalized(config.primaryClinic.addressLine, locale);
   const district = resolveLocalized(config.primaryClinic.district, locale);
@@ -152,6 +156,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               ctaLabel={tNav('book')}
               followingLabel={tHome('scheduleFollowingDate')}
               noDateLabel={tHome('scheduleNoDate')}
+              turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+              devBypassTurnstile={devBypassTurnstile}
             />
           </div>
         </section>

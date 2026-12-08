@@ -17,6 +17,7 @@ import { resolveLocalized } from '@/lib/i18n/localize';
 import { decryptAttachmentPayload } from '@/lib/media/image-validation';
 import type { ClinicalBrief } from '@/modules/ai-assist';
 import { getResolvedClinicConfig, type ClinicSettingsDTO } from '@/modules/site-config';
+import { listClinicianWaitlist, type ClinicianWaitlistEntryDTO } from '@/modules/waitlist';
 import {
   inspectClinicRecords,
   retryAiAssessmentForIntake,
@@ -37,6 +38,7 @@ import { ClinicianOperationError } from './errors';
 
 export { ClinicianOperationError };
 export * from './cms-managers';
+export type { ClinicianWaitlistEntryDTO };
 
 export const ALLOWED_GUIDE_COVER_IMAGES = [
   '/media/pilot/guide-dermoscopy.jpg',
@@ -114,6 +116,7 @@ export interface ClinicianDashboardDTO {
   specialties: ClinicianSpecialtyOptionDTO[];
   regionalSchedules: ClinicianRegionalScheduleDTO[];
   regionalLocations: ClinicianRegionalLocationDTO[];
+  waitlist: ClinicianWaitlistEntryDTO[];
 }
 
 export const UpdateAppointmentStatusSchema = z.object({
@@ -711,21 +714,31 @@ export async function getClinicianDashboardData(
 ): Promise<ClinicianDashboardDTO> {
   const config = await getResolvedClinicConfig({ db });
 
-  const [report, allArticles, allReviews, allFaqs, allCases, settings, specialtyRows, regional] =
-    await Promise.all([
-      inspectClinicRecords({ db, config, limit: 100 }),
-      listClinicianArticles(db),
-      listClinicianReviews(db),
-      listClinicianFaqs(db),
-      listClinicianCases(db),
-      getClinicianSettings(db),
-      db
-        .select()
-        .from(specialties)
-        .where(eq(specialties.isPublished, true))
-        .orderBy(asc(specialties.sortOrder)),
-      listClinicianRegionalSchedules(db),
-    ]);
+  const [
+    report,
+    allArticles,
+    allReviews,
+    allFaqs,
+    allCases,
+    settings,
+    specialtyRows,
+    regional,
+    waitlist,
+  ] = await Promise.all([
+    inspectClinicRecords({ db, config, limit: 100 }),
+    listClinicianArticles(db),
+    listClinicianReviews(db),
+    listClinicianFaqs(db),
+    listClinicianCases(db),
+    getClinicianSettings(db),
+    db
+      .select()
+      .from(specialties)
+      .where(eq(specialties.isPublished, true))
+      .orderBy(asc(specialties.sortOrder)),
+    listClinicianRegionalSchedules(db),
+    listClinicianWaitlist(db),
+  ]);
 
   return {
     clinicianDisclaimer: report.clinicianDisclaimer,
@@ -743,5 +756,6 @@ export async function getClinicianDashboardData(
     })),
     regionalSchedules: regional.schedules,
     regionalLocations: regional.locations,
+    waitlist,
   };
 }

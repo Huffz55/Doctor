@@ -2,6 +2,7 @@ import { ArrowRight, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
+import { getPublicEnv, getServerEnv } from '@/lib/env';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import type { HomeShowcaseDTO } from '@/modules/clinical-cms';
 import type { SiteConfig } from '@/modules/site-config';
@@ -19,6 +20,9 @@ export async function RegionalScheduleSummary({
   schedule,
 }: RegionalScheduleSummaryProps) {
   const t = await getTranslations({ locale, namespace: 'home' });
+  const publicEnv = getPublicEnv();
+  const serverEnv = getServerEnv();
+  const devBypassTurnstile = serverEnv.NODE_ENV !== 'production' && serverEnv.TURNSTILE_BYPASS_DEV;
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const addressLine = resolveLocalized(config.primaryClinic.addressLine, locale);
   const city = resolveLocalized(config.primaryClinic.city, locale);
@@ -73,6 +77,8 @@ export async function RegionalScheduleSummary({
             ctaLabel={t('ctaPrimary')}
             followingLabel={t('scheduleFollowingDate')}
             noDateLabel={t('scheduleNoDate')}
+            turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+            devBypassTurnstile={devBypassTurnstile}
           />
         </div>
       </div>

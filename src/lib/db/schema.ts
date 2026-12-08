@@ -397,6 +397,9 @@ export const appointmentRequests = pgTable(
     intakeLinkTokenHash: text('intake_link_token_hash'),
     intakeLinkExpiresAt: timestamp('intake_link_expires_at', { withTimezone: true }),
     status: appointmentStatusEnum('status').notNull().default('pending'),
+    patientRequestType: text('patient_request_type').$type<'reschedule' | 'cancel'>(),
+    patientRequestedDate: date('patient_requested_date'),
+    patientRequestNoteCiphertext: text('patient_request_note_ciphertext'),
     // Phase 2 zero-refactor hooks
     slotId: uuid('slot_id'),
     confirmedStartAt: timestamp('confirmed_start_at', { withTimezone: true }),
@@ -412,6 +415,27 @@ export const appointmentRequests = pgTable(
     index('appt_status_date_idx').on(t.status, t.preferredDate),
     index('appt_phone_hmac_idx').on(t.patientPhoneHmac),
     index('appt_retention_idx').on(t.retentionExpiresAt),
+    check(
+      'appt_patient_request_type_chk',
+      sql`${t.patientRequestType} IS NULL OR ${t.patientRequestType} IN ('reschedule', 'cancel')`
+    ),
+  ]
+);
+
+export const regionalWaitlist = pgTable(
+  'regional_waitlist',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    city: text('city').notNull(),
+    fullNameCiphertext: text('full_name_ciphertext').notNull(),
+    phoneCiphertext: text('phone_ciphertext').notNull(),
+    specialtySlug: text('specialty_slug'),
+    status: text('status').$type<'waiting' | 'notified' | 'booked'>().notNull().default('waiting'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('regional_waitlist_city_status_idx').on(t.city, t.status, t.createdAt),
+    check('regional_waitlist_status_chk', sql`${t.status} IN ('waiting', 'notified', 'booked')`),
   ]
 );
 

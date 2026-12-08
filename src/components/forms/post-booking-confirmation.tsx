@@ -121,10 +121,16 @@ export function PostBookingConfirmation({
           </button>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="secondary" size="sm">
             <Link href="/">{t('skipOptionalIntake')}</Link>
           </Button>
+          <Link
+            href={`/status?ref=${encodeURIComponent(created.referenceCode)}`}
+            className="inline-flex min-h-[36px] items-center text-xs font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline"
+          >
+            {t('checkStatusLink')}
+          </Link>
         </div>
       </div>
     </div>
