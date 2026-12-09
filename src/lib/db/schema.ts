@@ -205,10 +205,11 @@ export const patientReviews = pgTable(
     specialtyId: uuid('specialty_id').references(() => specialties.id, { onDelete: 'set null' }),
     rating: smallint('rating').notNull(),
     quote: jsonb('quote').$type<LocalizedText>().notNull(),
-    source: text('source').notNull().default('google'),
+    source: text('source').default('clinician'),
     sourceUrl: text('source_url'),
     reviewedAt: date('reviewed_at').notNull(),
     isVerified: boolean('is_verified').notNull().default(true),
+    isVerifiedVisit: boolean('is_verified_visit').notNull().default(false),
     isPublished: boolean('is_published').notNull().default(true),
     sortOrder: integer('sort_order').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -619,5 +620,64 @@ export const caseMediaAssets = pgTable(
       'case_media_assets_mime_chk',
       sql`${t.mimeType} IN ('image/jpeg', 'image/png', 'image/webp')`
     ),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Domain F — Post-Visit Verified Reviews, Aftercare Sheets & Blocked Dates
+// ---------------------------------------------------------------------------
+
+export const reviewInvites = pgTable(
+  'review_invites',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    appointmentId: uuid('appointment_id')
+      .notNull()
+      .references(() => appointmentRequests.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    specialtyLabel: text('specialty_label'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('review_invites_token_hash_uidx').on(t.tokenHash),
+    index('review_invites_appointment_idx').on(t.appointmentId, t.createdAt),
+  ]
+);
+
+export const aftercareSheets = pgTable(
+  'aftercare_sheets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    appointmentId: uuid('appointment_id')
+      .notNull()
+      .references(() => appointmentRequests.id, { onDelete: 'cascade' }),
+    templateKey: text('template_key').notNull(),
+    title: text('title').notNull(),
+    instructionsCiphertext: text('instructions_ciphertext').notNull(),
+    shareTokenHash: text('share_token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('aftercare_sheets_share_token_hash_uidx').on(t.shareTokenHash),
+    index('aftercare_sheets_appointment_idx').on(t.appointmentId, t.createdAt),
+  ]
+);
+
+export const blockedDates = pgTable(
+  'blocked_dates',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    date: date('date').notNull(),
+    scope: text('scope').$type<'all' | 'baku' | 'regional'>().notNull().default('all'),
+    reason: text('reason').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('blocked_dates_date_uidx').on(t.date),
+    index('blocked_dates_scope_date_idx').on(t.scope, t.date),
+    check('blocked_dates_scope_chk', sql`${t.scope} IN ('all', 'baku', 'regional')`),
   ]
 );

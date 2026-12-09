@@ -49,6 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         {
           ok: false,
           code: error.code,
+          message: error.message,
           fieldErrors: error.fieldErrors,
         },
         { status: error.statusCode, headers }

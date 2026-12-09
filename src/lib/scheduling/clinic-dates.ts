@@ -9,6 +9,87 @@ export type FollowUpReasonPreset = (typeof FOLLOW_UP_REASONS)[number];
 export const FOLLOW_UP_STATUSES = ['pending', 'contacted', 'booked'] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 
+export const BLOCKED_DATE_SCOPES = ['all', 'baku', 'regional'] as const;
+export type BlockedDateScope = (typeof BLOCKED_DATE_SCOPES)[number];
+
+export interface BlockedDateItem {
+  id: string;
+  date: string;
+  scope: BlockedDateScope;
+  reason: string;
+}
+
+export function doesBlockedScopeApplyToConsultation(
+  scope: BlockedDateScope,
+  consultationType: 'in_clinic' | 'regional' | 'online'
+): boolean {
+  if (scope === 'all') return true;
+  if (scope === 'baku') return consultationType === 'in_clinic';
+  if (scope === 'regional') return consultationType === 'regional';
+  return false;
+}
+
+export function findBlockingEntryForDate(
+  blockedDates: readonly BlockedDateItem[] | undefined,
+  dateIso: string,
+  consultationType: 'in_clinic' | 'regional' | 'online'
+): BlockedDateItem | null {
+  if (!blockedDates || !dateIso) return null;
+  const target = dateIso.slice(0, 10);
+  return (
+    blockedDates.find(
+      (entry) =>
+        entry.date === target && doesBlockedScopeApplyToConsultation(entry.scope, consultationType)
+    ) ?? null
+  );
+}
+
+export function getBlockedDateMessage(locale: 'az' | 'ru' | 'en' = 'az'): string {
+  if (locale === 'ru') {
+    return 'В выбранную дату приём не ведётся, пожалуйста, выберите другую дату';
+  }
+  if (locale === 'en') {
+    return 'Appointments are not available on the selected date, please choose another date';
+  }
+  return 'Seçilən tarixdə qəbul aparılmır, zəhmət olmasa başqa tarix seçin';
+}
+
+export function expandIsoDateRange(
+  startDate: string,
+  endDate?: string | null,
+  maxDays = 30
+): string[] {
+  const startMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startDate);
+  if (!startMatch) {
+    throw new Error('Başlanğıc tarixi düzgün deyil');
+  }
+  const effectiveEnd = endDate && endDate.trim().length > 0 ? endDate.trim() : startDate;
+  const endMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(effectiveEnd);
+  if (!endMatch) {
+    throw new Error('Bitmə tarixi düzgün deyil');
+  }
+
+  const startMs = Date.UTC(Number(startMatch[1]), Number(startMatch[2]) - 1, Number(startMatch[3]));
+  const endMs = Date.UTC(Number(endMatch[1]), Number(endMatch[2]) - 1, Number(endMatch[3]));
+  if (endMs < startMs) {
+    throw new Error('Bitmə tarixi başlanğıc tarixindən əvvəl ola bilməz');
+  }
+
+  const dayCount = Math.floor((endMs - startMs) / (24 * 60 * 60 * 1000)) + 1;
+  if (dayCount > maxDays) {
+    throw new Error(`Bir dəfəyə ən çox ${maxDays} gün əlavə etmək olar`);
+  }
+
+  const dates: string[] = [];
+  for (let i = 0; i < dayCount; i++) {
+    const d = new Date(startMs + i * 24 * 60 * 60 * 1000);
+    dates.push(
+      `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
+    );
+  }
+  return dates;
+}
+
 const BAKU_TIMEZONE = 'Asia/Baku';
 
 function pad2(n: number): string {

@@ -108,6 +108,7 @@ export interface ClinicianReviewDTO {
   source: string;
   reviewedAt: string;
   isVerified: boolean;
+  isVerifiedVisit: boolean;
   isPublished: boolean;
   sortOrder: number;
 }
@@ -119,7 +120,9 @@ export const CreateReviewSchema = z.object({
   quoteAz: z.string().trim().min(10, 'Rəy mətni ən azı 10 simvol olmalıdır').max(1000),
   quoteRu: z.string().trim().max(1000).optional(),
   quoteEn: z.string().trim().max(1000).optional(),
-  source: z.enum(['google', 'clinic_verified', 'instagram', 'direct']).default('clinic_verified'),
+  source: z
+    .enum(['google', 'clinic_verified', 'clinician', 'patient_invite', 'instagram', 'direct'])
+    .default('clinician'),
   reviewedAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarix düzgün formatda olmalıdır')
@@ -128,10 +131,32 @@ export const CreateReviewSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).max(999).optional(),
 });
 
-export const UpdateReviewSchema = CreateReviewSchema.partial().refine(
-  (obj) => Object.keys(obj).length > 0,
-  { message: 'Ən azı bir sahə yenilənməlidir' }
-);
+export const UpdateReviewSchema = z
+  .object({
+    authorDisplayName: z
+      .string()
+      .trim()
+      .min(2, 'Pasiyent adı ən azı 2 simvol olmalıdır')
+      .max(80)
+      .optional(),
+    specialtyId: z.string().uuid().nullable().optional(),
+    rating: z.coerce.number().int().min(1).max(5).optional(),
+    quoteAz: z.string().trim().min(10, 'Rəy mətni ən azı 10 simvol olmalıdır').max(1000).optional(),
+    quoteRu: z.string().trim().max(1000).optional(),
+    quoteEn: z.string().trim().max(1000).optional(),
+    source: z
+      .enum(['google', 'clinic_verified', 'clinician', 'patient_invite', 'instagram', 'direct'])
+      .optional(),
+    reviewedAt: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarix düzgün formatda olmalıdır')
+      .optional(),
+    isPublished: z.boolean().optional(),
+    sortOrder: z.coerce.number().int().min(0).max(999).optional(),
+  })
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: 'Ən azı bir sahə yenilənməlidir',
+  });
 
 export async function listClinicianReviews(db: DrizzleDb = getDb()): Promise<ClinicianReviewDTO[]> {
   const [reviewRows, specialtyRows] = await Promise.all([
@@ -155,9 +180,10 @@ export async function listClinicianReviews(db: DrizzleDb = getDb()): Promise<Cli
     quoteAz: resolveLocalized(row.quote, 'az'),
     quoteRu: row.quote.ru ?? '',
     quoteEn: row.quote.en ?? '',
-    source: row.source,
+    source: row.source ?? 'clinician',
     reviewedAt: row.reviewedAt,
     isVerified: row.isVerified,
+    isVerifiedVisit: row.isVerifiedVisit,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
   }));

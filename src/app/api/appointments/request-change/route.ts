@@ -46,7 +46,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         headers['Retry-After'] = String(error.retryAfterSeconds);
       }
       return NextResponse.json(
-        { ok: false, code: error.code },
+        { ok: false, code: error.code, message: error.message },
         { status: error.statusCode, headers }
       );
     }

@@ -12,12 +12,14 @@ import { getDb, type DrizzleDb } from '@/lib/db/client';
 import { appointmentRequests, practiceLocations, specialties } from '@/lib/db/schema';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { getBlockedDateMessage } from '@/lib/scheduling/clinic-dates';
 import { checkRateLimit, type RateLimitResult } from '@/lib/security/rate-limit';
+import { findBlockedDateConflict } from './blocked-dates';
 import { formatUtcIsoDate } from './schedule-rules';
 import type { ConsultationType, TimeWindow } from './validation';
 
 export type AppointmentStatusErrorCode =
-  'VALIDATION_FAILED' | 'RATE_LIMITED' | 'NOT_FOUND' | 'INVALID_DATE';
+  'VALIDATION_FAILED' | 'RATE_LIMITED' | 'NOT_FOUND' | 'INVALID_DATE' | 'DATE_BLOCKED';
 
 export class AppointmentStatusError extends Error {
   constructor(
@@ -431,6 +433,21 @@ export async function submitAppointmentChangeRequest(
   }
 
   const row = await verifyAppointmentOwnership(referenceCode, phoneLast4, db, deps.keyRing);
+
+  if (requestType === 'reschedule' && requestedDate) {
+    const blockedConflict = await findBlockedDateConflict(
+      requestedDate,
+      row.appointment.consultationType,
+      db
+    );
+    if (blockedConflict) {
+      const patientLocale: Locale =
+        row.appointment.patientLocale === 'ru' || row.appointment.patientLocale === 'en'
+          ? row.appointment.patientLocale
+          : 'az';
+      throw new AppointmentStatusError('DATE_BLOCKED', 409, getBlockedDateMessage(patientLocale));
+    }
+  }
 
   const noteCiphertext =
     note && note.trim().length > 0

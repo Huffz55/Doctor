@@ -129,7 +129,7 @@ async function loadHomeShowcaseData(
     specialtyTitle: row.specialtyId ? (specialtyById.get(row.specialtyId)?.title ?? null) : null,
     rating: row.rating,
     quote: resolveLocalized(row.quote, locale),
-    source: row.source,
+    source: row.source ?? 'clinician',
     sourceUrl: row.sourceUrl,
     reviewedAt: row.reviewedAt,
     isVerified: row.isVerified,

@@ -6,6 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/form-primitives';
 import { Input, NativeSelect } from '@/components/ui/input';
 import type { Locale } from '@/lib/db/types';
+import {
+  findBlockingEntryForDate,
+  getBlockedDateMessage,
+  type BlockedDateItem,
+} from '@/lib/scheduling/clinic-dates';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
@@ -45,15 +50,23 @@ function splitWindowLabel(label: string): [string, string | null] {
   return match && match[1] && match[2] ? [match[1], match[2]] : [label, null];
 }
 
-function getNextWeekdayDate(allowedIsoWeekdays: number[]): string {
+function getNextWeekdayDate(
+  allowedIsoWeekdays: number[],
+  blockedDates?: readonly BlockedDateItem[],
+  consultationType: ConsultationType = 'in_clinic'
+): string {
   const allowed = allowedIsoWeekdays.length > 0 ? allowedIsoWeekdays : [1, 2, 3, 4, 5];
   const cursor = new Date();
   cursor.setDate(cursor.getDate() + 1);
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 45; i++) {
     const js = cursor.getDay();
     const iso = js === 0 ? 7 : js;
-    if (allowed.includes(iso)) {
-      return cursor.toISOString().slice(0, 10);
+    const dateIso = cursor.toISOString().slice(0, 10);
+    if (
+      allowed.includes(iso) &&
+      !findBlockingEntryForDate(blockedDates, dateIso, consultationType)
+    ) {
+      return dateIso;
     }
     cursor.setDate(cursor.getDate() + 1);
   }
@@ -105,9 +118,21 @@ export function QuickBookingFlow({
   const [preferredDate, setPreferredDate] = useState<string>(
     initialDate ??
       (resolvedInitialType === 'regional'
-        ? (options.upcomingRegionalVisits.find((v) => v.locationId === initialLocation?.id)
-            ?.visitDate ?? getNextWeekdayDate(initialLocation?.recurringWeekdays ?? [6]))
-        : getNextWeekdayDate(initialLocation?.recurringWeekdays ?? [1, 2, 3, 4, 5]))
+        ? (options.upcomingRegionalVisits.find(
+            (v) =>
+              v.locationId === initialLocation?.id &&
+              !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
+          )?.visitDate ??
+          getNextWeekdayDate(
+            initialLocation?.recurringWeekdays ?? [6],
+            options.blockedDates,
+            'regional'
+          ))
+        : getNextWeekdayDate(
+            initialLocation?.recurringWeekdays ?? [1, 2, 3, 4, 5],
+            options.blockedDates,
+            resolvedInitialType
+          ))
   );
   const [regionalVisitDateId, setRegionalVisitDateId] = useState<string | null>(
     resolvedInitialType === 'regional'
@@ -139,31 +164,58 @@ export function QuickBookingFlow({
     if (nextType === 'in_clinic' && options.primaryLocation) {
       setLocationId(options.primaryLocation.id);
       setRegionalVisitDateId(null);
-      setPreferredDate(getNextWeekdayDate(options.primaryLocation.recurringWeekdays));
+      setPreferredDate(
+        getNextWeekdayDate(
+          options.primaryLocation.recurringWeekdays,
+          options.blockedDates,
+          'in_clinic'
+        )
+      );
     } else if (nextType === 'regional' && options.regionalLocations[0]) {
       const firstLoc = options.regionalLocations[0];
       setLocationId(firstLoc.id);
-      const nextVisit = options.upcomingRegionalVisits.find((v) => v.locationId === firstLoc.id);
+      const nextVisit = options.upcomingRegionalVisits.find(
+        (v) =>
+          v.locationId === firstLoc.id &&
+          !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
+      );
       setRegionalVisitDateId(nextVisit?.id ?? null);
-      setPreferredDate(nextVisit?.visitDate ?? getNextWeekdayDate(firstLoc.recurringWeekdays));
+      setPreferredDate(
+        nextVisit?.visitDate ??
+          getNextWeekdayDate(firstLoc.recurringWeekdays, options.blockedDates, 'regional')
+      );
     } else if (nextType === 'online' && options.onlineLocation) {
       setLocationId(options.onlineLocation.id);
       setRegionalVisitDateId(null);
-      setPreferredDate(getNextWeekdayDate(options.onlineLocation.recurringWeekdays));
+      setPreferredDate(
+        getNextWeekdayDate(options.onlineLocation.recurringWeekdays, options.blockedDates, 'online')
+      );
     }
   };
 
   const handleRegionalLocationChange = (nextLocationId: string) => {
     setLocationId(nextLocationId);
     const loc = options.regionalLocations.find((l) => l.id === nextLocationId);
-    const nextVisit = options.upcomingRegionalVisits.find((v) => v.locationId === nextLocationId);
+    const nextVisit = options.upcomingRegionalVisits.find(
+      (v) =>
+        v.locationId === nextLocationId &&
+        !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
+    );
     setRegionalVisitDateId(nextVisit?.id ?? null);
-    setPreferredDate(nextVisit?.visitDate ?? getNextWeekdayDate(loc?.recurringWeekdays ?? [6]));
+    setPreferredDate(
+      nextVisit?.visitDate ??
+        getNextWeekdayDate(loc?.recurringWeekdays ?? [6], options.blockedDates, 'regional')
+    );
   };
 
   const regionalDatesForSelectedCity = useMemo(
     () => options.upcomingRegionalVisits.filter((v) => v.locationId === locationId),
     [options.upcomingRegionalVisits, locationId]
+  );
+
+  const blockedDateMatch = useMemo(
+    () => findBlockingEntryForDate(options.blockedDates, preferredDate, consultationType),
+    [options.blockedDates, preferredDate, consultationType]
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -174,6 +226,7 @@ export function QuickBookingFlow({
     if (patientName.trim().length < 2) errors.patientName = tErrors('nameRequired');
     if (patientPhone.trim().length < 7) errors.patientPhone = tErrors('phoneRequired');
     if (!preferredDate) errors.preferredDate = tErrors('dateRequired');
+    if (blockedDateMatch) errors.preferredDate = getBlockedDateMessage(locale);
     if (!devBypassTurnstile && !turnstileToken)
       errors.turnstileToken = tErrors('turnstileRequired');
 
@@ -206,6 +259,7 @@ export function QuickBookingFlow({
       const data = (await res.json()) as {
         ok: boolean;
         code?: string;
+        message?: string;
         fieldErrors?: Record<string, string>;
         data?: AppointmentCreatedDTO;
       };
@@ -213,6 +267,10 @@ export function QuickBookingFlow({
       if (!res.ok || !data.ok || !data.data) {
         if (res.status === 429) {
           setFormError(tErrors('rateLimited'));
+        } else if (res.status === 409 && data.code === 'DATE_BLOCKED') {
+          const msg = data.message || getBlockedDateMessage(locale);
+          setFormError(msg);
+          setFieldErrors({ preferredDate: msg });
         } else if (data.code === 'TURNSTILE_FAILED') {
           setFormError(tErrors('turnstileRequired'));
         } else {
@@ -423,7 +481,17 @@ export function QuickBookingFlow({
               required
             />
           )}
-          {fieldErrors.preferredDate && (
+          {blockedDateMatch && (
+            <p
+              id="booking-date-blocked"
+              data-testid="booking-blocked-date-notice"
+              role="alert"
+              className="rounded-[var(--radius-sm)] border border-warning-fg/25 bg-warning-bg px-2.5 py-1.5 text-xs font-medium text-warning-fg"
+            >
+              {getBlockedDateMessage(locale)}
+            </p>
+          )}
+          {!blockedDateMatch && fieldErrors.preferredDate && (
             <p id="booking-date-error" role="alert" className="text-xs font-medium text-danger-fg">
               {fieldErrors.preferredDate}
             </p>
@@ -505,7 +573,8 @@ export function QuickBookingFlow({
         <Button
           type="submit"
           size="lg"
-          disabled={submitting}
+          disabled={submitting || Boolean(blockedDateMatch)}
+          data-testid="booking-submit-btn"
           className={cn(
             'min-h-[46px] w-full',
             !devBypassTurnstile && 'sm:w-auto sm:shrink-0 sm:px-6'

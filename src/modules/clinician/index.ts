@@ -21,8 +21,13 @@ import {
 import type { LocalizedText } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { decryptAttachmentPayload } from '@/lib/media/image-validation';
-import { FOLLOW_UP_STATUSES, type FollowUpStatus } from '@/lib/scheduling/clinic-dates';
+import {
+  FOLLOW_UP_STATUSES,
+  type BlockedDateItem,
+  type FollowUpStatus,
+} from '@/lib/scheduling/clinic-dates';
 import type { ClinicalBrief } from '@/modules/ai-assist';
+import { listUpcomingBlockedDates } from '@/modules/scheduling/blocked-dates';
 import { getResolvedClinicConfig, type ClinicSettingsDTO } from '@/modules/site-config';
 import { listClinicianWaitlist, type ClinicianWaitlistEntryDTO } from '@/modules/waitlist';
 import {
@@ -124,6 +129,7 @@ export interface ClinicianDashboardDTO {
   specialties: ClinicianSpecialtyOptionDTO[];
   regionalSchedules: ClinicianRegionalScheduleDTO[];
   regionalLocations: ClinicianRegionalLocationDTO[];
+  blockedDates: BlockedDateItem[];
   waitlist: ClinicianWaitlistEntryDTO[];
 }
 
@@ -818,9 +824,10 @@ export async function getClinicianDashboardData(
   const config = await getResolvedClinicConfig({ db });
 
   if (role === 'coordinator') {
-    const [report, regional, waitlist] = await Promise.all([
+    const [report, regional, upcomingBlocked, waitlist] = await Promise.all([
       inspectClinicRecords({ db, config, limit: 100, includeClinicalDetails: false }),
       listClinicianRegionalSchedules(db),
+      listUpcomingBlockedDates({ db }),
       listClinicianWaitlist(db),
     ]);
 
@@ -837,6 +844,7 @@ export async function getClinicianDashboardData(
       specialties: [],
       regionalSchedules: regional.schedules,
       regionalLocations: regional.locations,
+      blockedDates: upcomingBlocked,
       waitlist,
     };
   }
@@ -850,6 +858,7 @@ export async function getClinicianDashboardData(
     settings,
     specialtyRows,
     regional,
+    upcomingBlocked,
     waitlist,
   ] = await Promise.all([
     inspectClinicRecords({ db, config, limit: 100, includeClinicalDetails: true }),
@@ -864,6 +873,7 @@ export async function getClinicianDashboardData(
       .where(eq(specialties.isPublished, true))
       .orderBy(asc(specialties.sortOrder)),
     listClinicianRegionalSchedules(db),
+    listUpcomingBlockedDates({ db }),
     listClinicianWaitlist(db),
   ]);
 
@@ -884,6 +894,7 @@ export async function getClinicianDashboardData(
     })),
     regionalSchedules: regional.schedules,
     regionalLocations: regional.locations,
+    blockedDates: upcomingBlocked,
     waitlist,
   };
 }

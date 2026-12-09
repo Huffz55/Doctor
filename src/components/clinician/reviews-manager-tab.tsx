@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Eye, EyeOff, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { Check, Eye, EyeOff, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Label } from '@/components/ui/form-primitives';
@@ -30,6 +30,8 @@ interface ReviewFormState {
 const SOURCE_LABELS: Record<string, string> = {
   google: 'Google',
   clinic_verified: 'Təsdiqlənmiş klinika rəyi',
+  clinician: 'Klinika rəyi',
+  patient_invite: 'Pasiyent dəvəti',
   instagram: 'Instagram',
   direct: 'Birbaşa müraciət',
 };
@@ -182,6 +184,13 @@ export function ReviewsManagerTab({
     }
   };
 
+  const pendingPatientReviews = reviews.filter(
+    (item) => !item.isPublished && (item.source === 'patient_invite' || item.isVerifiedVisit)
+  );
+  const regularReviews = reviews.filter(
+    (item) => item.isPublished || (item.source !== 'patient_invite' && !item.isVerifiedVisit)
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -204,6 +213,81 @@ export function ReviewsManagerTab({
           className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg px-4 py-3 text-sm font-medium text-danger-fg"
         >
           {error}
+        </div>
+      )}
+
+      {pendingPatientReviews.length > 0 && (
+        <div
+          data-testid="pending-reviews-queue"
+          className="overflow-hidden rounded-[var(--radius-lg)] border border-primary/40 bg-primary-subtle/50"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-border bg-primary-subtle px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <h3 className="font-serif text-lg font-medium text-ink">Təsdiq gözləyən rəylər</h3>
+              <Badge variant="primary">{pendingPatientReviews.length}</Badge>
+            </div>
+            <span className="text-xs text-ink-secondary">
+              Yayımlandıqdan sonra əsas səhifədə dərhal görünəcək
+            </span>
+          </div>
+          <div className="divide-y divide-primary-border bg-canvas">
+            {pendingPatientReviews.map((item) => (
+              <div
+                key={item.id}
+                data-testid={`pending-review-${item.id}`}
+                className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center"
+              >
+                <div className="max-w-3xl space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-serif text-lg font-medium text-ink">
+                      {item.authorDisplayName}
+                    </span>
+                    <span
+                      className="inline-flex items-center gap-0.5 text-primary"
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: item.rating }).map((_, idx) => (
+                        <Star key={idx} className="h-3.5 w-3.5 fill-primary" />
+                      ))}
+                    </span>
+                    <Badge variant="warning">Təsdiq gözləyir</Badge>
+                    {item.isVerifiedVisit && <Badge variant="success">Təsdiqlənmiş qəbul</Badge>}
+                    {item.specialtyTitle && <Badge variant="primary">{item.specialtyTitle}</Badge>}
+                  </div>
+                  <p className="text-sm leading-relaxed text-ink-secondary">{item.quoteAz}</p>
+                  <p className="font-mono text-xs text-ink-muted tabular-nums">
+                    {item.reviewedAt} · {SOURCE_LABELS[item.source] ?? item.source}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid={`approve-review-${item.id}`}
+                    onClick={() => handleTogglePublish(item)}
+                    disabled={busyId === item.id}
+                  >
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Yayımla</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    data-testid={`delete-pending-review-${item.id}`}
+                    onClick={() => handleDelete(item)}
+                    disabled={busyId === item.id}
+                    className="text-danger-fg hover:border-danger-fg hover:bg-danger-bg"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sil</span>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -346,12 +430,12 @@ export function ReviewsManagerTab({
       )}
 
       <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
-        {reviews.length === 0 ? (
+        {regularReviews.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">
             Hələ pasiyent rəyi əlavə edilməyib.
           </div>
         ) : (
-          reviews.map((item) => (
+          regularReviews.map((item) => (
             <div
               key={item.id}
               data-testid={`clinician-review-${item.id}`}
@@ -373,6 +457,7 @@ export function ReviewsManagerTab({
                   <Badge variant={item.isPublished ? 'success' : 'neutral'}>
                     {item.isPublished ? 'Dərc edilib' : 'Gizli'}
                   </Badge>
+                  {item.isVerifiedVisit && <Badge variant="primary">Təsdiqlənmiş qəbul</Badge>}
                   {item.specialtyTitle && <Badge variant="primary">{item.specialtyTitle}</Badge>}
                 </div>
                 <p className="text-sm leading-relaxed text-ink-secondary">{item.quoteAz}</p>

@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Bell, Calendar, Check, MessageCircle, Plus, Trash2 } from 'lucide-react';
+import { Bell, Calendar, CalendarOff, Check, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/form-primitives';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { formatHumanDate } from '@/lib/i18n/format-date';
+import type { BlockedDateItem, BlockedDateScope } from '@/lib/scheduling/clinic-dates';
 import type {
   ClinicianRegionalLocationDTO,
   ClinicianRegionalScheduleDTO,
@@ -21,10 +22,18 @@ import {
 interface RegionalSchedulesTabProps {
   schedules: ClinicianRegionalScheduleDTO[];
   locations: ClinicianRegionalLocationDTO[];
+  blockedDates: BlockedDateItem[];
   waitlist: ClinicianWaitlistEntryDTO[];
   onSchedulesChanged: (nextSchedules: ClinicianRegionalScheduleDTO[]) => void;
+  onBlockedDatesChanged: (nextBlocked: BlockedDateItem[]) => void;
   onWaitlistChanged: (nextWaitlist: ClinicianWaitlistEntryDTO[]) => void;
 }
+
+const BLOCKED_SCOPE_LABELS: Record<BlockedDateScope, string> = {
+  all: 'Bütün qəbullar',
+  baku: 'Yalnız Bakı',
+  regional: 'Yalnız regionlar',
+};
 
 const WEEKDAY_BY_SLUG: Record<string, string> = {
   lenkeran: 'Şənbə',
@@ -48,8 +57,10 @@ function buildWaitlistWhatsappUrl(
 export function RegionalSchedulesTab({
   schedules,
   locations,
+  blockedDates,
   waitlist,
   onSchedulesChanged,
+  onBlockedDatesChanged,
   onWaitlistChanged,
 }: RegionalSchedulesTabProps) {
   const [locationId, setLocationId] = useState(locations[0]?.id ?? '');
@@ -60,6 +71,12 @@ export function RegionalSchedulesTab({
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [busyWaitlistId, setBusyWaitlistId] = useState<string | null>(null);
+  const [blockStartDate, setBlockStartDate] = useState('');
+  const [blockEndDate, setBlockEndDate] = useState('');
+  const [blockScope, setBlockScope] = useState<BlockedDateScope>('all');
+  const [blockReason, setBlockReason] = useState('');
+  const [blockSubmitting, setBlockSubmitting] = useState(false);
+  const [deletingBlockId, setDeletingBlockId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -191,6 +208,71 @@ export function RegionalSchedulesTab({
       setError('Şəbəkə xətası baş verdi.');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleAddBlockedDates = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!blockStartDate) {
+      setError('Zəhmət olmasa tarixi seçin.');
+      return;
+    }
+
+    setBlockSubmitting(true);
+    try {
+      const res = await fetch('/api/clinician/blocked-dates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          startDate: blockStartDate,
+          endDate: blockEndDate || null,
+          scope: blockScope,
+          reason: blockReason.trim(),
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: BlockedDateItem[];
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setError(json.message ?? 'Tarix əlavə edilə bilmədi.');
+        return;
+      }
+      const byDate = new Map(blockedDates.map((item) => [item.date, item]));
+      for (const item of json.data) {
+        byDate.set(item.date, item);
+      }
+      const next = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+      onBlockedDatesChanged(next);
+      setBlockStartDate('');
+      setBlockEndDate('');
+      setBlockReason('');
+    } catch {
+      setError('Şəbəkə xətası baş verdi.');
+    } finally {
+      setBlockSubmitting(false);
+    }
+  };
+
+  const handleDeleteBlockedDate = async (id: string) => {
+    setDeletingBlockId(id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/clinician/blocked-dates?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.message ?? 'Tarix silinə bilmədi.');
+        return;
+      }
+      onBlockedDatesChanged(blockedDates.filter((item) => item.id !== id));
+    } catch {
+      setError('Şəbəkə xətası baş verdi.');
+    } finally {
+      setDeletingBlockId(null);
     }
   };
 
@@ -335,6 +417,127 @@ export function RegionalSchedulesTab({
             </div>
           ))
         )}
+      </div>
+
+      {/* Blocked / Vacation / Congress Dates */}
+      <div className="space-y-4 pt-4" data-testid="blocked-dates-section">
+        <div>
+          <h3 className="flex items-center gap-2 font-serif text-xl font-medium text-ink">
+            <CalendarOff className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Qəbul aparılmayan günlər</span>
+          </h3>
+          <p className="text-sm text-ink-secondary">
+            Konqres, məzuniyyət və ya qeyri-iş günlərini əlavə etdikdə həmin tarixlərə onlayn
+            müraciət dərhal bağlanır.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleAddBlockedDates}
+          data-testid="blocked-dates-form"
+          className="grid grid-cols-1 items-end gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 md:grid-cols-2 xl:flex xl:items-end"
+        >
+          <div className="space-y-1.5 xl:w-[168px] xl:shrink-0">
+            <Label htmlFor="blocked-start-date">Başlanğıc tarixi</Label>
+            <Input
+              id="blocked-start-date"
+              data-testid="blocked-start-date-input"
+              type="date"
+              min={todayIso}
+              value={blockStartDate}
+              onChange={(e) => setBlockStartDate(e.target.value)}
+              className="font-mono text-sm"
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5 xl:w-[168px] xl:shrink-0">
+            <Label htmlFor="blocked-end-date">Bitmə tarixi</Label>
+            <Input
+              id="blocked-end-date"
+              data-testid="blocked-end-date-input"
+              type="date"
+              min={blockStartDate || todayIso}
+              value={blockEndDate}
+              onChange={(e) => setBlockEndDate(e.target.value)}
+              className="font-mono text-sm"
+            />
+          </div>
+
+          <div className="space-y-1.5 xl:w-[184px] xl:shrink-0">
+            <Label htmlFor="blocked-scope">Əhatə dairəsi</Label>
+            <NativeSelect
+              id="blocked-scope"
+              data-testid="blocked-scope-select"
+              value={blockScope}
+              onChange={(e) => setBlockScope(e.target.value as BlockedDateScope)}
+            >
+              <option value="all">Bütün qəbullar</option>
+              <option value="baku">Yalnız Bakı</option>
+              <option value="regional">Yalnız regionlar</option>
+            </NativeSelect>
+          </div>
+
+          <div className="space-y-1.5 md:col-span-2 xl:min-w-0 xl:flex-1">
+            <Label htmlFor="blocked-reason">Səbəb</Label>
+            <div className="flex gap-2">
+              <Input
+                id="blocked-reason"
+                data-testid="blocked-reason-input"
+                value={blockReason}
+                onChange={(e) => setBlockReason(e.target.value)}
+                placeholder="Məsələn: Beynəlxalq konqres"
+                className="min-w-0 flex-1"
+              />
+              <Button
+                type="submit"
+                disabled={blockSubmitting}
+                data-testid="blocked-add-btn"
+                className="shrink-0"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>{blockSubmitting ? '...' : 'Əlavə et'}</span>
+              </Button>
+            </div>
+          </div>
+        </form>
+
+        <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+          {blockedDates.length === 0 ? (
+            <div className="p-6 text-center text-sm text-ink-secondary">
+              Qəbul aparılmayan gün əlavə edilməyib.
+            </div>
+          ) : (
+            blockedDates.map((item) => (
+              <div
+                key={item.id}
+                data-testid={`blocked-date-row-${item.date}`}
+                className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                  <span className="font-mono font-medium text-ink tabular-nums">
+                    {formatHumanDate(item.date, 'az', { includeYear: true })}
+                  </span>
+                  <Badge variant="warning">{BLOCKED_SCOPE_LABELS[item.scope] ?? item.scope}</Badge>
+                  {item.reason && <span className="text-ink-secondary">{item.reason}</span>}
+                </div>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-testid={`blocked-delete-${item.date}`}
+                  onClick={() => handleDeleteBlockedDate(item.id)}
+                  disabled={deletingBlockId === item.id}
+                  className="self-start text-danger-fg hover:border-danger-fg hover:bg-danger-bg sm:self-auto"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sil</span>
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {/* Regional Waitlist Grouped by City */}

@@ -6,14 +6,18 @@ import {
   CalendarClock,
   CalendarPlus,
   Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
+  Copy,
   FileText,
   History,
   Lock,
   MessageCircle,
   ShieldAlert,
+  Star,
   Video,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -33,6 +37,7 @@ import type {
   InspectedAppointment,
   InspectedIntake,
 } from '../../../scripts/lib/clinic-ops';
+import { AftercareModal } from './aftercare-modal';
 import { IntakeDetailPanel } from './intake-detail-panel';
 
 interface AppointmentsInboxTabProps {
@@ -155,6 +160,12 @@ export function AppointmentsInboxTab({
   const [recallDrafts, setRecallDrafts] = useState<Record<string, RecallDraft>>({});
   const [savingRecallId, setSavingRecallId] = useState<string | null>(null);
   const [savedRecallId, setSavedRecallId] = useState<string | null>(null);
+  const [reviewInviteLoadingId, setReviewInviteLoadingId] = useState<string | null>(null);
+  const [reviewInvitesByAppt, setReviewInvitesByAppt] = useState<
+    Record<string, { publicPath: string; publicUrl: string; whatsappUrl: string }>
+  >({});
+  const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null);
+  const [aftercareTarget, setAftercareTarget] = useState<InspectedAppointment | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const visitsByPhoneHash = useMemo(() => {
@@ -359,6 +370,38 @@ export function AppointmentsInboxTab({
       setErrorBanner('Şəbəkə xətası baş verdi.');
     } finally {
       setSavingRecallId(null);
+    }
+  };
+
+  const handleGenerateReviewInvite = async (appt: InspectedAppointment) => {
+    setReviewInviteLoadingId(appt.id);
+    setErrorBanner(null);
+    try {
+      const res = await fetch(`/api/clinician/appointments/${appt.id}/review-invite`, {
+        method: 'POST',
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: { publicPath: string; publicUrl: string; whatsappUrl: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setErrorBanner(json.message ?? 'Rəy dəvəti yaradıla bilmədi.');
+        return;
+      }
+      setReviewInvitesByAppt((prev) => ({ ...prev, [appt.id]: json.data! }));
+      setExpandedId(appt.id);
+      try {
+        await navigator.clipboard.writeText(json.data.publicUrl);
+        setCopiedInviteId(appt.id);
+        setTimeout(() => setCopiedInviteId((cur) => (cur === appt.id ? null : cur)), 2500);
+      } catch {
+        // Clipboard optional
+      }
+    } catch {
+      setErrorBanner('Şəbəkə xətası baş verdi.');
+    } finally {
+      setReviewInviteLoadingId(null);
     }
   };
 
@@ -670,6 +713,24 @@ export function AppointmentsInboxTab({
                         <span>WhatsApp təsdiq</span>
                       </a>
 
+                      {(appt.status === 'confirmed' || appt.status === 'completed') && (
+                        <button
+                          type="button"
+                          data-testid={`review-invite-btn-${appt.referenceCode}`}
+                          disabled={reviewInviteLoadingId === appt.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleGenerateReviewInvite(appt);
+                          }}
+                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary disabled:opacity-60"
+                        >
+                          <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {reviewInviteLoadingId === appt.id ? 'Hazırlanır...' : 'Rəy dəvəti'}
+                          </span>
+                        </button>
+                      )}
+
                       <div className="w-40 shrink-0" onClick={(e) => e.stopPropagation()}>
                         <NativeSelect
                           aria-label={`${appt.referenceCode} statusu`}
@@ -715,6 +776,91 @@ export function AppointmentsInboxTab({
 
                   {isExpanded && canExpand && (
                     <div className="space-y-4 border-t border-hairline bg-surface-subtle/60 p-5">
+                      {reviewInvitesByAppt[appt.id] && (
+                        <div
+                          data-testid={`review-invite-ready-${appt.referenceCode}`}
+                          data-public-path={reviewInvitesByAppt[appt.id]!.publicPath}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/60 px-4 py-3"
+                        >
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-primary">
+                              Rəy dəvəti hazırdır
+                            </p>
+                            <p className="text-xs text-ink-secondary">
+                              Pasiyentə WhatsApp vasitəsilə göndərin və ya keçidi paylaşın.
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={reviewInvitesByAppt[appt.id]!.whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-testid={`review-invite-whatsapp-${appt.referenceCode}`}
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>WhatsApp ilə göndər</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(
+                                    reviewInvitesByAppt[appt.id]!.publicUrl
+                                  );
+                                  setCopiedInviteId(appt.id);
+                                  setTimeout(
+                                    () => setCopiedInviteId((c) => (c === appt.id ? null : c)),
+                                    2000
+                                  );
+                                } catch {
+                                  // Ignore clipboard errors
+                                }
+                              }}
+                              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink transition-colors hover:border-primary"
+                            >
+                              {copiedInviteId === appt.id ? (
+                                <>
+                                  <Check
+                                    className="h-3.5 w-3.5 text-success-fg"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Kopyalandı</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Keçidi kopyala</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {isDoctor && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-hairline bg-canvas px-4 py-3">
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-ink">
+                              Baxım təlimatı
+                            </p>
+                            <p className="text-xs text-ink-secondary">
+                              Müayinə sonrası qulluq planı hazırlayın, çap edin və ya WhatsApp ilə
+                              göndərin.
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            data-testid={`open-aftercare-${appt.referenceCode}`}
+                            onClick={() => setAftercareTarget(appt)}
+                          >
+                            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Baxım təlimatı</span>
+                          </Button>
+                        </div>
+                      )}
                       {isReturning && (
                         <div
                           data-testid={`visit-history-${appt.referenceCode}`}
@@ -1078,6 +1224,14 @@ export function AppointmentsInboxTab({
             })}
           </div>
         </div>
+      )}
+      {aftercareTarget && (
+        <AftercareModal
+          appointmentId={aftercareTarget.id}
+          referenceCode={aftercareTarget.referenceCode}
+          patientName={aftercareTarget.patientName}
+          onClose={() => setAftercareTarget(null)}
+        />
       )}
     </div>
   );

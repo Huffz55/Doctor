@@ -18,6 +18,7 @@ import {
 } from '@/lib/db/schema';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { getBlockedDateMessage, type BlockedDateItem } from '@/lib/scheduling/clinic-dates';
 import { checkRateLimit, type RateLimitResult } from '@/lib/security/rate-limit';
 import { verifyTurnstileToken, type TurnstileVerifyResult } from '@/lib/security/turnstile';
 import { getNotificationAdapter, type NotificationAdapter } from '@/modules/notifications';
@@ -26,6 +27,7 @@ import {
   getRetentionDeadline,
   type SiteConfig,
 } from '@/modules/site-config';
+import { findBlockedDateConflict, listUpcomingBlockedDates } from './blocked-dates';
 import { formatUtcIsoDate, validateLocationScheduleMatch } from './schedule-rules';
 import { CreateAppointmentInputSchema, type ConsultationType, type TimeWindow } from './validation';
 
@@ -37,7 +39,8 @@ export type SchedulingErrorCode =
   | 'RATE_LIMITED'
   | 'CONSULTATION_TYPE_DISABLED'
   | 'LOCATION_NOT_FOUND'
-  | 'INVALID_SCHEDULE_DATE';
+  | 'INVALID_SCHEDULE_DATE'
+  | 'DATE_BLOCKED';
 
 export class SchedulingError extends Error {
   constructor(
@@ -87,6 +90,7 @@ export interface SchedulingOptionsDTO {
   regionalLocations: PracticeLocationOptionDTO[];
   onlineLocation: PracticeLocationOptionDTO | null;
   upcomingRegionalVisits: RegionalVisitOptionDTO[];
+  blockedDates?: BlockedDateItem[];
 }
 
 export interface AppointmentCreatedDTO {
@@ -134,7 +138,7 @@ async function loadSchedulingOptions(
   const now = opts.now ?? new Date();
   const todayIso = formatUtcIsoDate(now);
 
-  const [locationRows, regionalRows] = await Promise.all([
+  const [locationRows, regionalRows, upcomingBlocked] = await Promise.all([
     db
       .select()
       .from(practiceLocations)
@@ -150,6 +154,7 @@ async function loadSchedulingOptions(
         )
       )
       .orderBy(asc(regionalVisitDates.visitDate)),
+    listUpcomingBlockedDates({ db, now }),
   ]);
 
   const toDto = (row: (typeof locationRows)[number]): PracticeLocationOptionDTO => ({
@@ -210,6 +215,7 @@ async function loadSchedulingOptions(
     regionalLocations,
     onlineLocation,
     upcomingRegionalVisits,
+    blockedDates: upcomingBlocked,
   };
 }
 
@@ -372,6 +378,17 @@ export async function createAppointmentRequest(
       scheduleCheck.reason ?? 'Invalid preferred date',
       { preferredDate: 'date_invalid' }
     );
+  }
+
+  // 5b. Enforce blocked / vacation / congress dates
+  const blockedConflict = await findBlockedDateConflict(
+    input.preferredDate,
+    input.consultationType,
+    db
+  );
+  if (blockedConflict) {
+    const msg = getBlockedDateMessage(input.locale);
+    throw new SchedulingError('DATE_BLOCKED', 409, msg, { preferredDate: msg });
   }
 
   // Optional specialty lookup (non-fatal if omitted)

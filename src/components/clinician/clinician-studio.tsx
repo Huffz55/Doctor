@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarDays, ExternalLink, FileEdit, Inbox, LogOut, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { BlockedDateItem } from '@/lib/scheduling/clinic-dates';
 import type {
   ClinicianArticleDTO,
   ClinicianCaseDTO,
@@ -47,6 +48,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const [regionalSchedules, setRegionalSchedules] = useState<ClinicianRegionalScheduleDTO[]>(
     initialData.regionalSchedules
   );
+  const [blockedDates, setBlockedDates] = useState<BlockedDateItem[]>(initialData.blockedDates);
   const [waitlist, setWaitlist] = useState<ClinicianWaitlistEntryDTO[]>(initialData.waitlist);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -292,8 +294,10 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           <RegionalSchedulesTab
             schedules={regionalSchedules}
             locations={initialData.regionalLocations}
+            blockedDates={blockedDates}
             waitlist={waitlist}
             onSchedulesChanged={setRegionalSchedules}
+            onBlockedDatesChanged={setBlockedDates}
             onWaitlistChanged={setWaitlist}
           />
         )}
