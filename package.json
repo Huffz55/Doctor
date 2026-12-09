@@ -18,6 +18,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/lib/db/seed.ts",
+    "seed:demo": "tsx scripts/seed-demo-showcase.ts",
     "clinic:inspect": "tsx scripts/clinic-inspect.ts",
     "clinic:retry-ai": "tsx scripts/clinic-retry-ai.ts",
     "clinic:purge-expired": "tsx scripts/clinic-purge-expired.ts",

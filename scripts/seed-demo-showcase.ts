@@ -1,0 +1,700 @@
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { eq, inArray, or } from 'drizzle-orm';
+import { AFTERCARE_TEMPLATES } from '@/lib/clinical/aftercare-templates';
+import { buildFieldAad, encryptField } from '@/lib/crypto/aes-gcm';
+import {
+  computeIpHmac,
+  computePhoneHmac,
+  generateSecureToken,
+  hashTokenSha256,
+  normalizeAzPhone,
+} from '@/lib/crypto/blind-index';
+import { closeDb, getDb } from '@/lib/db/client';
+import {
+  aftercareSheets,
+  aiAssessments,
+  appointmentRequests,
+  blockedDates,
+  clinicSettings,
+  intakeSubmissions,
+  patientReviews,
+  practiceLocations,
+  rateLimitBuckets,
+  regionalWaitlist,
+  specialties,
+} from '@/lib/db/schema';
+import { getBakuIsoDate } from '@/lib/scheduling/clinic-dates';
+import { CLINICAL_PROMPT_VERSION } from '@/modules/ai-assist';
+import { ClinicalBriefSchema, type ClinicalBrief } from '@/modules/ai-assist/types';
+import { ClinicalAnswersSchema, type ClinicalAnswers } from '@/modules/intake/schema-loader';
+import {
+  CLINIC_SETTINGS_SINGLETON_ID,
+  getOrSeedClinicSettingsRow,
+} from '@/modules/site-config/settings-store';
+
+const SYNTHETIC_TEST_REFS = ['PRV-617356', 'PRV-942080', 'PRV-246358'] as const;
+
+const DEMO_REFS = [
+  'PRV-900101',
+  'PRV-900102',
+  'PRV-900103',
+  'PRV-900104',
+  'PRV-900105',
+  'PRV-900106',
+  'PRV-900107',
+  'PRV-900108',
+  'PRV-900109',
+  'PRV-900110',
+  'PRV-900111',
+  'PRV-900112',
+] as const;
+
+const PRESERVED_LIVE_REFS = ['PRV-416113', 'PRV-179727'] as const;
+
+const DEMO_WAITLIST_IDS = [
+  '10000000-0000-4000-8000-000000000201',
+  '10000000-0000-4000-8000-000000000202',
+  '10000000-0000-4000-8000-000000000203',
+  '10000000-0000-4000-8000-000000000204',
+  '10000000-0000-4000-8000-000000000205',
+] as const;
+
+const DEMO_REVIEW_SLUG = 'demo-showcase-pending-review';
+const DEMO_BLOCKED_REASON = 'Beynəlxalq dermatologiya konqresi';
+const RETENTION_DAYS = 90;
+
+interface DemoAppointmentSpec {
+  referenceCode: (typeof DEMO_REFS)[number];
+  patientName: string;
+  patientPhone: string;
+  locationSlug: string;
+  consultationType: 'in_clinic' | 'regional' | 'online';
+  specialtySlug: string;
+  offsetDays: number;
+  preferredTimeWindow: 'morning' | 'midday' | 'afternoon' | 'any';
+  status: 'pending' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
+  clinicianNote?: string;
+  patientConfirmedHoursAgo?: number;
+  followUpOffsetDays?: number;
+  followUpReason?: string;
+  rescheduleRequestedOffsetDays?: number;
+  rescheduleNote?: string;
+  attachAftercare?: boolean;
+  attachIntakeBrief?: boolean;
+}
+
+function addDays(base: Date, days: number): Date {
+  return new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
+}
+
+function addHours(base: Date, hours: number): Date {
+  return new Date(base.getTime() + hours * 60 * 60 * 1000);
+}
+
+const DEMO_APPOINTMENTS: readonly DemoAppointmentSpec[] = [
+  {
+    referenceCode: 'PRV-900101',
+    patientName: 'Aynur Məmmədova',
+    patientPhone: '+994503124567',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'lazer-dermatologiyasi',
+    offsetDays: -24,
+    preferredTimeWindow: 'morning',
+    status: 'completed',
+    clinicianNote:
+      'Fraksional lazer 1-ci seans problemsiz icra olundu. Yüngül eritema normaldır; 7 gün bərpaedici krem və gündəlik SPF 50 təyin edildi. 3 həftə sonra 2-ci seans planlaşdırılır.',
+    attachAftercare: true,
+  },
+  {
+    referenceCode: 'PRV-900102',
+    patientName: 'Elvin Həsənov',
+    patientPhone: '+994552891430',
+    locationSlug: 'lenkeran',
+    consultationType: 'regional',
+    specialtySlug: 'dermatologiya',
+    offsetDays: -18,
+    preferredTimeWindow: 'midday',
+    status: 'completed',
+  },
+  {
+    referenceCode: 'PRV-900103',
+    patientName: 'Nigar Əliyeva',
+    patientPhone: '+994704158821',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'trixologiya',
+    offsetDays: -12,
+    preferredTimeWindow: 'afternoon',
+    status: 'completed',
+    followUpOffsetDays: 3,
+    followUpReason: 'Nəzarət müayinəsi',
+  },
+  {
+    referenceCode: 'PRV-900104',
+    patientName: 'Rəşad Quliyev',
+    patientPhone: '+994506342190',
+    locationSlug: 'gence',
+    consultationType: 'regional',
+    specialtySlug: 'dermatocerrahiyye',
+    offsetDays: -8,
+    preferredTimeWindow: 'morning',
+    status: 'completed',
+  },
+  {
+    referenceCode: 'PRV-900105',
+    patientName: 'Aynur Məmmədova',
+    patientPhone: '+994503124567',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'lazer-dermatologiyasi',
+    offsetDays: -5,
+    preferredTimeWindow: 'midday',
+    status: 'completed',
+    followUpOffsetDays: 6,
+    followUpReason: 'Növbəti seans',
+  },
+  {
+    referenceCode: 'PRV-900106',
+    patientName: 'Tural Babayev',
+    patientPhone: '+994557419023',
+    locationSlug: 'online',
+    consultationType: 'online',
+    specialtySlug: 'dermatologiya',
+    offsetDays: -3,
+    preferredTimeWindow: 'afternoon',
+    status: 'cancelled',
+  },
+  {
+    referenceCode: 'PRV-900107',
+    patientName: 'Günel İsmayılova',
+    patientPhone: '+994508193456',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'trixologiya',
+    offsetDays: 0,
+    preferredTimeWindow: 'morning',
+    status: 'confirmed',
+    patientConfirmedHoursAgo: 18,
+    attachIntakeBrief: true,
+  },
+  {
+    referenceCode: 'PRV-900108',
+    patientName: 'Fərid Nəsirov',
+    patientPhone: '+994705286714',
+    locationSlug: 'online',
+    consultationType: 'online',
+    specialtySlug: 'dermatologiya',
+    offsetDays: 0,
+    preferredTimeWindow: 'afternoon',
+    status: 'confirmed',
+  },
+  {
+    referenceCode: 'PRV-900109',
+    patientName: 'Leyla Kərimova',
+    patientPhone: '+994553907612',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'kosmetologiya',
+    offsetDays: 1,
+    preferredTimeWindow: 'morning',
+    status: 'confirmed',
+    patientConfirmedHoursAgo: 2,
+  },
+  {
+    referenceCode: 'PRV-900110',
+    patientName: 'Aynur Məmmədova',
+    patientPhone: '+994503124567',
+    locationSlug: 'baku-melhem',
+    consultationType: 'in_clinic',
+    specialtySlug: 'lazer-dermatologiyasi',
+    offsetDays: 1,
+    preferredTimeWindow: 'midday',
+    status: 'confirmed',
+  },
+  {
+    referenceCode: 'PRV-900111',
+    patientName: 'Kamran Əhmədov',
+    patientPhone: '+994509123348',
+    locationSlug: 'seki',
+    consultationType: 'regional',
+    specialtySlug: 'dermatologiya',
+    offsetDays: 4,
+    preferredTimeWindow: 'morning',
+    status: 'pending',
+    rescheduleRequestedOffsetDays: 8,
+    rescheduleNote:
+      'İş qrafikimlə əlaqədar olaraq qəbulu gələn həftəyə keçirmək istəyirəm, zəhmət olmasa.',
+  },
+  {
+    referenceCode: 'PRV-900112',
+    patientName: 'Səbinə Rzayeva',
+    patientPhone: '+994556048921',
+    locationSlug: 'lenkeran',
+    consultationType: 'regional',
+    specialtySlug: 'venerologiya',
+    offsetDays: 7,
+    preferredTimeWindow: 'midday',
+    status: 'pending',
+  },
+];
+
+const DEMO_WAITLIST_ENTRIES = [
+  {
+    id: DEMO_WAITLIST_IDS[0],
+    city: 'lenkeran',
+    fullName: 'Orxan Məlikov',
+    phone: '+994504412289',
+    specialtySlug: 'dermatologiya',
+  },
+  {
+    id: DEMO_WAITLIST_IDS[1],
+    city: 'lenkeran',
+    fullName: 'Zəhra İbrahimova',
+    phone: '+994553187740',
+    specialtySlug: 'trixologiya',
+  },
+  {
+    id: DEMO_WAITLIST_IDS[2],
+    city: 'gence',
+    fullName: 'Vüsal Cəfərov',
+    phone: '+994702956103',
+    specialtySlug: 'lazer-dermatologiyasi',
+  },
+  {
+    id: DEMO_WAITLIST_IDS[3],
+    city: 'gence',
+    fullName: 'Nərmin Hüseynova',
+    phone: '+994507634812',
+    specialtySlug: 'dermatologiya',
+  },
+  {
+    id: DEMO_WAITLIST_IDS[4],
+    city: 'seki',
+    fullName: 'Elnur Mustafayev',
+    phone: '+994558201945',
+    specialtySlug: 'dermatocerrahiyye',
+  },
+] as const;
+
+function buildDemoIntakeAnswers(): ClinicalAnswers {
+  return ClinicalAnswersSchema.parse({
+    intakeMode: 'full',
+    ageBand: '30_44',
+    sexAtBirth: 'female',
+    chiefComplaintCategory: 'hair_loss',
+    affectedAreas: ['scalp'],
+    symptomDuration: '1_6_months',
+    symptomSeverity: 6,
+    symptomProgression: 'worsening',
+    warningSigns: [],
+    allergies: ['Yoxdur'],
+    currentMedications: ['Vitamin D3 1000 IU (qeyri-müntəzəm)'],
+    priorTreatments: ['Saç tökülməsinə qarşı şampun'],
+    comorbidityFlags: [],
+    clinicalNotes:
+      'Son 4 aydır saçlarda diffuz seyrəlmə və yuyulma zamanı artan tökülmə müşahidə olunur. Son qan analizləri əlavə olunub.',
+  });
+}
+
+function buildDemoClinicalBrief(): ClinicalBrief {
+  return ClinicalBriefSchema.parse({
+    clinicalSummary:
+      '30–44 yaşlı qadın pasiyentdə son 4 aydır proqressivləşən diffuz saç tökülməsi qeyd olunur. Kliniki mənzərə və təqdim edilən laborator nəticələr fonunda defisit mənşəli telogen effluvium əsas ilkin istiqamət kimi dəyərləndirilməlidir.',
+    visualFindings: null,
+    abcdeAssessment: null,
+    imageQualityNote: null,
+    documentFindings:
+      'Laborator PDF hesabatında 25-OH Vitamin D (14.2 ng/mL; norma ≥30 ng/mL) və Ferritin (11.8 ng/mL; saç böyüməsi üçün optimal ≥40–50 ng/mL) göstəriciləri əhəmiyyətli dərəcədə aşağıdır. Hemogramda yüngül mikrositar meyllilik qeyd olunur, TSH (2.1 mIU/L) və sərbəst T4 normal hüdudlardadır.',
+    differentialConsiderations: [
+      {
+        condition: 'Xroniki telogen effluvium (dəmir və Vitamin D defisiti fonunda)',
+        rationale:
+          '4 aylıq diffuz saç tökülməsi və aşağı ferritin/Vitamin D səviyyələri ilə yüksək uyğunluq göstərir.',
+        likelihoodBand: 'primary_consideration',
+      },
+      {
+        condition: 'Erkən mərhələli qadın tipli androgenetik alopesiya',
+        rationale:
+          'Mərkəzi ayrım xəttində miniatürləşmənin inkarı üçün trixoskopik qiymətləndirmə tələb olunur.',
+        likelihoodBand: 'secondary_consideration',
+      },
+      {
+        condition: 'Subklinik endokrin və ya qidalanma mənşəli saç tökülməsi',
+        rationale:
+          'TSH normal olsa da, B12, sink və menstrual qan itkisi fonunda əlavə defisitlər nəzərdən keçirilməlidir.',
+        likelihoodBand: 'rule_out',
+      },
+    ],
+    redFlags: [
+      {
+        finding: 'Kəskin aşağı ferritin səviyyəsi (11.8 ng/mL)',
+        urgency: 'priority_review',
+        reason:
+          'Dəmir ehtiyatının ciddi azalması həm saç follikul dövrünü ləngidir, həm də anemiya baxımından sistemik korreksiya tələb edir.',
+      },
+    ],
+    suggestedFollowUpQuestions: [
+      'Son 6 ayda güclü stress, əməliyyat, infeksion xəstəlik və ya kəskin çəki itkisi olubmu?',
+      'Menstrual tsikl müntəzəmdirmi və qanaxma intensivliyində artım müşahidə olunurmu?',
+      'Ailədə erkən yaşda saç seyrəlməsi tarixçəsi varmı?',
+      'Dəmir preparatlarına qarşı mədə-bağırsaq dözümsüzlüyü olubmu?',
+    ],
+    mandatoryDisclaimer:
+      'Bu xülasə yalnız həkim üçün qərar dəstəyi məqsədi daşıyır və qəti tibbi diaqnoz deyil. Yekun kliniki qiymətləndirmə və müalicə planı trixoskopik müayinə əsasında həkim tərəfindən müəyyən edilir.',
+  });
+}
+
+async function main() {
+  const db = getDb();
+  const now = new Date();
+  const todayIso = getBakuIsoDate(now, 0);
+  const tomorrowIso = getBakuIsoDate(now, 1);
+  const blockedDateIso = getBakuIsoDate(now, 10);
+  const retentionExpiresAt = addDays(now, RETENTION_DAYS);
+
+  try {
+    // 1. Clean slate & unlock rate limit buckets
+    await db.delete(rateLimitBuckets);
+
+    const refsToClean = [...SYNTHETIC_TEST_REFS, ...DEMO_REFS];
+
+    const existingToClean = await db
+      .select({ id: appointmentRequests.id, referenceCode: appointmentRequests.referenceCode })
+      .from(appointmentRequests)
+      .where(inArray(appointmentRequests.referenceCode, refsToClean));
+
+    const idsToClean = existingToClean.map((row) => row.id);
+
+    if (idsToClean.length > 0) {
+      await db
+        .delete(intakeSubmissions)
+        .where(
+          or(
+            inArray(intakeSubmissions.appointmentRequestId, idsToClean),
+            inArray(intakeSubmissions.referenceCodeProvided, refsToClean)
+          )
+        );
+      await db.delete(appointmentRequests).where(inArray(appointmentRequests.id, idsToClean));
+    } else {
+      await db
+        .delete(intakeSubmissions)
+        .where(inArray(intakeSubmissions.referenceCodeProvided, refsToClean));
+    }
+
+    // Lookup existing locations & specialties
+    const [locationRows, specialtyRows, preservedRows] = await Promise.all([
+      db.select({ id: practiceLocations.id, slug: practiceLocations.slug }).from(practiceLocations),
+      db.select({ id: specialties.id, slug: specialties.slug }).from(specialties),
+      db
+        .select({ referenceCode: appointmentRequests.referenceCode })
+        .from(appointmentRequests)
+        .where(inArray(appointmentRequests.referenceCode, [...PRESERVED_LIVE_REFS])),
+    ]);
+
+    const locationBySlug = new Map(locationRows.map((row) => [row.slug, row.id]));
+    const specialtyBySlug = new Map(specialtyRows.map((row) => [row.slug, row.id]));
+
+    const resolveLocationId = (slug: string): string => {
+      const id = locationBySlug.get(slug);
+      if (!id) {
+        throw new Error(
+          `Practice location "${slug}" not found. Run "npm run db:seed" before "npm run seed:demo".`
+        );
+      }
+      return id;
+    };
+
+    const resolveSpecialtyId = (slug: string): string | null => specialtyBySlug.get(slug) ?? null;
+
+    // 2. Seed 12 realistic Azerbaijani appointments
+    const laserTemplate = AFTERCARE_TEMPLATES.find((t) => t.key === 'laser_post_care')!;
+    let statusDemoRef = '';
+    let statusDemoLast4 = '';
+
+    for (const spec of DEMO_APPOINTMENTS) {
+      const appointmentId = randomUUID();
+      const normalizedPhone = normalizeAzPhone(spec.patientPhone);
+      const phoneHmac = computePhoneHmac(normalizedPhone);
+      const preferredDate = getBakuIsoDate(now, spec.offsetDays);
+
+      const createdAt =
+        spec.offsetDays < 0
+          ? addDays(now, spec.offsetDays - 2)
+          : addHours(now, -Math.max(4, (12 - spec.offsetDays) * 3));
+
+      const patientNameEnc = encryptField(
+        spec.patientName,
+        buildFieldAad('appointment_requests', appointmentId, 'patient_name_enc')
+      );
+      const patientPhoneEnc = encryptField(
+        normalizedPhone,
+        buildFieldAad('appointment_requests', appointmentId, 'patient_phone_enc')
+      );
+      const clinicianNoteCiphertext = spec.clinicianNote
+        ? encryptField(
+            spec.clinicianNote,
+            buildFieldAad('appointment_requests', appointmentId, 'clinician_note_ciphertext')
+          )
+        : null;
+      const patientRequestNoteCiphertext = spec.rescheduleNote
+        ? encryptField(
+            spec.rescheduleNote,
+            buildFieldAad('appointment_requests', appointmentId, 'patient_request_note_ciphertext')
+          )
+        : null;
+
+      await db.insert(appointmentRequests).values({
+        id: appointmentId,
+        referenceCode: spec.referenceCode,
+        consultationType: spec.consultationType,
+        locationId: resolveLocationId(spec.locationSlug),
+        specialtyId: resolveSpecialtyId(spec.specialtySlug),
+        preferredDate,
+        preferredTimeWindow: spec.preferredTimeWindow,
+        patientNameEnc,
+        patientPhoneEnc,
+        patientPhoneHmac: phoneHmac,
+        phoneHash: phoneHmac,
+        clinicianNoteCiphertext,
+        patientLocale: 'az',
+        status: spec.status,
+        patientRequestType: spec.rescheduleRequestedOffsetDays ? 'reschedule' : null,
+        patientRequestedDate: spec.rescheduleRequestedOffsetDays
+          ? getBakuIsoDate(now, spec.rescheduleRequestedOffsetDays)
+          : null,
+        patientRequestNoteCiphertext,
+        patientConfirmedAt:
+          typeof spec.patientConfirmedHoursAgo === 'number'
+            ? addHours(now, -spec.patientConfirmedHoursAgo)
+            : null,
+        followUpDate:
+          typeof spec.followUpOffsetDays === 'number'
+            ? getBakuIsoDate(now, spec.followUpOffsetDays)
+            : null,
+        followUpReason: spec.followUpReason ?? null,
+        followUpStatus: typeof spec.followUpOffsetDays === 'number' ? 'pending' : null,
+        retentionExpiresAt,
+        createdAt,
+        updatedAt: now,
+      });
+
+      if (spec.offsetDays === 1 && spec.patientConfirmedHoursAgo === undefined) {
+        statusDemoRef = spec.referenceCode;
+        statusDemoLast4 = normalizedPhone.slice(-4);
+      }
+
+      // Attach encrypted Aftercare Sheet to Aynur Məmmədova's completed laser visit
+      if (spec.attachAftercare) {
+        const sheetId = randomUUID();
+        const shareToken = generateSecureToken(24);
+        const payload = JSON.stringify({
+          instructions: laserTemplate.instructions,
+          warningSigns: laserTemplate.warningSigns,
+          nextStepNote: laserTemplate.nextStepNote,
+        });
+        const instructionsCiphertext = encryptField(
+          payload,
+          buildFieldAad('aftercare_sheets', sheetId, 'instructions_ciphertext')
+        );
+
+        await db.insert(aftercareSheets).values({
+          id: sheetId,
+          appointmentId,
+          templateKey: laserTemplate.key,
+          title: laserTemplate.title,
+          instructionsCiphertext,
+          shareTokenHash: hashTokenSha256(shareToken),
+          expiresAt: addDays(now, 30),
+          createdAt: addDays(now, spec.offsetDays),
+        });
+      }
+
+      // Attach completed Intake + AI Clinical Brief (with Vitamin D / Ferritin lab findings)
+      if (spec.attachIntakeBrief) {
+        const intakeId = randomUUID();
+        const assessmentId = randomUUID();
+        const answers = buildDemoIntakeAnswers();
+        const brief = buildDemoClinicalBrief();
+
+        await db.insert(intakeSubmissions).values({
+          id: intakeId,
+          appointmentRequestId: appointmentId,
+          source: 'post_booking',
+          specialtySlug: spec.specialtySlug,
+          schemaVersion: '1.0.0',
+          submissionLocale: 'az',
+          referenceCodeProvided: spec.referenceCode,
+          patientNameEnc: encryptField(
+            spec.patientName,
+            buildFieldAad('intake_submissions', intakeId, 'patient_name_enc')
+          ),
+          patientPhoneEnc: encryptField(
+            normalizedPhone,
+            buildFieldAad('intake_submissions', intakeId, 'patient_phone_enc')
+          ),
+          patientPhoneHmac: phoneHmac,
+          answersEnc: encryptField(
+            JSON.stringify(answers),
+            buildFieldAad('intake_submissions', intakeId, 'answers_enc')
+          ),
+          consentVersion: '2026-01',
+          consentAcceptedAt: addHours(now, -20),
+          consentLocale: 'az',
+          consentIpHmac: computeIpHmac('127.0.0.1'),
+          retentionExpiresAt,
+          createdAt: addHours(now, -20),
+          updatedAt: addHours(now, -20),
+        });
+
+        await db.insert(aiAssessments).values({
+          id: assessmentId,
+          intakeSubmissionId: intakeId,
+          status: 'completed',
+          provider: 'gemini',
+          modelName: 'gemini-2.5-flash',
+          outputLocale: 'az',
+          promptVersion: CLINICAL_PROMPT_VERSION,
+          briefEnc: encryptField(
+            JSON.stringify(brief),
+            buildFieldAad('ai_assessments', assessmentId, 'brief_enc')
+          ),
+          redFlagCount: brief.redFlags.length,
+          errorCode: null,
+          attemptCount: 1,
+          latencyMs: 1840,
+          completedAt: addHours(now, -20),
+          retentionExpiresAt,
+          createdAt: addHours(now, -20),
+          updatedAt: addHours(now, -20),
+        });
+      }
+    }
+
+    // 3. Regional Waitlist (5 idempotent waiting entries: Lənkəran 2, Gəncə 2, Şəki 1)
+    await db.delete(regionalWaitlist).where(inArray(regionalWaitlist.id, [...DEMO_WAITLIST_IDS]));
+
+    for (let i = 0; i < DEMO_WAITLIST_ENTRIES.length; i++) {
+      const entry = DEMO_WAITLIST_ENTRIES[i]!;
+      const normalizedPhone = normalizeAzPhone(entry.phone);
+      await db.insert(regionalWaitlist).values({
+        id: entry.id,
+        city: entry.city,
+        fullNameCiphertext: encryptField(
+          entry.fullName,
+          buildFieldAad('regional_waitlist', entry.id, 'full_name_ciphertext')
+        ),
+        phoneCiphertext: encryptField(
+          normalizedPhone,
+          buildFieldAad('regional_waitlist', entry.id, 'phone_ciphertext')
+        ),
+        specialtySlug: entry.specialtySlug,
+        status: 'waiting',
+        createdAt: addHours(now, -(i + 1) * 14),
+      });
+    }
+
+    // 4. Pending Verified Review (idempotent unpublished verified review)
+    await db.delete(patientReviews).where(eq(patientReviews.slug, DEMO_REVIEW_SLUG));
+
+    await db.insert(patientReviews).values({
+      slug: DEMO_REVIEW_SLUG,
+      authorDisplayName: 'Nigar Ə.',
+      specialtyId: resolveSpecialtyId('trixologiya'),
+      rating: 5,
+      quote: {
+        az: 'Dr. Pərvin xanımın diqqətli yanaşması və trixoskopiya müayinəsindən sonra təyin etdiyi müalicə planı sayəsində qısa müddətdə real nəticə gördüm. Hər mərhələni aydın izah etdiyi üçün çox təşəkkür edirəm.',
+        ru: 'Благодаря внимательному подходу доктора Парвин и чёткому плану лечения после трихоскопии я быстро увидела реальный результат.',
+        en: 'Thanks to Dr. Parvin’s attentive care and clear treatment plan after trichoscopy, I saw real improvement quickly.',
+      },
+      source: 'patient_invite',
+      reviewedAt: getBakuIsoDate(now, -1),
+      isVerified: true,
+      isVerifiedVisit: true,
+      isPublished: false,
+      sortOrder: 99,
+      createdAt: addHours(now, -6),
+      updatedAt: addHours(now, -6),
+    });
+
+    // 5. Blocked Date (10 days from today, scope = 'baku')
+    await db
+      .delete(blockedDates)
+      .where(
+        or(eq(blockedDates.reason, DEMO_BLOCKED_REASON), eq(blockedDates.date, blockedDateIso))
+      );
+
+    await db.insert(blockedDates).values({
+      date: blockedDateIso,
+      scope: 'baku',
+      reason: DEMO_BLOCKED_REASON,
+      createdAt: now,
+    });
+
+    // 6. Clinic Settings & Showcase Toggles
+    await getOrSeedClinicSettingsRow(db);
+    await db
+      .update(clinicSettings)
+      .set({
+        showBeforeAfter: true,
+        enableOnlineConsultation: true,
+        enablePhotoIntake: true,
+        enableSelfCheckTools: true,
+        announcementEnabled: false,
+        updatedAt: now,
+      })
+      .where(eq(clinicSettings.id, CLINIC_SETTINGS_SINGLETON_ID));
+
+    // 7. Print concise Demo Cheat Sheet
+    const preservedList =
+      preservedRows.length > 0
+        ? preservedRows.map((r) => r.referenceCode).join(', ')
+        : 'none found';
+
+    console.log('');
+    console.log('====================================================================');
+    console.log('  DEMO SHOWCASE SEED COMPLETE (Asia/Baku)');
+    console.log('====================================================================');
+    console.log(`  Today (Baku):          ${todayIso}`);
+    console.log(`  Tomorrow (Baku):       ${tomorrowIso}`);
+    console.log(`  Blocked Date (Bakı):   ${blockedDateIso} (${DEMO_BLOCKED_REASON})`);
+    console.log(`  Preserved Live Refs:   ${preservedList}`);
+    console.log(`  Seeded Appointments:   ${DEMO_APPOINTMENTS.length} (PRV-900101 .. PRV-900112)`);
+    console.log(
+      `  Regional Waitlist:     ${DEMO_WAITLIST_ENTRIES.length} (Lənkəran 2, Gəncə 2, Şəki 1)`
+    );
+    console.log(`  Pending Review:        Nigar Ə. (5★, verified visit, unpublished)`);
+    console.log('  Rate Limit Buckets:    CLEARED');
+    console.log(
+      '  Clinic Settings:       Before/After=ON, Online=ON, Photo=ON, SelfCheck=ON, Banner=OFF'
+    );
+    console.log('--------------------------------------------------------------------');
+    console.log('  LIVE /status DEMO (Awaiting Tomorrow Confirmation + .ics):');
+    console.log(`    Reference Code:      ${statusDemoRef}`);
+    console.log(`    Last 4 Phone Digits: ${statusDemoLast4}`);
+    console.log('  HIGHLIGHTS IN /clinician:');
+    console.log(
+      '    • Returning Patient (3 visits + Note + Aftercare): Aynur Məmmədova (PRV-900101 / 900105 / 900110)'
+    );
+    console.log(
+      '    • AI Brief + Lab PDF Summary (Vit D / Ferritin):   Günel İsmayılova (PRV-900107)'
+    );
+    console.log(
+      '    • Tomorrow Confirmed Badge:                        Leyla Kərimova (PRV-900109)'
+    );
+    console.log(
+      '    • Reschedule Request Badge:                        Kamran Əhmədov (PRV-900111)'
+    );
+    console.log('    • Follow-up Recalls (+3d, +6d):                    PRV-900103, PRV-900105');
+    console.log('====================================================================');
+    console.log('');
+  } finally {
+    await closeDb();
+  }
+}
+
+main().catch((err) => {
+  console.error('Demo showcase seed failed:', err);
+  process.exit(1);
+});
