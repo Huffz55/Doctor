@@ -182,6 +182,7 @@
     "getDirections": "Open in Maps",
     "callClinic": "Call clinic",
     "whatsappClinic": "Message on WhatsApp",
+    "addToContacts": "Add to contacts",
     "emailLabel": "Email",
     "socialsHeading": "Social & Direct Channels",
     "mapLoading": "Loading map...",
@@ -539,5 +540,18 @@
         }
       }
     }
+  },
+  "links": {
+    "pageTitle": "Quick Clinic Links",
+    "hoursPill": "Baku · Mon–Fri {hours}",
+    "bookPrimary": "Book appointment",
+    "whatsapp": "Message on WhatsApp",
+    "callClinic": "Call clinic",
+    "addressAndMap": "Address & directions",
+    "addToContacts": "Add to contacts",
+    "checkStatus": "Check appointment",
+    "selfCheckTools": "Skin phototype & mole guide",
+    "beforeAfterResults": "Treatment outcomes",
+    "websiteLink": "Visit official website"
   }
 }

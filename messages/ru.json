@@ -182,6 +182,7 @@
     "getDirections": "Открыть на карте",
     "callClinic": "Позвонить в клинику",
     "whatsappClinic": "Написать в WhatsApp",
+    "addToContacts": "Добавить в контакты",
     "emailLabel": "Эл. почта",
     "socialsHeading": "Социальные сети и связь",
     "mapLoading": "Загрузка карты...",
@@ -539,5 +540,18 @@
         }
       }
     }
+  },
+  "links": {
+    "pageTitle": "Страница быстрых ссылок",
+    "hoursPill": "Баку · Пн–Пт {hours}",
+    "bookPrimary": "Записаться на приём",
+    "whatsapp": "Написать в WhatsApp",
+    "callClinic": "Позвонить в клинику",
+    "addressAndMap": "Адрес и карта",
+    "addToContacts": "Добавить в контакты",
+    "checkStatus": "Проверить заявку",
+    "selfCheckTools": "Фототип кожи и проверка родинок",
+    "beforeAfterResults": "Результаты лечения",
+    "websiteLink": "Перейти на официальный сайт"
   }
 }

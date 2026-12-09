@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   BellRing,
   CalendarClock,
+  CalendarDays,
   CalendarPlus,
   Camera,
   Check,
@@ -14,6 +15,7 @@ import {
   Copy,
   FileText,
   History,
+  List,
   Lock,
   MessageCircle,
   ShieldAlert,
@@ -29,6 +31,8 @@ import {
   computeFollowUpPresetDate,
   FOLLOW_UP_REASONS,
   isTomorrowInBaku,
+  type BlockedDateItem,
+  type CalendarRegionalVisitRef,
   type FollowUpStatus,
 } from '@/lib/scheduling/clinic-dates';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
@@ -38,12 +42,15 @@ import type {
   InspectedIntake,
 } from '../../../scripts/lib/clinic-ops';
 import { AftercareModal } from './aftercare-modal';
+import { AppointmentsCalendarView } from './appointments-calendar-view';
 import { IntakeDetailPanel } from './intake-detail-panel';
 
 interface AppointmentsInboxTabProps {
   role: ClinicianRole;
   appointments: InspectedAppointment[];
   standaloneIntakes: InspectedIntake[];
+  regionalSchedules?: CalendarRegionalVisitRef[];
+  blockedDates?: BlockedDateItem[];
   intakeSchema: IntakeSchemaDefinition;
   clinicianDisclaimer: string;
   onStatusUpdated: (appointmentId: string, nextStatus: string) => void;
@@ -142,6 +149,8 @@ export function AppointmentsInboxTab({
   role,
   appointments,
   standaloneIntakes,
+  regionalSchedules = [],
+  blockedDates = [],
   intakeSchema,
   clinicianDisclaimer,
   onStatusUpdated,
@@ -150,6 +159,7 @@ export function AppointmentsInboxTab({
   onAssessmentUpdated,
 }: AppointmentsInboxTabProps) {
   const isDoctor = role === 'doctor';
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -502,14 +512,51 @@ export function AppointmentsInboxTab({
           })}
         </div>
 
-        <div className="w-full sm:w-72">
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Kod, ad, telefon və ya şəhər..."
-            aria-label="Qəbullar üzrə axtarış"
-          />
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
+          <div
+            role="group"
+            aria-label="Görünüş seçimi"
+            className="inline-flex shrink-0 rounded-[var(--radius-md)] border border-hairline bg-canvas p-0.5"
+          >
+            <button
+              type="button"
+              data-testid="appointments-view-list"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={
+                viewMode === 'list'
+                  ? 'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-primary-subtle px-3 text-xs font-semibold text-primary'
+                  : 'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink-secondary hover:text-ink'
+              }
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Siyahı</span>
+            </button>
+            <button
+              type="button"
+              data-testid="appointments-view-calendar"
+              aria-pressed={viewMode === 'calendar'}
+              onClick={() => setViewMode('calendar')}
+              className={
+                viewMode === 'calendar'
+                  ? 'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-primary-subtle px-3 text-xs font-semibold text-primary'
+                  : 'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink-secondary hover:text-ink'
+              }
+            >
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Təqvim</span>
+            </button>
+          </div>
+
+          <div className="w-full sm:w-64">
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Kod, ad, telefon və ya şəhər..."
+              aria-label="Qəbullar üzrə axtarış"
+            />
+          </div>
         </div>
       </div>
 
@@ -522,612 +569,638 @@ export function AppointmentsInboxTab({
         </div>
       )}
 
-      {/* Appointments Inbox List */}
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
-        {filteredAppointments.length === 0 ? (
-          <div className="p-8 text-center text-sm text-ink-secondary">
-            Seçilmiş filtr üzrə qəbul müraciəti tapılmadı.
-          </div>
-        ) : (
-          <div className="divide-y divide-hairline">
-            {filteredAppointments.map((appt) => {
-              const statusMeta = STATUS_META[appt.status] ?? {
-                label: appt.status,
-                variant: 'neutral' as const,
-              };
-              const isExpanded = expandedId === appt.id;
-              const relatedVisits = appt.phoneHash
-                ? (visitsByPhoneHash.get(appt.phoneHash) ?? [])
-                : [];
-              const isReturning = relatedVisits.length >= 2;
-              const hasIntake = isDoctor && Boolean(appt.intake);
-              const canExpand = true;
-              const isTomorrow =
-                (appt.status === 'pending' || appt.status === 'confirmed') &&
-                isTomorrowInBaku(appt.preferredDate);
-              const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
-              const allAttachments = isDoctor ? (appt.intake?.attachments ?? []) : [];
-              const photoCount = allAttachments.filter(
-                (a) => a.mimeType !== 'application/pdf'
-              ).length;
-              const pdfCount = allAttachments.filter(
-                (a) => a.mimeType === 'application/pdf'
-              ).length;
-              const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
-              const recallDraft = getRecallDraft(appt);
+      {viewMode === 'calendar' ? (
+        <AppointmentsCalendarView
+          appointments={filteredAppointments}
+          regionalVisits={regionalSchedules}
+          blockedDates={blockedDates}
+          onSelectAppointment={(appt) => {
+            setViewMode('list');
+            setStatusFilter('all');
+            setSearchQuery('');
+            setExpandedId(appt.id);
+          }}
+        />
+      ) : (
+        /* Appointments Inbox List */
+        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+          {filteredAppointments.length === 0 ? (
+            <div className="p-8 text-center text-sm text-ink-secondary">
+              Seçilmiş filtr üzrə qəbul müraciəti tapılmadı.
+            </div>
+          ) : (
+            <div className="divide-y divide-hairline">
+              {filteredAppointments.map((appt) => {
+                const statusMeta = STATUS_META[appt.status] ?? {
+                  label: appt.status,
+                  variant: 'neutral' as const,
+                };
+                const isExpanded = expandedId === appt.id;
+                const relatedVisits = appt.phoneHash
+                  ? (visitsByPhoneHash.get(appt.phoneHash) ?? [])
+                  : [];
+                const isReturning = relatedVisits.length >= 2;
+                const hasIntake = isDoctor && Boolean(appt.intake);
+                const canExpand = true;
+                const isTomorrow =
+                  (appt.status === 'pending' || appt.status === 'confirmed') &&
+                  isTomorrowInBaku(appt.preferredDate);
+                const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
+                const allAttachments = isDoctor ? (appt.intake?.attachments ?? []) : [];
+                const photoCount = allAttachments.filter(
+                  (a) => a.mimeType !== 'application/pdf'
+                ).length;
+                const pdfCount = allAttachments.filter(
+                  (a) => a.mimeType === 'application/pdf'
+                ).length;
+                const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
+                const recallDraft = getRecallDraft(appt);
 
-              return (
-                <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
-                  <div
-                    onClick={
-                      canExpand ? () => setExpandedId(isExpanded ? null : appt.id) : undefined
-                    }
-                    className={
-                      canExpand
-                        ? 'flex cursor-pointer flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/60 lg:flex-row lg:items-center'
-                        : 'flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center'
-                    }
-                  >
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-ink">
-                          {appt.referenceCode}
-                        </span>
-                        <span className="font-medium text-ink">{appt.patientName}</span>
-                        <span className="font-mono text-xs text-ink-secondary tabular-nums">
-                          {appt.patientPhone}
-                        </span>
-                        <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-                        {appt.patientConfirmedAt && (
-                          <Badge
-                            variant="success"
-                            data-testid={`attendance-confirmed-badge-${appt.referenceCode}`}
-                          >
-                            <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
-                            İştirak təsdiqləndi
-                          </Badge>
-                        )}
-                        {appt.followUpDate && appt.followUpStatus === 'pending' && (
-                          <Badge
-                            variant="primary"
-                            data-testid={`recall-badge-${appt.referenceCode}`}
-                          >
-                            <CalendarPlus className="mr-1 h-3 w-3" aria-hidden="true" />
-                            Nəzarət ·{' '}
-                            {formatHumanDate(appt.followUpDate, 'az', { includeYear: true })}
-                          </Badge>
-                        )}
-                        {isReturning && (
-                          <Badge
-                            variant="primary"
-                            data-testid={`returning-patient-badge-${appt.referenceCode}`}
-                          >
-                            <History className="mr-1 h-3 w-3" aria-hidden="true" />
-                            Təkrar pasiyent
-                          </Badge>
-                        )}
-                        {appt.consultationType === 'online' && (
-                          <Badge
-                            variant="primary"
-                            data-testid={`online-badge-${appt.referenceCode}`}
-                          >
-                            <Video className="mr-1 h-3 w-3" aria-hidden="true" />
-                            Onlayn konsultasiya
-                          </Badge>
-                        )}
-                        {appt.patientRequestType === 'reschedule' && (
-                          <Badge
-                            variant="warning"
-                            data-testid={`change-request-badge-${appt.referenceCode}`}
-                          >
-                            <CalendarClock className="mr-1 h-3 w-3" aria-hidden="true" />
-                            Tarix dəyişikliyi istəyi
-                            {appt.patientRequestedDate
-                              ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az', { includeYear: true })}`
-                              : ''}
-                          </Badge>
-                        )}
-                        {appt.patientRequestType === 'cancel' && (
-                          <Badge
-                            variant="danger"
-                            data-testid={`change-request-badge-${appt.referenceCode}`}
-                          >
-                            Ləğv etmə istəyi
-                          </Badge>
-                        )}
-                        {hasIntake && (
-                          <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
-                            <FileText className="mr-1 h-3 w-3" aria-hidden="true" />
-                            {redFlags > 0 ? `Ön anamnez · ${redFlags} xəbərdarlıq` : 'Ön anamnezli'}
-                          </Badge>
-                        )}
-                        {photoCount > 0 && (
-                          <Badge
-                            variant="neutral"
-                            data-testid={`photo-badge-${appt.referenceCode}`}
-                          >
-                            <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                            {photoCount} foto
-                          </Badge>
-                        )}
-                        {pdfCount > 0 && (
-                          <Badge variant="neutral" data-testid={`pdf-badge-${appt.referenceCode}`}>
-                            <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                            {pdfCount} PDF
-                          </Badge>
-                        )}
-                      </div>
-
-                      <p className="text-sm text-ink-secondary">
-                        <span className="font-medium text-ink">
-                          {appt.consultationType === 'online' ? 'Onlayn konsultasiya' : appt.city}
-                        </span>
-                        {appt.consultationType !== 'online' && (
-                          <>
-                            {' · '}
-                            {appt.locationName}
-                          </>
-                        )}
-                        {' · '}
-                        <span className="tabular-nums">
-                          {formatHumanDate(appt.preferredDate, 'az', { includeYear: true })}
-                        </span>
-                        {' · '}
-                        {TIME_WINDOW_LABELS[appt.preferredTimeWindow] ?? appt.preferredTimeWindow}
-                        {' · '}
-                        <span className="text-ink-muted">
-                          {appt.specialtyTitle ?? 'Ümumi dermatoloji qəbul'}
-                        </span>
-                      </p>
-                      {appt.patientRequestNote && (
-                        <p className="text-xs text-ink-secondary">
-                          <span className="font-medium text-ink">Pasiyent qeydi:</span>{' '}
-                          {appt.patientRequestNote}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
-                      {isTomorrow && (
-                        <a
-                          href={buildWhatsappTomorrowReminderUrl(appt)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
-                        >
-                          <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Sabah xatırlatma</span>
-                        </a>
-                      )}
-
-                      <a
-                        href={buildWhatsappConfirmationUrl(appt)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>WhatsApp təsdiq</span>
-                      </a>
-
-                      {(appt.status === 'confirmed' || appt.status === 'completed') && (
-                        <button
-                          type="button"
-                          data-testid={`review-invite-btn-${appt.referenceCode}`}
-                          disabled={reviewInviteLoadingId === appt.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleGenerateReviewInvite(appt);
-                          }}
-                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary disabled:opacity-60"
-                        >
-                          <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {reviewInviteLoadingId === appt.id ? 'Hazırlanır...' : 'Rəy dəvəti'}
+                return (
+                  <div key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
+                    <div
+                      onClick={
+                        canExpand ? () => setExpandedId(isExpanded ? null : appt.id) : undefined
+                      }
+                      className={
+                        canExpand
+                          ? 'flex cursor-pointer flex-col justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/60 lg:flex-row lg:items-center'
+                          : 'flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center'
+                      }
+                    >
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-xs font-semibold text-ink">
+                            {appt.referenceCode}
                           </span>
-                        </button>
-                      )}
-
-                      <div className="w-40 shrink-0" onClick={(e) => e.stopPropagation()}>
-                        <NativeSelect
-                          aria-label={`${appt.referenceCode} statusu`}
-                          value={appt.status}
-                          disabled={updatingId === appt.id}
-                          onChange={(e) => handleStatusChange(appt.id, e.target.value)}
-                          className="min-h-[40px] py-1.5 text-xs"
-                        >
-                          <option value="pending">Gözləmədə</option>
-                          <option value="confirmed">Təsdiqlənmiş</option>
-                          <option value="completed">Tamamlanmış</option>
-                          <option value="cancelled">Ləğv edilib</option>
-                        </NativeSelect>
-                      </div>
-
-                      {canExpand && (
-                        <button
-                          type="button"
-                          data-testid={`expand-appointment-${appt.referenceCode}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setExpandedId(isExpanded ? null : appt.id);
-                          }}
-                          aria-expanded={isExpanded}
-                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
-                        >
-                          <span>
-                            {hasIntake
-                              ? 'Anamnez və AI'
-                              : isDoctor
-                                ? 'Qeyd və nəzarət'
-                                : 'Nəzarət çağırışı'}
+                          <span className="font-medium text-ink">{appt.patientName}</span>
+                          <span className="font-mono text-xs text-ink-secondary tabular-nums">
+                            {appt.patientPhone}
                           </span>
-                          {isExpanded ? (
-                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                          {appt.patientConfirmedAt && (
+                            <Badge
+                              variant="success"
+                              data-testid={`attendance-confirmed-badge-${appt.referenceCode}`}
+                            >
+                              <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                              İştirak təsdiqləndi
+                            </Badge>
                           )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {isExpanded && canExpand && (
-                    <div className="space-y-4 border-t border-hairline bg-surface-subtle/60 p-5">
-                      {reviewInvitesByAppt[appt.id] && (
-                        <div
-                          data-testid={`review-invite-ready-${appt.referenceCode}`}
-                          data-public-path={reviewInvitesByAppt[appt.id]!.publicPath}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/60 px-4 py-3"
-                        >
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-primary">
-                              Rəy dəvəti hazırdır
-                            </p>
-                            <p className="text-xs text-ink-secondary">
-                              Pasiyentə WhatsApp vasitəsilə göndərin və ya keçidi paylaşın.
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <a
-                              href={reviewInvitesByAppt[appt.id]!.whatsappUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              data-testid={`review-invite-whatsapp-${appt.referenceCode}`}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+                          {appt.followUpDate && appt.followUpStatus === 'pending' && (
+                            <Badge
+                              variant="primary"
+                              data-testid={`recall-badge-${appt.referenceCode}`}
                             >
-                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>WhatsApp ilə göndər</span>
-                            </a>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                try {
-                                  await navigator.clipboard.writeText(
-                                    reviewInvitesByAppt[appt.id]!.publicUrl
-                                  );
-                                  setCopiedInviteId(appt.id);
-                                  setTimeout(
-                                    () => setCopiedInviteId((c) => (c === appt.id ? null : c)),
-                                    2000
-                                  );
-                                } catch {
-                                  // Ignore clipboard errors
-                                }
-                              }}
-                              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink transition-colors hover:border-primary"
+                              <CalendarPlus className="mr-1 h-3 w-3" aria-hidden="true" />
+                              Nəzarət ·{' '}
+                              {formatHumanDate(appt.followUpDate, 'az', { includeYear: true })}
+                            </Badge>
+                          )}
+                          {isReturning && (
+                            <Badge
+                              variant="primary"
+                              data-testid={`returning-patient-badge-${appt.referenceCode}`}
                             >
-                              {copiedInviteId === appt.id ? (
-                                <>
-                                  <Check
-                                    className="h-3.5 w-3.5 text-success-fg"
-                                    aria-hidden="true"
-                                  />
-                                  <span>Kopyalandı</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Keçidi kopyala</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {isDoctor && (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-hairline bg-canvas px-4 py-3">
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-ink">
-                              Baxım təlimatı
-                            </p>
-                            <p className="text-xs text-ink-secondary">
-                              Müayinə sonrası qulluq planı hazırlayın, çap edin və ya WhatsApp ilə
-                              göndərin.
-                            </p>
-                          </div>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            data-testid={`open-aftercare-${appt.referenceCode}`}
-                            onClick={() => setAftercareTarget(appt)}
-                          >
-                            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Baxım təlimatı</span>
-                          </Button>
-                        </div>
-                      )}
-                      {isReturning && (
-                        <div
-                          data-testid={`visit-history-${appt.referenceCode}`}
-                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
-                        >
-                          <div className="mb-3 flex items-center justify-between gap-2">
-                            <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink">
-                              <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                              <span>Müraciət tarixçəsi</span>
-                            </h4>
-                            <span className="font-mono text-xs text-ink-muted tabular-nums">
-                              {relatedVisits.length} qəbul
-                            </span>
-                          </div>
-                          <ol className="space-y-2 border-l-2 border-primary-border pl-3.5">
-                            {relatedVisits.map((visit) => {
-                              const visitStatus = STATUS_META[visit.status] ?? {
-                                label: visit.status,
-                                variant: 'neutral' as const,
-                              };
-                              const isCurrent = visit.id === appt.id;
-                              return (
-                                <li
-                                  key={visit.id}
-                                  className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                                >
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-mono font-medium text-ink tabular-nums">
-                                      {formatHumanDate(visit.preferredDate, 'az', {
-                                        includeYear: true,
-                                      })}
-                                    </span>
-                                    <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
-                                      {visit.referenceCode}
-                                    </span>
-                                    <span className="text-ink-secondary">
-                                      {visit.consultationType === 'online'
-                                        ? 'Onlayn konsultasiya'
-                                        : visit.city}
-                                      {visit.specialtyTitle ? ` · ${visit.specialtyTitle}` : ''}
-                                    </span>
-                                    {isCurrent && (
-                                      <span className="text-[11px] font-semibold text-primary">
-                                        Cari müraciət
-                                      </span>
-                                    )}
-                                  </div>
-                                  <Badge variant={visitStatus.variant}>{visitStatus.label}</Badge>
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        </div>
-                      )}
-
-                      {/* Follow-Up Recall Control — available to both doctor and coordinator */}
-                      <div
-                        data-testid={`recall-panel-${appt.referenceCode}`}
-                        className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
-                      >
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink">
-                            <CalendarPlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            <span>Nəzarət çağırışı</span>
-                          </h4>
-                          {appt.followUpStatus && (
-                            <Badge variant={FOLLOW_UP_STATUS_META[appt.followUpStatus].variant}>
-                              {FOLLOW_UP_STATUS_META[appt.followUpStatus].label}
+                              <History className="mr-1 h-3 w-3" aria-hidden="true" />
+                              Təkrar pasiyent
+                            </Badge>
+                          )}
+                          {appt.consultationType === 'online' && (
+                            <Badge
+                              variant="primary"
+                              data-testid={`online-badge-${appt.referenceCode}`}
+                            >
+                              <Video className="mr-1 h-3 w-3" aria-hidden="true" />
+                              Onlayn konsultasiya
+                            </Badge>
+                          )}
+                          {appt.patientRequestType === 'reschedule' && (
+                            <Badge
+                              variant="warning"
+                              data-testid={`change-request-badge-${appt.referenceCode}`}
+                            >
+                              <CalendarClock className="mr-1 h-3 w-3" aria-hidden="true" />
+                              Tarix dəyişikliyi istəyi
+                              {appt.patientRequestedDate
+                                ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az', { includeYear: true })}`
+                                : ''}
+                            </Badge>
+                          )}
+                          {appt.patientRequestType === 'cancel' && (
+                            <Badge
+                              variant="danger"
+                              data-testid={`change-request-badge-${appt.referenceCode}`}
+                            >
+                              Ləğv etmə istəyi
+                            </Badge>
+                          )}
+                          {hasIntake && (
+                            <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
+                              <FileText className="mr-1 h-3 w-3" aria-hidden="true" />
+                              {redFlags > 0
+                                ? `Ön anamnez · ${redFlags} xəbərdarlıq`
+                                : 'Ön anamnezli'}
+                            </Badge>
+                          )}
+                          {photoCount > 0 && (
+                            <Badge
+                              variant="neutral"
+                              data-testid={`photo-badge-${appt.referenceCode}`}
+                            >
+                              <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                              {photoCount} foto
+                            </Badge>
+                          )}
+                          {pdfCount > 0 && (
+                            <Badge
+                              variant="neutral"
+                              data-testid={`pdf-badge-${appt.referenceCode}`}
+                            >
+                              <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
+                              {pdfCount} PDF
                             </Badge>
                           )}
                         </div>
 
-                        <div className="mb-3 flex flex-wrap gap-1.5">
-                          {(
-                            [
-                              { months: 1 as const, label: '1 ay sonra' },
-                              { months: 3 as const, label: '3 ay sonra' },
-                              { months: 6 as const, label: '6 ay sonra' },
-                            ] as const
-                          ).map((preset) => (
-                            <button
-                              key={preset.months}
-                              type="button"
-                              data-testid={`recall-preset-${preset.months}m-${appt.referenceCode}`}
-                              onClick={() =>
-                                updateRecallDraft(appt, {
-                                  followUpDate: computeFollowUpPresetDate(preset.months),
-                                  followUpStatus: 'pending',
-                                })
-                              }
-                              className="min-h-[34px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
-                            >
-                              {preset.label}
-                            </button>
-                          ))}
+                        <p className="text-sm text-ink-secondary">
+                          <span className="font-medium text-ink">
+                            {appt.consultationType === 'online' ? 'Onlayn konsultasiya' : appt.city}
+                          </span>
+                          {appt.consultationType !== 'online' && (
+                            <>
+                              {' · '}
+                              {appt.locationName}
+                            </>
+                          )}
+                          {' · '}
+                          <span className="tabular-nums">
+                            {formatHumanDate(appt.preferredDate, 'az', { includeYear: true })}
+                          </span>
+                          {' · '}
+                          {TIME_WINDOW_LABELS[appt.preferredTimeWindow] ?? appt.preferredTimeWindow}
+                          {' · '}
+                          <span className="text-ink-muted">
+                            {appt.specialtyTitle ?? 'Ümumi dermatoloji qəbul'}
+                          </span>
+                        </p>
+                        {appt.patientRequestNote && (
+                          <p className="text-xs text-ink-secondary">
+                            <span className="font-medium text-ink">Pasiyent qeydi:</span>{' '}
+                            {appt.patientRequestNote}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
+                        {isTomorrow && (
+                          <a
+                            href={buildWhatsappTomorrowReminderUrl(appt)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
+                          >
+                            <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Sabah xatırlatma</span>
+                          </a>
+                        )}
+
+                        <a
+                          href={buildWhatsappConfirmationUrl(appt)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>WhatsApp təsdiq</span>
+                        </a>
+
+                        {(appt.status === 'confirmed' || appt.status === 'completed') && (
+                          <button
+                            type="button"
+                            data-testid={`review-invite-btn-${appt.referenceCode}`}
+                            disabled={reviewInviteLoadingId === appt.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleGenerateReviewInvite(appt);
+                            }}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary disabled:opacity-60"
+                          >
+                            <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {reviewInviteLoadingId === appt.id ? 'Hazırlanır...' : 'Rəy dəvəti'}
+                            </span>
+                          </button>
+                        )}
+
+                        <div className="w-40 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <NativeSelect
+                            aria-label={`${appt.referenceCode} statusu`}
+                            value={appt.status}
+                            disabled={updatingId === appt.id}
+                            onChange={(e) => handleStatusChange(appt.id, e.target.value)}
+                            className="min-h-[40px] py-1.5 text-xs"
+                          >
+                            <option value="pending">Gözləmədə</option>
+                            <option value="confirmed">Təsdiqlənmiş</option>
+                            <option value="completed">Tamamlanmış</option>
+                            <option value="cancelled">Ləğv edilib</option>
+                          </NativeSelect>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          <div className="space-y-1">
-                            <label
-                              htmlFor={`recall-date-${appt.id}`}
-                              className="block text-[11px] font-medium text-ink-muted"
-                            >
-                              Nəzarət tarixi
-                            </label>
-                            <Input
-                              id={`recall-date-${appt.id}`}
-                              type="date"
-                              data-testid={`recall-date-input-${appt.referenceCode}`}
-                              value={recallDraft.followUpDate}
-                              onChange={(e) =>
-                                updateRecallDraft(appt, { followUpDate: e.target.value })
-                              }
-                              className="min-h-[40px] font-mono text-xs tabular-nums"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label
-                              htmlFor={`recall-reason-${appt.id}`}
-                              className="block text-[11px] font-medium text-ink-muted"
-                            >
-                              Çağırış səbəbi
-                            </label>
-                            <NativeSelect
-                              id={`recall-reason-${appt.id}`}
-                              data-testid={`recall-reason-select-${appt.referenceCode}`}
-                              value={recallDraft.followUpReason}
-                              onChange={(e) =>
-                                updateRecallDraft(appt, { followUpReason: e.target.value })
-                              }
-                              className="min-h-[40px] py-1.5 text-xs"
-                            >
-                              {FOLLOW_UP_REASONS.map((reason) => (
-                                <option key={reason} value={reason}>
-                                  {reason}
-                                </option>
-                              ))}
-                            </NativeSelect>
-                          </div>
-
-                          <div className="space-y-1">
-                            <span className="block text-[11px] font-medium text-ink-muted">
-                              Vəziyyət
+                        {canExpand && (
+                          <button
+                            type="button"
+                            data-testid={`expand-appointment-${appt.referenceCode}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedId(isExpanded ? null : appt.id);
+                            }}
+                            aria-expanded={isExpanded}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
+                          >
+                            <span>
+                              {hasIntake
+                                ? 'Anamnez və AI'
+                                : isDoctor
+                                  ? 'Qeyd və nəzarət'
+                                  : 'Nəzarət çağırışı'}
                             </span>
-                            <div className="flex flex-wrap gap-1">
-                              {(['pending', 'contacted', 'booked'] as const).map((st) => {
-                                const active = recallDraft.followUpStatus === st;
+                            {isExpanded ? (
+                              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {isExpanded && canExpand && (
+                      <div className="space-y-4 border-t border-hairline bg-surface-subtle/60 p-5">
+                        {reviewInvitesByAppt[appt.id] && (
+                          <div
+                            data-testid={`review-invite-ready-${appt.referenceCode}`}
+                            data-public-path={reviewInvitesByAppt[appt.id]!.publicPath}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/60 px-4 py-3"
+                          >
+                            <div className="space-y-0.5">
+                              <p className="text-xs font-semibold text-primary">
+                                Rəy dəvəti hazırdır
+                              </p>
+                              <p className="text-xs text-ink-secondary">
+                                Pasiyentə WhatsApp vasitəsilə göndərin və ya keçidi paylaşın.
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={reviewInvitesByAppt[appt.id]!.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-testid={`review-invite-whatsapp-${appt.referenceCode}`}
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>WhatsApp ilə göndər</span>
+                              </a>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await navigator.clipboard.writeText(
+                                      reviewInvitesByAppt[appt.id]!.publicUrl
+                                    );
+                                    setCopiedInviteId(appt.id);
+                                    setTimeout(
+                                      () => setCopiedInviteId((c) => (c === appt.id ? null : c)),
+                                      2000
+                                    );
+                                  } catch {
+                                    // Ignore clipboard errors
+                                  }
+                                }}
+                                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink transition-colors hover:border-primary"
+                              >
+                                {copiedInviteId === appt.id ? (
+                                  <>
+                                    <Check
+                                      className="h-3.5 w-3.5 text-success-fg"
+                                      aria-hidden="true"
+                                    />
+                                    <span>Kopyalandı</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Keçidi kopyala</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {isDoctor && (
+                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-hairline bg-canvas px-4 py-3">
+                            <div className="space-y-0.5">
+                              <p className="text-xs font-semibold uppercase tracking-wide text-ink">
+                                Baxım təlimatı
+                              </p>
+                              <p className="text-xs text-ink-secondary">
+                                Müayinə sonrası qulluq planı hazırlayın, çap edin və ya WhatsApp ilə
+                                göndərin.
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              data-testid={`open-aftercare-${appt.referenceCode}`}
+                              onClick={() => setAftercareTarget(appt)}
+                            >
+                              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Baxım təlimatı</span>
+                            </Button>
+                          </div>
+                        )}
+                        {isReturning && (
+                          <div
+                            data-testid={`visit-history-${appt.referenceCode}`}
+                            className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                          >
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                              <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink">
+                                <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                <span>Müraciət tarixçəsi</span>
+                              </h4>
+                              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                                {relatedVisits.length} qəbul
+                              </span>
+                            </div>
+                            <ol className="space-y-2 border-l-2 border-primary-border pl-3.5">
+                              {relatedVisits.map((visit) => {
+                                const visitStatus = STATUS_META[visit.status] ?? {
+                                  label: visit.status,
+                                  variant: 'neutral' as const,
+                                };
+                                const isCurrent = visit.id === appt.id;
                                 return (
-                                  <button
-                                    key={st}
-                                    type="button"
-                                    aria-pressed={active}
-                                    data-testid={`recall-status-${st}-${appt.referenceCode}`}
-                                    onClick={() => updateRecallDraft(appt, { followUpStatus: st })}
-                                    className={
-                                      active
-                                        ? 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-[11px] font-semibold text-primary'
-                                        : 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-[11px] font-medium text-ink-secondary hover:border-border-strong'
-                                    }
+                                  <li
+                                    key={visit.id}
+                                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
                                   >
-                                    {FOLLOW_UP_STATUS_META[st].label}
-                                  </button>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="font-mono font-medium text-ink tabular-nums">
+                                        {formatHumanDate(visit.preferredDate, 'az', {
+                                          includeYear: true,
+                                        })}
+                                      </span>
+                                      <span className="rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
+                                        {visit.referenceCode}
+                                      </span>
+                                      <span className="text-ink-secondary">
+                                        {visit.consultationType === 'online'
+                                          ? 'Onlayn konsultasiya'
+                                          : visit.city}
+                                        {visit.specialtyTitle ? ` · ${visit.specialtyTitle}` : ''}
+                                      </span>
+                                      {isCurrent && (
+                                        <span className="text-[11px] font-semibold text-primary">
+                                          Cari müraciət
+                                        </span>
+                                      )}
+                                    </div>
+                                    <Badge variant={visitStatus.variant}>{visitStatus.label}</Badge>
+                                  </li>
                                 );
                               })}
+                            </ol>
+                          </div>
+                        )}
+
+                        {/* Follow-Up Recall Control — available to both doctor and coordinator */}
+                        <div
+                          data-testid={`recall-panel-${appt.referenceCode}`}
+                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                        >
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink">
+                              <CalendarPlus
+                                className="h-3.5 w-3.5 text-primary"
+                                aria-hidden="true"
+                              />
+                              <span>Nəzarət çağırışı</span>
+                            </h4>
+                            {appt.followUpStatus && (
+                              <Badge variant={FOLLOW_UP_STATUS_META[appt.followUpStatus].variant}>
+                                {FOLLOW_UP_STATUS_META[appt.followUpStatus].label}
+                              </Badge>
+                            )}
+                          </div>
+
+                          <div className="mb-3 flex flex-wrap gap-1.5">
+                            {(
+                              [
+                                { months: 1 as const, label: '1 ay sonra' },
+                                { months: 3 as const, label: '3 ay sonra' },
+                                { months: 6 as const, label: '6 ay sonra' },
+                              ] as const
+                            ).map((preset) => (
+                              <button
+                                key={preset.months}
+                                type="button"
+                                data-testid={`recall-preset-${preset.months}m-${appt.referenceCode}`}
+                                onClick={() =>
+                                  updateRecallDraft(appt, {
+                                    followUpDate: computeFollowUpPresetDate(preset.months),
+                                    followUpStatus: 'pending',
+                                  })
+                                }
+                                className="min-h-[34px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-surface-subtle px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div className="space-y-1">
+                              <label
+                                htmlFor={`recall-date-${appt.id}`}
+                                className="block text-[11px] font-medium text-ink-muted"
+                              >
+                                Nəzarət tarixi
+                              </label>
+                              <Input
+                                id={`recall-date-${appt.id}`}
+                                type="date"
+                                data-testid={`recall-date-input-${appt.referenceCode}`}
+                                value={recallDraft.followUpDate}
+                                onChange={(e) =>
+                                  updateRecallDraft(appt, { followUpDate: e.target.value })
+                                }
+                                className="min-h-[40px] font-mono text-xs tabular-nums"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
+                              <label
+                                htmlFor={`recall-reason-${appt.id}`}
+                                className="block text-[11px] font-medium text-ink-muted"
+                              >
+                                Çağırış səbəbi
+                              </label>
+                              <NativeSelect
+                                id={`recall-reason-${appt.id}`}
+                                data-testid={`recall-reason-select-${appt.referenceCode}`}
+                                value={recallDraft.followUpReason}
+                                onChange={(e) =>
+                                  updateRecallDraft(appt, { followUpReason: e.target.value })
+                                }
+                                className="min-h-[40px] py-1.5 text-xs"
+                              >
+                                {FOLLOW_UP_REASONS.map((reason) => (
+                                  <option key={reason} value={reason}>
+                                    {reason}
+                                  </option>
+                                ))}
+                              </NativeSelect>
+                            </div>
+
+                            <div className="space-y-1">
+                              <span className="block text-[11px] font-medium text-ink-muted">
+                                Vəziyyət
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {(['pending', 'contacted', 'booked'] as const).map((st) => {
+                                  const active = recallDraft.followUpStatus === st;
+                                  return (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      aria-pressed={active}
+                                      data-testid={`recall-status-${st}-${appt.referenceCode}`}
+                                      onClick={() =>
+                                        updateRecallDraft(appt, { followUpStatus: st })
+                                      }
+                                      className={
+                                        active
+                                          ? 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-[11px] font-semibold text-primary'
+                                          : 'min-h-[38px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-[11px] font-medium text-ink-secondary hover:border-border-strong'
+                                      }
+                                    >
+                                      {FOLLOW_UP_STATUS_META[st].label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-success-fg">
+                              {savedRecallId === appt.id
+                                ? 'Nəzarət çağırışı yadda saxlanıldı.'
+                                : ''}
+                            </span>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={buildWhatsappRecallUrl(
+                                  appt,
+                                  recallDraft.followUpDate,
+                                  recallDraft.followUpReason
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-testid={`whatsapp-recall-${appt.referenceCode}`}
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>WhatsApp dəvət</span>
+                              </a>
+
+                              <Button
+                                type="button"
+                                size="sm"
+                                data-testid={`recall-save-${appt.referenceCode}`}
+                                disabled={savingRecallId === appt.id}
+                                onClick={() => handleSaveFollowUp(appt)}
+                              >
+                                {savingRecallId === appt.id ? 'Yadda saxlanılır...' : 'Yadda saxla'}
+                              </Button>
                             </div>
                           </div>
                         </div>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs text-success-fg">
-                            {savedRecallId === appt.id ? 'Nəzarət çağırışı yadda saxlanıldı.' : ''}
-                          </span>
-
-                          <div className="flex flex-wrap items-center gap-2">
-                            <a
-                              href={buildWhatsappRecallUrl(
-                                appt,
-                                recallDraft.followUpDate,
-                                recallDraft.followUpReason
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              data-testid={`whatsapp-recall-${appt.referenceCode}`}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>WhatsApp dəvət</span>
-                            </a>
-
-                            <Button
-                              type="button"
-                              size="sm"
-                              data-testid={`recall-save-${appt.referenceCode}`}
-                              disabled={savingRecallId === appt.id}
-                              onClick={() => handleSaveFollowUp(appt)}
-                            >
-                              {savingRecallId === appt.id ? 'Yadda saxlanılır...' : 'Yadda saxla'}
-                            </Button>
+                        {isDoctor && (
+                          <div
+                            data-testid={`clinician-note-panel-${appt.referenceCode}`}
+                            className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
+                          >
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <label
+                                htmlFor={`clinician-note-${appt.id}`}
+                                className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink"
+                              >
+                                <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                <span>Şəxsi həkim qeydi</span>
+                              </label>
+                              <span className="text-[11px] text-ink-muted">
+                                Yalnız həkim üçün məxfi saxlanılır
+                              </span>
+                            </div>
+                            <Textarea
+                              id={`clinician-note-${appt.id}`}
+                              data-testid={`clinician-note-input-${appt.referenceCode}`}
+                              rows={3}
+                              value={noteDraft}
+                              onChange={(e) => {
+                                setNoteDrafts((prev) => ({ ...prev, [appt.id]: e.target.value }));
+                                if (savedNoteId === appt.id) setSavedNoteId(null);
+                              }}
+                              placeholder="Müayinə sonrası müşahidə, müalicə planı və ya nəzarət tarixi qeydi..."
+                              className="text-sm"
+                            />
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs text-success-fg">
+                                {savedNoteId === appt.id ? 'Həkim qeydi yadda saxlanıldı.' : ''}
+                              </span>
+                              <Button
+                                type="button"
+                                size="sm"
+                                data-testid={`clinician-note-save-${appt.referenceCode}`}
+                                disabled={savingNoteId === appt.id}
+                                onClick={() => handleSaveClinicianNote(appt)}
+                              >
+                                {savingNoteId === appt.id
+                                  ? 'Yadda saxlanılır...'
+                                  : 'Qeydi yadda saxla'}
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      </div>
+                        )}
 
-                      {isDoctor && (
-                        <div
-                          data-testid={`clinician-note-panel-${appt.referenceCode}`}
-                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4"
-                        >
-                          <div className="mb-2 flex items-center justify-between gap-2">
-                            <label
-                              htmlFor={`clinician-note-${appt.id}`}
-                              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink"
-                            >
-                              <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                              <span>Şəxsi həkim qeydi</span>
-                            </label>
-                            <span className="text-[11px] text-ink-muted">
-                              Yalnız həkim üçün məxfi saxlanılır
-                            </span>
-                          </div>
-                          <Textarea
-                            id={`clinician-note-${appt.id}`}
-                            data-testid={`clinician-note-input-${appt.referenceCode}`}
-                            rows={3}
-                            value={noteDraft}
-                            onChange={(e) => {
-                              setNoteDrafts((prev) => ({ ...prev, [appt.id]: e.target.value }));
-                              if (savedNoteId === appt.id) setSavedNoteId(null);
-                            }}
-                            placeholder="Müayinə sonrası müşahidə, müalicə planı və ya nəzarət tarixi qeydi..."
-                            className="text-sm"
+                        {hasIntake && appt.intake && (
+                          <IntakeDetailPanel
+                            intake={appt.intake}
+                            schema={intakeSchema}
+                            clinicianDisclaimer={clinicianDisclaimer}
+                            onAssessmentUpdated={onAssessmentUpdated}
                           />
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs text-success-fg">
-                              {savedNoteId === appt.id ? 'Həkim qeydi yadda saxlanıldı.' : ''}
-                            </span>
-                            <Button
-                              type="button"
-                              size="sm"
-                              data-testid={`clinician-note-save-${appt.referenceCode}`}
-                              disabled={savingNoteId === appt.id}
-                              onClick={() => handleSaveClinicianNote(appt)}
-                            >
-                              {savingNoteId === appt.id
-                                ? 'Yadda saxlanılır...'
-                                : 'Qeydi yadda saxla'}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      {hasIntake && appt.intake && (
-                        <IntakeDetailPanel
-                          intake={appt.intake}
-                          schema={intakeSchema}
-                          clinicianDisclaimer={clinicianDisclaimer}
-                          onAssessmentUpdated={onAssessmentUpdated}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Standalone Intakes Section */}
       {isDoctor && filteredStandaloneIntakes.length > 0 && (

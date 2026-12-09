@@ -182,6 +182,7 @@
     "getDirections": "Xəritədə bax",
     "callClinic": "Klinikaya zəng et",
     "whatsappClinic": "WhatsApp ilə yaz",
+    "addToContacts": "Əlaqəyə əlavə et",
     "emailLabel": "E-poçt",
     "socialsHeading": "Sosial şəbəkələr və əlaqə",
     "mapLoading": "Xəritə yüklənir...",
@@ -539,5 +540,18 @@
         }
       }
     }
+  },
+  "links": {
+    "pageTitle": "Sosial profil səhifəsi",
+    "hoursPill": "Bakı · Bazar ertəsi–Cümə {hours}",
+    "bookPrimary": "Qəbula yazıl",
+    "whatsapp": "WhatsApp ilə yaz",
+    "callClinic": "Klinikaya zəng et",
+    "addressAndMap": "Ünvan və xəritə",
+    "addToContacts": "Əlaqəyə əlavə et",
+    "checkStatus": "Müraciəti yoxla",
+    "selfCheckTools": "Dəri fototipi və xal testi",
+    "beforeAfterResults": "Müalicə nəticələri",
+    "websiteLink": "Rəsmi veb sayta keç"
   }
 }

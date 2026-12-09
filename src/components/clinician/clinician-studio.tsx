@@ -2,7 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, ExternalLink, FileEdit, Inbox, LogOut, Settings } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarDays,
+  ExternalLink,
+  FileEdit,
+  Inbox,
+  LogOut,
+  Settings,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { BlockedDateItem } from '@/lib/scheduling/clinic-dates';
 import type {
@@ -17,6 +25,7 @@ import type {
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type { ClinicSettingsDTO } from '@/modules/site-config';
 import type { InspectedAiAssessment } from '../../../scripts/lib/clinic-ops';
+import { AnalyticsTab } from './analytics-tab';
 import { AppointmentsInboxTab } from './appointments-inbox-tab';
 import { ArticlesManagerTab } from './articles-manager-tab';
 import { CasesManagerTab } from './cases-manager-tab';
@@ -30,7 +39,7 @@ interface ClinicianStudioProps {
   intakeSchema: IntakeSchemaDefinition;
 }
 
-type StudioTab = 'appointments' | 'content' | 'schedule' | 'settings';
+type StudioTab = 'appointments' | 'content' | 'schedule' | 'analytics' | 'settings';
 type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases';
 
 export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioProps) {
@@ -127,6 +136,11 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     ...(isDoctor
       ? [
           {
+            id: 'analytics' as const,
+            label: 'Statistika',
+            icon: BarChart3,
+          },
+          {
             id: 'settings' as const,
             label: 'Klinika ayarları',
             icon: Settings,
@@ -145,7 +159,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   return (
     <div className="min-h-screen bg-surface-subtle">
       {/* Studio Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-hairline bg-canvas">
+      <header className="print:hidden sticky top-0 z-30 border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="font-serif text-lg font-medium text-ink">Dr. Pərviz Dadaşov</span>
@@ -200,8 +214,8 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
                   onClick={() => setActiveTab(tab.id)}
                   className={
                     isActive
-                      ? 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-primary px-4 text-sm font-semibold text-primary'
-                      : 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 text-sm font-medium text-ink-secondary hover:text-ink'
+                      ? 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-primary px-3.5 text-sm font-semibold text-primary whitespace-nowrap'
+                      : 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3.5 text-sm font-medium text-ink-secondary hover:text-ink whitespace-nowrap'
                   }
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -224,6 +238,8 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
             role={initialData.role}
             appointments={appointments}
             standaloneIntakes={isDoctor ? standaloneIntakes : []}
+            regionalSchedules={regionalSchedules}
+            blockedDates={blockedDates}
             intakeSchema={intakeSchema}
             clinicianDisclaimer={initialData.clinicianDisclaimer}
             onStatusUpdated={handleStatusUpdated}
@@ -301,6 +317,8 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
             onWaitlistChanged={setWaitlist}
           />
         )}
+
+        {isDoctor && activeTab === 'analytics' && <AnalyticsTab />}
 
         {isDoctor && activeTab === 'settings' && settings && (
           <ClinicSettingsTab initialSettings={settings} onSettingsSaved={setSettings} />

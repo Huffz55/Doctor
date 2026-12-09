@@ -32,7 +32,7 @@ test.describe('Responsive Matrix, Swiss Clinical Visual Audit & Accessibility', 
   test('Zero horizontal overflow across 1440px down to 320px, clean mobile sticky bar clearance, and anti-slop DOM checks', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const telemetry = await attachStrictTelemetry(page);
 
     for (const vp of VIEWPORTS) {

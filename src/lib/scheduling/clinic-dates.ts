@@ -150,3 +150,132 @@ export function computeFollowUpPresetDate(months: 1 | 3 | 6, now: Date = new Dat
   const clampedDay = Math.min(day, lastDayOfTargetMonth);
   return `${targetYear}-${pad2(targetMonthIndex + 1)}-${pad2(clampedDay)}`;
 }
+
+export const AZ_MONTH_NAMES = [
+  'Yanvar',
+  'Fevral',
+  'Mart',
+  'Aprel',
+  'May',
+  'İyun',
+  'İyul',
+  'Avqust',
+  'Sentyabr',
+  'Oktyabr',
+  'Noyabr',
+  'Dekabr',
+] as const;
+
+export const AZ_WEEKDAY_SHORT = ['B.e', 'Ç.a', 'Ç.', 'C.a', 'C.', 'Ş.', 'B.'] as const;
+
+export interface CalendarRegionalVisitRef {
+  id: string;
+  visitDate: string;
+  city: string;
+}
+
+export interface CalendarDayCounts {
+  baku: number;
+  regional: number;
+  online: number;
+  total: number;
+}
+
+export interface CalendarMonthCell<
+  TAppt extends { preferredDate: string; consultationType: string },
+> {
+  isoDate: string;
+  dayNumber: number;
+  inCurrentMonth: boolean;
+  isToday: boolean;
+  appointments: TAppt[];
+  counts: CalendarDayCounts;
+  regionalVisits: CalendarRegionalVisitRef[];
+  blockedEntry: BlockedDateItem | null;
+}
+
+function formatUtcIso(date: Date): string {
+  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+}
+
+/**
+ * Builds a Monday-first monthly calendar grid (5 or 6 complete weeks)
+ * mapping appointments, regional trip dates, and blocked dates to each day cell.
+ */
+export function buildCalendarMonthGrid<
+  TAppt extends { preferredDate: string; consultationType: string },
+>(opts: {
+  year: number;
+  month: number;
+  todayIso: string;
+  appointments: readonly TAppt[];
+  regionalVisits?: readonly CalendarRegionalVisitRef[];
+  blockedDates?: readonly BlockedDateItem[];
+}): CalendarMonthCell<TAppt>[] {
+  const { year, month, todayIso, appointments, regionalVisits = [], blockedDates = [] } = opts;
+
+  const firstOfMonth = new Date(Date.UTC(year, month - 1, 1));
+  const lastOfMonth = new Date(Date.UTC(year, month, 0));
+  const daysInMonth = lastOfMonth.getUTCDate();
+
+  // JS getUTCDay(): 0=Sun..6=Sat -> Monday-first offset: 0=Mon..6=Sun
+  const startOffset = (firstOfMonth.getUTCDay() + 6) % 7;
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+  const apptsByDate = new Map<string, TAppt[]>();
+  for (const appt of appointments) {
+    const key = appt.preferredDate.slice(0, 10);
+    const list = apptsByDate.get(key) ?? [];
+    list.push(appt);
+    apptsByDate.set(key, list);
+  }
+
+  const regionalByDate = new Map<string, CalendarRegionalVisitRef[]>();
+  for (const visit of regionalVisits) {
+    const key = visit.visitDate.slice(0, 10);
+    const list = regionalByDate.get(key) ?? [];
+    list.push(visit);
+    regionalByDate.set(key, list);
+  }
+
+  const blockedByDate = new Map<string, BlockedDateItem>();
+  for (const entry of blockedDates) {
+    blockedByDate.set(entry.date.slice(0, 10), entry);
+  }
+
+  const gridStartMs = Date.UTC(year, month - 1, 1 - startOffset);
+  const cells: CalendarMonthCell<TAppt>[] = [];
+
+  for (let i = 0; i < totalCells; i++) {
+    const current = new Date(gridStartMs + i * 24 * 60 * 60 * 1000);
+    const isoDate = formatUtcIso(current);
+    const dayAppts = apptsByDate.get(isoDate) ?? [];
+
+    let baku = 0;
+    let regional = 0;
+    let online = 0;
+    for (const appt of dayAppts) {
+      if (appt.consultationType === 'regional') regional += 1;
+      else if (appt.consultationType === 'online') online += 1;
+      else baku += 1;
+    }
+
+    cells.push({
+      isoDate,
+      dayNumber: current.getUTCDate(),
+      inCurrentMonth: current.getUTCFullYear() === year && current.getUTCMonth() === month - 1,
+      isToday: isoDate === todayIso,
+      appointments: dayAppts,
+      counts: {
+        baku,
+        regional,
+        online,
+        total: dayAppts.length,
+      },
+      regionalVisits: regionalByDate.get(isoDate) ?? [],
+      blockedEntry: blockedByDate.get(isoDate) ?? null,
+    });
+  }
+
+  return cells;
+}

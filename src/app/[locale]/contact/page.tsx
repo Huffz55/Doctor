@@ -1,4 +1,4 @@
-import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, UserPlus } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -91,17 +91,31 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 </li>
               </ul>
 
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                <Button asChild className="flex-1">
-                  <a href={config.primaryClinic.phoneHref}>
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    {tContact('callClinic')}
-                  </a>
-                </Button>
-                <Button asChild variant="secondary" className="flex-1">
-                  <a href={config.socials.whatsapp} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {tContact('whatsappClinic')}
+              <div className="space-y-3 pt-2">
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button asChild className="flex-1">
+                    <a href={config.primaryClinic.phoneHref}>
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      {tContact('callClinic')}
+                    </a>
+                  </Button>
+                  <Button asChild variant="secondary" className="flex-1">
+                    <a href={config.socials.whatsapp} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      {tContact('whatsappClinic')}
+                    </a>
+                  </Button>
+                </div>
+
+                <Button
+                  asChild
+                  variant="secondary"
+                  className="w-full"
+                  data-testid="contact-add-vcard-btn"
+                >
+                  <a href="/api/clinic/vcard" download="dr-perviz-dadasov.vcf">
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    {tContact('addToContacts')}
                   </a>
                 </Button>
               </div>

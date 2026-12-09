@@ -152,7 +152,7 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     await expect(apptRow).toContainText('E2E Clinician Patient');
     await expect(apptRow).toContainText('+994504445566');
 
-    const waLink = apptRow.locator('a[href*="api.whatsapp.com"]');
+    const waLink = apptRow.getByRole('link', { name: 'WhatsApp təsdiq' });
     await expect(waLink).toBeVisible();
     const waHref = await waLink.getAttribute('href');
     expect(decodeURIComponent(waHref ?? '')).toContain(refCode);

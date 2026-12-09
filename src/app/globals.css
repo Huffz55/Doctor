@@ -242,4 +242,24 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
   }
+
+  body:has(.qr-print-active) * {
+    visibility: hidden;
+  }
+
+  body:has(.qr-print-active) .qr-print-active,
+  body:has(.qr-print-active) .qr-print-active * {
+    visibility: visible;
+  }
+
+  body:has(.qr-print-active) .qr-print-active {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 110mm;
+    max-width: 100%;
+    height: fit-content;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
 }
