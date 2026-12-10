@@ -18,6 +18,7 @@ import type {
   ClinicianCaseDTO,
   ClinicianDashboardDTO,
   ClinicianFaqDTO,
+  ClinicianMediaItemDTO,
   ClinicianRegionalScheduleDTO,
   ClinicianReviewDTO,
   ClinicianWaitlistEntryDTO,
@@ -31,6 +32,7 @@ import { ArticlesManagerTab } from './articles-manager-tab';
 import { CasesManagerTab } from './cases-manager-tab';
 import { ClinicSettingsTab } from './clinic-settings-tab';
 import { FaqsManagerTab } from './faqs-manager-tab';
+import { MediaManagerTab } from './media-manager-tab';
 import { RegionalSchedulesTab } from './regional-schedules-tab';
 import { ReviewsManagerTab } from './reviews-manager-tab';
 
@@ -40,7 +42,7 @@ interface ClinicianStudioProps {
 }
 
 type StudioTab = 'appointments' | 'content' | 'schedule' | 'analytics' | 'settings';
-type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases';
+type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases' | 'media';
 
 export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioProps) {
   const router = useRouter();
@@ -53,6 +55,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const [reviews, setReviews] = useState<ClinicianReviewDTO[]>(initialData.reviews);
   const [faqs, setFaqs] = useState<ClinicianFaqDTO[]>(initialData.faqs);
   const [cases, setCases] = useState<ClinicianCaseDTO[]>(initialData.cases);
+  const [mediaItems, setMediaItems] = useState<ClinicianMediaItemDTO[]>(initialData.mediaItems);
   const [settings, setSettings] = useState<ClinicSettingsDTO | null>(initialData.settings);
   const [regionalSchedules, setRegionalSchedules] = useState<ClinicianRegionalScheduleDTO[]>(
     initialData.regionalSchedules
@@ -108,7 +111,8 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     }
   };
 
-  const contentCount = articles.length + reviews.length + faqs.length + cases.length;
+  const contentCount =
+    articles.length + reviews.length + faqs.length + cases.length + mediaItems.length;
 
   const tabs: Array<{ id: StudioTab; label: string; icon: typeof Inbox; count?: number }> = [
     {
@@ -154,6 +158,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     { id: 'reviews', label: 'Pasiyent rəyləri', count: reviews.length },
     { id: 'faqs', label: 'Çox verilən suallar', count: faqs.length },
     { id: 'cases', label: 'Müalicə nəticələri', count: cases.length },
+    { id: 'media', label: 'Media və videolar', count: mediaItems.length },
   ];
 
   return (
@@ -302,6 +307,10 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
                 specialties={initialData.specialties}
                 onCasesChanged={setCases}
               />
+            )}
+
+            {contentTab === 'media' && (
+              <MediaManagerTab mediaItems={mediaItems} onMediaChanged={setMediaItems} />
             )}
           </div>
         )}

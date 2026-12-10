@@ -156,12 +156,12 @@ test.describe('Patient Status Tracker, Calendar Export & Regional Waitlist', () 
     const lenkeranGroup = page.getByTestId('waitlist-city-group-lenkeran');
     await expect(lenkeranGroup).toContainText('E2E Lənkəran Pasiyenti');
     await expect(lenkeranGroup).toContainText('+994553217788');
-    await expect(lenkeranGroup.locator('a[href*="api.whatsapp.com/send"]')).toBeVisible();
 
-    // Toggle Xəbər verildi
+    // Verify WhatsApp link on newly created row & toggle Xəbər verildi
     const firstWaitlistId = createdWaitlistIds[0];
     if (firstWaitlistId) {
       const row = page.getByTestId(`waitlist-row-${firstWaitlistId}`);
+      await expect(row.locator('a[href*="api.whatsapp.com/send"]')).toBeVisible();
       await row.getByRole('button', { name: 'Xəbər verildi' }).click();
       await expect(row).toContainText('Gözləyir et');
     }

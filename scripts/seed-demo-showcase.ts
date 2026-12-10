@@ -16,6 +16,7 @@ import {
   aiAssessments,
   appointmentRequests,
   blockedDates,
+  clinicMediaItems,
   clinicSettings,
   intakeSubmissions,
   patientReviews,
@@ -59,6 +60,193 @@ const DEMO_WAITLIST_IDS = [
   '10000000-0000-4000-8000-000000000204',
   '10000000-0000-4000-8000-000000000205',
 ] as const;
+
+const DEMO_MEDIA_IDS = [
+  '10000000-0000-4000-8000-000000000301',
+  '10000000-0000-4000-8000-000000000302',
+  '10000000-0000-4000-8000-000000000303',
+  '10000000-0000-4000-8000-000000000304',
+  '10000000-0000-4000-8000-000000000305',
+  '10000000-0000-4000-8000-000000000306',
+  '10000000-0000-4000-8000-000000000307',
+  '10000000-0000-4000-8000-000000000308',
+  '10000000-0000-4000-8000-000000000309',
+  '10000000-0000-4000-8000-000000000310',
+] as const;
+
+const DEMO_CLINIC_MEDIA: ReadonlyArray<{
+  id: (typeof DEMO_MEDIA_IDS)[number];
+  mediaType: 'photo' | 'video_reel';
+  category: 'doctor' | 'hospital' | 'procedure' | 'education';
+  titleAz: string;
+  titleRu: string;
+  titleEn: string;
+  captionAz: string;
+  captionRu: string;
+  captionEn: string;
+  localImagePath: string;
+  videoUrl: string | null;
+  durationLabel: string | null;
+  displayOrder: number;
+}> = [
+  {
+    id: DEMO_MEDIA_IDS[0],
+    mediaType: 'photo',
+    category: 'doctor',
+    titleAz: 'Dr. Pərviz Dadaşov kliniki qəbulda',
+    titleRu: 'Д-р Парвиз Дадашов на клиническом приёме',
+    titleEn: 'Dr. Parviz Dadashov in clinical practice',
+    captionAz: 'Məlhəm Beynəlxalq Hospitalda fərdi dermatoloji və trixoloji müayinə.',
+    captionRu:
+      'Индивидуальный дерматологический и трихологический приём в Məlhəm Beynəlxalq Hospital.',
+    captionEn:
+      'Individual dermatology and trichology consultation at Malham International Hospital.',
+    localImagePath: '/media/pilot/doctor-portrait.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 1,
+  },
+  {
+    id: DEMO_MEDIA_IDS[1],
+    mediaType: 'photo',
+    category: 'hospital',
+    titleAz: 'Məlhəm Beynəlxalq Hospital qəbul məkanı',
+    titleRu: 'Приёмная зона Məlhəm Beynəlxalq Hospital',
+    titleEn: 'Malham International Hospital reception suite',
+    captionAz: 'Sakit, işıqlı və rahat klinika mühiti pasiyentlərin komfortu üçün hazırlanıb.',
+    captionRu: 'Спокойная и светлая обстановка клиники для комфорта пациентов.',
+    captionEn: 'Calm, sunlit clinical environment designed for patient comfort.',
+    localImagePath: '/images/showcase/clinic-reception.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 2,
+  },
+  {
+    id: DEMO_MEDIA_IDS[2],
+    mediaType: 'photo',
+    category: 'procedure',
+    titleAz: 'Rəqəmsal dermatoskopik müayinə',
+    titleRu: 'Цифровая дерматоскопическая диагностика',
+    titleEn: 'Digital dermoscopy examination',
+    captionAz: 'Xalların və dəri törəmələrinin yüksək böyütmə ilə ağrısız yoxlanılması.',
+    captionRu: 'Безболезненная проверка родинок и новообразований кожи под высоким увеличением.',
+    captionEn: 'Painless high-magnification evaluation of moles and skin lesions.',
+    localImagePath: '/images/showcase/dermoscopy-consultation.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 3,
+  },
+  {
+    id: DEMO_MEDIA_IDS[3],
+    mediaType: 'photo',
+    category: 'procedure',
+    titleAz: 'Müasir lazer dermatologiya otağı',
+    titleRu: 'Кабинет современной лазерной дерматологии',
+    titleEn: 'Modern laser dermatology suite',
+    captionAz:
+      'Çapıq, piqmentasiya və damar dəyişiklikləri üçün sertifikatlaşdırılmış lazer sistemləri.',
+    captionRu: 'Сертифицированные лазерные системы для коррекции рубцов, пигментации и сосудов.',
+    captionEn: 'Certified laser platforms for scars, pigmentation, and vascular care.',
+    localImagePath: '/images/showcase/laser-treatment-room.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 4,
+  },
+  {
+    id: DEMO_MEDIA_IDS[4],
+    mediaType: 'photo',
+    category: 'doctor',
+    titleAz: 'Dəri sağlamlığı üzrə televiziya çıxışı',
+    titleRu: 'Телевизионное выступление о здоровье кожи',
+    titleEn: 'Broadcast appearance on skin health',
+    captionAz: 'Mövsümi dəri qulluğu və günəşdən qorunma üzrə maarifləndirici müsahibə.',
+    captionRu: 'Образовательное интервью о сезонном уходе за кожей и защите от солнца.',
+    captionEn: 'Educational interview on seasonal skin care and sun protection.',
+    localImagePath: '/media/pilot/media-tv-1.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 5,
+  },
+  {
+    id: DEMO_MEDIA_IDS[5],
+    mediaType: 'photo',
+    category: 'hospital',
+    titleAz: 'Yüksək dəqiqlikli diaqnostika avadanlığı',
+    titleRu: 'Высокоточное диагностическое оборудование',
+    titleEn: 'High-precision diagnostic equipment',
+    captionAz: 'Dəri və saç follikullarının obyektiv qiymətləndirilməsi üçün müasir optik sistem.',
+    captionRu: 'Современная оптическая система для объективной оценки кожи и волосяных фолликулов.',
+    captionEn: 'Modern optical imaging system for objective skin and hair follicle evaluation.',
+    localImagePath: '/media/pilot/device-dermoscopy.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 6,
+  },
+  {
+    id: DEMO_MEDIA_IDS[6],
+    mediaType: 'video_reel',
+    category: 'education',
+    titleAz: 'Akne müalicəsində 3 vacib qayda',
+    titleRu: '3 важных правила в лечении акне',
+    titleEn: '3 essential rules in acne treatment',
+    captionAz:
+      'Sızanaq müalicəsində səhv kosmetik vərdişlər və düzgün dermatoloji yanaşma haqqında qısa izah.',
+    captionRu:
+      'Короткое объяснение ошибок домашнего ухода и правильного дерматологического подхода при акне.',
+    captionEn: 'A brief explanation of common skincare mistakes and evidence-based acne treatment.',
+    localImagePath: '/media/pilot/guide-acne.jpg',
+    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
+    durationLabel: '0:45',
+    displayOrder: 1,
+  },
+  {
+    id: DEMO_MEDIA_IDS[7],
+    mediaType: 'video_reel',
+    category: 'education',
+    titleAz: 'Dermatoskopiya nə vaxt aparılmalıdır',
+    titleRu: 'Когда необходима дерматоскопия',
+    titleEn: 'When should you get a dermoscopy check',
+    captionAz: 'Xallarda forma, rəng və ölçü dəyişikliklərini vaxtında yoxlamağın əhəmiyyəti.',
+    captionRu: 'Почему важно вовремя проверять изменения формы, цвета и размера родинок.',
+    captionEn: 'Why timely checks for changes in mole shape, color, and size matter.',
+    localImagePath: '/images/showcase/dermoscopy-consultation.jpg',
+    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
+    durationLabel: '0:58',
+    displayOrder: 2,
+  },
+  {
+    id: DEMO_MEDIA_IDS[8],
+    mediaType: 'video_reel',
+    category: 'education',
+    titleAz: 'Saç tökülməsinin əsas səbəbləri',
+    titleRu: 'Основные причины выпадения волос',
+    titleEn: 'Primary causes of hair loss',
+    captionAz:
+      'Ferritin, Vitamin D və trixoskopiya müayinəsi ilə saç tökülməsinin düzgün diaqnostikası.',
+    captionRu:
+      'Правильная диагностика выпадения волос с учётом ферритина, витамина D и трихоскопии.',
+    captionEn: 'Accurate hair loss diagnosis combining ferritin, vitamin D, and trichoscopy.',
+    localImagePath: '/images/showcase/skin-scan-portrait.jpg',
+    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
+    durationLabel: '0:52',
+    displayOrder: 3,
+  },
+  {
+    id: DEMO_MEDIA_IDS[9],
+    mediaType: 'video_reel',
+    category: 'procedure',
+    titleAz: 'Lazer prosedurlarından sonra dəri qulluğu',
+    titleRu: 'Уход за кожей после лазерных процедур',
+    titleEn: 'Post-laser skin care essentials',
+    captionAz: 'Fraksional lazerdən sonra bərpa dövrü, günəşdən qorunma və həkim tövsiyələri.',
+    captionRu: 'Восстановление после фракционного лазера, защита от солнца и рекомендации врача.',
+    captionEn: 'Recovery timeline after fractional laser, sun protection, and physician advice.',
+    localImagePath: '/images/showcase/laser-treatment-room.jpg',
+    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
+    durationLabel: '1:05',
+    displayOrder: 4,
+  },
+];
 
 const DEMO_REVIEW_SLUG = 'demo-showcase-pending-review';
 const DEMO_BLOCKED_REASON = 'Beynəlxalq dermatologiya konqresi';
@@ -645,6 +833,30 @@ async function main() {
         updatedAt: now,
       })
       .where(eq(clinicSettings.id, CLINIC_SETTINGS_SINGLETON_ID));
+
+    // 6b. Editorial Clinic Photo Gallery (6 photos) & Video Reels (4 vertical reels)
+    await db.delete(clinicMediaItems).where(inArray(clinicMediaItems.id, [...DEMO_MEDIA_IDS]));
+
+    for (const item of DEMO_CLINIC_MEDIA) {
+      await db.insert(clinicMediaItems).values({
+        id: item.id,
+        mediaType: item.mediaType,
+        category: item.category,
+        titleAz: item.titleAz,
+        titleRu: item.titleRu,
+        titleEn: item.titleEn,
+        captionAz: item.captionAz,
+        captionRu: item.captionRu,
+        captionEn: item.captionEn,
+        mediaAssetId: null,
+        localImagePath: item.localImagePath,
+        videoUrl: item.videoUrl,
+        durationLabel: item.durationLabel,
+        displayOrder: item.displayOrder,
+        isPublished: true,
+        createdAt: now,
+      });
+    }
 
     // 7. Print concise Demo Cheat Sheet
     const preservedList =

@@ -47,9 +47,11 @@ import {
   type ClinicianReviewDTO,
 } from './cms-managers';
 import { ClinicianOperationError } from './errors';
+import { listClinicianMediaItems, type ClinicianMediaItemDTO } from './media-manager';
 
 export { ClinicianOperationError };
 export * from './cms-managers';
+export * from './media-manager';
 export type { ClinicianWaitlistEntryDTO };
 
 export const ALLOWED_GUIDE_COVER_IMAGES = [
@@ -125,6 +127,7 @@ export interface ClinicianDashboardDTO {
   reviews: ClinicianReviewDTO[];
   faqs: ClinicianFaqDTO[];
   cases: ClinicianCaseDTO[];
+  mediaItems: ClinicianMediaItemDTO[];
   settings: ClinicSettingsDTO | null;
   specialties: ClinicianSpecialtyOptionDTO[];
   regionalSchedules: ClinicianRegionalScheduleDTO[];
@@ -840,6 +843,7 @@ export async function getClinicianDashboardData(
       reviews: [],
       faqs: [],
       cases: [],
+      mediaItems: [],
       settings: null,
       specialties: [],
       regionalSchedules: regional.schedules,
@@ -855,6 +859,7 @@ export async function getClinicianDashboardData(
     allReviews,
     allFaqs,
     allCases,
+    allMediaItems,
     settings,
     specialtyRows,
     regional,
@@ -866,6 +871,7 @@ export async function getClinicianDashboardData(
     listClinicianReviews(db),
     listClinicianFaqs(db),
     listClinicianCases(db),
+    listClinicianMediaItems(db),
     getClinicianSettings(db),
     db
       .select()
@@ -886,6 +892,7 @@ export async function getClinicianDashboardData(
     reviews: allReviews,
     faqs: allFaqs,
     cases: allCases,
+    mediaItems: allMediaItems,
     settings,
     specialties: specialtyRows.map((s) => ({
       id: s.id,

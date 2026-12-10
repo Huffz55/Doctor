@@ -36,6 +36,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/api/media/gallery/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Content-Security-Policy', value: buildApiCspHeader() },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+        ],
+      },
+      {
         source: '/api/clinician/(.*)',
         headers: [
           ...baseHeaders,

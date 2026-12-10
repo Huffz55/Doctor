@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
 import { AiScanShowcase } from '@/components/showcase/ai-scan-showcase';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
+import { ClinicPhotoGallery } from '@/components/showcase/clinic-photo-gallery';
 import { DeviceShowcase } from '@/components/showcase/device-showcase';
 import { DoctorStoryBand } from '@/components/showcase/doctor-story-band';
 import { FinalCtaBand } from '@/components/showcase/final-cta-band';
@@ -15,7 +16,9 @@ import { PrepFaqSection } from '@/components/showcase/prep-faq-section';
 import { RegionalScheduleSummary } from '@/components/showcase/regional-schedule-summary';
 import { ReviewSummary } from '@/components/showcase/review-summary';
 import { SpecialtyGrid } from '@/components/showcase/specialty-grid';
+import { VideoReelsShowcase } from '@/components/showcase/video-reels-showcase';
 import { routing } from '@/i18n/routing';
+import { getPublishedClinicMedia } from '@/lib/cache/public-read-cache';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { getHomeShowcaseData } from '@/modules/clinical-cms';
 import { getResolvedClinicConfig } from '@/modules/site-config';
@@ -29,11 +32,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }
   setRequestLocale(locale);
 
-  const [config, home] = await Promise.all([
+  const [config, home, clinicMedia] = await Promise.all([
     getResolvedClinicConfig(),
     getHomeShowcaseData(locale),
+    getPublishedClinicMedia(),
   ]);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
+  const videoReels = clinicMedia.filter((item) => item.mediaType === 'video_reel');
+  const galleryPhotos = clinicMedia.filter((item) => item.mediaType === 'photo');
 
   const bands: BandDescriptor[] = [
     {
@@ -50,6 +56,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'doctor-story',
       enabled: true,
       content: <DoctorStoryBand locale={locale} config={config} portraitSrc={portraitSrc} />,
+    },
+    {
+      id: 'video-reels',
+      enabled: videoReels.length > 0,
+      content: (
+        <VideoReelsShowcase
+          locale={locale}
+          reels={videoReels}
+          instagramProfileUrl={config.socials.instagram}
+        />
+      ),
+    },
+    {
+      id: 'clinic-gallery',
+      enabled: galleryPhotos.length > 0,
+      content: <ClinicPhotoGallery locale={locale} photos={galleryPhotos} />,
     },
     {
       id: 'first-visit',

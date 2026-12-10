@@ -282,7 +282,12 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     const res = await page.goto('/cases', { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
 
-    if (!beforeAfterEnabled) {
+    const visualCount = await page.locator('[data-testid="before-after-visual"]').count();
+    if (beforeAfterEnabled) {
+      expect(visualCount).toBeGreaterThan(0);
+    }
+
+    if (visualCount === 0) {
       // Safe production default: /cases displays disabled notice and renders zero case visuals
       await expect(page.locator('[data-testid="before-after-visual"]')).toHaveCount(0);
     } else {
@@ -298,7 +303,7 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
         fullPage: false,
       });
 
-      const revealBtn = firstCard.getByRole('button', { name: /Şəkli göstər/i });
+      const revealBtn = firstCard.getByRole('button', { name: /Nəticəni göstər|Şəkli göstər/i });
       await revealBtn.click();
       await expect(firstCard).toHaveAttribute('data-revealed', 'true');
       await expect

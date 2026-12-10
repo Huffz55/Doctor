@@ -681,3 +681,45 @@ export const blockedDates = pgTable(
     check('blocked_dates_scope_chk', sql`${t.scope} IN ('all', 'baku', 'regional')`),
   ]
 );
+
+// ---------------------------------------------------------------------------
+// Domain G — Dynamic Clinic Photo Gallery & Video Reels Showcase
+// ---------------------------------------------------------------------------
+
+export const clinicMediaItems = pgTable(
+  'clinic_media_items',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    mediaType: text('media_type').$type<'photo' | 'video_reel'>().notNull(),
+    category: text('category').$type<'doctor' | 'hospital' | 'procedure' | 'education'>().notNull(),
+    titleAz: text('title_az').notNull(),
+    titleRu: text('title_ru').notNull().default(''),
+    titleEn: text('title_en').notNull().default(''),
+    captionAz: text('caption_az').notNull().default(''),
+    captionRu: text('caption_ru').notNull().default(''),
+    captionEn: text('caption_en').notNull().default(''),
+    mediaAssetId: uuid('media_asset_id').references(() => caseMediaAssets.id, {
+      onDelete: 'set null',
+    }),
+    localImagePath: text('local_image_path'),
+    videoUrl: text('video_url'),
+    durationLabel: text('duration_label'),
+    displayOrder: integer('display_order').notNull().default(0),
+    isPublished: boolean('is_published').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('clinic_media_items_published_order_idx').on(
+      t.isPublished,
+      t.mediaType,
+      t.displayOrder,
+      t.createdAt
+    ),
+    index('clinic_media_items_asset_idx').on(t.mediaAssetId),
+    check('clinic_media_items_type_chk', sql`${t.mediaType} IN ('photo', 'video_reel')`),
+    check(
+      'clinic_media_items_category_chk',
+      sql`${t.category} IN ('doctor', 'hospital', 'procedure', 'education')`
+    ),
+  ]
+);
