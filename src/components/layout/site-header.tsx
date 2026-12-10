@@ -44,6 +44,7 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const isHome = pathname === '/' || pathname === '';
   const [scrolled, setScrolled] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const navRef = useRef<HTMLElement | null>(null);
@@ -62,7 +63,7 @@ export function SiteHeader({
       }
     };
     const onScroll = () => {
-      setScrolled(window.scrollY > 4);
+      setScrolled(window.scrollY > 36);
     };
     const onPointerDown = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
@@ -119,8 +120,11 @@ export function SiteHeader({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 border-b border-hairline bg-canvas transition-shadow duration-150',
-        scrolled && 'shadow-[0_4px_14px_-4px_rgba(17,24,39,0.06)]'
+        'sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-200',
+        isHome && !scrolled
+          ? 'border-accent-warm-border/55 bg-canvas/90 backdrop-blur-md'
+          : 'border-hairline bg-canvas/98 backdrop-blur-md',
+        scrolled && 'shadow-[0_6px_24px_-12px_rgba(9,34,53,0.14)]'
       )}
     >
       <a

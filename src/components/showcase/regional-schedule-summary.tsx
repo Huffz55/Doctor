@@ -47,7 +47,7 @@ export async function RegionalScheduleSummary({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <EditorialReveal direction="fromLeft" className="lg:col-span-5">
-          <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6">
+          <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-6">
             <div className="flex items-center gap-2 text-sm font-semibold text-primary">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               <span>{t('schedulePrimaryLabel')}</span>

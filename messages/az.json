@@ -40,13 +40,15 @@
     "book": "Qəbula yazıl"
   },
   "hero": {
-    "eyebrow": "MƏLHƏM BEYNƏLXALQ HOSPİTAL · BAKI",
+    "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı & 4 Region",
     "primaryCta": "Qəbula yazıl",
     "secondaryCta": "AI Ön Analizini İzlə",
     "factExperience": "{years}+ il klinik təcrübə",
     "factHours": "Həftəiçi {hours} · Bakı",
     "factRegional": "Həftəsonu regional qəbullar",
     "hoursBadge": "Qəbul saatları",
+    "doctorCardStats": "{years}+ il təcrübə · 21K+ izləyici",
+    "backdropAlt": "Məlhəm Beynəlxalq Hospital dermatologiya və dermatoskopiya müayinə otağı",
     "checklist1": "Dermatologiya",
     "checklist2": "Trixologiya",
     "checklist3": "Lazer və Estetika",

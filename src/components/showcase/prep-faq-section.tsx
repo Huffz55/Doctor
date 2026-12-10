@@ -54,7 +54,7 @@ export async function PrepFaqSection({ locale, faqs, config }: PrepFaqSectionPro
 
       <EditorialReveal direction="fromRight" delay={0.1} className="lg:col-span-4">
         <aside>
-          <div className="space-y-5 rounded-[var(--radius-lg)] border border-accent-warm-border bg-canvas p-6 lg:sticky lg:top-24">
+          <div className="space-y-5 rounded-[var(--radius-lg)] border border-accent-warm-border bg-surface-elevated p-6 lg:sticky lg:top-24">
             <div className="space-y-2">
               <h3 className="font-serif text-xl font-medium text-ink">{tHome('faqCardTitle')}</h3>
               <p className="text-sm leading-relaxed text-ink-secondary">{tHome('faqCardBody')}</p>

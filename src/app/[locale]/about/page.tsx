@@ -236,7 +236,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
       </section>
 
-      <SurfaceBandStack bands={bands} startTone="surface-subtle" />
+      <SurfaceBandStack bands={bands} startTone="canvas" />
     </>
   );
 }

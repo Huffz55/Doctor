@@ -108,12 +108,14 @@ export function AiScanShowcase() {
   ];
 
   return (
-    <div className="space-y-10 lg:space-y-12" data-testid="ai-showcase-stage">
-      {/* Header row with Play/Pause control */}
+    <div className="space-y-10 text-on-anchor lg:space-y-12" data-testid="ai-showcase-stage">
+      {/* Header row with Play/Pause control on full-bleed Deep Editorial Petrol canvas */}
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <EditorialReveal direction="fromLeft" className="max-w-2xl space-y-3">
-          <h2 className="type-h2">{t('title')}</h2>
-          <p className="text-base leading-relaxed text-ink-secondary">{t('subtitle')}</p>
+          <h2 className="font-serif text-[clamp(1.65rem,2.5vw,2.25rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor">
+            {t('title')}
+          </h2>
+          <p className="text-base leading-relaxed text-on-anchor-muted">{t('subtitle')}</p>
         </EditorialReveal>
 
         <EditorialReveal direction="fromRight" className="shrink-0">
@@ -122,16 +124,16 @@ export function AiScanShowcase() {
             onClick={() => setIsPlaying((prev) => !prev)}
             aria-pressed={!effectivePlaying}
             data-testid="ai-showcase-toggle"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-accent-warm-border bg-canvas px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-accent-warm hover:bg-accent-warm-subtle cursor-pointer"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-on-anchor/25 bg-on-anchor/10 px-4 py-2 text-xs font-medium text-on-anchor backdrop-blur-md transition-colors hover:border-accent-warm/70 hover:bg-on-anchor/16"
           >
             {effectivePlaying ? (
               <>
-                <Pause className="h-3.5 w-3.5 text-accent-warm-ink" aria-hidden="true" />
+                <Pause className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
                 <span>{t('pauseLabel')}</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 text-accent-warm-ink" aria-hidden="true" />
+                <Play className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
                 <span>{t('playLabel')}</span>
               </>
             )}
@@ -139,9 +141,9 @@ export function AiScanShowcase() {
         </EditorialReveal>
       </div>
 
-      {/* Main Cinematic Interactive Stage */}
+      {/* Main Seamless Dark Petrol Technology Stage (no floating box inside cream) */}
       <EditorialReveal direction="fromBottom" duration={0.75}>
-        <div className="scan-stage-backdrop overflow-hidden rounded-2xl border border-accent-warm/30 text-on-anchor shadow-[0_28px_64px_-24px_rgba(8,34,54,0.45)]">
+        <div className="scan-stage-backdrop overflow-hidden rounded-2xl border border-on-anchor/15 text-on-anchor shadow-[0_28px_70px_-32px_rgba(0,0,0,0.55)]">
           {/* Story-Style Progress Bars + Clickable Step Tabs */}
           <div
             role="tablist"
@@ -160,7 +162,7 @@ export function AiScanShowcase() {
                   data-testid={`ai-showcase-step-${scene.index}`}
                   onClick={() => handleSelectScene(scene.index)}
                   className={cn(
-                    'group flex flex-col gap-2 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer',
+                    'group flex cursor-pointer flex-col gap-2 rounded-xl px-3 py-2.5 text-left transition-colors',
                     isActive ? 'bg-on-anchor/10' : 'bg-transparent hover:bg-on-anchor/5'
                   )}
                 >
@@ -254,7 +256,7 @@ export function AiScanShowcase() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, x: -16 }}
                     transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-on-anchor/15 bg-canvas p-5 text-ink shadow-[0_20px_48px_-18px_rgba(0,0,0,0.45)] sm:p-6"
+                    className="rounded-2xl border border-on-anchor/15 bg-surface-elevated p-5 text-ink shadow-[0_20px_48px_-18px_rgba(0,0,0,0.45)] sm:p-6"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
                       <div className="flex items-center gap-2.5">
@@ -278,7 +280,7 @@ export function AiScanShowcase() {
                         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.12, duration: 0.45, ease: EDITORIAL_EASE }}
-                        className="overflow-hidden rounded-xl border border-hairline bg-surface-subtle p-3"
+                        className="overflow-hidden rounded-xl border border-hairline bg-canvas p-3"
                       >
                         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-backdrop">
                           <Image
@@ -305,7 +307,7 @@ export function AiScanShowcase() {
                         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.26, duration: 0.45, ease: EDITORIAL_EASE }}
-                        className="flex flex-col justify-between gap-4 rounded-xl border border-hairline bg-surface-subtle p-4"
+                        className="flex flex-col justify-between gap-4 rounded-xl border border-hairline bg-canvas p-4"
                       >
                         <div className="flex items-start gap-3">
                           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
@@ -341,7 +343,7 @@ export function AiScanShowcase() {
                   </motion.div>
                 )}
 
-                {/* SCENE 2: AbsolutSkin-Inspired AI Scanning Hero */}
+                {/* SCENE 2: Optical AI Skin Scanning Viewfinder */}
                 {activeScene === 1 && (
                   <motion.div
                     key="scene-scan"
@@ -354,7 +356,7 @@ export function AiScanShowcase() {
                   >
                     {/* High-Resolution Skin Portrait with Viewfinder + Laser Sweep */}
                     <div className="relative mx-auto w-full max-w-[300px] sm:col-span-7 sm:max-w-none">
-                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm/50 bg-primary-active shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm/50 bg-cinema shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]">
                         <Image
                           src="/images/showcase/skin-scan-portrait.jpg"
                           alt={t('step2ImageAlt')}
@@ -385,7 +387,6 @@ export function AiScanShowcase() {
                             </pattern>
                           </defs>
                           <rect width="320" height="400" fill="url(#clinical-scan-grid)" />
-                          {/* Precision dermatology contour ellipse & crosshairs */}
                           <ellipse
                             cx="160"
                             cy="190"
@@ -453,7 +454,7 @@ export function AiScanShowcase() {
                         )}
 
                         {/* Bottom live status pill */}
-                        <div className="absolute bottom-3.5 left-4 right-4 z-20 flex items-center justify-between rounded-lg border border-on-anchor/20 bg-primary-active/85 px-3 py-2 text-xs text-on-anchor backdrop-blur-sm">
+                        <div className="absolute bottom-3.5 left-4 right-4 z-20 flex items-center justify-between rounded-lg border border-on-anchor/20 bg-cinema/88 px-3 py-2 text-xs text-on-anchor backdrop-blur-sm">
                           <span className="flex items-center gap-2 font-medium">
                             <ScanLine className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
                             <span>{t('step2ScanStatus')}</span>
@@ -465,7 +466,7 @@ export function AiScanShowcase() {
                       </div>
                     </div>
 
-                    {/* 3 Sequential Glassmorphic Analysis Badges */}
+                    {/* 3 Sequential Glassmorphic Telemetry Pills */}
                     <div className="space-y-3 sm:col-span-5">
                       {scanBadges.map((badge, idx) => (
                         <motion.div
@@ -500,7 +501,7 @@ export function AiScanShowcase() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
                     transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-accent-warm-border bg-canvas p-5 text-ink shadow-[0_24px_54px_-18px_rgba(0,0,0,0.45)] sm:p-6"
+                    className="rounded-2xl border border-accent-warm-border bg-surface-elevated p-5 text-ink shadow-[0_24px_54px_-18px_rgba(0,0,0,0.45)] sm:p-6"
                   >
                     {/* Report Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
@@ -537,7 +538,7 @@ export function AiScanShowcase() {
                         {abcdePills.map((pill) => (
                           <span
                             key={pill}
-                            className="inline-flex items-center rounded-md border border-hairline bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink"
+                            className="inline-flex items-center rounded-md border border-hairline bg-canvas px-2.5 py-1 text-xs font-medium text-ink"
                           >
                             {pill}
                           </span>
@@ -581,7 +582,7 @@ export function AiScanShowcase() {
         </div>
       </EditorialReveal>
 
-      {/* 3-Step Visual Photo Cards Below the Stage (AbsolutSkin / BHSkin fusion) */}
+      {/* 3 Cohesive Photo-Backed Step Cards Below the Stage on Deep Editorial Petrol */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {photoSteps.map((step) => (
           <EditorialReveal
@@ -590,8 +591,8 @@ export function AiScanShowcase() {
             delay={step.delay}
             className="h-full"
           >
-            <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-canvas transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm-border hover:shadow-[0_14px_32px_-16px_rgba(8,34,54,0.16)]">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
+            <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-on-anchor/14 bg-on-anchor/[0.05] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm/50 hover:bg-on-anchor/[0.08]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-cinema">
                 <Image
                   src={step.image}
                   alt={step.title}
@@ -600,22 +601,27 @@ export function AiScanShowcase() {
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
                 <div className="photo-editorial-scrim absolute inset-0" aria-hidden="true" />
-                <span className="absolute bottom-3 left-3.5 inline-flex items-center rounded-md border border-on-anchor/30 bg-primary-active/80 px-2.5 py-1 font-mono text-xs font-medium text-accent-warm tabular-nums">
+                <span className="absolute bottom-3 left-3.5 inline-flex items-center rounded-md border border-on-anchor/25 bg-cinema/85 px-2.5 py-1 font-mono text-xs font-medium text-accent-warm tabular-nums">
                   {step.num}
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="font-sans text-base font-semibold text-ink">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-secondary">{step.body}</p>
+                <h3 className="font-sans text-base font-semibold text-on-anchor">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-on-anchor-muted">{step.body}</p>
               </div>
             </article>
           </EditorialReveal>
         ))}
       </div>
 
-      {/* Prominent CTA */}
+      {/* Prominent Ivory CTA */}
       <EditorialReveal direction="fromBottom" className="flex justify-center pt-1">
-        <Button asChild size="lg" className="w-full sm:w-auto">
+        <Button
+          asChild
+          variant="inverse"
+          size="lg"
+          className="w-full border border-accent-warm-border/70 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] hover:bg-accent-warm-subtle sm:w-auto"
+        >
           <Link href="/intake">
             {t('ctaButton')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

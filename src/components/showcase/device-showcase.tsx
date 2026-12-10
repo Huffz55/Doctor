@@ -31,7 +31,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
               delay={index * 0.08}
               className="h-full"
             >
-              <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm-border hover:shadow-[0_14px_32px_-16px_rgba(8,34,54,0.14)]">
+              <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm-border hover:shadow-[0_14px_32px_-16px_rgba(8,34,54,0.14)]">
                 <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-surface-subtle">
                   {verifiedImage ? (
                     <Image

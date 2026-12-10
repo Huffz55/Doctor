@@ -1,13 +1,15 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-export type SurfaceTone = 'canvas' | 'surface-subtle';
+export type SurfaceTone = 'canvas' | 'surface-subtle' | 'petrol' | 'photo';
 
 export interface BandDescriptor {
   id: string;
   enabled: boolean;
   content: ReactNode;
   compact?: boolean;
+  tone?: SurfaceTone;
+  fullBleed?: boolean;
 }
 
 export interface ActiveBandPlanItem {
@@ -15,54 +17,74 @@ export interface ActiveBandPlanItem {
   tone: SurfaceTone;
   content: ReactNode;
   compact?: boolean;
+  fullBleed?: boolean;
 }
 
+/**
+ * Resolves enabled bands onto one continuous architectural warm porcelain canvas
+ * (`canvas`) punctuated only by explicit deep petrol cinema (`petrol`) or full-bleed
+ * photographic (`photo`) bands — eliminating repetitive white/cream zebra striping.
+ */
 export function buildActiveBandPlan(
   bands: BandDescriptor[],
-  startTone: SurfaceTone = 'surface-subtle'
+  defaultTone: SurfaceTone = 'canvas'
 ): ActiveBandPlanItem[] {
-  const active = bands.filter((band) => band.enabled);
-  const alternateTone: SurfaceTone = startTone === 'canvas' ? 'surface-subtle' : 'canvas';
-
-  return active.map((band, index) => ({
-    id: band.id,
-    tone: index % 2 === 0 ? startTone : alternateTone,
-    content: band.content,
-    compact: band.compact,
-  }));
+  return bands
+    .filter((band) => band.enabled)
+    .map((band) => ({
+      id: band.id,
+      tone: band.tone ?? defaultTone,
+      content: band.content,
+      compact: band.compact,
+      fullBleed: band.fullBleed,
+    }));
 }
 
 export function SurfaceBand({
   id,
   tone,
   compact = false,
+  fullBleed = false,
   className,
   children,
 }: {
   id: string;
   tone: SurfaceTone;
   compact?: boolean;
+  fullBleed?: boolean;
   className?: string;
   children: ReactNode;
 }) {
+  const toneClasses: Record<SurfaceTone, string> = {
+    canvas: 'border-t border-[var(--border-subtle)]/70 bg-canvas text-ink',
+    'surface-subtle': 'border-t border-[var(--border-subtle)]/70 bg-surface-subtle text-ink',
+    petrol: 'cinema-petrol-band border-t border-accent-warm/20 text-on-anchor',
+    photo: 'relative overflow-hidden bg-cinema text-on-anchor',
+  };
+
+  const spacingClasses = fullBleed
+    ? ''
+    : compact
+      ? 'py-10 lg:py-12 xl:py-14'
+      : 'py-14 lg:py-20 xl:py-24';
+
   return (
     <section
       id={id}
       data-band-id={id}
       data-surface-tone={tone}
-      className={cn(
-        'scroll-mt-16 border-t border-hairline',
-        tone === 'canvas' ? 'bg-canvas' : 'bg-surface-subtle',
-        compact ? 'py-8 lg:py-10 xl:py-12' : 'py-10 lg:py-14 xl:py-16',
-        className
-      )}
+      className={cn('scroll-mt-16', toneClasses[tone], spacingClasses, className)}
     >
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>
+      {fullBleed ? (
+        children
+      ) : (
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>
+      )}
     </section>
   );
 }
 
-/** Deep petrol-navy anchor band; sits outside the white/stone alternation rhythm. */
+/** Deep petrol-navy anchor band; sits outside the continuous porcelain canvas. */
 export function AnchorBand({
   id,
   compact = false,
@@ -81,8 +103,8 @@ export function AnchorBand({
       data-band-id={id}
       data-surface-tone="anchor"
       className={cn(
-        'bg-anchor text-on-anchor',
-        compact ? 'py-7 lg:py-8 xl:py-9' : 'py-10 lg:py-14 xl:py-16',
+        'bg-cinema text-on-anchor',
+        compact ? 'py-7 lg:py-8 xl:py-9' : 'py-12 lg:py-16 xl:py-20',
         className
       )}
       {...rest}
@@ -94,7 +116,7 @@ export function AnchorBand({
 
 export function SurfaceBandStack({
   bands,
-  startTone = 'surface-subtle',
+  startTone = 'canvas',
 }: {
   bands: BandDescriptor[];
   startTone?: SurfaceTone;
@@ -105,7 +127,13 @@ export function SurfaceBandStack({
   return (
     <>
       {plan.map((item) => (
-        <SurfaceBand key={item.id} id={item.id} tone={item.tone} compact={item.compact}>
+        <SurfaceBand
+          key={item.id}
+          id={item.id}
+          tone={item.tone}
+          compact={item.compact}
+          fullBleed={item.fullBleed}
+        >
           {item.content}
         </SurfaceBand>
       ))}

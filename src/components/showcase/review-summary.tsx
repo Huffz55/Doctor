@@ -16,7 +16,7 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
       <EditorialReveal direction="fromLeft" className="space-y-4 lg:col-span-4">
         <h2 className="type-h2">{t('reviewsTitle')}</h2>
-        <div className="rounded-[var(--radius-lg)] border border-accent-warm-border bg-canvas p-6">
+        <div className="rounded-[var(--radius-lg)] border border-accent-warm-border bg-surface-elevated p-6">
           <p className="font-serif text-4xl font-medium text-ink tabular-nums">
             {reviews.summary.score.toFixed(1)}
             <span className="text-lg text-ink-muted"> / 5.0</span>
@@ -37,7 +37,7 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
       </EditorialReveal>
 
       <EditorialReveal direction="fromRight" delay={0.1} className="lg:col-span-8">
-        <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+        <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
           {reviews.items.slice(0, 4).map((review) => (
             <figure key={review.id} className="space-y-3 p-6">
               <blockquote className="text-base leading-relaxed text-ink">

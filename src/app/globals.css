@@ -3,6 +3,7 @@
 :root {
   /* Layer 1: Primitives */
   --raw-white: #ffffff;
+  --raw-porcelain: #faf8f4;
   --raw-slate-25: #f7f9fa;
   --raw-slate-50: #f1f5f9;
   --raw-slate-200: #e2e8f0;
@@ -11,7 +12,7 @@
   --raw-slate-600: #4b5563;
   --raw-slate-900: #111827;
   --raw-stone-100: #f7f4ee;
-  --raw-stone-200: #ede7dc;
+  --raw-stone-200: #e7e1d6;
   --raw-champagne-50: #fbf7f0;
   --raw-champagne-200: #e8d9be;
   --raw-champagne-500: #c59d5f;
@@ -21,6 +22,7 @@
   --raw-petrol-700: #0f3d5e;
   --raw-petrol-800: #0b2e47;
   --raw-petrol-900: #082236;
+  --raw-petrol-950: #092235;
   --raw-emerald-50: #ecfdf5;
   --raw-emerald-800: #14532d;
   --raw-amber-50: #fffbeb;
@@ -29,10 +31,14 @@
   --raw-red-800: #991b1b;
 
   /* Layer 2: Semantics */
-  --color-canvas: var(--raw-white);
+  --surface-canvas: var(--raw-porcelain);
+  --border-subtle: var(--raw-stone-200);
+  --color-canvas: var(--surface-canvas);
+  --color-surface-elevated: var(--raw-white);
   --color-surface-subtle: var(--raw-stone-100);
   --color-surface-muted: var(--raw-slate-50);
   --color-surface-backdrop: var(--raw-stone-200);
+  --color-cinema: var(--raw-petrol-950);
   --color-anchor: var(--raw-petrol-700);
   --color-on-anchor: var(--raw-white);
   --color-on-anchor-muted: var(--raw-petrol-100);
@@ -49,7 +55,7 @@
   --accent-warm-subtle: var(--raw-champagne-50);
   --accent-warm-border: var(--raw-champagne-200);
   --accent-warm-ink: var(--raw-champagne-700);
-  --color-hairline: var(--raw-slate-200);
+  --color-hairline: var(--border-subtle);
   --color-border-strong: var(--raw-slate-300);
   --color-success-bg: var(--raw-emerald-50);
   --color-success-fg: var(--raw-emerald-800);
@@ -64,16 +70,16 @@
   --btn-primary-bg-active: var(--color-primary-active);
   --btn-primary-fg: var(--color-on-primary);
 
-  --card-bg: var(--color-canvas);
+  --card-bg: var(--color-surface-elevated);
   --card-border: var(--color-hairline);
   --card-border-hover: var(--color-primary-border);
   --card-radius: var(--radius-lg);
 
-  --input-bg: var(--color-canvas);
+  --input-bg: var(--color-surface-elevated);
   --input-border: var(--color-border-strong);
   --input-focus-ring: var(--color-primary);
 
-  --sticky-bar-bg: rgba(255, 255, 255, 0.96);
+  --sticky-bar-bg: rgba(250, 248, 244, 0.96);
   --sticky-bar-border: var(--color-hairline);
 
   /* Radii & Motion */
@@ -85,9 +91,11 @@
 
 @theme inline {
   --color-canvas: var(--color-canvas);
+  --color-surface-elevated: var(--color-surface-elevated);
   --color-surface-subtle: var(--color-surface-subtle);
   --color-surface-muted: var(--color-surface-muted);
   --color-surface-backdrop: var(--color-surface-backdrop);
+  --color-cinema: var(--color-cinema);
   --color-anchor: var(--color-anchor);
   --color-on-anchor: var(--color-on-anchor);
   --color-on-anchor-muted: var(--color-on-anchor-muted);
@@ -224,23 +232,82 @@
 }
 
 /* Luxury editorial atmospheric surfaces & optical scanner utilities */
-.hero-editorial-backdrop {
-  background-color: var(--color-canvas);
+.hero-cinema-scrim {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(9, 34, 53, 0.42) 0%,
+      rgba(9, 34, 53, 0.08) 28%,
+      rgba(9, 34, 53, 0.14) 76%,
+      rgba(9, 34, 53, 0.56) 100%
+    ),
+    linear-gradient(
+      96deg,
+      rgba(9, 34, 53, 0.91) 0%,
+      rgba(9, 34, 53, 0.8) 38%,
+      rgba(9, 34, 53, 0.46) 66%,
+      rgba(9, 34, 53, 0.28) 100%
+    );
+}
+
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.055) translate3d(-1.2%, -0.6%, 0);
+  }
+}
+
+.hero-ken-burns {
+  animation: hero-ken-burns 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.cinema-petrol-band {
+  background-color: var(--raw-petrol-950);
   background-image: radial-gradient(
-    ellipse 64% 72% at 78% 42%,
-    rgba(247, 244, 238, 0.95) 0%,
-    rgba(251, 247, 240, 0.6) 48%,
-    rgba(255, 255, 255, 0) 100%
+    ellipse 68% 58% at 78% 18%,
+    rgba(197, 157, 95, 0.13) 0%,
+    rgba(15, 61, 94, 0.34) 48%,
+    rgba(9, 34, 53, 1) 100%
+  );
+}
+
+.first-visit-photo-scrim {
+  background-image: linear-gradient(
+    112deg,
+    rgba(9, 34, 53, 0.91) 0%,
+    rgba(9, 34, 53, 0.78) 54%,
+    rgba(9, 34, 53, 0.86) 100%
+  );
+}
+
+.reel-card-scrim {
+  background-image: linear-gradient(
+    180deg,
+    rgba(9, 34, 53, 0.24) 0%,
+    rgba(9, 34, 53, 0.14) 42%,
+    rgba(9, 34, 53, 0.88) 100%
+  );
+}
+
+.specialty-photo-scrim {
+  background-image: linear-gradient(
+    180deg,
+    rgba(9, 34, 53, 0.08) 0%,
+    rgba(9, 34, 53, 0.18) 48%,
+    rgba(9, 34, 53, 0.86) 100%
   );
 }
 
 .scan-stage-backdrop {
-  background-color: var(--raw-petrol-900);
+  background-color: rgba(15, 48, 74, 0.56);
   background-image: radial-gradient(
     circle at 76% 24%,
-    rgba(197, 157, 95, 0.16) 0%,
-    rgba(15, 61, 94, 0.45) 45%,
-    rgba(8, 34, 54, 1) 100%
+    rgba(197, 157, 95, 0.14) 0%,
+    rgba(15, 61, 94, 0.38) 45%,
+    rgba(9, 34, 53, 0.78) 100%
   );
 }
 
@@ -298,7 +365,8 @@
   .clinical-hero-enter,
   .clinical-popover-enter,
   .clinical-shimmer,
-  .stamp-rotate-slow {
+  .stamp-rotate-slow,
+  .hero-ken-burns {
     animation: none;
   }
 

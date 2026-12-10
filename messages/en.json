@@ -40,13 +40,15 @@
     "book": "Book Visit"
   },
   "hero": {
-    "eyebrow": "MƏLHƏM INTERNATIONAL HOSPITAL · BAKU",
+    "eyebrow": "Məlhəm International Hospital · Baku & 4 Regions",
     "primaryCta": "Request an appointment",
     "secondaryCta": "Watch AI Pre-Analysis",
     "factExperience": "{years}+ years clinical experience",
     "factHours": "Mon–Fri {hours} · Baku",
     "factRegional": "Weekend regional clinics",
     "hoursBadge": "Clinic hours",
+    "doctorCardStats": "{years}+ years experience · 21K+ followers",
+    "backdropAlt": "Private dermatology and digital dermoscopy suite at Məlhəm International Hospital",
     "checklist1": "Dermatology",
     "checklist2": "Trichology",
     "checklist3": "Laser & Aesthetics",

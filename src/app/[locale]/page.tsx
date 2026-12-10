@@ -45,21 +45,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     {
       id: 'ai-showcase',
       enabled: true,
+      tone: 'petrol',
       content: <AiScanShowcase />,
     },
     {
       id: 'specialties',
       enabled: home.specialties.length > 0,
+      tone: 'canvas',
       content: <SpecialtyGrid locale={locale} specialties={home.specialties} />,
     },
     {
       id: 'doctor-story',
       enabled: true,
+      tone: 'canvas',
       content: <DoctorStoryBand locale={locale} config={config} portraitSrc={portraitSrc} />,
+    },
+    {
+      id: 'first-visit',
+      enabled: true,
+      tone: 'photo',
+      fullBleed: true,
+      content: <FirstVisitSteps locale={locale} />,
+    },
+    {
+      id: 'schedule',
+      enabled: home.schedule.enabled,
+      tone: 'canvas',
+      content: <RegionalScheduleSummary locale={locale} config={config} schedule={home.schedule} />,
+    },
+    {
+      id: 'devices',
+      enabled: home.devices.enabled,
+      tone: 'canvas',
+      content: <DeviceShowcase locale={locale} devices={home.devices.items} />,
     },
     {
       id: 'video-reels',
       enabled: videoReels.length > 0,
+      tone: 'petrol',
       content: (
         <VideoReelsShowcase
           locale={locale}
@@ -71,56 +94,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     {
       id: 'clinic-gallery',
       enabled: galleryPhotos.length > 0,
+      tone: 'canvas',
       content: <ClinicPhotoGallery locale={locale} photos={galleryPhotos} />,
-    },
-    {
-      id: 'first-visit',
-      enabled: true,
-      content: <FirstVisitSteps locale={locale} />,
-    },
-    {
-      id: 'schedule',
-      enabled: home.schedule.enabled,
-      content: <RegionalScheduleSummary locale={locale} config={config} schedule={home.schedule} />,
-    },
-    {
-      id: 'devices',
-      enabled: home.devices.enabled,
-      content: <DeviceShowcase locale={locale} devices={home.devices.items} />,
     },
     {
       id: 'before-after',
       enabled: home.beforeAfter.enabled,
+      tone: 'canvas',
       content: <BeforeAfterShowcase locale={locale} cases={home.beforeAfter.items} />,
     },
     {
       id: 'reviews',
       enabled: home.reviews.enabled,
+      tone: 'canvas',
       content: <ReviewSummary locale={locale} reviews={home.reviews} />,
     },
     {
       id: 'guides',
       enabled: home.featuredArticles.length > 0,
+      tone: 'canvas',
       content: <FeaturedGuides locale={locale} articles={home.featuredArticles} />,
     },
     {
       id: 'faq',
       enabled: home.faqs.length > 0,
+      tone: 'canvas',
       content: <PrepFaqSection locale={locale} faqs={home.faqs} config={config} />,
     },
   ];
 
   return (
     <>
-      <div className="lg:flex lg:min-h-[calc(100svh-65px)] lg:flex-col">
-        <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-        <MetricsStrip
-          locale={locale}
-          experienceYears={config.doctor.experienceYears}
-          specialtyCount={home.specialties.length}
-        />
-      </div>
-      <SurfaceBandStack bands={bands} startTone="surface-subtle" />
+      <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
+      <MetricsStrip
+        locale={locale}
+        experienceYears={config.doctor.experienceYears}
+        specialtyCount={home.specialties.length}
+      />
+      <SurfaceBandStack bands={bands} startTone="canvas" />
       <FinalCtaBand locale={locale} />
     </>
   );
