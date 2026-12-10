@@ -36,6 +36,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.4",
+    "framer-motion": "^15.0.2",
     "lucide-react": "^1.86.0",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",

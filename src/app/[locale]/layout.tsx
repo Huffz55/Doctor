@@ -9,6 +9,7 @@ import { BackToTop } from '@/components/layout/back-to-top';
 import { MobileStickyBar } from '@/components/layout/mobile-sticky-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { StickyBookTab } from '@/components/layout/sticky-book-tab';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
@@ -119,6 +120,7 @@ export default async function LocaleLayout({
           {children}
         </main>
         <SiteFooter locale={locale} config={config} />
+        <StickyBookTab />
         <BackToTop />
         <MobileStickyBar
           phoneHref={config.primaryClinic.phoneHref}

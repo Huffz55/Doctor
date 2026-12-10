@@ -2,8 +2,10 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
+import { AiScanShowcase } from '@/components/showcase/ai-scan-showcase';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
 import { DeviceShowcase } from '@/components/showcase/device-showcase';
+import { DoctorStoryBand } from '@/components/showcase/doctor-story-band';
 import { FinalCtaBand } from '@/components/showcase/final-cta-band';
 import { FeaturedGuides } from '@/components/showcase/featured-guides';
 import { FirstVisitSteps } from '@/components/showcase/first-visit-steps';
@@ -35,9 +37,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const bands: BandDescriptor[] = [
     {
+      id: 'ai-showcase',
+      enabled: true,
+      content: <AiScanShowcase />,
+    },
+    {
       id: 'specialties',
       enabled: home.specialties.length > 0,
       content: <SpecialtyGrid locale={locale} specialties={home.specialties} />,
+    },
+    {
+      id: 'doctor-story',
+      enabled: true,
+      content: <DoctorStoryBand locale={locale} config={config} portraitSrc={portraitSrc} />,
     },
     {
       id: 'first-visit',

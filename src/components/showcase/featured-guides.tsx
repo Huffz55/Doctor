@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
 import type { ArticleSummaryDTO } from '@/modules/clinical-cms';
 import { GuideCard } from './guide-card';
@@ -30,13 +31,19 @@ export async function FeaturedGuides({ locale, articles }: FeaturedGuidesProps) 
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {articles.map((article) => (
-          <GuideCard
+        {articles.map((article, index) => (
+          <EditorialReveal
             key={article.id}
-            article={article}
-            readingTimeLabel={t('readingTime', { minutes: article.readingTimeMinutes })}
-            ctaLabel={tGuides('readArticle')}
-          />
+            direction={index === 0 ? 'fromLeft' : index === 2 ? 'fromRight' : 'fromBottom'}
+            delay={index * 0.08}
+            className="h-full"
+          >
+            <GuideCard
+              article={article}
+              readingTimeLabel={t('readingTime', { minutes: article.readingTimeMinutes })}
+              ctaLabel={tGuides('readArticle')}
+            />
+          </EditorialReveal>
         ))}
       </div>
     </div>

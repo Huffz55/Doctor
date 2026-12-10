@@ -10,8 +10,12 @@
   --raw-slate-500: #5b6574;
   --raw-slate-600: #4b5563;
   --raw-slate-900: #111827;
-  --raw-stone-100: #f3f1ec;
-  --raw-stone-200: #eae6df;
+  --raw-stone-100: #f7f4ee;
+  --raw-stone-200: #ede7dc;
+  --raw-champagne-50: #fbf7f0;
+  --raw-champagne-200: #e8d9be;
+  --raw-champagne-500: #c59d5f;
+  --raw-champagne-700: #8b6934;
   --raw-petrol-50: #edf3f7;
   --raw-petrol-100: #d7e5ee;
   --raw-petrol-700: #0f3d5e;
@@ -41,6 +45,10 @@
   --color-primary-subtle: var(--raw-petrol-50);
   --color-primary-border: var(--raw-petrol-100);
   --color-on-primary: var(--raw-white);
+  --accent-warm: var(--raw-champagne-500);
+  --accent-warm-subtle: var(--raw-champagne-50);
+  --accent-warm-border: var(--raw-champagne-200);
+  --accent-warm-ink: var(--raw-champagne-700);
   --color-hairline: var(--raw-slate-200);
   --color-border-strong: var(--raw-slate-300);
   --color-success-bg: var(--raw-emerald-50);
@@ -92,6 +100,10 @@
   --color-primary-subtle: var(--color-primary-subtle);
   --color-primary-border: var(--color-primary-border);
   --color-on-primary: var(--color-on-primary);
+  --color-accent-warm: var(--accent-warm);
+  --color-accent-warm-subtle: var(--accent-warm-subtle);
+  --color-accent-warm-border: var(--accent-warm-border);
+  --color-accent-warm-ink: var(--accent-warm-ink);
   --color-hairline: var(--color-hairline);
   --color-border-strong: var(--color-border-strong);
   --color-success-bg: var(--color-success-bg);
@@ -211,6 +223,71 @@
   animation: clinical-shimmer 1.6s ease-in-out infinite;
 }
 
+/* Luxury editorial atmospheric surfaces & optical scanner utilities */
+.hero-editorial-backdrop {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(
+    ellipse 64% 72% at 78% 42%,
+    rgba(247, 244, 238, 0.95) 0%,
+    rgba(251, 247, 240, 0.6) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.scan-stage-backdrop {
+  background-color: var(--raw-petrol-900);
+  background-image: radial-gradient(
+    circle at 76% 24%,
+    rgba(197, 157, 95, 0.16) 0%,
+    rgba(15, 61, 94, 0.45) 45%,
+    rgba(8, 34, 54, 1) 100%
+  );
+}
+
+.scan-beam-line {
+  background-image: linear-gradient(
+    90deg,
+    rgba(197, 157, 95, 0) 0%,
+    rgba(197, 157, 95, 0.92) 22%,
+    rgba(255, 249, 237, 1) 50%,
+    rgba(197, 157, 95, 0.92) 78%,
+    rgba(197, 157, 95, 0) 100%
+  );
+  box-shadow:
+    0 0 18px 2px rgba(197, 157, 95, 0.55),
+    0 0 42px 6px rgba(197, 157, 95, 0.22);
+}
+
+.scan-beam-trail {
+  background-image: linear-gradient(
+    180deg,
+    rgba(197, 157, 95, 0) 0%,
+    rgba(197, 157, 95, 0.18) 100%
+  );
+}
+
+.photo-editorial-scrim {
+  background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
+}
+
+@keyframes stamp-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stamp-rotate-slow {
+  animation: stamp-rotate 28s linear infinite;
+}
+
+.vertical-tab-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -220,7 +297,8 @@
 @media (prefers-reduced-motion: reduce) {
   .clinical-hero-enter,
   .clinical-popover-enter,
-  .clinical-shimmer {
+  .clinical-shimmer,
+  .stamp-rotate-slow {
     animation: none;
   }
 

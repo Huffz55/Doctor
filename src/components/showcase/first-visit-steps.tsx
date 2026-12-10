@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
 
 export async function FirstVisitSteps({ locale }: { locale: Locale }) {
@@ -13,18 +14,24 @@ export async function FirstVisitSteps({ locale }: { locale: Locale }) {
 
   return (
     <div className="space-y-10">
-      <div className="max-w-2xl">
+      <EditorialReveal direction="fromLeft" className="max-w-2xl">
         <h2 className="type-h2">{t('firstVisitTitle')}</h2>
-      </div>
+      </EditorialReveal>
 
       <ol className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-        {steps.map((step) => (
-          <li key={step.num} className="space-y-3 border-t border-hairline pt-5">
-            <span className="font-mono text-sm font-medium text-primary tabular-nums">
-              {step.num}
-            </span>
-            <h3 className="text-base font-semibold leading-snug text-ink">{step.title}</h3>
-            <p className="text-sm leading-relaxed text-ink-secondary">{step.body}</p>
+        {steps.map((step, index) => (
+          <li key={step.num}>
+            <EditorialReveal
+              direction={index % 2 === 0 ? 'fromLeft' : 'fromRight'}
+              delay={index * 0.08}
+              className="space-y-3 border-t border-accent-warm-border pt-5"
+            >
+              <span className="font-mono text-sm font-medium text-accent-warm-ink tabular-nums">
+                {step.num}
+              </span>
+              <h3 className="text-base font-semibold leading-snug text-ink">{step.title}</h3>
+              <p className="text-sm leading-relaxed text-ink-secondary">{step.body}</p>
+            </EditorialReveal>
           </li>
         ))}
       </ol>

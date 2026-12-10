@@ -1,6 +1,7 @@
 import { ArrowRight, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
 import { getPublicEnv, getServerEnv } from '@/lib/env';
 import { resolveLocalized } from '@/lib/i18n/localize';
@@ -45,32 +46,34 @@ export async function RegionalScheduleSummary({
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6 lg:col-span-5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>{t('schedulePrimaryLabel')}</span>
+        <EditorialReveal direction="fromLeft" className="lg:col-span-5">
+          <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6">
+            <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <span>{t('schedulePrimaryLabel')}</span>
+            </div>
+            <h3 className="font-serif text-xl font-medium text-ink">{clinicName}</h3>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              {addressLine}, {city}, {district}, {config.primaryClinic.postalCode}
+            </p>
+            <div className="flex items-center justify-between border-t border-hairline pt-4 text-sm">
+              <span className="text-ink-secondary">{t('scheduleWeekdayRule')}</span>
+              <span className="font-mono font-medium text-ink tabular-nums">
+                {schedule.weekdayHours}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
+              <span className="text-ink-secondary">{t('scheduleSaturdayLabel')}</span>
+              <span className="font-medium text-ink">{schedule.saturdayCities}</span>
+            </div>
+            <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
+              <span className="text-ink-secondary">{t('scheduleSundayLabel')}</span>
+              <span className="font-medium text-ink">{schedule.sundayCities}</span>
+            </div>
           </div>
-          <h3 className="font-serif text-xl font-medium text-ink">{clinicName}</h3>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            {addressLine}, {city}, {district}, {config.primaryClinic.postalCode}
-          </p>
-          <div className="flex items-center justify-between border-t border-hairline pt-4 text-sm">
-            <span className="text-ink-secondary">{t('scheduleWeekdayRule')}</span>
-            <span className="font-mono font-medium text-ink tabular-nums">
-              {schedule.weekdayHours}
-            </span>
-          </div>
-          <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
-            <span className="text-ink-secondary">{t('scheduleSaturdayLabel')}</span>
-            <span className="font-medium text-ink">{schedule.saturdayCities}</span>
-          </div>
-          <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
-            <span className="text-ink-secondary">{t('scheduleSundayLabel')}</span>
-            <span className="font-medium text-ink">{schedule.sundayCities}</span>
-          </div>
-        </div>
+        </EditorialReveal>
 
-        <div className="lg:col-span-7">
+        <EditorialReveal direction="fromRight" delay={0.1} className="lg:col-span-7">
           <RegionalCityCards
             locale={locale}
             visits={schedule.upcomingRegionalVisits}
@@ -80,7 +83,7 @@ export async function RegionalScheduleSummary({
             turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
             devBypassTurnstile={devBypassTurnstile}
           />
-        </div>
+        </EditorialReveal>
       </div>
     </div>
   );
