@@ -65,15 +65,15 @@ export function SurfaceBand({
   const spacingClasses = fullBleed
     ? ''
     : compact
-      ? 'py-10 lg:py-12 xl:py-14'
-      : 'py-14 lg:py-20 xl:py-24';
+      ? 'py-8 md:py-10 lg:py-12'
+      : 'py-10 md:py-14 lg:py-16';
 
   return (
     <section
       id={id}
       data-band-id={id}
       data-surface-tone={tone}
-      className={cn('scroll-mt-24', toneClasses[tone], spacingClasses, className)}
+      className={cn('scroll-mt-20', toneClasses[tone], spacingClasses, className)}
     >
       {fullBleed ? (
         children
@@ -104,7 +104,7 @@ export function AnchorBand({
       data-surface-tone="anchor"
       className={cn(
         'bg-cinema text-on-anchor',
-        compact ? 'py-7 lg:py-8 xl:py-9' : 'py-12 lg:py-16 xl:py-20',
+        compact ? 'py-6 lg:py-7' : 'py-10 md:py-12 lg:py-14',
         className
       )}
       {...rest}

@@ -30,24 +30,9 @@ interface SiteHeaderProps {
   searchIndex: GlobalSearchIndexDTO;
 }
 
-function hasDarkHeroRoute(pathname: string): boolean {
+function isHomeCinemaRoute(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (
-    normalized === '/' ||
-    normalized === '' ||
-    normalized === '/about' ||
-    normalized === '/specialties' ||
-    normalized === '/guides' ||
-    normalized === '/cases' ||
-    normalized === '/contact' ||
-    normalized === '/tools' ||
-    normalized === '/book' ||
-    normalized === '/intake' ||
-    normalized === '/status'
-  ) {
-    return true;
-  }
-  return normalized.startsWith('/specialties/');
+  return normalized === '/' || normalized === '';
 }
 
 export function SiteHeader({
@@ -64,7 +49,7 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const hasDarkHero = hasDarkHeroRoute(pathname);
+  const hasDarkHero = isHomeCinemaRoute(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const navRef = useRef<HTMLElement | null>(null);

@@ -53,16 +53,15 @@ export default async function ClinicalToolsPage({
   return (
     <>
       <EditorialPageHero
+        variant="compact"
         eyebrow={t('eyebrow')}
         title={t('title')}
         subtitle={t('subtitle')}
-        backgroundImageSrc="/images/showcase/skin-scan-portrait.jpg"
-        backgroundImageAlt={t('title')}
         contentClassName="max-w-[960px]"
       />
 
       {!config.features.enableSelfCheckTools ? (
-        <section className="bg-canvas py-16 md:py-24">
+        <section className="bg-canvas py-12 md:py-16">
           <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 text-center sm:px-6">
             <h2 className="type-h2">{t('disabledTitle')}</h2>
             <p className="text-base leading-relaxed text-ink-secondary">{t('disabledBody')}</p>
@@ -74,7 +73,7 @@ export default async function ClinicalToolsPage({
           </div>
         </section>
       ) : (
-        <section className="bg-canvas py-10 md:py-14 lg:py-16">
+        <section className="bg-canvas py-6 md:py-8 lg:py-9">
           <div className="mx-auto w-full max-w-[960px] px-4 sm:px-6 lg:px-8">
             <EditorialReveal direction="fromBottom" immediate duration={0.6} distance={18}>
               <ClinicalToolsClient />

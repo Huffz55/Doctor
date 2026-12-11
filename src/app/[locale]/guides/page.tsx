@@ -25,15 +25,17 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <EditorialPageHero
+        variant="editorial"
         eyebrow={tGuides('eyebrow')}
         title={tGuides('title')}
         subtitle={tGuides('subtitle')}
-        backgroundImageSrc="/images/showcase/clinic-corridor-modern.jpg"
-        backgroundImageAlt={tGuides('title')}
+        imageSrc="/images/showcase/clinic-corridor-modern.jpg"
+        imageAlt={tGuides('title')}
+        imageAspect="wide"
       />
 
-      <section id="articles" className="scroll-mt-24 bg-canvas py-14 lg:py-20">
-        <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+      <section id="articles" className="scroll-mt-20 bg-canvas py-8 md:py-10 lg:py-11">
+        <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 sm:px-6 lg:px-8">
           <EditorialReveal direction="fromLeft">
             <h2 className="type-h2">{tGuides('articlesHeading')}</h2>
           </EditorialReveal>
@@ -63,15 +65,15 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
         <section
           id="media"
           data-surface-tone="petrol"
-          className="scroll-mt-24 cinema-petrol-band border-t border-accent-warm/20 py-14 text-on-anchor lg:py-20"
+          className="scroll-mt-20 cinema-petrol-band border-t border-accent-warm/20 py-10 text-on-anchor md:py-12 lg:py-14"
         >
-          <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
-            <EditorialReveal direction="fromLeft" className="space-y-2.5">
+          <div className="mx-auto w-full max-w-[1280px] space-y-7 px-4 sm:px-6 lg:px-8">
+            <EditorialReveal direction="fromLeft" className="space-y-2">
               <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
                 <span className="h-px w-7 bg-accent-warm" aria-hidden="true" />
                 <span>{tGuides('eyebrow')}</span>
               </div>
-              <h2 className="font-serif text-[clamp(1.65rem,2.5vw,2.25rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor">
+              <h2 className="font-serif text-[clamp(1.5rem,2.2vw,2rem)] font-medium leading-[1.18] tracking-[-0.015em] text-on-anchor">
                 {tGuides('mediaHeading')}
               </h2>
             </EditorialReveal>

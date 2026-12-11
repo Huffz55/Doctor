@@ -158,21 +158,21 @@
   }
 }
 
-/* Laptop-calibrated type scale (1280x720 / 1366x768 effective viewports) */
+/* Laptop-calibrated type scale (1280x680 / 1440x900 effective viewports) */
 @utility type-h1 {
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-size: clamp(1.875rem, 2.8vw, 2.65rem);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.02em;
-  color: var(--color-ink);
+  color: var(--color-cinema);
 }
 
 @utility type-h2 {
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: clamp(1.5rem, 2.15vw, 2rem);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.015em;
   color: var(--color-ink);
 }
@@ -240,33 +240,17 @@
   background-image:
     linear-gradient(
       180deg,
-      rgba(9, 34, 53, 0.42) 0%,
-      rgba(9, 34, 53, 0.08) 28%,
-      rgba(9, 34, 53, 0.14) 76%,
-      rgba(9, 34, 53, 0.56) 100%
+      rgba(9, 34, 53, 0.34) 0%,
+      rgba(9, 34, 53, 0.04) 26%,
+      rgba(9, 34, 53, 0.08) 78%,
+      rgba(9, 34, 53, 0.48) 100%
     ),
     linear-gradient(
       96deg,
-      rgba(9, 34, 53, 0.91) 0%,
-      rgba(9, 34, 53, 0.8) 38%,
-      rgba(9, 34, 53, 0.46) 66%,
-      rgba(9, 34, 53, 0.28) 100%
-    );
-}
-
-.page-hero-top-veil {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(9, 34, 53, 0.84) 0%,
-      rgba(9, 34, 53, 0.52) 34%,
-      rgba(9, 34, 53, 0.58) 100%
-    ),
-    linear-gradient(
-      100deg,
-      rgba(9, 34, 53, 0.72) 0%,
-      rgba(9, 34, 53, 0.48) 58%,
-      rgba(9, 34, 53, 0.62) 100%
+      rgba(9, 34, 53, 0.9) 0%,
+      rgba(9, 34, 53, 0.78) 36%,
+      rgba(9, 34, 53, 0.3) 64%,
+      rgba(9, 34, 53, 0.12) 100%
     );
 }
 

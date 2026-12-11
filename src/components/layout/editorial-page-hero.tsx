@@ -15,9 +15,10 @@ interface EditorialPageHeroProps {
   eyebrow?: string;
   lead?: string;
   breadcrumbs?: EditorialBreadcrumb[];
-  backgroundImageSrc?: string;
-  backgroundImageAlt?: string;
-  variant?: 'default' | 'compact';
+  imageSrc?: string;
+  imageAlt?: string;
+  imageAspect?: 'landscape' | 'wide';
+  variant?: 'editorial' | 'compact';
   rightSlot?: ReactNode;
   actionsSlot?: ReactNode;
   bottomStrip?: ReactNode;
@@ -30,62 +31,64 @@ export function EditorialPageHero({
   eyebrow,
   lead,
   breadcrumbs,
-  backgroundImageSrc,
-  backgroundImageAlt = '',
-  variant = 'default',
+  imageSrc,
+  imageAlt = '',
+  imageAspect = 'landscape',
+  variant = 'editorial',
   rightSlot,
   actionsSlot,
   bottomStrip,
   contentClassName,
 }: EditorialPageHeroProps) {
   const isCompact = variant === 'compact';
-  const hasRightSlot = Boolean(rightSlot);
+  const hasRightMedia = !isCompact && Boolean(rightSlot || imageSrc);
 
   return (
     <section
-      data-surface-tone="petrol"
-      className={cn(
-        'relative isolate w-full overflow-hidden text-on-anchor',
-        backgroundImageSrc ? 'bg-cinema' : 'cinema-petrol-band'
-      )}
+      data-surface-tone="canvas"
+      className="relative w-full border-b border-[var(--border-subtle)] bg-canvas text-ink"
     >
-      {/* Foreground Editorial Content (z-10) */}
       <div
         className={cn(
-          'relative z-10 mx-auto w-full px-4 sm:px-6 lg:px-8',
+          'mx-auto w-full px-4 sm:px-6 lg:px-8',
           contentClassName ?? 'max-w-[1280px]',
           isCompact
-            ? 'pt-24 pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-10'
+            ? 'pt-5 pb-5 sm:pt-6 sm:pb-6 lg:pt-7 lg:pb-7'
             : bottomStrip
-              ? 'pt-24 pb-10 sm:pt-28 sm:pb-12 lg:pt-34 lg:pb-14'
-              : 'pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-36 lg:pb-16'
+              ? 'pt-6 pb-6 sm:pt-8 sm:pb-7 lg:pt-8 lg:pb-8'
+              : imageAspect === 'wide'
+                ? 'pt-6 pb-6 sm:pt-7 sm:pb-7 lg:pt-8 lg:pb-8'
+                : 'pt-7 pb-7 sm:pt-8 sm:pb-9 lg:pt-9 lg:pb-11'
         )}
       >
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <EditorialReveal direction="fromLeft" immediate duration={0.45} distance={14}>
+          <EditorialReveal direction="fromLeft" immediate duration={0.4} distance={12}>
             <nav
               aria-label="Breadcrumb"
-              className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-on-anchor-muted sm:text-sm"
+              className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted sm:text-[13px]"
             >
               {breadcrumbs.map((crumb, index) => {
                 const isLast = index === breadcrumbs.length - 1;
                 return (
-                  <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-2">
+                  <span
+                    key={`${crumb.label}-${index}`}
+                    className="inline-flex items-center gap-1.5"
+                  >
                     {index > 0 && (
-                      <span aria-hidden="true" className="text-on-anchor/40">
+                      <span aria-hidden="true" className="text-border-strong">
                         /
                       </span>
                     )}
                     {crumb.href && !isLast ? (
                       <Link
                         href={crumb.href}
-                        className="inline-flex min-h-[36px] items-center text-on-anchor/82 transition-colors hover:text-accent-warm-border"
+                        className="inline-flex min-h-[32px] items-center text-ink-secondary transition-colors hover:text-primary"
                       >
                         {crumb.label}
                       </Link>
                     ) : (
                       <span
-                        className="inline-flex min-h-[36px] items-center text-on-anchor"
+                        className="inline-flex min-h-[32px] items-center text-ink"
                         aria-current={isLast ? 'page' : undefined}
                       >
                         {crumb.label}
@@ -100,46 +103,44 @@ export function EditorialPageHero({
 
         <div
           className={cn(
-            hasRightSlot
-              ? 'grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12'
+            hasRightMedia
+              ? 'grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10'
               : 'max-w-3xl'
           )}
         >
           <EditorialReveal
             direction="fromLeft"
             immediate
-            duration={0.65}
-            distance={20}
-            className={cn(isCompact ? 'space-y-3' : 'space-y-5', hasRightSlot && 'lg:col-span-7')}
+            duration={0.55}
+            distance={16}
+            className={cn(isCompact ? 'space-y-2' : 'space-y-4', hasRightMedia && 'lg:col-span-7')}
           >
-            <div className={cn(isCompact ? 'space-y-2.5' : 'space-y-3.5')}>
+            <div className={cn(isCompact ? 'space-y-1.5' : 'space-y-2.5')}>
               {eyebrow && (
-                <div className="flex items-center gap-3 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
-                  <span className="h-px w-8 bg-accent-warm" aria-hidden="true" />
+                <div className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.09em] text-accent-warm-ink uppercase">
+                  <span className="h-px w-7 bg-accent-warm" aria-hidden="true" />
                   <span>{eyebrow}</span>
                 </div>
               )}
 
               <h1
                 className={cn(
-                  'font-serif font-medium tracking-[-0.022em] text-on-anchor',
+                  'font-serif font-medium tracking-[-0.02em] text-cinema',
                   isCompact
-                    ? 'text-[clamp(1.75rem,2.8vw,2.5rem)] leading-[1.12]'
-                    : 'text-[clamp(2rem,3.4vw,3.15rem)] leading-[1.08]'
+                    ? 'text-2xl leading-[1.15] sm:text-3xl lg:text-[2.15rem]'
+                    : 'text-3xl leading-[1.12] sm:text-4xl lg:text-[2.65rem]'
                 )}
               >
                 {title}
               </h1>
 
-              {lead && (
-                <p className="text-base font-medium text-accent-warm-border sm:text-lg">{lead}</p>
-              )}
+              {lead && <p className="text-sm font-medium text-primary sm:text-base">{lead}</p>}
 
               {subtitle && (
                 <p
                   className={cn(
-                    'max-w-[60ch] leading-relaxed text-on-anchor/88',
-                    isCompact ? 'text-sm sm:text-[15px]' : 'text-base sm:text-[17px]'
+                    'max-w-[62ch] leading-relaxed text-ink-secondary',
+                    isCompact ? 'text-sm sm:text-[15px]' : 'text-[15px] sm:text-base'
                   )}
                 >
                   {subtitle}
@@ -150,43 +151,44 @@ export function EditorialPageHero({
             {actionsSlot}
           </EditorialReveal>
 
-          {hasRightSlot && (
+          {hasRightMedia && (
             <EditorialReveal
               direction="fromRight"
               immediate
-              delay={0.08}
-              duration={0.7}
-              distance={22}
+              delay={0.06}
+              duration={0.6}
+              distance={18}
               className="lg:col-span-5"
             >
-              {rightSlot}
+              {rightSlot ?? (
+                <div
+                  className={cn(
+                    'relative w-full overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-surface-subtle shadow-[0_14px_34px_-22px_rgba(9,34,53,0.28)]',
+                    imageAspect === 'wide'
+                      ? 'aspect-[16/9] max-h-[190px] sm:max-h-[210px] lg:max-h-[195px]'
+                      : 'aspect-[16/10] max-h-[250px] lg:max-h-[265px]'
+                  )}
+                >
+                  <Image
+                    src={imageSrc!}
+                    alt={imageAlt}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.02]"
+                  />
+                </div>
+              )}
             </EditorialReveal>
           )}
         </div>
       </div>
 
-      {/* Optional Dark-Glass Hairline Footer Strip (z-10) */}
       {bottomStrip && (
-        <div className="relative z-10 w-full border-t border-on-anchor/15 bg-cinema/72 backdrop-blur-md">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-3.5 sm:px-6 lg:px-8 lg:py-4">
+        <div className="w-full border-t border-[var(--border-subtle)] bg-surface-subtle/55">
+          <div className="mx-auto w-full max-w-[1280px] px-4 py-3 sm:px-6 lg:px-8 lg:py-3.5">
             {bottomStrip}
           </div>
-        </div>
-      )}
-
-      {/* Optional Full-Bleed Local Clinical Photograph + Directional Petrol Scrim (z-0) */}
-      {backgroundImageSrc && (
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <Image
-            src={backgroundImageSrc}
-            alt={backgroundImageAlt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-55"
-          />
-          <div className="hero-cinema-scrim absolute inset-0" aria-hidden="true" />
-          <div className="page-hero-top-veil absolute inset-0" aria-hidden="true" />
         </div>
       )}
     </section>

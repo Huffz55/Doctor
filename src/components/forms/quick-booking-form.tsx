@@ -344,10 +344,10 @@ export function QuickBookingFlow({
                 aria-pressed={consultationType === type}
                 onClick={() => handleTypeChange(type)}
                 className={cn(
-                  'min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 rounded-[var(--radius-md)] border px-3.5 py-2 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
+                  'flex min-h-[48px] items-center rounded-[var(--radius-md)] border px-3.5 py-2.5 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
                   consultationType === type
-                    ? 'border-primary bg-primary-subtle text-primary'
-                    : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
+                    ? 'border-primary bg-primary-subtle text-primary shadow-[0_1px_2px_rgba(9,34,53,0.06)]'
+                    : 'border-border-strong bg-surface-elevated text-ink-secondary hover:border-primary/70 hover:text-ink'
                 )}
               >
                 {t(`types.${type}`)}

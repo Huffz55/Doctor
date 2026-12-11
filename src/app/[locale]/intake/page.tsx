@@ -50,7 +50,7 @@ export default async function StandaloneIntakePage({
         contentClassName="max-w-[820px]"
       />
 
-      <section className="bg-canvas py-8 md:py-10 lg:py-12">
+      <section className="bg-canvas py-6 md:py-8 lg:py-9">
         <div className="mx-auto w-full max-w-[820px] px-4 sm:px-6 lg:px-8">
           <EditorialReveal direction="fromBottom" immediate duration={0.5} distance={16}>
             <MultiStepIntakeForm

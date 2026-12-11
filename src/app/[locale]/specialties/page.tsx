@@ -25,14 +25,13 @@ export default async function SpecialtiesIndexPage({
   return (
     <>
       <EditorialPageHero
+        variant="compact"
         eyebrow={tHome('specialtiesEyebrow')}
         title={tHome('specialtiesTitle')}
         subtitle={tHome('specialtiesSubtitle')}
-        backgroundImageSrc="/images/showcase/aesthetic-clinic-suite.jpg"
-        backgroundImageAlt={tHome('specialtiesTitle')}
       />
 
-      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+      <section className="bg-canvas py-8 md:py-10 lg:py-12">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SpecialtyGrid
             locale={locale}

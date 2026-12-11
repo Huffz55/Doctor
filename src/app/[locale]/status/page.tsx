@@ -31,7 +31,7 @@ export default async function AppointmentStatusPage({
         contentClassName="max-w-3xl"
       />
 
-      <section className="bg-canvas py-8 lg:py-10">
+      <section className="bg-canvas py-6 lg:py-8">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
           <EditorialReveal direction="fromBottom" immediate duration={0.5} distance={16}>
             <AppointmentStatusTracker locale={locale} initialReferenceCode={query.ref ?? ''} />

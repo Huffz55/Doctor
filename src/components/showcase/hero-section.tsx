@@ -27,32 +27,32 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const doctorStats = t('doctorCardStats', { years: config.doctor.experienceYears });
 
   return (
-    <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-cinema pt-16 text-on-anchor lg:pt-18">
+    <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-cinema pt-14 text-on-anchor lg:pt-16">
       {/* Foreground Editorial Composition (z-10) — keeps Dr. Parviz portrait as first <img> in <main> */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-7 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-5 xl:py-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-6 px-4 py-5 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-4 xl:py-6">
         {/* Left Editorial Column */}
         <EditorialReveal
           direction="fromLeft"
           immediate
           duration={0.75}
           distance={24}
-          className="space-y-4 lg:col-span-7 xl:space-y-5"
+          className="space-y-3.5 lg:col-span-7 xl:space-y-4"
         >
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="flex items-center gap-3 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
               <span className="h-px w-8 bg-accent-warm" aria-hidden="true" />
               <span>{t('eyebrow')}</span>
             </div>
 
-            <h1 className="font-serif text-[clamp(2.1rem,3.6vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.025em] text-on-anchor">
+            <h1 className="font-serif text-[clamp(2rem,3.2vw,3.3rem)] font-medium leading-[1.08] tracking-[-0.025em] text-on-anchor">
               {doctorName}
             </h1>
 
-            <p className="text-base font-medium text-accent-warm-border sm:text-lg">
+            <p className="text-[15px] font-medium text-accent-warm-border sm:text-base lg:text-[17px]">
               {doctorTitle}
             </p>
 
-            <p className="max-w-[54ch] text-[14.5px] leading-relaxed text-on-anchor/88 sm:text-[15.5px]">
+            <p className="max-w-[54ch] text-sm leading-relaxed text-on-anchor/88 sm:text-[15px]">
               {subtitle}
             </p>
           </div>

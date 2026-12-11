@@ -26,14 +26,16 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <EditorialPageHero
+        variant="editorial"
         eyebrow={tCases('eyebrow')}
         title={tCases('title')}
         subtitle={tCases('subtitle')}
-        backgroundImageSrc="/images/showcase/dermatology-macro.jpg"
-        backgroundImageAlt={tCases('title')}
+        imageSrc="/images/showcase/dermatology-macro.jpg"
+        imageAlt={tCases('title')}
+        imageAspect="wide"
       />
 
-      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+      <section className="bg-canvas py-8 md:py-10 lg:py-12">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
           {gallery.enabled ? (
             <BeforeAfterShowcase

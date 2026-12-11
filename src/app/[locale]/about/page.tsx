@@ -67,16 +67,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       id: 'mission',
       enabled: Boolean(mission),
       tone: 'petrol',
+      compact: true,
       content: (
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <EditorialReveal direction="fromLeft" className="space-y-3 lg:col-span-4">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
+          <EditorialReveal direction="fromLeft" className="space-y-2.5 lg:col-span-4">
             <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
               <span className="h-px w-7 bg-accent-warm" aria-hidden="true" />
               <span>{tAbout('eyebrow')}</span>
             </div>
             <h2
               id="about-mission-heading"
-              className="font-serif text-[clamp(1.65rem,2.5vw,2.25rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor"
+              className="font-serif text-[clamp(1.5rem,2.2vw,2rem)] font-medium leading-[1.18] tracking-[-0.015em] text-on-anchor"
             >
               {tAbout('missionTitle')}
             </h2>
@@ -85,12 +86,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <EditorialReveal direction="fromBottom" delay={0.08} className="relative lg:col-span-8">
             <span
               aria-hidden="true"
-              className="pointer-events-none block select-none font-serif text-7xl leading-[0.6] text-accent-warm/45"
+              className="pointer-events-none block select-none font-serif text-6xl leading-[0.55] text-accent-warm/45"
             >
               “
             </span>
-            <blockquote aria-labelledby="about-mission-heading" className="mt-3">
-              <p className="max-w-[54ch] font-serif text-xl leading-[1.5] text-on-anchor sm:text-2xl lg:text-[1.65rem]">
+            <blockquote aria-labelledby="about-mission-heading" className="mt-2.5">
+              <p className="max-w-[56ch] font-serif text-lg leading-[1.52] text-on-anchor sm:text-xl lg:text-[1.45rem]">
                 {mission}
               </p>
             </blockquote>
@@ -103,12 +104,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       enabled: about.milestones.length > 0,
       tone: 'canvas',
       content: (
-        <div className="space-y-10">
+        <div className="space-y-7">
           <EditorialReveal direction="fromLeft">
             <h2 className="type-h2">{tAbout('timelineTitle')}</h2>
           </EditorialReveal>
 
-          <ol className="relative ml-2 space-y-9 border-l border-[var(--border-subtle)]">
+          <ol className="relative ml-2 space-y-5 border-l border-[var(--border-subtle)]">
             {about.milestones.map((item, index) => {
               const yearLabel =
                 item.yearEnd === null
@@ -118,22 +119,22 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                     : `${item.yearStart}–${item.yearEnd}`;
 
               return (
-                <li key={item.id} className="relative pl-8 sm:pl-10">
+                <li key={item.id} className="relative pl-7 sm:pl-9">
                   <span
                     className="absolute -left-[6.5px] top-1.5 h-3 w-3 rounded-full border-2 border-accent-warm bg-canvas ring-4 ring-canvas"
                     aria-hidden="true"
                   />
                   <EditorialReveal
                     direction={index % 2 === 0 ? 'fromBottom' : 'fromLeft'}
-                    delay={Math.min(index * 0.06, 0.28)}
-                    distance={18}
+                    delay={Math.min(index * 0.05, 0.24)}
+                    distance={16}
                   >
-                    <div className="grid gap-1.5 border-b border-[var(--border-subtle)]/70 pb-7 md:grid-cols-12 md:gap-6">
+                    <div className="grid gap-1 border-b border-[var(--border-subtle)]/70 pb-5 md:grid-cols-12 md:gap-6">
                       <p className="font-mono text-sm font-medium tracking-wide text-accent-warm-ink tabular-nums md:col-span-3">
                         {yearLabel}
                       </p>
-                      <div className="space-y-1.5 md:col-span-9">
-                        <h3 className="font-serif text-xl font-medium leading-snug text-ink">
+                      <div className="space-y-1 md:col-span-9">
+                        <h3 className="font-serif text-lg font-medium leading-snug text-ink sm:text-[1.15rem]">
                           {item.roleTitle}
                         </h3>
                         <p className="text-sm font-medium text-primary">
@@ -160,7 +161,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       enabled: about.credentials.enabled,
       tone: 'canvas',
       content: (
-        <div className="space-y-8">
+        <div className="space-y-6">
           <EditorialReveal direction="fromLeft">
             <h2 className="type-h2">{tAbout('credentialsTitle')}</h2>
           </EditorialReveal>
@@ -183,10 +184,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       enabled: about.directory.length > 0,
       tone: 'canvas',
       content: (
-        <div className="space-y-8">
-          <EditorialReveal direction="fromLeft" className="max-w-2xl space-y-2.5">
+        <div className="space-y-6">
+          <EditorialReveal direction="fromLeft" className="max-w-2xl space-y-2">
             <h2 className="type-h2">{tAbout('scopeTitle')}</h2>
-            <p className="text-base leading-relaxed text-ink-secondary">
+            <p className="text-[15px] leading-relaxed text-ink-secondary sm:text-base">
               {tAbout('scopeSubtitle')}
             </p>
           </EditorialReveal>
@@ -208,41 +209,41 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <EditorialPageHero
+        variant="editorial"
         eyebrow={tAbout('eyebrow')}
         title={doctorName}
         lead={doctorTitle}
         subtitle={subtitle}
-        backgroundImageSrc="/images/showcase/hero-backdrop.jpg"
-        backgroundImageAlt={clinicName}
         actionsSlot={
-          <div className="space-y-6 pt-1">
-            <dl className="grid gap-4 border-t border-on-anchor/18 pt-5 text-sm sm:grid-cols-2">
+          <div className="space-y-5 pt-1">
+            <dl className="grid gap-3.5 border-t border-[var(--border-subtle)] pt-4 text-sm sm:grid-cols-2">
               <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm-ink"
+                  aria-hidden="true"
+                />
                 <div>
-                  <dt className="font-medium text-on-anchor">{clinicName}</dt>
-                  <dd className="text-on-anchor-muted">{clinicCity}</dd>
+                  <dt className="font-medium text-ink">{clinicName}</dt>
+                  <dd className="text-ink-muted">{clinicCity}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Award className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
+                <Award
+                  className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm-ink"
+                  aria-hidden="true"
+                />
                 <div>
-                  <dt className="font-medium text-on-anchor tabular-nums">
+                  <dt className="font-medium text-ink tabular-nums">
                     {tHero('factExperience', { years: config.doctor.experienceYears })}
                   </dt>
-                  <dd className="text-on-anchor-muted">
+                  <dd className="text-ink-muted">
                     {tMetrics('membershipValue')} · {tMetrics('membershipLabel')}
                   </dd>
                 </div>
               </div>
             </dl>
 
-            <Button
-              asChild
-              size="lg"
-              variant="inverse"
-              className="border border-accent-warm-border/70 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.5)] hover:bg-accent-warm-subtle"
-            >
+            <Button asChild size="lg" variant="primary">
               <Link href="/book">
                 {tNav('book')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -251,20 +252,20 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </div>
         }
         rightSlot={
-          <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-2xl border border-accent-warm/35 bg-cinema/70 p-2 shadow-[0_28px_64px_-24px_rgba(0,0,0,0.65)] backdrop-blur-sm lg:ml-auto lg:mr-0">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-cinema">
+          <div className="mx-auto w-full max-w-[290px] overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-surface-subtle p-1.5 shadow-[0_18px_40px_-24px_rgba(9,34,53,0.28)] lg:ml-auto lg:mr-0 lg:max-w-[300px]">
+            <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-[2px] bg-surface-muted">
               {portraitSrc ? (
                 <Image
                   src={portraitSrc}
                   alt={doctorName}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 350px, 350px"
+                  sizes="(max-width: 1024px) 290px, 300px"
                   className="object-cover object-top"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center p-8">
-                  <span className="font-serif text-xl text-on-anchor-muted">{doctorName}</span>
+                  <span className="font-serif text-xl text-ink-muted">{doctorName}</span>
                 </div>
               )}
             </div>

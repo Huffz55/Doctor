@@ -24,7 +24,7 @@ export function HeroVisualStage({
   stampText,
 }: HeroVisualStageProps) {
   return (
-    <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[340px] lg:ml-auto lg:mr-0 lg:max-w-[330px] xl:max-w-[372px]">
+    <div className="relative mx-auto w-full max-w-[310px] sm:max-w-[330px] lg:ml-auto lg:mr-0 lg:max-w-[320px] xl:max-w-[348px]">
       {/* Rotating subtle circular clinic stamp — delicately anchored to top-right */}
       <EditorialReveal
         direction="none"
@@ -77,8 +77,8 @@ export function HeroVisualStage({
         distance={16}
         className="relative z-10"
       >
-        <div className="overflow-hidden rounded-2xl border border-on-anchor/18 bg-cinema/52 p-2 shadow-[0_32px_72px_-22px_rgba(4,16,26,0.68)] backdrop-blur-md sm:p-2.5">
-          <div className="relative aspect-[4/4.35] max-h-[300px] w-full overflow-hidden rounded-xl border border-on-anchor/14 bg-primary-active lg:h-[clamp(220px,38vh,300px)] lg:max-h-[310px] xl:h-[clamp(270px,41vh,360px)] xl:max-h-[360px]">
+        <div className="overflow-hidden rounded-2xl border border-on-anchor/20 bg-cinema/62 p-2 shadow-[0_32px_72px_-22px_rgba(4,16,26,0.68)] backdrop-blur-md sm:p-2.5">
+          <div className="relative aspect-[4/4.2] max-h-[285px] w-full overflow-hidden rounded-xl border border-on-anchor/14 bg-primary-active lg:h-[clamp(215px,36vh,285px)] lg:max-h-[295px] xl:h-[clamp(240px,38vh,330px)] xl:max-h-[330px]">
             {portraitSrc ? (
               <Image
                 src={portraitSrc}

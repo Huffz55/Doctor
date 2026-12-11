@@ -124,6 +124,7 @@ export default async function SpecialtyDetailPage({
       />
 
       <EditorialPageHero
+        variant="editorial"
         breadcrumbs={[
           { label: tNav('home'), href: '/' },
           { label: tNav('specialties'), href: '/specialties' },
@@ -132,8 +133,9 @@ export default async function SpecialtyDetailPage({
         eyebrow={tHome('specialtiesEyebrow')}
         title={detail.title}
         subtitle={detail.shortSummary}
-        backgroundImageSrc={heroPhotoSrc}
-        backgroundImageAlt={detail.title}
+        imageSrc={heroPhotoSrc}
+        imageAlt={detail.title}
+        imageAspect="wide"
         bottomStrip={
           <dl data-testid="procedure-overview-pills" className="grid grid-cols-2 lg:grid-cols-4">
             {overviewItems.map((item, index) => {
@@ -142,17 +144,20 @@ export default async function SpecialtyDetailPage({
                 <div
                   key={item.key}
                   className={[
-                    'flex flex-col gap-1 px-3 py-2.5 lg:px-7 lg:py-1',
-                    index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
-                    index >= 2 ? 'border-t border-on-anchor/15 lg:border-t-0' : '',
-                    index > 0 ? 'lg:border-l lg:border-on-anchor/15' : 'lg:pl-0',
+                    'flex flex-col gap-0.5 px-3 py-2 lg:px-6 lg:py-0.5',
+                    index % 2 === 1 ? 'border-l border-[var(--border-subtle)]' : '',
+                    index >= 2 ? 'border-t border-[var(--border-subtle)] lg:border-t-0' : '',
+                    index > 0 ? 'lg:border-l lg:border-[var(--border-subtle)]' : 'lg:pl-0',
                   ].join(' ')}
                 >
-                  <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-on-anchor-muted sm:text-xs">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-ink-muted sm:text-xs">
+                    <Icon
+                      className="h-3.5 w-3.5 shrink-0 text-accent-warm-ink"
+                      aria-hidden="true"
+                    />
                     <span>{item.label}</span>
                   </dt>
-                  <dd className="font-serif text-base font-medium leading-snug text-on-anchor sm:text-lg">
+                  <dd className="font-serif text-[15px] font-medium leading-snug text-cinema sm:text-base">
                     {item.value}
                   </dd>
                 </div>
@@ -162,22 +167,22 @@ export default async function SpecialtyDetailPage({
         }
       />
 
-      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+      <section className="bg-canvas py-8 md:py-10 lg:py-12">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-            <div className="space-y-10 lg:col-span-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-8 lg:col-span-8">
               <EditorialReveal direction="fromBottom" duration={0.6} distance={20}>
                 <MarkdownProse content={detail.bodyMarkdown} />
               </EditorialReveal>
 
               {detail.preparationNotes && (
                 <EditorialReveal direction="fromLeft" delay={0.06} distance={20}>
-                  <div className="space-y-3 border-t border-[var(--border-subtle)] pt-8">
+                  <div className="space-y-3 border-t border-[var(--border-subtle)] pt-7">
                     <span className="block h-px w-10 bg-accent-warm" aria-hidden="true" />
-                    <h2 className="font-serif text-2xl font-medium leading-snug text-ink">
+                    <h2 className="font-serif text-xl font-medium leading-snug text-ink sm:text-2xl">
                       {tSpec('preparationTitle')}
                     </h2>
-                    <p className="max-w-prose text-base leading-relaxed text-ink-secondary">
+                    <p className="max-w-prose text-[15px] leading-relaxed text-ink-secondary sm:text-base">
                       {detail.preparationNotes}
                     </p>
                   </div>
@@ -190,20 +195,20 @@ export default async function SpecialtyDetailPage({
                 direction="fromRight"
                 delay={0.08}
                 distance={24}
-                className="lg:sticky lg:top-24"
+                className="lg:sticky lg:top-20"
               >
-                <div className="cinema-petrol-band space-y-6 rounded-2xl border border-accent-warm/25 p-7 text-on-anchor shadow-[0_24px_56px_-26px_rgba(9,34,53,0.45)]">
-                  <div className="space-y-2">
+                <div className="cinema-petrol-band space-y-5 rounded-xl border border-accent-warm/25 p-6 text-on-anchor shadow-[0_20px_48px_-24px_rgba(9,34,53,0.42)]">
+                  <div className="space-y-1.5">
                     <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
                       <span className="h-px w-6 bg-accent-warm" aria-hidden="true" />
                       <span>{tHome('specialtiesEyebrow')}</span>
                     </div>
-                    <h2 className="font-serif text-2xl font-medium leading-snug text-on-anchor">
+                    <h2 className="font-serif text-xl font-medium leading-snug text-on-anchor sm:text-2xl">
                       {detail.title}
                     </h2>
                   </div>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2.5">
                     <Button
                       asChild
                       size="lg"
@@ -268,8 +273,8 @@ export default async function SpecialtyDetailPage({
       </section>
 
       {detail.relatedItems.length > 0 && (
-        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-14 lg:py-20">
-          <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-10 lg:py-14">
+          <div className="mx-auto w-full max-w-[1280px] space-y-7 px-4 sm:px-6 lg:px-8">
             <EditorialReveal direction="fromLeft">
               <h2 className="type-h2">{tSpec('relatedConditions')}</h2>
             </EditorialReveal>
@@ -304,7 +309,7 @@ export default async function SpecialtyDetailPage({
       )}
 
       {detail.faqs.length > 0 && (
-        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-14 lg:py-20">
+        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-10 lg:py-14">
           <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <EditorialReveal direction="fromLeft" className="lg:col-span-4">

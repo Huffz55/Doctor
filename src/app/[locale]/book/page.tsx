@@ -54,7 +54,7 @@ export default async function BookPage({
         subtitle={tBooking('subtitle')}
       />
 
-      <section className="bg-canvas py-8 lg:py-10">
+      <section className="bg-canvas py-6 lg:py-8">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
             <EditorialReveal

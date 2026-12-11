@@ -46,29 +46,28 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <link rel="preconnect" href="https://maps.googleapis.com" />
 
       <EditorialPageHero
+        variant="compact"
         eyebrow={tContact('eyebrow')}
         title={tContact('title')}
         subtitle={`${clinicName} · ${city} · ${tHome('scheduleWeekdayRule')} ${config.primaryClinic.weekdayHours}`}
-        backgroundImageSrc="/images/showcase/clinic-reception.jpg"
-        backgroundImageAlt={clinicName}
       />
 
-      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+      <section className="bg-canvas py-7 md:py-9 lg:py-10">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-9">
             <EditorialReveal direction="fromLeft" className="lg:col-span-5">
-              <div className="cinema-petrol-band space-y-6 rounded-2xl border border-accent-warm/25 p-7 text-on-anchor shadow-[0_24px_56px_-26px_rgba(9,34,53,0.45)] sm:p-8">
-                <div className="space-y-2">
+              <div className="cinema-petrol-band space-y-4 rounded-xl border border-accent-warm/25 p-5 text-on-anchor shadow-[0_20px_48px_-24px_rgba(9,34,53,0.42)] sm:p-6">
+                <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
                     <span className="h-px w-6 bg-accent-warm" aria-hidden="true" />
                     <span>{city}</span>
                   </div>
-                  <h2 className="font-serif text-2xl font-medium leading-snug text-on-anchor">
+                  <h2 className="font-serif text-xl font-medium leading-snug text-on-anchor sm:text-2xl">
                     {tContact('primaryClinicTitle')}
                   </h2>
                 </div>
 
-                <ul className="space-y-4 text-sm text-on-anchor-muted">
+                <ul className="space-y-3 text-sm text-on-anchor-muted">
                   <li className="flex items-start gap-3">
                     <MapPin
                       className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm"
@@ -145,7 +144,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   </Button>
                 </div>
 
-                <div className="space-y-3 border-t border-on-anchor/15 pt-5">
+                <div className="space-y-2.5 border-t border-on-anchor/15 pt-4">
                   <p className="text-xs font-medium text-on-anchor-muted">
                     {tContact('socialsHeading')}
                   </p>
@@ -156,7 +155,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   href={directionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent-warm-border transition-colors hover:text-on-anchor hover:underline"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-accent-warm-border transition-colors hover:text-on-anchor hover:underline"
                 >
                   {tContact('getDirections')}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -185,9 +184,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       {config.features.enableRegionalSchedule && (
         <section
           id="regional"
-          className="scroll-mt-24 border-t border-[var(--border-subtle)]/80 bg-canvas py-14 lg:py-20"
+          className="scroll-mt-20 border-t border-[var(--border-subtle)]/80 bg-canvas py-10 lg:py-14"
         >
-          <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1280px] space-y-7 px-4 sm:px-6 lg:px-8">
             <EditorialReveal direction="fromLeft" className="max-w-3xl space-y-2.5">
               <h2 className="type-h2">{tContact('regionalScheduleTitle')}</h2>
               <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
