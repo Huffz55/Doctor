@@ -3,6 +3,8 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { EditorialPageHero } from '@/components/layout/editorial-page-hero';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
@@ -22,26 +24,44 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
   ]);
 
   return (
-    <section className="bg-canvas py-10 md:py-14 lg:py-16">
-      <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
-        {gallery.enabled ? (
-          <>
-            <h1 className="sr-only">{tCases('title')}</h1>
-            <BeforeAfterShowcase locale={locale} cases={gallery.cases} showAllLink={false} />
-          </>
-        ) : (
-          <div className="mx-auto max-w-xl space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-8 text-center">
-            <Shield className="mx-auto h-7 w-7 text-primary" aria-hidden="true" />
-            <h1 className="font-serif text-2xl font-medium text-ink">{tCases('disabledTitle')}</h1>
-            <p className="text-sm leading-relaxed text-ink-secondary">{tCases('disabledBody')}</p>
-            <div className="pt-2">
-              <Button asChild>
-                <Link href="/book">{tNav('book')}</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
+    <>
+      <EditorialPageHero
+        eyebrow={tCases('eyebrow')}
+        title={tCases('title')}
+        subtitle={tCases('subtitle')}
+        backgroundImageSrc="/images/showcase/dermatology-macro.jpg"
+        backgroundImageAlt={tCases('title')}
+      />
+
+      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          {gallery.enabled ? (
+            <BeforeAfterShowcase
+              locale={locale}
+              cases={gallery.cases}
+              showAllLink={false}
+              showHeading={false}
+            />
+          ) : (
+            <EditorialReveal direction="fromBottom" distance={18}>
+              <div className="mx-auto max-w-xl space-y-4 border-y border-[var(--border-subtle)] py-10 text-center">
+                <Shield className="mx-auto h-7 w-7 text-accent-warm-ink" aria-hidden="true" />
+                <h2 className="font-serif text-2xl font-medium text-ink">
+                  {tCases('disabledTitle')}
+                </h2>
+                <p className="text-sm leading-relaxed text-ink-secondary">
+                  {tCases('disabledBody')}
+                </p>
+                <div className="pt-2">
+                  <Button asChild>
+                    <Link href="/book">{tNav('book')}</Link>
+                  </Button>
+                </div>
+              </div>
+            </EditorialReveal>
+          )}
+        </div>
+      </section>
+    </>
   );
 }

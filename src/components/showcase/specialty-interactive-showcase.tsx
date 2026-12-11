@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
+import { resolveSpecialtyPhotoBySlug } from '@/lib/media/specialty-photos';
 import { cn } from '@/lib/utils';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
 
@@ -26,28 +27,8 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
   'heart-handshake': HeartHandshake,
 };
 
-const SPECIALTY_PHOTOS_BY_SLUG: Record<string, string> = {
-  dermatologiya: '/images/showcase/dermoscopy-consultation.jpg',
-  trixologiya: '/images/showcase/trichology-hair.jpg',
-  venerologiya: '/media/pilot/guide-psoriasis.jpg',
-  dermatocerrahiyye: '/images/showcase/dermatology-macro.jpg',
-  'lazer-dermatologiyasi': '/media/pilot/device-laser-co2.jpg',
-  kosmetologiya: '/images/showcase/acne-skincare.jpg',
-};
-
-const FALLBACK_PHOTOS = [
-  '/images/showcase/dermoscopy-consultation.jpg',
-  '/images/showcase/trichology-hair.jpg',
-  '/media/pilot/guide-psoriasis.jpg',
-  '/images/showcase/dermatology-macro.jpg',
-  '/media/pilot/device-laser-co2.jpg',
-  '/images/showcase/acne-skincare.jpg',
-];
-
 function resolveSpecialtyPhoto(item: SpecialtySummaryDTO, index: number): string {
-  const bySlug = SPECIALTY_PHOTOS_BY_SLUG[item.slug];
-  if (bySlug) return bySlug;
-  return FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length]!;
+  return resolveSpecialtyPhotoBySlug(item.slug, index);
 }
 
 interface SpecialtyInteractiveShowcaseProps {

@@ -84,10 +84,7 @@ export function ClinicalScopeTabs({ items, labels }: ClinicalScopeTabsProps) {
         })}
       </div>
 
-      <div
-        role="tabpanel"
-        className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6"
-      >
+      <div role="tabpanel" className="pt-1">
         <ul className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
           {activeItems.map((item) => (
             <li key={item.id}>

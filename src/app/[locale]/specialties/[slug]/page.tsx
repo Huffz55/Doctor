@@ -14,6 +14,8 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { EditorialPageHero } from '@/components/layout/editorial-page-hero';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { MarkdownProse } from '@/components/showcase/markdown-prose';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,6 +29,7 @@ import { routing } from '@/i18n/routing';
 import { getProcedureOverview } from '@/lib/clinical/procedure-overview';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { resolveSpecialtyPhotoBySlug } from '@/lib/media/specialty-photos';
 import { buildSpecialtyJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
 import { getSpecialtyBySlug } from '@/modules/clinical-cms';
 import { getSiteConfig } from '@/modules/site-config';
@@ -83,6 +86,34 @@ export default async function SpecialtyDetailPage({
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
   const overview = getProcedureOverview(detail.slug, locale);
+  const heroPhotoSrc = resolveSpecialtyPhotoBySlug(detail.slug);
+
+  const overviewItems = [
+    {
+      key: 'duration',
+      label: tSpec('overviewDuration'),
+      value: overview.duration,
+      icon: Clock,
+    },
+    {
+      key: 'anesthesia',
+      label: tSpec('overviewAnesthesia'),
+      value: overview.anesthesia,
+      icon: ShieldCheck,
+    },
+    {
+      key: 'sessions',
+      label: tSpec('overviewSessions'),
+      value: overview.sessions,
+      icon: CalendarRange,
+    },
+    {
+      key: 'recovery',
+      label: tSpec('overviewRecovery'),
+      value: overview.recovery,
+      icon: HeartPulse,
+    },
+  ];
 
   return (
     <>
@@ -92,172 +123,180 @@ export default async function SpecialtyDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <section className="bg-canvas py-10 md:py-14 lg:py-16">
-        <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 text-sm text-ink-muted"
-          >
-            <Link
-              href="/"
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-primary"
-            >
-              {tNav('home')}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link
-              href="/specialties"
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-primary"
-            >
-              {tNav('specialties')}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="font-medium text-ink" aria-current="page">
-              {detail.title}
-            </span>
-          </nav>
+      <EditorialPageHero
+        breadcrumbs={[
+          { label: tNav('home'), href: '/' },
+          { label: tNav('specialties'), href: '/specialties' },
+          { label: detail.title },
+        ]}
+        eyebrow={tHome('specialtiesEyebrow')}
+        title={detail.title}
+        subtitle={detail.shortSummary}
+        backgroundImageSrc={heroPhotoSrc}
+        backgroundImageAlt={detail.title}
+        bottomStrip={
+          <dl data-testid="procedure-overview-pills" className="grid grid-cols-2 lg:grid-cols-4">
+            {overviewItems.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.key}
+                  className={[
+                    'flex flex-col gap-1 px-3 py-2.5 lg:px-7 lg:py-1',
+                    index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
+                    index >= 2 ? 'border-t border-on-anchor/15 lg:border-t-0' : '',
+                    index > 0 ? 'lg:border-l lg:border-on-anchor/15' : 'lg:pl-0',
+                  ].join(' ')}
+                >
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-on-anchor-muted sm:text-xs">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </dt>
+                  <dd className="font-serif text-base font-medium leading-snug text-on-anchor sm:text-lg">
+                    {item.value}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        }
+      />
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-8">
-              <div className="space-y-3">
-                <p className="type-eyebrow text-primary">{tHome('specialtiesEyebrow')}</p>
-                <h1 className="type-h1">{detail.title}</h1>
-              </div>
-              <p className="max-w-prose text-lg leading-relaxed text-ink-secondary">
-                {detail.shortSummary}
-              </p>
-
-              <div
-                data-testid="procedure-overview-pills"
-                className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-              >
-                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{tSpec('overviewDuration')}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.duration}</p>
-                </div>
-                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{tSpec('overviewAnesthesia')}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.anesthesia}</p>
-                </div>
-                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                    <CalendarRange
-                      className="h-3.5 w-3.5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{tSpec('overviewSessions')}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.sessions}</p>
-                </div>
-                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                    <HeartPulse className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{tSpec('overviewRecovery')}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-ink">{overview.recovery}</p>
-                </div>
-              </div>
-
-              <MarkdownProse content={detail.bodyMarkdown} />
+      <section className="bg-canvas py-12 md:py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="space-y-10 lg:col-span-8">
+              <EditorialReveal direction="fromBottom" duration={0.6} distance={20}>
+                <MarkdownProse content={detail.bodyMarkdown} />
+              </EditorialReveal>
 
               {detail.preparationNotes && (
-                <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6">
-                  <h2 className="text-base font-semibold text-ink">{tSpec('preparationTitle')}</h2>
-                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink-secondary">
-                    {detail.preparationNotes}
-                  </p>
-                </div>
+                <EditorialReveal direction="fromLeft" delay={0.06} distance={20}>
+                  <div className="space-y-3 border-t border-[var(--border-subtle)] pt-8">
+                    <span className="block h-px w-10 bg-accent-warm" aria-hidden="true" />
+                    <h2 className="font-serif text-2xl font-medium leading-snug text-ink">
+                      {tSpec('preparationTitle')}
+                    </h2>
+                    <p className="max-w-prose text-base leading-relaxed text-ink-secondary">
+                      {detail.preparationNotes}
+                    </p>
+                  </div>
+                </EditorialReveal>
               )}
             </div>
 
             <aside className="lg:col-span-4">
-              <div className="space-y-5 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6 lg:sticky lg:top-24">
-                <div className="space-y-1">
-                  <p className="type-eyebrow text-primary">{tHome('specialtiesEyebrow')}</p>
-                  <h2 className="font-serif text-xl font-medium text-ink">{detail.title}</h2>
-                </div>
-                <div className="flex flex-col gap-3">
-                  <Button asChild size="lg" className="w-full">
-                    <Link href={`/book?specialty=${detail.slug}`}>
-                      {tSpec('bookThisSpecialty')}
-                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="secondary"
-                    size="default"
-                    className="w-full whitespace-normal text-center"
-                  >
-                    <Link href={`/intake?specialty=${detail.slug}`}>
-                      <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{tSpec('intakeShortcut')}</span>
-                    </Link>
-                  </Button>
-                </div>
+              <EditorialReveal
+                direction="fromRight"
+                delay={0.08}
+                distance={24}
+                className="lg:sticky lg:top-24"
+              >
+                <div className="cinema-petrol-band space-y-6 rounded-2xl border border-accent-warm/25 p-7 text-on-anchor shadow-[0_24px_56px_-26px_rgba(9,34,53,0.45)]">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
+                      <span className="h-px w-6 bg-accent-warm" aria-hidden="true" />
+                      <span>{tHome('specialtiesEyebrow')}</span>
+                    </div>
+                    <h2 className="font-serif text-2xl font-medium leading-snug text-on-anchor">
+                      {detail.title}
+                    </h2>
+                  </div>
 
-                <ul className="space-y-2.5 border-t border-hairline pt-4 text-xs text-ink-secondary">
-                  <li className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="font-medium text-ink">
-                      {clinicName} · {clinicCity}
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="tabular-nums">
-                      {tHome('scheduleWeekdayRule')} ·{' '}
-                      <strong className="font-mono font-medium text-ink">
-                        {config.primaryClinic.weekdayHours}
-                      </strong>
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <a
-                      href={config.primaryClinic.phoneHref}
-                      className="font-mono text-sm font-medium text-ink transition-colors hover:text-primary tabular-nums"
+                  <div className="flex flex-col gap-3">
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="inverse"
+                      className="w-full border border-accent-warm-border/70 bg-canvas text-cinema hover:bg-accent-warm-subtle"
                     >
-                      {config.primaryClinic.phoneDisplay}
-                    </a>
-                  </li>
-                </ul>
-              </div>
+                      <Link href={`/book?specialty=${detail.slug}`}>
+                        <span>{tSpec('bookThisSpecialty')}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="inverse-outline"
+                      size="default"
+                      className="w-full whitespace-normal border-on-anchor/30 bg-on-anchor/10 text-center text-on-anchor backdrop-blur-md hover:border-accent-warm/70 hover:bg-on-anchor/18"
+                    >
+                      <Link href={`/intake?specialty=${detail.slug}`}>
+                        <ClipboardList
+                          className="h-4 w-4 shrink-0 text-accent-warm"
+                          aria-hidden="true"
+                        />
+                        <span>{tSpec('intakeShortcut')}</span>
+                      </Link>
+                    </Button>
+                  </div>
+
+                  <ul className="space-y-3 border-t border-on-anchor/15 pt-5 text-xs text-on-anchor-muted">
+                    <li className="flex items-start gap-2.5">
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm"
+                        aria-hidden="true"
+                      />
+                      <span className="font-medium text-on-anchor">
+                        {clinicName} · {clinicCity}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Clock className="h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
+                      <span className="tabular-nums">
+                        {tHome('scheduleWeekdayRule')} ·{' '}
+                        <strong className="font-mono font-medium text-on-anchor">
+                          {config.primaryClinic.weekdayHours}
+                        </strong>
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Phone className="h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
+                      <a
+                        href={config.primaryClinic.phoneHref}
+                        className="font-mono text-sm font-medium text-on-anchor transition-colors hover:text-accent-warm-border tabular-nums"
+                      >
+                        {config.primaryClinic.phoneDisplay}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </EditorialReveal>
             </aside>
           </div>
         </div>
       </section>
 
       {detail.relatedItems.length > 0 && (
-        <section className="border-t border-hairline bg-surface-subtle py-14 lg:py-16">
-          <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
-            <h2 className="type-h2">{tSpec('relatedConditions')}</h2>
+        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-14 lg:py-20">
+          <div className="mx-auto w-full max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+            <EditorialReveal direction="fromLeft">
+              <h2 className="type-h2">{tSpec('relatedConditions')}</h2>
+            </EditorialReveal>
             <div
               className={
                 detail.relatedItems.length <= 2
-                  ? 'grid grid-cols-1 gap-4 md:grid-cols-2'
-                  : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
+                  ? 'grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2'
+                  : 'grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3'
               }
             >
-              {detail.relatedItems.map((item) => (
-                <div
+              {detail.relatedItems.map((item, idx) => (
+                <EditorialReveal
                   key={item.id}
-                  className="space-y-2.5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
+                  direction="fromBottom"
+                  delay={Math.min(idx * 0.06, 0.24)}
+                  className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
                 >
                   <Badge variant={item.kind === 'condition' ? 'neutral' : 'primary'}>
                     {item.kind === 'condition'
                       ? tAbout('badgeCondition')
                       : tAbout('badgeProcedure')}
                   </Badge>
-                  <h3 className="text-base font-semibold text-ink">{item.title}</h3>
+                  <h3 className="font-serif text-xl font-medium leading-snug text-ink">
+                    {item.title}
+                  </h3>
                   <p className="text-sm leading-relaxed text-ink-secondary">{item.summary}</p>
-                </div>
+                </EditorialReveal>
               ))}
             </div>
           </div>
@@ -265,13 +304,13 @@ export default async function SpecialtyDetailPage({
       )}
 
       {detail.faqs.length > 0 && (
-        <section className="border-t border-hairline bg-canvas py-14 lg:py-16">
-          <div className="mx-auto w-full max-w-[1280px] space-y-12 px-4 sm:px-6 lg:px-8">
+        <section className="border-t border-[var(--border-subtle)]/80 bg-canvas py-14 lg:py-20">
+          <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-4">
+              <EditorialReveal direction="fromLeft" className="lg:col-span-4">
                 <h2 className="type-h2">{tSpec('faqTitle')}</h2>
-              </div>
-              <div className="lg:col-span-8">
+              </EditorialReveal>
+              <EditorialReveal direction="fromBottom" delay={0.08} className="lg:col-span-8">
                 <Accordion type="single" collapsible className="border-t border-hairline">
                   {detail.faqs.map((faq, idx) => (
                     <AccordionItem key={idx} value={`spec-faq-${idx}`}>
@@ -280,7 +319,7 @@ export default async function SpecialtyDetailPage({
                     </AccordionItem>
                   ))}
                 </Accordion>
-              </div>
+              </EditorialReveal>
             </div>
           </div>
         </section>

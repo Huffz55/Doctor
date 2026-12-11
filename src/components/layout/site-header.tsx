@@ -30,6 +30,26 @@ interface SiteHeaderProps {
   searchIndex: GlobalSearchIndexDTO;
 }
 
+function hasDarkHeroRoute(pathname: string): boolean {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (
+    normalized === '/' ||
+    normalized === '' ||
+    normalized === '/about' ||
+    normalized === '/specialties' ||
+    normalized === '/guides' ||
+    normalized === '/cases' ||
+    normalized === '/contact' ||
+    normalized === '/tools' ||
+    normalized === '/book' ||
+    normalized === '/intake' ||
+    normalized === '/status'
+  ) {
+    return true;
+  }
+  return normalized.startsWith('/specialties/');
+}
+
 export function SiteHeader({
   doctorName,
   enableBeforeAfter,
@@ -44,7 +64,7 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const isHome = pathname === '/' || pathname === '';
+  const hasDarkHero = hasDarkHeroRoute(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const navRef = useRef<HTMLElement | null>(null);
@@ -117,14 +137,14 @@ export function SiteHeader({
     { key: 'contact', href: '/contact', label: t('contact') },
   ];
 
-  const isTransparent = isHome && !scrolled && !mobileOpen;
+  const isTransparent = hasDarkHero && !scrolled && !mobileOpen;
 
   return (
     <header
       data-header-tone={isTransparent ? 'transparent' : 'solid'}
       className={cn(
         'z-30 border-b transition-[background-color,border-color,box-shadow,color] duration-300',
-        isHome ? 'fixed inset-x-0 top-0' : 'sticky top-0',
+        hasDarkHero ? 'fixed inset-x-0 top-0' : 'sticky top-0',
         isTransparent
           ? 'border-on-anchor/12 bg-transparent text-on-anchor'
           : 'border-hairline bg-canvas/98 text-ink backdrop-blur-md',

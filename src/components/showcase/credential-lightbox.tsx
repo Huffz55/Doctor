@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Award, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, Award } from 'lucide-react';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/overlays';
 import type { CredentialDTO } from '@/modules/clinical-cms';
@@ -48,7 +49,7 @@ export function CredentialLightbox({ items, labels }: CredentialLightboxProps) {
   ).filter((tab) => tab.id === 'all' || availableKinds.has(tab.id));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {tabs.length > 2 && (
         <div className="flex flex-wrap gap-2">
           {tabs.map((tab) => (
@@ -58,10 +59,10 @@ export function CredentialLightbox({ items, labels }: CredentialLightboxProps) {
               onClick={() => setFilter(tab.id)}
               aria-pressed={filter === tab.id}
               className={cn(
-                'inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border px-4 text-sm font-medium transition-colors cursor-pointer',
+                'inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-medium transition-colors cursor-pointer',
                 filter === tab.id
                   ? 'border-primary bg-primary text-on-primary'
-                  : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary hover:text-primary'
+                  : 'border-[var(--border-subtle)] bg-canvas text-ink-secondary hover:border-primary/50 hover:text-primary'
               )}
             >
               {tab.label}
@@ -70,36 +71,46 @@ export function CredentialLightbox({ items, labels }: CredentialLightboxProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {visible.map((item) => (
-          <button
+      <div className="grid grid-cols-1 gap-x-12 border-b border-[var(--border-subtle)] md:grid-cols-2">
+        {visible.map((item, index) => (
+          <EditorialReveal
             key={item.id}
-            type="button"
-            onClick={() => setActiveItem(item)}
-            className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 cursor-pointer"
+            direction="fromBottom"
+            delay={Math.min(index * 0.06, 0.24)}
+            distance={18}
           >
-            <div className="flex items-center justify-between border-b border-hairline bg-surface-subtle px-5 py-2.5">
-              <span className="type-eyebrow text-primary">{kindLabelMap[item.kind]}</span>
-              <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
-                {item.year}
-              </span>
-            </div>
-            <div className="flex flex-1 items-start justify-between gap-4 p-5">
-              <div className="space-y-1.5">
-                <h3 className="font-serif text-lg font-medium leading-snug text-ink transition-colors group-hover:text-primary">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-ink-secondary">{item.institution}</p>
-                {item.country && <p className="text-xs text-ink-muted">{item.country}</p>}
+            <button
+              type="button"
+              onClick={() => setActiveItem(item)}
+              className="group flex h-full w-full cursor-pointer flex-col justify-between gap-4 border-t border-[var(--border-subtle)] py-6 text-left transition-colors duration-200 hover:border-accent-warm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <span className="type-eyebrow text-accent-warm-ink">{kindLabelMap[item.kind]}</span>
+                <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
+                  {item.year}
+                </span>
               </div>
-              <span
-                className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-hairline text-ink-muted transition-colors group-hover:border-primary group-hover:text-primary"
-                aria-hidden="true"
-              >
-                <Maximize2 className="h-4 w-4" />
-              </span>
-            </div>
-          </button>
+
+              <div className="flex items-start justify-between gap-5">
+                <div className="space-y-1.5">
+                  <h3 className="font-serif text-xl font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-ink-secondary">
+                    {item.institution}
+                    {item.country ? ` · ${item.country}` : ''}
+                  </p>
+                </div>
+
+                <span
+                  className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] text-ink-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-accent-warm group-hover:bg-accent-warm-subtle group-hover:text-primary"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+            </button>
+          </EditorialReveal>
         ))}
       </div>
 

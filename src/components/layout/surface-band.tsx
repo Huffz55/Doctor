@@ -73,7 +73,7 @@ export function SurfaceBand({
       id={id}
       data-band-id={id}
       data-surface-tone={tone}
-      className={cn('scroll-mt-16', toneClasses[tone], spacingClasses, className)}
+      className={cn('scroll-mt-24', toneClasses[tone], spacingClasses, className)}
     >
       {fullBleed ? (
         children

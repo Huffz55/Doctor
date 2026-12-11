@@ -10,12 +10,14 @@ interface BeforeAfterShowcaseProps {
   locale: Locale;
   cases: BeforeAfterCaseDTO[];
   showAllLink?: boolean;
+  showHeading?: boolean;
 }
 
 export async function BeforeAfterShowcase({
   locale,
   cases,
   showAllLink = true,
+  showHeading = true,
 }: BeforeAfterShowcaseProps) {
   const t = await getTranslations({ locale, namespace: 'cases' });
   const tHome = await getTranslations({ locale, namespace: 'home' });
@@ -39,21 +41,23 @@ export async function BeforeAfterShowcase({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="max-w-2xl space-y-3">
-          <h2 className="type-h2">{t('title')}</h2>
-          <p className="text-base leading-relaxed text-ink-secondary">{t('subtitle')}</p>
+      {showHeading && (
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-2xl space-y-3">
+            <h2 className="type-h2">{t('title')}</h2>
+            <p className="text-base leading-relaxed text-ink-secondary">{t('subtitle')}</p>
+          </div>
+          {showAllLink && (
+            <Link
+              href="/cases"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline"
+            >
+              {tHome('learnMore')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
         </div>
-        {showAllLink && (
-          <Link
-            href="/cases"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline"
-          >
-            {tHome('learnMore')}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        )}
-      </div>
+      )}
 
       <BeforeAfterGalleryClient items={resolvedItems} allCategoriesLabel={t('allCategories')} />
     </div>

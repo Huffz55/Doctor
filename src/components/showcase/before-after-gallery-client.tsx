@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { cn } from '@/lib/utils';
 import type { BeforeAfterCaseDTO } from '@/modules/clinical-cms';
 import { BeforeAfterCard, type BeforeAfterCardLabels } from './before-after-card';
@@ -79,14 +80,20 @@ export function BeforeAfterGalleryClient({
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {filtered.map((entry) => (
-          <BeforeAfterCard
+        {filtered.map((entry, index) => (
+          <EditorialReveal
             key={entry.item.id}
-            item={entry.item}
-            beforeVerifiedSrc={entry.beforeVerifiedSrc}
-            afterVerifiedSrc={entry.afterVerifiedSrc}
-            labels={entry.labels}
-          />
+            direction={index % 2 === 0 ? 'fromLeft' : 'fromRight'}
+            delay={Math.min(index * 0.08, 0.24)}
+            className="h-full"
+          >
+            <BeforeAfterCard
+              item={entry.item}
+              beforeVerifiedSrc={entry.beforeVerifiedSrc}
+              afterVerifiedSrc={entry.afterVerifiedSrc}
+              labels={entry.labels}
+            />
+          </EditorialReveal>
         ))}
       </div>
     </div>

@@ -3,6 +3,8 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { EditorialPageHero } from '@/components/layout/editorial-page-hero';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { ClinicalToolsClient } from '@/components/tools/clinical-tools-client';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
@@ -48,36 +50,38 @@ export default async function ClinicalToolsPage({
     getTranslations({ locale, namespace: 'tools' }),
   ]);
 
-  if (!config.features.enableSelfCheckTools) {
-    return (
-      <section className="bg-canvas py-16 md:py-24">
-        <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 text-center sm:px-6">
-          <p className="type-eyebrow text-primary">{t('eyebrow')}</p>
-          <h1 className="type-h1">{t('disabledTitle')}</h1>
-          <p className="text-base leading-relaxed text-ink-secondary">{t('disabledBody')}</p>
-          <div className="pt-2">
-            <Button asChild>
-              <Link href="/book">{t('bookCta')}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="bg-surface-subtle py-10 md:py-14 lg:py-16">
-      <div className="mx-auto w-full max-w-[960px] space-y-8 px-4 sm:px-6 lg:px-8">
-        <div className="space-y-3">
-          <p className="type-eyebrow text-primary">{t('eyebrow')}</p>
-          <h1 className="type-h1">{t('title')}</h1>
-          <p className="max-w-prose text-base leading-relaxed text-ink-secondary">
-            {t('subtitle')}
-          </p>
-        </div>
+    <>
+      <EditorialPageHero
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        subtitle={t('subtitle')}
+        backgroundImageSrc="/images/showcase/skin-scan-portrait.jpg"
+        backgroundImageAlt={t('title')}
+        contentClassName="max-w-[960px]"
+      />
 
-        <ClinicalToolsClient />
-      </div>
-    </section>
+      {!config.features.enableSelfCheckTools ? (
+        <section className="bg-canvas py-16 md:py-24">
+          <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 text-center sm:px-6">
+            <h2 className="type-h2">{t('disabledTitle')}</h2>
+            <p className="text-base leading-relaxed text-ink-secondary">{t('disabledBody')}</p>
+            <div className="pt-2">
+              <Button asChild>
+                <Link href="/book">{t('bookCta')}</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="bg-canvas py-10 md:py-14 lg:py-16">
+          <div className="mx-auto w-full max-w-[960px] px-4 sm:px-6 lg:px-8">
+            <EditorialReveal direction="fromBottom" immediate duration={0.6} distance={18}>
+              <ClinicalToolsClient />
+            </EditorialReveal>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

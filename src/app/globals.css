@@ -152,6 +152,10 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+
+  main [id] {
+    scroll-margin-top: 6rem;
+  }
 }
 
 /* Laptop-calibrated type scale (1280x720 / 1366x768 effective viewports) */
@@ -247,6 +251,22 @@
       rgba(9, 34, 53, 0.8) 38%,
       rgba(9, 34, 53, 0.46) 66%,
       rgba(9, 34, 53, 0.28) 100%
+    );
+}
+
+.page-hero-top-veil {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(9, 34, 53, 0.84) 0%,
+      rgba(9, 34, 53, 0.52) 34%,
+      rgba(9, 34, 53, 0.58) 100%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(9, 34, 53, 0.72) 0%,
+      rgba(9, 34, 53, 0.48) 58%,
+      rgba(9, 34, 53, 0.62) 100%
     );
 }
 

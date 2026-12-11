@@ -6,6 +6,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { ArticleShareActions } from '@/components/showcase/article-share-actions';
 import { MarkdownProse } from '@/components/showcase/markdown-prose';
 import { Button } from '@/components/ui/button';
@@ -90,125 +91,148 @@ export default async function ArticleDetailPage({
             {tGuides('backToGuides')}
           </Link>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="space-y-8 lg:col-span-8">
-              <header className="space-y-4 border-b border-hairline pb-8">
-                <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
-                  {article.specialtySlug && article.specialtyTitle && (
-                    <Link
-                      href={`/specialties/${article.specialtySlug}`}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {article.specialtyTitle}
-                    </Link>
-                  )}
-                  {publishedDate && (
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="space-y-9 lg:col-span-8">
+              <EditorialReveal direction="fromBottom" immediate duration={0.6} distance={18}>
+                <header className="space-y-4 border-b border-[var(--border-subtle)] pb-8">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                    {article.specialtySlug && article.specialtyTitle && (
+                      <Link
+                        href={`/specialties/${article.specialtySlug}`}
+                        className="font-medium tracking-wide text-accent-warm-ink uppercase hover:text-primary hover:underline"
+                      >
+                        {article.specialtyTitle}
+                      </Link>
+                    )}
+                    {publishedDate && (
+                      <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        {publishedDate}
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {publishedDate}
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {tHome('readingTime', { minutes: article.readingTimeMinutes })}
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    {tHome('readingTime', { minutes: article.readingTimeMinutes })}
-                  </span>
-                </div>
+                  </div>
 
-                <h1 className="type-h1">{article.title}</h1>
-                <p className="text-lg leading-relaxed text-ink-secondary">{article.excerpt}</p>
-              </header>
+                  <h1 className="font-serif text-[clamp(2rem,3.2vw,2.85rem)] font-medium leading-[1.12] tracking-[-0.02em] text-ink">
+                    {article.title}
+                  </h1>
+                  <p className="max-w-[62ch] text-lg leading-relaxed text-ink-secondary">
+                    {article.excerpt}
+                  </p>
+                </header>
+              </EditorialReveal>
 
               {coverSrc && (
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-backdrop">
-                  <Image
-                    src={coverSrc}
-                    alt={article.title}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 800px"
-                    className="object-cover"
-                  />
-                </div>
+                <EditorialReveal
+                  direction="fromBottom"
+                  immediate
+                  delay={0.08}
+                  duration={0.65}
+                  distance={20}
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-surface-backdrop">
+                    <Image
+                      src={coverSrc}
+                      alt={article.title}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 800px"
+                      className="object-cover"
+                    />
+                  </div>
+                </EditorialReveal>
               )}
 
-              <MarkdownProse content={article.bodyMarkdown} />
+              <EditorialReveal direction="fromBottom" distance={16}>
+                <MarkdownProse content={article.bodyMarkdown} />
+              </EditorialReveal>
 
-              {/* E-E-A-T Author & Medical Review Box + Share Actions */}
-              <section
-                aria-label={tGuides('authorLabel')}
-                className="space-y-5 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-4">
-                    {portraitSrc && (
-                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-hairline bg-surface-backdrop">
-                        <Image
-                          src={portraitSrc}
-                          alt={doctorName}
-                          fill
-                          sizes="56px"
-                          className="object-cover object-top"
-                        />
+              {/* Borderless E-E-A-T Author & Medical Review Footer + Share Actions */}
+              <EditorialReveal direction="fromBottom" distance={16}>
+                <section
+                  aria-label={tGuides('authorLabel')}
+                  className="space-y-6 border-y border-[var(--border-subtle)] py-7"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-4">
+                      {portraitSrc && (
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-accent-warm/45 bg-surface-backdrop">
+                          <Image
+                            src={portraitSrc}
+                            alt={doctorName}
+                            fill
+                            sizes="56px"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-1">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-warm-ink">
+                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{tGuides('authorLabel')}</span>
+                        </div>
+                        <p className="font-serif text-lg font-medium text-ink">
+                          <Link href="/about" className="hover:text-primary hover:underline">
+                            {doctorName}
+                          </Link>
+                        </p>
+                        <p className="text-xs text-ink-secondary">{doctorTitle}</p>
+                        <p className="text-xs text-ink-muted">
+                          {tGuides('authorAttribution', { doctorName })}
+                          {publishedDate ? ` · ${tGuides('publishedLabel')}: ${publishedDate}` : ''}
+                        </p>
                       </div>
-                    )}
-                    <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{tGuides('authorLabel')}</span>
-                      </div>
-                      <p className="font-serif text-lg font-medium text-ink">
-                        <Link href="/about" className="hover:text-primary hover:underline">
-                          {doctorName}
-                        </Link>
-                      </p>
-                      <p className="text-xs text-ink-secondary">{doctorTitle}</p>
-                      <p className="text-xs text-ink-muted">
-                        {tGuides('authorAttribution', { doctorName })}
-                        {publishedDate ? ` · ${tGuides('publishedLabel')}: ${publishedDate}` : ''}
-                      </p>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-                  <ArticleShareActions
-                    title={article.title}
-                    labels={{
-                      shareWhatsapp: tGuides('shareWhatsapp'),
-                      copyLink: tGuides('copyLink'),
-                      copiedLink: tGuides('copiedLink'),
-                    }}
-                  />
-                  <div className="flex flex-wrap gap-2.5">
-                    <Button asChild size="sm">
-                      <Link href="/book">
-                        {tNav('book')}
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                    <Button asChild variant="secondary" size="sm">
-                      <Link href="/intake">{tNav('intake')}</Link>
-                    </Button>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]/70 pt-5">
+                    <ArticleShareActions
+                      title={article.title}
+                      labels={{
+                        shareWhatsapp: tGuides('shareWhatsapp'),
+                        copyLink: tGuides('copyLink'),
+                        copiedLink: tGuides('copiedLink'),
+                      }}
+                    />
+                    <div className="flex flex-wrap gap-2.5">
+                      <Button asChild size="sm">
+                        <Link href="/book">
+                          {tNav('book')}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                      <Button asChild variant="secondary" size="sm">
+                        <Link href="/intake">{tNav('intake')}</Link>
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              </EditorialReveal>
             </div>
 
-            {/* Sticky Recent Posts Sidebar */}
+            {/* Sticky Editorial Recent Posts & Petrol Concierge Sidebar */}
             <aside className="lg:col-span-4">
-              <div className="space-y-6 lg:sticky lg:top-24">
+              <EditorialReveal
+                direction="fromRight"
+                delay={0.08}
+                distance={20}
+                className="space-y-8 lg:sticky lg:top-24"
+              >
                 {recentPosts.length > 0 && (
-                  <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6">
+                  <div className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
                     <h2 className="font-serif text-xl font-medium text-ink">
                       {tGuides('recentTitle')}
                     </h2>
-                    <ul className="divide-y divide-hairline">
+                    <ul className="divide-y divide-[var(--border-subtle)]">
                       {recentPosts.map((post) => {
                         const postDate = formatPublishedDate(post.publishedAt);
                         return (
-                          <li key={post.id} className="py-3.5 first:pt-0 last:pb-0">
+                          <li key={post.id} className="py-4 first:pt-0 last:pb-0">
                             <Link href={`/guides/${post.slug}`} className="group block space-y-1.5">
-                              <p className="text-sm font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
+                              <p className="font-serif text-base font-medium leading-snug text-ink transition-colors group-hover:text-primary">
                                 {post.title}
                               </p>
                               <div className="flex items-center gap-3 font-mono text-xs text-ink-muted tabular-nums">
@@ -225,17 +249,23 @@ export default async function ArticleDetailPage({
                   </div>
                 )}
 
-                <div className="space-y-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle p-6">
-                  <h3 className="font-serif text-lg font-medium text-ink">{tHome('ctaTitle')}</h3>
-                  <p className="text-xs leading-relaxed text-ink-secondary">{tHome('ctaBody')}</p>
-                  <Button asChild className="w-full">
+                <div className="cinema-petrol-band space-y-4 rounded-2xl border border-accent-warm/25 p-6 text-on-anchor shadow-[0_20px_48px_-24px_rgba(9,34,53,0.42)]">
+                  <h3 className="font-serif text-xl font-medium leading-snug text-on-anchor">
+                    {tHome('ctaTitle')}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-on-anchor-muted">{tHome('ctaBody')}</p>
+                  <Button
+                    asChild
+                    variant="inverse"
+                    className="w-full border border-accent-warm-border/70 bg-canvas text-cinema hover:bg-accent-warm-subtle"
+                  >
                     <Link href="/book">
                       {tNav('book')}
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </Button>
                 </div>
-              </div>
+              </EditorialReveal>
             </aside>
           </div>
         </div>
