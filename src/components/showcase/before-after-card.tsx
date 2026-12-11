@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronsLeftRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { BeforeAfterCaseDTO } from '@/modules/clinical-cms';
@@ -64,14 +63,27 @@ function CasePhotoLayer({
   return (
     <div
       className={cn(
-        'flex h-full w-full flex-col items-center justify-center p-6 text-center',
-        variant === 'before' ? 'bg-surface-subtle' : 'bg-primary-subtle'
+        'relative flex h-full w-full flex-col items-center justify-center p-6 text-center',
+        variant === 'before' ? 'bg-cinema' : 'bg-primary-active'
       )}
     >
-      <span className="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
-        {plateLabel}
-      </span>
-      <span className="mt-2 max-w-[26ch] font-serif text-sm text-ink-secondary">{alt}</span>
+      <Image
+        src={
+          variant === 'before'
+            ? '/images/showcase/dermatology-macro.jpg'
+            : '/images/showcase/acne-skincare.jpg'
+        }
+        alt={alt}
+        fill
+        sizes="(max-width: 1024px) 100vw, 50vw"
+        draggable={false}
+        className="select-none object-cover opacity-55"
+      />
+      <div className="relative z-10 rounded-full border border-on-anchor/25 bg-cinema/75 px-3 py-1 backdrop-blur-xs">
+        <span className="font-mono text-[11px] font-medium tracking-wider text-accent-warm-border uppercase">
+          {plateLabel}
+        </span>
+      </div>
     </div>
   );
 }
@@ -141,7 +153,7 @@ export function BeforeAfterCard({
     labels.sliderAriaLabel ?? `${item.title} — ${labels.beforeLabel} / ${labels.afterLabel}`;
 
   return (
-    <article className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+    <article className="space-y-4">
       <div
         ref={viewportRef}
         data-testid="before-after-visual"
@@ -151,7 +163,7 @@ export function BeforeAfterCard({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         className={cn(
-          'relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-surface-subtle',
+          'relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-cinema',
           revealed && 'cursor-ew-resize touch-none select-none'
         )}
       >
@@ -183,10 +195,10 @@ export function BeforeAfterCard({
           </div>
 
           {/* Labels */}
-          <span className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] border border-hairline bg-canvas/95 px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
             {labels.beforeLabel}
           </span>
-          <span className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] border border-hairline bg-canvas/95 px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+          <span className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
             {labels.afterLabel}
           </span>
 
@@ -202,7 +214,7 @@ export function BeforeAfterCard({
               data-testid="before-after-slider-handle"
               onKeyDown={handleSliderKeyDown}
               style={{ left: `${position}%` }}
-              className="absolute inset-y-0 z-10 -translate-x-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="absolute inset-y-0 z-10 -translate-x-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-warm"
             >
               <div className="mx-auto h-full w-0.5 bg-canvas shadow-[0_0_6px_rgba(17,24,39,0.35)]" />
               <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-canvas text-primary shadow-[0_4px_14px_-4px_rgba(17,24,39,0.22)]">
@@ -212,15 +224,21 @@ export function BeforeAfterCard({
           )}
         </div>
 
-        {/* Clinical Privacy Blur Veil / Hide Control */}
+        {/* Sleek Dark-Petrol Editorial Privacy Veil / Hide Control */}
         {!revealed ? (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-canvas/35 p-4">
-            <div className="flex max-w-xs flex-col items-center gap-3 rounded-[var(--radius-md)] border border-hairline bg-canvas p-4 text-center shadow-sm">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-cinema/62 p-5 backdrop-blur-xs">
+            <div className="flex max-w-xs flex-col items-center gap-3.5 text-center text-on-anchor">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-on-anchor/20 bg-cinema/75 px-3 py-1 text-xs font-medium text-on-anchor/90">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
                 <span>{labels.sensitivityNotice}</span>
               </div>
-              <Button type="button" variant="secondary" size="sm" onClick={() => setRevealed(true)}>
+              <Button
+                type="button"
+                variant="inverse"
+                size="sm"
+                onClick={() => setRevealed(true)}
+                className="border border-accent-warm-border/75 bg-canvas text-cinema hover:bg-accent-warm-subtle"
+              >
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 {labels.revealButton}
               </Button>
@@ -230,10 +248,10 @@ export function BeforeAfterCard({
           <div className="absolute bottom-3 right-3 z-20">
             <Button
               type="button"
-              variant="secondary"
+              variant="inverse"
               size="sm"
               onClick={() => setRevealed(false)}
-              className="min-h-[36px] bg-canvas/95 px-3 text-xs"
+              className="min-h-[36px] border border-on-anchor/20 bg-cinema/88 px-3 text-xs text-on-anchor hover:bg-cinema"
             >
               <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
               {labels.hideButton}
@@ -242,12 +260,17 @@ export function BeforeAfterCard({
         )}
       </div>
 
-      <div className="space-y-3 p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="primary">{item.specialtyTitle}</Badge>
-          {labels.sessionsLabel && <Badge variant="neutral">{labels.sessionsLabel}</Badge>}
+      <div className="space-y-2 border-t border-hairline pt-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-accent-warm-ink">
+          <span>{item.specialtyTitle}</span>
+          {labels.sessionsLabel && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-ink-muted tabular-nums">{labels.sessionsLabel}</span>
+            </>
+          )}
         </div>
-        <h3 className="font-sans text-lg font-semibold leading-snug text-ink">{item.title}</h3>
+        <h3 className="font-serif text-xl font-medium leading-snug text-ink">{item.title}</h3>
         <p className="text-sm leading-relaxed text-ink-secondary">{item.clinicalContext}</p>
       </div>
     </article>

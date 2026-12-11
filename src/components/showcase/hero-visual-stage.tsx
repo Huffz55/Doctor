@@ -24,18 +24,18 @@ export function HeroVisualStage({
   stampText,
 }: HeroVisualStageProps) {
   return (
-    <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[360px] lg:ml-auto lg:mr-0 lg:max-w-[356px] xl:max-w-[388px]">
+    <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[340px] lg:ml-auto lg:mr-0 lg:max-w-[330px] xl:max-w-[372px]">
       {/* Rotating subtle circular clinic stamp — delicately anchored to top-right */}
       <EditorialReveal
         direction="none"
         immediate
         delay={0.34}
         duration={0.7}
-        className="pointer-events-none absolute -right-2 -top-5 z-20 hidden sm:block xl:-right-5 xl:-top-6"
+        className="pointer-events-none absolute -right-2 -top-4 z-20 hidden sm:block xl:-right-4 xl:-top-5"
       >
         <div
           aria-hidden="true"
-          className="relative flex h-[104px] w-[104px] items-center justify-center rounded-full border border-accent-warm/45 bg-cinema/88 text-on-anchor shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md xl:h-[112px] xl:w-[112px]"
+          className="relative flex h-[92px] w-[92px] items-center justify-center rounded-full border border-accent-warm/45 bg-cinema/88 text-on-anchor shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md xl:h-[104px] xl:w-[104px]"
         >
           <svg
             viewBox="0 0 120 120"
@@ -72,13 +72,13 @@ export function HeroVisualStage({
       <EditorialReveal
         direction="fromRight"
         immediate
-        delay={0.12}
-        duration={0.8}
-        distance={26}
+        delay={0}
+        duration={0.45}
+        distance={16}
         className="relative z-10"
       >
-        <div className="overflow-hidden rounded-2xl border border-on-anchor/22 bg-cinema/58 p-2.5 shadow-[0_32px_72px_-22px_rgba(4,16,26,0.68)] backdrop-blur-md sm:p-3">
-          <div className="relative aspect-[4/4.6] max-h-[340px] w-full overflow-hidden rounded-xl border border-on-anchor/15 bg-primary-active lg:h-[clamp(250px,46vh,350px)] lg:max-h-[360px] xl:h-[clamp(300px,46vh,400px)] xl:max-h-[400px]">
+        <div className="overflow-hidden rounded-2xl border border-on-anchor/18 bg-cinema/52 p-2 shadow-[0_32px_72px_-22px_rgba(4,16,26,0.68)] backdrop-blur-md sm:p-2.5">
+          <div className="relative aspect-[4/4.35] max-h-[300px] w-full overflow-hidden rounded-xl border border-on-anchor/14 bg-primary-active lg:h-[clamp(220px,38vh,300px)] lg:max-h-[310px] xl:h-[clamp(270px,41vh,360px)] xl:max-h-[360px]">
             {portraitSrc ? (
               <Image
                 src={portraitSrc}
@@ -102,10 +102,10 @@ export function HeroVisualStage({
           </div>
 
           {/* Refined editorial nameplate */}
-          <div className="space-y-2 px-2 pb-1.5 pt-3.5 text-on-anchor">
+          <div className="space-y-1.5 px-2 pb-1 pt-2.5 text-on-anchor">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-serif text-[0.95rem] font-medium leading-snug text-on-anchor sm:text-base">
+                <p className="font-serif text-[0.92rem] font-medium leading-snug text-on-anchor sm:text-[0.98rem]">
                   {doctorTitle}
                 </p>
                 <p className="mt-0.5 text-xs font-medium tracking-[0.02em] text-accent-warm-border">
@@ -114,7 +114,7 @@ export function HeroVisualStage({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-on-anchor/14 pt-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 border-t border-on-anchor/14 pt-2 text-xs">
               <span className="inline-flex items-center gap-1.5 text-on-anchor-muted">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
                 <span>{hoursBadge}</span>

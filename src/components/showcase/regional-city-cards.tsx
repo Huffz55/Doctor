@@ -1,6 +1,5 @@
 import { ArrowRight, Calendar } from 'lucide-react';
 import { RegionalWaitlistTrigger } from '@/components/forms/regional-waitlist-modal';
-import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
 import { formatHumanDate, getRegionalWeekdayLabel } from '@/lib/i18n/format-date';
@@ -62,8 +61,11 @@ export function RegionalCityCards({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="regional-city-cards">
-      {REGIONAL_CITIES.map((meta) => {
+    <div
+      className="grid grid-cols-1 border-b border-hairline sm:grid-cols-2"
+      data-testid="regional-city-cards"
+    >
+      {REGIONAL_CITIES.map((meta, index) => {
         const cityVisits = visitsBySlug.get(meta.slug) ?? [];
         const firstVisit = cityVisits[0] ?? null;
         const secondVisit = cityVisits[1] ?? null;
@@ -76,16 +78,21 @@ export function RegionalCityCards({
         return (
           <div
             key={meta.slug}
-            className="flex flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 transition-colors hover:border-primary/35"
+            className={[
+              'flex flex-col justify-between gap-5 border-t border-hairline py-6 transition-colors',
+              index % 2 === 1 ? 'sm:border-l sm:pl-7' : 'sm:pr-7',
+            ].join(' ')}
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-serif text-xl font-medium text-ink">{cityName}</h3>
-                <Badge variant="primary">{weekdayLabel}</Badge>
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-serif text-2xl font-medium text-ink">{cityName}</h3>
+                <span className="font-mono text-xs font-medium tracking-wide text-accent-warm-ink">
+                  {weekdayLabel}
+                </span>
               </div>
 
               {firstVisit ? (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-sm font-medium text-ink">
                     <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <span className="tabular-nums">
@@ -109,7 +116,7 @@ export function RegionalCityCards({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <Link
                 href={bookHref}
                 className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"

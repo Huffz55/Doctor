@@ -45,30 +45,36 @@ export async function RegionalScheduleSummary({
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         <EditorialReveal direction="fromLeft" className="lg:col-span-5">
-          <div className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-6">
-            <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <MapPin className="h-4 w-4" aria-hidden="true" />
+          <div className="space-y-5 rounded-xl bg-cinema p-7 text-on-anchor shadow-[0_24px_56px_-28px_rgba(9,34,53,0.45)] sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-accent-warm-border uppercase">
+              <MapPin className="h-4 w-4 text-accent-warm" aria-hidden="true" />
               <span>{t('schedulePrimaryLabel')}</span>
             </div>
-            <h3 className="font-serif text-xl font-medium text-ink">{clinicName}</h3>
-            <p className="text-sm leading-relaxed text-ink-secondary">
+            <h3 className="font-serif text-2xl font-medium leading-snug text-on-anchor">
+              {clinicName}
+            </h3>
+            <p className="text-sm leading-relaxed text-on-anchor-muted">
               {addressLine}, {city}, {district}, {config.primaryClinic.postalCode}
             </p>
-            <div className="flex items-center justify-between border-t border-hairline pt-4 text-sm">
-              <span className="text-ink-secondary">{t('scheduleWeekdayRule')}</span>
-              <span className="font-mono font-medium text-ink tabular-nums">
-                {schedule.weekdayHours}
-              </span>
-            </div>
-            <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
-              <span className="text-ink-secondary">{t('scheduleSaturdayLabel')}</span>
-              <span className="font-medium text-ink">{schedule.saturdayCities}</span>
-            </div>
-            <div className="flex items-center justify-between border-t border-hairline pt-3 text-sm">
-              <span className="text-ink-secondary">{t('scheduleSundayLabel')}</span>
-              <span className="font-medium text-ink">{schedule.sundayCities}</span>
+            <div className="space-y-3 border-t border-on-anchor/15 pt-5 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-on-anchor-muted">{t('scheduleWeekdayRule')}</span>
+                <span className="font-mono font-medium text-on-anchor tabular-nums">
+                  {schedule.weekdayHours}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-on-anchor/12 pt-3">
+                <span className="text-on-anchor-muted">{t('scheduleSaturdayLabel')}</span>
+                <span className="font-medium text-accent-warm-border">
+                  {schedule.saturdayCities}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-on-anchor/12 pt-3">
+                <span className="text-on-anchor-muted">{t('scheduleSundayLabel')}</span>
+                <span className="font-medium text-accent-warm-border">{schedule.sundayCities}</span>
+              </div>
             </div>
           </div>
         </EditorialReveal>

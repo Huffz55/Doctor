@@ -78,7 +78,7 @@ test.describe('Patient Status Tracker, Calendar Export & Regional Waitlist', () 
     await page.goto(`/status?ref=${encodeURIComponent(referenceCode)}`, { waitUntil: 'load' });
     await page.fill('#status-phone-last4', '9999');
     await page.click('button[type="submit"]');
-    await expect(page.locator('[role="alert"]')).toBeVisible();
+    await expect(page.locator('main [role="alert"]')).toBeVisible();
 
     // 3. Correct last-4 digits shows status card
     await page.fill('#status-phone-last4', '4321');
@@ -102,7 +102,7 @@ test.describe('Patient Status Tracker, Calendar Export & Regional Waitlist', () 
 
     // 5. Submit reschedule request inline
     await page.getByTestId('toggle-change-form-button').click();
-    const requestedNewDate = getFutureWeekdayIso(9);
+    const requestedNewDate = getFutureWeekdayIso(12);
     await page.fill('#change-requested-date', requestedNewDate);
     await page.fill('#change-note', 'Səhər saatı daha uyğundur');
     await page.locator('form button[type="submit"]').last().click();

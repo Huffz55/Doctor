@@ -18,7 +18,7 @@ export async function FirstVisitSteps({ locale }: { locale: Locale }) {
       {/* Full-Bleed Photographic Atmospheric Backdrop + Deep Petrol Scrim */}
       <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          src="/images/showcase/dermoscopy-consultation.jpg"
+          src="/images/showcase/aesthetic-clinic-suite.jpg"
           alt={t('firstVisitTitle')}
           fill
           sizes="100vw"

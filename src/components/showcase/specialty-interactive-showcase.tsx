@@ -28,20 +28,20 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
 
 const SPECIALTY_PHOTOS_BY_SLUG: Record<string, string> = {
   dermatologiya: '/images/showcase/dermoscopy-consultation.jpg',
-  trixologiya: '/media/pilot/guide-dermoscopy.jpg',
+  trixologiya: '/images/showcase/trichology-hair.jpg',
   venerologiya: '/media/pilot/guide-psoriasis.jpg',
-  dermatocerrahiyye: '/media/pilot/device-vascular.jpg',
+  dermatocerrahiyye: '/images/showcase/dermatology-macro.jpg',
   'lazer-dermatologiyasi': '/media/pilot/device-laser-co2.jpg',
-  kosmetologiya: '/media/pilot/guide-acne.jpg',
+  kosmetologiya: '/images/showcase/acne-skincare.jpg',
 };
 
 const FALLBACK_PHOTOS = [
   '/images/showcase/dermoscopy-consultation.jpg',
-  '/media/pilot/guide-dermoscopy.jpg',
+  '/images/showcase/trichology-hair.jpg',
   '/media/pilot/guide-psoriasis.jpg',
-  '/media/pilot/device-vascular.jpg',
+  '/images/showcase/dermatology-macro.jpg',
   '/media/pilot/device-laser-co2.jpg',
-  '/media/pilot/guide-acne.jpg',
+  '/images/showcase/acne-skincare.jpg',
 ];
 
 function resolveSpecialtyPhoto(item: SpecialtySummaryDTO, index: number): string {

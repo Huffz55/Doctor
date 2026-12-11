@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
+  Activity,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -12,7 +13,6 @@ import {
   Play,
   ScanLine,
   ShieldCheck,
-  Sparkles,
   UploadCloud,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -22,7 +22,7 @@ import { EDITORIAL_EASE, EditorialReveal } from '@/components/motion/editorial-r
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const SCENE_DURATION_MS = 4500;
+const SCENE_DURATION_MS = 8500;
 const SCENE_COUNT = 3;
 
 export function AiScanShowcase() {
@@ -71,44 +71,39 @@ export function AiScanShowcase() {
 
   const currentScene = scenes[activeScene] ?? scenes[0]!;
 
-  const photoSteps = [
+  const telemetryBars = [
     {
-      num: t('card1Num'),
-      title: t('card1Title'),
-      body: t('card1Body'),
-      image: '/images/showcase/clinic-reception.jpg',
-      direction: 'fromLeft' as const,
-      delay: 0.05,
+      label: t('step2Badge1'),
+      metric: '94%',
+      percent: 94,
     },
     {
-      num: t('card2Num'),
-      title: t('card2Title'),
-      body: t('card2Body'),
-      image: '/images/showcase/dermoscopy-consultation.jpg',
-      direction: 'fromBottom' as const,
-      delay: 0.14,
+      label: t('step2Badge2'),
+      metric: 'ABCDE',
+      percent: 88,
     },
     {
-      num: t('card3Num'),
-      title: t('card3Title'),
-      body: t('card3Body'),
-      image: '/images/showcase/laser-treatment-room.jpg',
-      direction: 'fromRight' as const,
-      delay: 0.22,
+      label: t('step2Badge3'),
+      metric: '2 / 2',
+      percent: 100,
     },
   ];
 
-  const scanBadges = [t('step2Badge1'), t('step2Badge2'), t('step2Badge3')];
-  const abcdePills = [
-    t('reportAbcdeA'),
-    t('reportAbcdeB'),
-    t('reportAbcdeC'),
-    t('reportAbcdeD'),
-    t('reportAbcdeE'),
+  const abcdeItems = [
+    { code: 'A', label: t('reportAbcdeA'), ok: true },
+    { code: 'B', label: t('reportAbcdeB'), ok: true },
+    { code: 'C', label: t('reportAbcdeC'), ok: false },
+    { code: 'D', label: t('reportAbcdeD'), ok: true },
+    { code: 'E', label: t('reportAbcdeE'), ok: false },
+  ];
+
+  const biomarkers = [
+    { name: 'Vitamin D', value: '14.2 ng/mL', norm: '30+', percent: 38, attention: true },
+    { name: 'Ferritin', value: '11.8 ng/mL', norm: '40+', percent: 29, attention: true },
   ];
 
   return (
-    <div className="space-y-10 text-on-anchor lg:space-y-12" data-testid="ai-showcase-stage">
+    <div className="space-y-8 text-on-anchor lg:space-y-10" data-testid="ai-showcase-stage">
       {/* Header row with Play/Pause control on full-bleed Deep Editorial Petrol canvas */}
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <EditorialReveal direction="fromLeft" className="max-w-2xl space-y-3">
@@ -141,7 +136,7 @@ export function AiScanShowcase() {
         </EditorialReveal>
       </div>
 
-      {/* Main Seamless Dark Petrol Technology Stage (no floating box inside cream) */}
+      {/* Main Seamless Dark Petrol Clinical Intelligence Stage */}
       <EditorialReveal direction="fromBottom" duration={0.75}>
         <div className="scan-stage-backdrop overflow-hidden rounded-2xl border border-on-anchor/15 text-on-anchor shadow-[0_28px_70px_-32px_rgba(0,0,0,0.55)]">
           {/* Story-Style Progress Bars + Clickable Step Tabs */}
@@ -166,7 +161,7 @@ export function AiScanShowcase() {
                     isActive ? 'bg-on-anchor/10' : 'bg-transparent hover:bg-on-anchor/5'
                   )}
                 >
-                  {/* Story Progress Track */}
+                  {/* Story Progress Track synced to 8.5s */}
                   <div className="h-1 w-full overflow-hidden rounded-full bg-on-anchor/20">
                     {isActive && effectivePlaying ? (
                       <motion.div
@@ -247,7 +242,7 @@ export function AiScanShowcase() {
             {/* Right Animated Visual Stage */}
             <div className="lg:col-span-7">
               <AnimatePresence mode="wait">
-                {/* SCENE 1: Encrypted Photo & Lab Upload */}
+                {/* SCENE 1: Dark-Glass Clinical Upload Console */}
                 {activeScene === 0 && (
                   <motion.div
                     key="scene-upload"
@@ -256,21 +251,21 @@ export function AiScanShowcase() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, x: -16 }}
                     transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-on-anchor/15 bg-surface-elevated p-5 text-ink shadow-[0_20px_48px_-18px_rgba(0,0,0,0.45)] sm:p-6"
+                    className="rounded-2xl border border-on-anchor/16 bg-on-anchor/[0.04] p-5 text-on-anchor shadow-[0_24px_56px_-22px_rgba(0,0,0,0.55)] backdrop-blur-md sm:p-6"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-on-anchor/12 pb-4">
                       <div className="flex items-center gap-2.5">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-warm-subtle text-accent-warm-ink">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-accent-warm/35 bg-accent-warm/15 text-accent-warm-border">
                           <UploadCloud className="h-4.5 w-4.5" aria-hidden="true" />
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">{t('step1Title')}</p>
-                          <p className="text-xs text-ink-muted">{t('step1Ready')}</p>
+                          <p className="text-sm font-semibold text-on-anchor">{t('step1Title')}</p>
+                          <p className="text-xs text-on-anchor-muted">{t('step1Ready')}</p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 text-xs font-medium text-success-fg">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-warm/35 bg-accent-warm/14 px-3 py-1 font-mono text-[11px] font-medium text-accent-warm-border">
                         <Lock className="h-3 w-3" aria-hidden="true" />
-                        <span>100%</span>
+                        <span>EXIF silindi · Məxfi</span>
                       </span>
                     </div>
 
@@ -280,9 +275,9 @@ export function AiScanShowcase() {
                         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.12, duration: 0.45, ease: EDITORIAL_EASE }}
-                        className="overflow-hidden rounded-xl border border-hairline bg-canvas p-3"
+                        className="flex flex-col justify-between overflow-hidden rounded-xl border border-on-anchor/14 bg-cinema/65 p-3"
                       >
-                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-backdrop">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-on-anchor/10 bg-cinema">
                           <Image
                             src="/images/showcase/skin-scan-portrait.jpg"
                             alt={t('step2ImageAlt')}
@@ -291,52 +286,66 @@ export function AiScanShowcase() {
                             className="object-cover object-top"
                           />
                         </div>
-                        <div className="mt-2.5 flex items-center justify-between gap-2">
-                          <span className="truncate font-mono text-xs font-medium text-ink">
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-xs font-medium text-on-anchor">
                             {t('step1FilePhoto')}
                           </span>
                           <CheckCircle2
-                            className="h-4 w-4 shrink-0 text-success-fg"
+                            className="h-4 w-4 shrink-0 text-accent-warm"
                             aria-hidden="true"
                           />
                         </div>
                       </motion.div>
 
-                      {/* Uploaded Lab Document + Encryption Shield */}
+                      {/* Rich Lab Document Preview Card */}
                       <motion.div
                         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.26, duration: 0.45, ease: EDITORIAL_EASE }}
-                        className="flex flex-col justify-between gap-4 rounded-xl border border-hairline bg-canvas p-4"
+                        transition={{ delay: 0.24, duration: 0.45, ease: EDITORIAL_EASE }}
+                        className="flex flex-col justify-between gap-4 rounded-xl border border-on-anchor/14 bg-cinema/65 p-4"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
-                            <FileText className="h-5 w-5" aria-hidden="true" />
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-on-anchor/18 bg-on-anchor/10 text-accent-warm-border">
+                            <FileText className="h-4.5 w-4.5" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate font-mono text-xs font-medium text-ink">
+                            <p className="truncate font-mono text-xs font-medium text-on-anchor">
                               {t('step1FileLab')}
                             </p>
-                            <p className="mt-1 text-xs text-ink-secondary">{t('step1Ready')}</p>
+                            <p className="mt-0.5 text-[11px] text-on-anchor-muted">
+                              Qan analizi · 2 səhifə
+                            </p>
                           </div>
                         </div>
 
-                        <div className="space-y-2">
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
-                            <motion.div
-                              initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0.15 }}
-                              animate={{ scaleX: 1 }}
-                              transition={{ duration: 1.2, ease: EDITORIAL_EASE }}
-                              className="h-full w-full origin-left bg-primary"
-                            />
+                        {/* Parsed Lab Document Lines */}
+                        <div className="space-y-2 border-y border-on-anchor/10 py-3 font-mono text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-on-anchor-muted">Vitamin D</span>
+                            <span className="font-medium text-accent-warm-border tabular-nums">
+                              14.2 ng/mL
+                            </span>
                           </div>
-                          <div className="flex items-center gap-2 text-xs font-medium text-primary">
-                            <ShieldCheck
-                              className="h-4 w-4 shrink-0 text-accent-warm-ink"
-                              aria-hidden="true"
-                            />
-                            <span>{t('step1Shield')}</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-on-anchor-muted">Ferritin</span>
+                            <span className="font-medium text-accent-warm-border tabular-nums">
+                              11.8 ng/mL
+                            </span>
                           </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-on-anchor-muted">TSH</span>
+                            <span className="font-medium text-on-anchor tabular-nums">
+                              2.1 mIU/L
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-xs font-medium text-on-anchor/90">
+                          <ShieldCheck
+                            className="h-4 w-4 shrink-0 text-accent-warm"
+                            aria-hidden="true"
+                          />
+                          <span>{t('step1Shield')}</span>
                         </div>
                       </motion.div>
                     </div>
@@ -354,9 +363,9 @@ export function AiScanShowcase() {
                     transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
                     className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12"
                   >
-                    {/* High-Resolution Skin Portrait with Viewfinder + Laser Sweep */}
+                    {/* High-Resolution Skin Portrait with Viewfinder + Full-Frame Laser Sweep */}
                     <div className="relative mx-auto w-full max-w-[300px] sm:col-span-7 sm:max-w-none">
-                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm/50 bg-cinema shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm/45 bg-cinema shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]">
                         <Image
                           src="/images/showcase/skin-scan-portrait.jpg"
                           alt={t('step2ImageAlt')}
@@ -365,10 +374,10 @@ export function AiScanShowcase() {
                           className="object-cover object-top"
                         />
 
-                        {/* Subtle Clinical SVG Contour & Measurement Grid Overlay */}
+                        {/* Subtle Clinical SVG Measurement Grid + Forehead & Cheekbone Markers (off eyes) */}
                         <svg
                           viewBox="0 0 320 400"
-                          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+                          className="pointer-events-none absolute inset-0 h-full w-full opacity-65"
                           aria-hidden="true"
                         >
                           <defs>
@@ -381,40 +390,48 @@ export function AiScanShowcase() {
                               <path
                                 d="M 32 0 L 0 0 0 32"
                                 fill="none"
-                                stroke="rgba(232,217,190,0.22)"
+                                stroke="rgba(232,217,190,0.2)"
                                 strokeWidth="0.7"
                               />
                             </pattern>
                           </defs>
                           <rect width="320" height="400" fill="url(#clinical-scan-grid)" />
-                          <ellipse
-                            cx="160"
-                            cy="190"
-                            rx="92"
-                            ry="120"
-                            fill="none"
-                            stroke="rgba(197,157,95,0.65)"
-                            strokeWidth="1.2"
-                            strokeDasharray="5 5"
-                          />
+                          {/* Forehead skin zone marker */}
                           <circle
-                            cx="126"
-                            cy="214"
-                            r="16"
+                            cx="138"
+                            cy="132"
+                            r="13"
                             fill="none"
                             stroke="rgba(255,249,237,0.85)"
+                            strokeWidth="1.1"
+                          />
+                          <circle cx="138" cy="132" r="2.5" fill="rgba(197,157,95,0.95)" />
+                          <line
+                            x1="151"
+                            y1="132"
+                            x2="188"
+                            y2="120"
+                            stroke="rgba(232,217,190,0.6)"
+                            strokeWidth="0.8"
+                          />
+                          {/* Cheekbone skin zone marker */}
+                          <circle
+                            cx="202"
+                            cy="262"
+                            r="16"
+                            fill="none"
+                            stroke="rgba(255,249,237,0.88)"
                             strokeWidth="1.2"
                           />
-                          <circle cx="126" cy="214" r="3" fill="rgba(197,157,95,0.95)" />
-                          <circle
-                            cx="196"
-                            cy="196"
-                            r="12"
-                            fill="none"
-                            stroke="rgba(255,249,237,0.75)"
-                            strokeWidth="1"
+                          <circle cx="202" cy="262" r="3" fill="rgba(197,157,95,0.95)" />
+                          <line
+                            x1="218"
+                            y1="262"
+                            x2="254"
+                            y2="252"
+                            stroke="rgba(232,217,190,0.65)"
+                            strokeWidth="0.8"
                           />
-                          <circle cx="196" cy="196" r="2.5" fill="rgba(197,157,95,0.95)" />
                         </svg>
 
                         {/* Precision Viewfinder Corner Brackets */}
@@ -435,22 +452,18 @@ export function AiScanShowcase() {
                           className="pointer-events-none absolute bottom-4 right-4 h-7 w-7 border-b-2 border-r-2 border-accent-warm"
                         />
 
-                        {/* Smooth Sweeping Horizontal Laser Scan Beam */}
+                        {/* Full-Height Sweeping Laser Beam (GPU translate3d relative to full frame) */}
                         {!prefersReducedMotion && (
-                          <motion.div
+                          <div
                             aria-hidden="true"
-                            initial={{ y: '8%' }}
-                            animate={{ y: ['8%', '86%', '8%'] }}
-                            transition={{
-                              duration: 3.4,
-                              repeat: Infinity,
-                              ease: 'easeInOut',
-                            }}
-                            className="pointer-events-none absolute inset-x-3 top-0 z-10 h-14 will-change-transform"
+                            data-testid="ai-scan-beam"
+                            className="clinical-scan-sweep pointer-events-none absolute inset-0 z-10"
                           >
-                            <div className="scan-beam-trail h-12 w-full" />
-                            <div className="scan-beam-line h-[2px] w-full rounded-full" />
-                          </motion.div>
+                            <div className="mx-3">
+                              <div className="scan-beam-trail h-14 w-full" />
+                              <div className="scan-beam-line h-[2px] w-full rounded-full" />
+                            </div>
+                          </div>
                         )}
 
                         {/* Bottom live status pill */}
@@ -466,33 +479,48 @@ export function AiScanShowcase() {
                       </div>
                     </div>
 
-                    {/* 3 Sequential Glassmorphic Telemetry Pills */}
-                    <div className="space-y-3 sm:col-span-5">
-                      {scanBadges.map((badge, idx) => (
+                    {/* Live Telemetry Bars */}
+                    <div className="space-y-3.5 sm:col-span-5">
+                      {telemetryBars.map((bar, idx) => (
                         <motion.div
-                          key={badge}
+                          key={bar.label}
                           initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{
-                            delay: 0.25 + idx * 0.35,
+                            delay: 0.2 + idx * 0.25,
                             duration: 0.45,
                             ease: EDITORIAL_EASE,
                           }}
-                          className="flex items-start gap-3 rounded-xl border border-accent-warm/30 bg-on-anchor/10 px-4 py-3.5 backdrop-blur-md"
+                          className="space-y-2.5 rounded-xl border border-on-anchor/16 bg-on-anchor/[0.06] px-4 py-3.5 backdrop-blur-md"
                         >
-                          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-warm/20 text-accent-warm">
-                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
-                          <span className="text-sm font-medium leading-snug text-on-anchor">
-                            {badge}
-                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium leading-snug text-on-anchor sm:text-sm">
+                              {bar.label}
+                            </span>
+                            <span className="shrink-0 font-mono text-xs font-semibold text-accent-warm-border tabular-nums">
+                              {bar.metric}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-on-anchor/14">
+                            <motion.div
+                              initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{
+                                delay: 0.3 + idx * 0.25,
+                                duration: 0.9,
+                                ease: EDITORIAL_EASE,
+                              }}
+                              style={{ width: `${bar.percent}%` }}
+                              className="h-full origin-left rounded-full bg-accent-warm"
+                            />
+                          </div>
                         </motion.div>
                       ))}
                     </div>
                   </motion.div>
                 )}
 
-                {/* SCENE 3: Ready Clinical Pre-Assessment Report Card */}
+                {/* SCENE 3: Executive Dark-Glass Clinical Intelligence Report Console */}
                 {activeScene === 2 && (
                   <motion.div
                     key="scene-report"
@@ -501,77 +529,137 @@ export function AiScanShowcase() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
                     transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-accent-warm-border bg-surface-elevated p-5 text-ink shadow-[0_24px_54px_-18px_rgba(0,0,0,0.45)] sm:p-6"
+                    className="rounded-2xl border border-accent-warm/35 bg-cinema/82 p-5 text-on-anchor shadow-[0_28px_60px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md sm:p-6"
                   >
-                    {/* Report Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
-                      <div>
-                        <p className="font-serif text-lg font-medium text-ink">
-                          {t('reportHeading')}
-                        </p>
-                        <p className="font-mono text-xs text-ink-muted tabular-nums">
-                          {t('reportCode')}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-accent-warm-border bg-accent-warm-subtle px-3 py-1.5 text-right">
-                        <p className="text-[10px] font-medium text-accent-warm-ink">
-                          {t('reportPriorityLabel')}
-                        </p>
-                        <p className="text-xs font-semibold text-primary">
-                          {t('reportPriorityValue')}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Visual Observations */}
-                    <div className="mt-4 space-y-1.5">
-                      <p className="text-xs font-semibold text-primary">{t('reportVisualLabel')}</p>
-                      <p className="text-sm leading-relaxed text-ink-secondary">
-                        {t('reportVisualValue')}
-                      </p>
-                    </div>
-
-                    {/* ABCDE Screening Pills */}
-                    <div className="mt-4 space-y-2">
-                      <p className="text-xs font-semibold text-primary">{t('reportAbcdeLabel')}</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {abcdePills.map((pill) => (
-                          <span
-                            key={pill}
-                            className="inline-flex items-center rounded-md border border-hairline bg-canvas px-2.5 py-1 text-xs font-medium text-ink"
-                          >
-                            {pill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Pre-Visit Physician Questions */}
-                    <div className="mt-4 space-y-2 border-t border-hairline pt-3.5">
-                      <p className="text-xs font-semibold text-primary">
-                        {t('reportQuestionsLabel')}
-                      </p>
-                      <ul className="space-y-1.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
-                        <li className="flex items-start gap-2">
-                          <Check
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-warm-ink"
-                            aria-hidden="true"
+                    {/* Console Header Bar with Compact Scanned Thumbnail */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-on-anchor/14 pb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-accent-warm/45 bg-cinema">
+                          <Image
+                            src="/images/showcase/skin-scan-portrait.jpg"
+                            alt={t('step2ImageAlt')}
+                            fill
+                            sizes="48px"
+                            className="object-cover object-top"
                           />
-                          <span>{t('reportQ1')}</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <Check
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-warm-ink"
-                            aria-hidden="true"
-                          />
-                          <span>{t('reportQ2')}</span>
-                        </li>
-                      </ul>
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-serif text-base font-medium text-on-anchor sm:text-lg">
+                              {t('reportHeading')}
+                            </p>
+                            <span className="rounded border border-on-anchor/18 bg-on-anchor/8 px-1.5 py-0.5 font-mono text-[11px] text-accent-warm-border tabular-nums">
+                              {t('reportCode')}
+                            </span>
+                          </div>
+                          <p className="text-xs text-on-anchor-muted">{t('reportPriorityLabel')}</p>
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center gap-2 rounded-full border border-accent-warm/45 bg-accent-warm/15 px-3 py-1.5 text-xs font-medium text-accent-warm-border">
+                        <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('reportPriorityValue')}</span>
+                      </div>
                     </div>
 
-                    {/* Confidential Delivery Badge */}
-                    <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-primary-border bg-primary-subtle px-3.5 py-2.5 text-xs font-medium text-primary">
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    {/* 2-Column Telemetry Grid: ABCDE Visual Matrix + Lab Biomarker Mini-Bars */}
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {/* ABCDE Visual Matrix */}
+                      <div className="space-y-2.5 rounded-xl border border-on-anchor/12 bg-on-anchor/[0.04] p-3.5">
+                        <p className="font-mono text-[11px] font-medium tracking-wider text-accent-warm uppercase">
+                          {t('reportAbcdeLabel')}
+                        </p>
+                        <div className="grid grid-cols-5 gap-1.5">
+                          {abcdeItems.map((item) => (
+                            <div
+                              key={item.code}
+                              title={item.label}
+                              className="flex flex-col items-center gap-1 rounded-lg border border-on-anchor/12 bg-cinema/70 py-2 text-center"
+                            >
+                              <span className="font-mono text-xs font-semibold text-on-anchor">
+                                {item.code}
+                              </span>
+                              <span
+                                className={cn(
+                                  'h-1.5 w-1.5 rounded-full',
+                                  item.ok ? 'bg-success-bg' : 'bg-accent-warm'
+                                )}
+                                aria-hidden="true"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-on-anchor-muted">
+                          {t('reportAbcdeA')} · {t('reportAbcdeB')} · {t('reportAbcdeD')}
+                        </p>
+                      </div>
+
+                      {/* Lab Biomarker Mini-Bars */}
+                      <div className="space-y-2.5 rounded-xl border border-on-anchor/12 bg-on-anchor/[0.04] p-3.5">
+                        <p className="font-mono text-[11px] font-medium tracking-wider text-accent-warm uppercase">
+                          Biomarker göstəriciləri
+                        </p>
+                        <div className="space-y-2.5">
+                          {biomarkers.map((bio) => (
+                            <div key={bio.name} className="space-y-1">
+                              <div className="flex items-baseline justify-between gap-2 text-xs">
+                                <span className="font-medium text-on-anchor">{bio.name}</span>
+                                <span className="font-mono text-[11px] text-accent-warm-border tabular-nums">
+                                  {bio.value}{' '}
+                                  <span className="text-on-anchor-muted">/ {bio.norm}</span>
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-on-anchor/14">
+                                <div
+                                  style={{ width: `${bio.percent}%` }}
+                                  className="h-full rounded-full bg-accent-warm"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Visual Observations & Pre-Visit Physician Questions */}
+                    <div className="mt-4 grid grid-cols-1 gap-4 border-t border-on-anchor/12 pt-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-accent-warm-border">
+                          {t('reportVisualLabel')}
+                        </p>
+                        <p className="text-xs leading-relaxed text-on-anchor/88">
+                          {t('reportVisualValue')}
+                        </p>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-semibold text-accent-warm-border">
+                          {t('reportQuestionsLabel')}
+                        </p>
+                        <ul className="space-y-1 text-xs leading-relaxed text-on-anchor/88">
+                          <li className="flex items-start gap-1.5">
+                            <Check
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-warm"
+                              aria-hidden="true"
+                            />
+                            <span>{t('reportQ1')}</span>
+                          </li>
+                          <li className="flex items-start gap-1.5">
+                            <Check
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-warm"
+                              aria-hidden="true"
+                            />
+                            <span>{t('reportQ2')}</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    {/* Confidential Delivery Strip */}
+                    <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-on-anchor/14 bg-on-anchor/[0.06] px-3.5 py-2.5 text-xs font-medium text-on-anchor-muted">
+                      <ShieldCheck
+                        className="h-4 w-4 shrink-0 text-accent-warm"
+                        aria-hidden="true"
+                      />
                       <span>{t('reportConfidentialBadge')}</span>
                     </div>
                   </motion.div>
@@ -582,39 +670,7 @@ export function AiScanShowcase() {
         </div>
       </EditorialReveal>
 
-      {/* 3 Cohesive Photo-Backed Step Cards Below the Stage on Deep Editorial Petrol */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {photoSteps.map((step) => (
-          <EditorialReveal
-            key={step.num}
-            direction={step.direction}
-            delay={step.delay}
-            className="h-full"
-          >
-            <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-on-anchor/14 bg-on-anchor/[0.05] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm/50 hover:bg-on-anchor/[0.08]">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-cinema">
-                <Image
-                  src={step.image}
-                  alt={step.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-                <div className="photo-editorial-scrim absolute inset-0" aria-hidden="true" />
-                <span className="absolute bottom-3 left-3.5 inline-flex items-center rounded-md border border-on-anchor/25 bg-cinema/85 px-2.5 py-1 font-mono text-xs font-medium text-accent-warm tabular-nums">
-                  {step.num}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="font-sans text-base font-semibold text-on-anchor">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-on-anchor-muted">{step.body}</p>
-              </div>
-            </article>
-          </EditorialReveal>
-        ))}
-      </div>
-
-      {/* Prominent Ivory CTA */}
+      {/* Single Crisp Ivory CTA right below the console (no redundant 3 photo cards) */}
       <EditorialReveal direction="fromBottom" className="flex justify-center pt-1">
         <Button
           asChild

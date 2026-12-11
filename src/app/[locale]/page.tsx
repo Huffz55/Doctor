@@ -11,7 +11,6 @@ import { FinalCtaBand } from '@/components/showcase/final-cta-band';
 import { FeaturedGuides } from '@/components/showcase/featured-guides';
 import { FirstVisitSteps } from '@/components/showcase/first-visit-steps';
 import { HeroSection } from '@/components/showcase/hero-section';
-import { MetricsStrip } from '@/components/showcase/metrics-strip';
 import { PrepFaqSection } from '@/components/showcase/prep-faq-section';
 import { RegionalScheduleSummary } from '@/components/showcase/regional-schedule-summary';
 import { ReviewSummary } from '@/components/showcase/review-summary';
@@ -126,11 +125,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-      <MetricsStrip
-        locale={locale}
-        experienceYears={config.doctor.experienceYears}
-        specialtyCount={home.specialties.length}
-      />
       <SurfaceBandStack bands={bands} startTone="canvas" />
       <FinalCtaBand locale={locale} />
     </>

@@ -329,8 +329,23 @@
   background-image: linear-gradient(
     180deg,
     rgba(197, 157, 95, 0) 0%,
-    rgba(197, 157, 95, 0.18) 100%
+    rgba(197, 157, 95, 0.22) 100%
   );
+}
+
+@keyframes clinical-scan-sweep {
+  0%,
+  100% {
+    transform: translate3d(0, 6%, 0);
+  }
+  50% {
+    transform: translate3d(0, 82%, 0);
+  }
+}
+
+.clinical-scan-sweep {
+  animation: clinical-scan-sweep 4.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 .photo-editorial-scrim {
@@ -366,7 +381,8 @@
   .clinical-popover-enter,
   .clinical-shimmer,
   .stamp-rotate-slow,
-  .hero-ken-burns {
+  .hero-ken-burns,
+  .clinical-scan-sweep {
     animation: none;
   }
 

@@ -117,14 +117,18 @@ export function SiteHeader({
     { key: 'contact', href: '/contact', label: t('contact') },
   ];
 
+  const isTransparent = isHome && !scrolled && !mobileOpen;
+
   return (
     <header
+      data-header-tone={isTransparent ? 'transparent' : 'solid'}
       className={cn(
-        'sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-200',
-        isHome && !scrolled
-          ? 'border-accent-warm-border/55 bg-canvas/90 backdrop-blur-md'
-          : 'border-hairline bg-canvas/98 backdrop-blur-md',
-        scrolled && 'shadow-[0_6px_24px_-12px_rgba(9,34,53,0.14)]'
+        'z-30 border-b transition-[background-color,border-color,box-shadow,color] duration-300',
+        isHome ? 'fixed inset-x-0 top-0' : 'sticky top-0',
+        isTransparent
+          ? 'border-on-anchor/12 bg-transparent text-on-anchor'
+          : 'border-hairline bg-canvas/98 text-ink backdrop-blur-md',
+        !isTransparent && scrolled && 'shadow-[0_6px_24px_-12px_rgba(9,34,53,0.14)]'
       )}
     >
       <a
@@ -137,7 +141,12 @@ export function SiteHeader({
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
         <Link
           href="/"
-          className="whitespace-nowrap rounded-[var(--radius-sm)] font-serif text-base font-medium tracking-tight text-ink transition-colors hover:text-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[375px]:text-lg sm:text-xl"
+          className={cn(
+            'whitespace-nowrap rounded-[var(--radius-sm)] font-serif text-base font-medium tracking-tight transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 min-[375px]:text-lg sm:text-xl',
+            isTransparent
+              ? 'text-on-anchor hover:text-accent-warm-border focus-visible:outline-accent-warm'
+              : 'text-ink hover:text-primary focus-visible:outline-primary'
+          )}
         >
           {doctorName}
         </Link>
@@ -159,10 +168,14 @@ export function SiteHeader({
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center border-b-2 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-primary',
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
+                    'inline-flex items-center border-b-2 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px]',
+                    isTransparent
+                      ? active
+                        ? 'border-accent-warm text-on-anchor focus-visible:outline-accent-warm'
+                        : 'border-transparent text-on-anchor/88 hover:border-accent-warm/60 hover:text-on-anchor focus-visible:outline-accent-warm'
+                      : active
+                        ? 'border-primary text-primary focus-visible:outline-primary'
+                        : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink focus-visible:outline-primary'
                   )}
                 >
                   {item.label}
@@ -180,16 +193,25 @@ export function SiteHeader({
                 <div
                   className={cn(
                     'inline-flex items-center gap-1 border-b-2 transition-colors',
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
+                    isTransparent
+                      ? active
+                        ? 'border-accent-warm text-on-anchor'
+                        : 'border-transparent text-on-anchor/88 hover:border-accent-warm/60 hover:text-on-anchor'
+                      : active
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
                   )}
                 >
                   <Link
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setOpenDropdown(null)}
-                    className="inline-flex h-full items-center text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-primary"
+                    className={cn(
+                      'inline-flex h-full items-center text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px]',
+                      isTransparent
+                        ? 'focus-visible:outline-accent-warm'
+                        : 'focus-visible:outline-primary'
+                    )}
                   >
                     {item.label}
                   </Link>
@@ -199,12 +221,20 @@ export function SiteHeader({
                     aria-haspopup="menu"
                     aria-label={`${item.label} — ${t('openSubmenu')}`}
                     onClick={() => setOpenDropdown((prev) => (prev === item.key ? null : item.key))}
-                    className="inline-flex h-7 w-6 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:text-primary cursor-pointer"
+                    className={cn(
+                      'inline-flex h-7 w-6 items-center justify-center rounded-[var(--radius-sm)] transition-colors cursor-pointer',
+                      isTransparent
+                        ? 'text-on-anchor/75 hover:text-accent-warm-border'
+                        : 'text-ink-muted hover:text-primary'
+                    )}
                   >
                     <ChevronDown
                       className={cn(
                         'h-3.5 w-3.5 transition-transform duration-150',
-                        isOpen && 'rotate-180 text-primary'
+                        isOpen &&
+                          (isTransparent
+                            ? 'rotate-180 text-accent-warm-border'
+                            : 'rotate-180 text-primary')
                       )}
                       aria-hidden="true"
                     />
@@ -250,13 +280,27 @@ export function SiteHeader({
             aria-label={tSearch('buttonLabel')}
             title={tSearch('buttonLabel')}
             data-testid="header-search-trigger"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:bg-surface-subtle hover:text-primary cursor-pointer"
+            className={cn(
+              'inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-md)] border px-3 text-xs font-medium transition-colors cursor-pointer',
+              isTransparent
+                ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:border-accent-warm/65 hover:bg-on-anchor/18'
+                : 'border-hairline bg-canvas text-ink-secondary hover:border-primary/40 hover:bg-surface-subtle hover:text-primary'
+            )}
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden xl:inline">{tSearch('buttonLabel')}</span>
           </button>
-          <LocaleSwitcher />
-          <Button asChild size="sm">
+          <LocaleSwitcher inverse={isTransparent} />
+          <Button
+            asChild
+            size="sm"
+            variant={isTransparent ? 'inverse' : 'primary'}
+            className={
+              isTransparent
+                ? 'border border-accent-warm-border/70 bg-canvas text-cinema hover:bg-accent-warm-subtle'
+                : undefined
+            }
+          >
             <Link href="/book">{t('book')}</Link>
           </Button>
         </div>
@@ -266,18 +310,28 @@ export function SiteHeader({
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={tSearch('buttonLabel')}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-canvas text-ink transition-colors hover:bg-surface-subtle cursor-pointer"
+            className={cn(
+              'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-md)] border transition-colors cursor-pointer',
+              isTransparent
+                ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:bg-on-anchor/18'
+                : 'border-hairline bg-canvas text-ink hover:bg-surface-subtle'
+            )}
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
-          <LocaleSwitcher />
+          <LocaleSwitcher inverse={isTransparent} />
           <button
             type="button"
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? t('closeMenu') : t('openMenu')}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-canvas text-ink transition-colors hover:bg-surface-subtle cursor-pointer"
+            className={cn(
+              'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-md)] border transition-colors cursor-pointer',
+              isTransparent
+                ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:bg-on-anchor/18'
+                : 'border-hairline bg-canvas text-ink hover:bg-surface-subtle'
+            )}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

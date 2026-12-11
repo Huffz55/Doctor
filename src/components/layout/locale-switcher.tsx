@@ -13,7 +13,13 @@ const LOCALE_META: Record<Locale, { code: string; nativeName: string }> = {
   en: { code: 'EN', nativeName: 'English' },
 };
 
-export function LocaleSwitcher({ className }: { className?: string }) {
+export function LocaleSwitcher({
+  className,
+  inverse = false,
+}: {
+  className?: string;
+  inverse?: boolean;
+}) {
   const currentLocale = useLocale() as Locale;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -79,14 +85,22 @@ export function LocaleSwitcher({ className }: { className?: string }) {
         aria-label={`Language: ${activeMeta.nativeName}`}
         data-testid="locale-switcher-trigger"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:bg-surface-subtle hover:text-primary cursor-pointer"
+        className={cn(
+          'inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 text-xs font-medium transition-colors cursor-pointer',
+          inverse
+            ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:border-accent-warm/65 hover:bg-on-anchor/18'
+            : 'border-hairline bg-canvas text-ink-secondary hover:border-primary/40 hover:bg-surface-subtle hover:text-primary'
+        )}
       >
         <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="font-mono tracking-wide text-ink">{activeMeta.code}</span>
+        <span className={cn('font-mono tracking-wide', inverse ? 'text-on-anchor' : 'text-ink')}>
+          {activeMeta.code}
+        </span>
         <ChevronDown
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150',
-            open && 'rotate-180 text-primary'
+            'h-3.5 w-3.5 shrink-0 transition-transform duration-150',
+            inverse ? 'text-on-anchor/80' : 'text-ink-muted',
+            open && (inverse ? 'rotate-180 text-accent-warm-border' : 'rotate-180 text-primary')
           )}
           aria-hidden="true"
         />

@@ -54,24 +54,26 @@ export async function PrepFaqSection({ locale, faqs, config }: PrepFaqSectionPro
 
       <EditorialReveal direction="fromRight" delay={0.1} className="lg:col-span-4">
         <aside>
-          <div className="space-y-5 rounded-[var(--radius-lg)] border border-accent-warm-border bg-surface-elevated p-6 lg:sticky lg:top-24">
-            <div className="space-y-2">
-              <h3 className="font-serif text-xl font-medium text-ink">{tHome('faqCardTitle')}</h3>
-              <p className="text-sm leading-relaxed text-ink-secondary">{tHome('faqCardBody')}</p>
+          <div className="space-y-6 rounded-xl bg-cinema p-7 text-on-anchor shadow-[0_24px_56px_-28px_rgba(9,34,53,0.45)] sm:p-8 lg:sticky lg:top-24">
+            <div className="space-y-2.5">
+              <h3 className="font-serif text-2xl font-medium leading-snug text-on-anchor">
+                {tHome('faqCardTitle')}
+              </h3>
+              <p className="text-sm leading-relaxed text-on-anchor-muted">{tHome('faqCardBody')}</p>
             </div>
 
-            <div className="space-y-2.5 border-t border-hairline pt-4 text-sm text-ink-secondary">
+            <div className="space-y-3 border-t border-on-anchor/15 pt-5 text-sm">
               <div className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span className="font-mono text-xs text-ink tabular-nums">
+                <Clock className="h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
+                <span className="font-mono text-xs text-on-anchor tabular-nums">
                   {config.primaryClinic.weekdayHours}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
                 <a
                   href={config.primaryClinic.phoneHref}
-                  className="font-mono text-sm font-medium text-ink transition-colors hover:text-primary tabular-nums"
+                  className="font-mono text-sm font-medium text-on-anchor transition-colors hover:text-accent-warm-border tabular-nums"
                 >
                   {config.primaryClinic.phoneDisplay}
                 </a>
@@ -79,15 +81,23 @@ export async function PrepFaqSection({ locale, faqs, config }: PrepFaqSectionPro
             </div>
 
             <div className="flex flex-col gap-2.5 pt-1">
-              <Button asChild className="w-full">
+              <Button
+                asChild
+                variant="inverse"
+                className="w-full border border-accent-warm-border/70 bg-canvas text-cinema hover:bg-accent-warm-subtle"
+              >
                 <Link href="/book">
                   {tHome('ctaPrimary')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="secondary" className="w-full">
+              <Button
+                asChild
+                variant="inverse-outline"
+                className="w-full border-on-anchor/28 bg-on-anchor/8 text-on-anchor hover:border-accent-warm/70 hover:bg-on-anchor/14"
+              >
                 <a href={config.socials.whatsapp} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <MessageCircle className="h-4 w-4 text-accent-warm" aria-hidden="true" />
                   {tBooking('whatsapp')}
                 </a>
               </Button>

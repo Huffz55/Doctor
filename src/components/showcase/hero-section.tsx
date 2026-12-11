@@ -8,6 +8,7 @@ import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import type { SiteConfig } from '@/modules/site-config';
 import { HeroVisualStage } from './hero-visual-stage';
+import { MetricsStrip } from './metrics-strip';
 
 interface HeroSectionProps {
   locale: Locale;
@@ -26,24 +27,24 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const doctorStats = t('doctorCardStats', { years: config.doctor.experienceYears });
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-56px)] w-full items-center overflow-hidden bg-cinema py-10 text-on-anchor lg:min-h-[88vh] lg:py-10 xl:py-16">
+    <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-cinema pt-16 text-on-anchor lg:pt-18">
       {/* Foreground Editorial Composition (z-10) — keeps Dr. Parviz portrait as first <img> in <main> */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-7 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-5 xl:py-8">
         {/* Left Editorial Column */}
         <EditorialReveal
           direction="fromLeft"
           immediate
           duration={0.75}
           distance={24}
-          className="space-y-5 lg:col-span-7 xl:space-y-6"
+          className="space-y-4 lg:col-span-7 xl:space-y-5"
         >
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-3 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
               <span className="h-px w-8 bg-accent-warm" aria-hidden="true" />
               <span>{t('eyebrow')}</span>
             </div>
 
-            <h1 className="font-serif text-[clamp(2.25rem,4.1vw,3.85rem)] font-medium leading-[1.06] tracking-[-0.025em] text-on-anchor">
+            <h1 className="font-serif text-[clamp(2.1rem,3.6vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.025em] text-on-anchor">
               {doctorName}
             </h1>
 
@@ -51,12 +52,12 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
               {doctorTitle}
             </p>
 
-            <p className="max-w-[54ch] text-[15px] leading-relaxed text-on-anchor/88 sm:text-base">
+            <p className="max-w-[54ch] text-[14.5px] leading-relaxed text-on-anchor/88 sm:text-[15.5px]">
               {subtitle}
             </p>
           </div>
 
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 pt-0.5 text-sm font-medium text-on-anchor/95 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm font-medium text-on-anchor/95 sm:grid-cols-2">
             {checklist.map((item) => (
               <li key={item} className="flex items-center gap-2.5">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent-warm/45 bg-accent-warm/18 text-accent-warm-border">
@@ -67,7 +68,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
             ))}
           </ul>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 pt-0.5 sm:flex-row sm:items-center">
             <Button
               asChild
               size="lg"
@@ -93,7 +94,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
             </Button>
           </div>
 
-          <dl className="grid gap-3 border-t border-on-anchor/18 pt-4 text-xs sm:grid-cols-2 sm:text-sm">
+          <dl className="grid gap-3 border-t border-on-anchor/18 pt-3.5 text-xs sm:grid-cols-2 sm:text-sm">
             <div className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-warm" aria-hidden="true" />
               <div>
@@ -131,6 +132,9 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           />
         </div>
       </div>
+
+      {/* Integrated Dark-Glass Authority Metrics Footer Bar — visible above the fold */}
+      <MetricsStrip locale={locale} experienceYears={config.doctor.experienceYears} embedded />
 
       {/* Full-Bleed Edge-to-Edge Luxury Dermatology Suite Photograph + Directional Petrol Scrim (z-0) */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
