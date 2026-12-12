@@ -50,6 +50,13 @@ function splitWindowLabel(label: string): [string, string | null] {
   return match && match[1] && match[2] ? [match[1], match[2]] : [label, null];
 }
 
+function formatLocalIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function getNextWeekdayDate(
   allowedIsoWeekdays: number[],
   blockedDates?: readonly BlockedDateItem[],
@@ -61,7 +68,7 @@ function getNextWeekdayDate(
   for (let i = 0; i < 45; i++) {
     const js = cursor.getDay();
     const iso = js === 0 ? 7 : js;
-    const dateIso = cursor.toISOString().slice(0, 10);
+    const dateIso = formatLocalIsoDate(cursor);
     if (
       allowed.includes(iso) &&
       !findBlockingEntryForDate(blockedDates, dateIso, consultationType)
@@ -70,7 +77,7 @@ function getNextWeekdayDate(
     }
     cursor.setDate(cursor.getDate() + 1);
   }
-  return cursor.toISOString().slice(0, 10);
+  return formatLocalIsoDate(cursor);
 }
 
 export function QuickBookingFlow({

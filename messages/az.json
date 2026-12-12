@@ -40,7 +40,8 @@
     "book": "Qəbula yazıl"
   },
   "hero": {
-    "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı & 4 Region",
+    "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı",
+    "roleLine": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
     "primaryCta": "Qəbula yazıl",
     "secondaryCta": "AI Ön Analizini İzlə",
     "factExperience": "{years}+ il klinik təcrübə",
@@ -68,6 +69,8 @@
     "step1FilePhoto": "deri-nahiyesi-01.jpg",
     "step1FileLab": "qan-analizi-netice.pdf",
     "step1Shield": "Şifrələnmiş məxfi ötürmə aktivdir",
+    "step1Badge": "Məxfi · Şifrələnmiş",
+    "step1LabMeta": "Qan analizi · 2 səhifə",
     "step1Ready": "Yükləndi · Təhlilə hazırdır",
     "step2Tab": "Addım 02",
     "step2Title": "Süni intellekt taraması",
@@ -87,6 +90,7 @@
     "reportVisualLabel": "Vizual müşahidələr",
     "reportVisualValue": "Yanaq nahiyəsində yüngül piqment bərabərsizliyi və səthi həssaslıq qeyd olunur. İltihabi kəskinləşmə əlaməti görünmür.",
     "reportAbcdeLabel": "ABCDE ilkin qiymətləndirmə",
+    "reportBiomarkersLabel": "Analiz göstəriciləri",
     "reportAbcdeA": "A · Simmetrik",
     "reportAbcdeB": "B · Aydın sərhəd",
     "reportAbcdeC": "C · İki ton",

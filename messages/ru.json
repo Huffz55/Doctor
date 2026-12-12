@@ -40,7 +40,8 @@
     "book": "Записаться"
   },
   "hero": {
-    "eyebrow": "Международный госпиталь Məlhəm · Баку и 4 региона",
+    "eyebrow": "Международный госпиталь Məlhəm · Баку",
+    "roleLine": "Дерматовенеролог · Трихолог · Косметолог",
     "primaryCta": "Записаться на приём",
     "secondaryCta": "Смотреть ИИ-анализ",
     "factExperience": "{years}+ лет клинической практики",
@@ -68,6 +69,8 @@
     "step1FilePhoto": "foto-kozhi-01.jpg",
     "step1FileLab": "rezultat-analiza.pdf",
     "step1Shield": "Защищённая конфиденциальная передача",
+    "step1Badge": "Конфиденциально",
+    "step1LabMeta": "Анализ крови · 2 стр.",
     "step1Ready": "Загружено · Готово к анализу",
     "step2Tab": "Шаг 02",
     "step2Title": "Интеллектуальное сканирование",
@@ -87,6 +90,7 @@
     "reportVisualLabel": "Визуальные наблюдения",
     "reportVisualValue": "В области щёк отмечается умеренная неравномерность пигментации и поверхностная чувствительность без признаков острого воспаления.",
     "reportAbcdeLabel": "Первичная оценка ABCDE",
+    "reportBiomarkersLabel": "Показатели анализов",
     "reportAbcdeA": "A · Симметрия",
     "reportAbcdeB": "B · Чёткий край",
     "reportAbcdeC": "C · Два оттенка",

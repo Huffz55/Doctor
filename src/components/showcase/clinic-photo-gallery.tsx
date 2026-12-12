@@ -168,11 +168,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
       (columnSide === 'right' && rowInColumn % 2 === 1);
 
     return (
-      <EditorialReveal
-        key={photo.id}
-        direction={columnSide === 'left' ? 'fromLeft' : 'fromRight'}
-        delay={rowInColumn * 0.08}
-      >
+      <div key={photo.id}>
         <button
           type="button"
           data-testid="clinic-gallery-photo"
@@ -216,7 +212,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
             )}
           </div>
         </button>
-      </EditorialReveal>
+      </div>
     );
   };
 

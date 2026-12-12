@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
           ...baseHeaders,
           { key: 'Content-Security-Policy', value: buildApiCspHeader() },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' },
         ],
       },
       {

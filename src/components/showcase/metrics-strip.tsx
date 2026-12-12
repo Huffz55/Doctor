@@ -44,39 +44,33 @@ export async function MetricsStrip({
     },
   ];
 
-  const content = (
-    <dl className="grid grid-cols-2 lg:grid-cols-4">
-      {metrics.map((metric, index) => (
-        <div
-          key={metric.key}
-          className={[
-            'flex flex-col gap-0.5 px-3 py-2.5 lg:px-7 lg:py-0.5',
-            index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
-            index >= 2 ? 'border-t border-on-anchor/15 lg:border-t-0' : '',
-            index > 0 ? 'lg:border-l lg:border-on-anchor/15' : 'lg:pl-0',
-          ].join(' ')}
-        >
-          <dd className="order-1 font-serif text-[1.45rem] font-medium leading-none tracking-[-0.01em] text-on-anchor sm:text-[1.65rem] xl:text-[1.8rem]">
-            <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
-          </dd>
-          <dt className="order-2 text-[11px] leading-snug text-on-anchor-muted sm:text-xs">
-            {metric.label}
-          </dt>
-        </div>
-      ))}
-    </dl>
-  );
-
   if (embedded) {
     return (
       <div
         id="authority-metrics"
         data-testid="hero-metrics-bar"
         aria-label={t('label')}
-        className="relative z-10 w-full border-t border-on-anchor/15 bg-cinema/68 backdrop-blur-md"
+        className="w-full border-t border-[var(--border-subtle)] bg-canvas text-ink"
       >
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-3 sm:px-6 lg:px-8 lg:py-3.5 xl:py-4">
-          {content}
+        <div className="mx-auto w-full max-w-[1280px] px-4 py-3.5 sm:px-6 lg:px-8 lg:py-4">
+          <dl className="grid grid-cols-2 lg:grid-cols-4">
+            {metrics.map((metric, index) => (
+              <div
+                key={metric.key}
+                className={[
+                  'flex flex-col gap-0.5 px-3 py-2 lg:px-7 lg:py-0.5',
+                  index % 2 === 1 ? 'border-l border-[var(--border-subtle)]' : '',
+                  index >= 2 ? 'border-t border-[var(--border-subtle)] lg:border-t-0' : '',
+                  index > 0 ? 'lg:border-l lg:border-[var(--border-subtle)]' : 'lg:pl-0',
+                ].join(' ')}
+              >
+                <dd className="order-1 font-serif text-[1.35rem] font-medium leading-none tracking-[-0.015em] text-cinema sm:text-[1.55rem] xl:text-[1.7rem]">
+                  <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
+                </dd>
+                <dt className="order-2 text-xs leading-snug text-ink-secondary">{metric.label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     );
@@ -89,7 +83,26 @@ export async function MetricsStrip({
       className="border-t border-accent-warm/30 py-4 lg:py-4.5 xl:py-5"
       aria-label={t('label')}
     >
-      {content}
+      <dl className="grid grid-cols-2 lg:grid-cols-4">
+        {metrics.map((metric, index) => (
+          <div
+            key={metric.key}
+            className={[
+              'flex flex-col gap-0.5 px-3 py-2.5 lg:px-7 lg:py-0.5',
+              index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
+              index >= 2 ? 'border-t border-on-anchor/15 lg:border-t-0' : '',
+              index > 0 ? 'lg:border-l lg:border-on-anchor/15' : 'lg:pl-0',
+            ].join(' ')}
+          >
+            <dd className="order-1 font-serif text-[1.45rem] font-medium leading-none tracking-[-0.01em] text-on-anchor sm:text-[1.65rem] xl:text-[1.8rem]">
+              <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
+            </dd>
+            <dt className="order-2 text-[11px] leading-snug text-on-anchor-muted sm:text-xs">
+              {metric.label}
+            </dt>
+          </div>
+        ))}
+      </dl>
     </AnchorBand>
   );
 }

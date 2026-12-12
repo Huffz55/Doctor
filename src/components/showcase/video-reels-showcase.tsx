@@ -370,10 +370,26 @@ export function VideoReelsShowcase({
                 </div>
               )}
 
-              {(activeYoutubeId || activeIsMp4) && getLocalizedCaption(selectedReel, locale) && (
-                <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-                  {getLocalizedCaption(selectedReel, locale)}
-                </p>
+              {(activeYoutubeId || activeIsMp4) && (
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  {getLocalizedCaption(selectedReel, locale) && (
+                    <p className="text-sm leading-relaxed text-ink-secondary">
+                      {getLocalizedCaption(selectedReel, locale)}
+                    </p>
+                  )}
+                  <Button asChild variant="secondary" size="sm" className="shrink-0">
+                    <a
+                      href={instagramProfileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="watch-on-instagram-link"
+                    >
+                      <InstagramIcon className="h-4 w-4" />
+                      <span>{t.watchOnInstagram}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </Button>
+                </div>
               )}
             </div>
           </div>

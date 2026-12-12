@@ -236,38 +236,6 @@
 }
 
 /* Luxury editorial atmospheric surfaces & optical scanner utilities */
-.hero-cinema-scrim {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(9, 34, 53, 0.34) 0%,
-      rgba(9, 34, 53, 0.04) 26%,
-      rgba(9, 34, 53, 0.08) 78%,
-      rgba(9, 34, 53, 0.48) 100%
-    ),
-    linear-gradient(
-      96deg,
-      rgba(9, 34, 53, 0.9) 0%,
-      rgba(9, 34, 53, 0.78) 36%,
-      rgba(9, 34, 53, 0.3) 64%,
-      rgba(9, 34, 53, 0.12) 100%
-    );
-}
-
-@keyframes hero-ken-burns {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.055) translate3d(-1.2%, -0.6%, 0);
-  }
-}
-
-.hero-ken-burns {
-  animation: hero-ken-burns 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
 .cinema-petrol-band {
   background-color: var(--raw-petrol-950);
   background-image: radial-gradient(
@@ -275,15 +243,6 @@
     rgba(197, 157, 95, 0.13) 0%,
     rgba(15, 61, 94, 0.34) 48%,
     rgba(9, 34, 53, 1) 100%
-  );
-}
-
-.first-visit-photo-scrim {
-  background-image: linear-gradient(
-    112deg,
-    rgba(9, 34, 53, 0.91) 0%,
-    rgba(9, 34, 53, 0.78) 54%,
-    rgba(9, 34, 53, 0.86) 100%
   );
 }
 
@@ -352,21 +311,22 @@
   will-change: transform;
 }
 
-.photo-editorial-scrim {
-  background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
-}
-
-@keyframes stamp-rotate {
+@keyframes ai-step-progress {
   from {
-    transform: rotate(0deg);
+    transform: scaleX(0);
   }
   to {
-    transform: rotate(360deg);
+    transform: scaleX(1);
   }
 }
 
-.stamp-rotate-slow {
-  animation: stamp-rotate 28s linear infinite;
+.ai-step-progress {
+  animation: ai-step-progress 8.5s linear forwards;
+  will-change: transform;
+}
+
+.photo-editorial-scrim {
+  background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
 }
 
 .vertical-tab-text {
@@ -384,9 +344,8 @@
   .clinical-hero-enter,
   .clinical-popover-enter,
   .clinical-shimmer,
-  .stamp-rotate-slow,
-  .hero-ken-burns,
-  .clinical-scan-sweep {
+  .clinical-scan-sweep,
+  .ai-step-progress {
     animation: none;
   }
 

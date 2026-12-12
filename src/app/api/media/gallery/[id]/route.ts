@@ -26,7 +26,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       'Content-Length': String(asset.bytes.byteLength),
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': asset.isPublic
-        ? 'public, max-age=86400, stale-while-revalidate=604800'
+        ? 'public, max-age=3600, stale-while-revalidate=604800'
         : 'private, no-store',
     },
   });

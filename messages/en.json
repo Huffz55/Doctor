@@ -40,7 +40,8 @@
     "book": "Book Visit"
   },
   "hero": {
-    "eyebrow": "Məlhəm International Hospital · Baku & 4 Regions",
+    "eyebrow": "Məlhəm International Hospital · Baku",
+    "roleLine": "Dermatologist · Trichologist · Cosmetologist",
     "primaryCta": "Request an appointment",
     "secondaryCta": "Watch AI Pre-Analysis",
     "factExperience": "{years}+ years clinical experience",
@@ -68,6 +69,8 @@
     "step1FilePhoto": "skin-area-01.jpg",
     "step1FileLab": "lab-results.pdf",
     "step1Shield": "Encrypted confidential transfer active",
+    "step1Badge": "Private · Encrypted",
+    "step1LabMeta": "Blood panel · 2 pages",
     "step1Ready": "Uploaded · Ready for analysis",
     "step2Tab": "Step 02",
     "step2Title": "Intelligent clinical scan",
@@ -87,6 +90,7 @@
     "reportVisualLabel": "Visual observations",
     "reportVisualValue": "Mild pigment irregularity and surface sensitivity noted across the cheek area, with no acute inflammatory flare visible.",
     "reportAbcdeLabel": "Initial ABCDE screening",
+    "reportBiomarkersLabel": "Laboratory markers",
     "reportAbcdeA": "A · Symmetric",
     "reportAbcdeB": "B · Clear border",
     "reportAbcdeC": "C · Two tones",

@@ -31,7 +31,7 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
       en: 'Guided by international standards of care and quality, combining clinical expertise with modern medical technologies to deliver the highest standard of dermatologic care to every patient and contribute lasting value to health and well-being.',
     },
     experienceYears: 15,
-    portraitUrl: '/media/pilot/doctor-portrait.jpg',
+    portraitUrl: '/images/dr-parviz/doctor-clinic-coat.jpg',
   },
   primaryClinic: {
     name: {
