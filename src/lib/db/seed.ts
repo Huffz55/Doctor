@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
-import { notInArray } from 'drizzle-orm';
+import { inArray, notInArray } from 'drizzle-orm';
 import { getOrSeedClinicSettingsRow } from '@/modules/site-config';
 import { closeDb, getDb, type DrizzleDb } from './client';
 import {
@@ -1206,48 +1206,67 @@ const PILOT_DEMO_REVIEWS = [
   },
 ];
 
-// Pilot demo before/after cases — patient_consent_documented=true for dev/Playwright verification;
-// hidden in production by default via site-config.features.enableBeforeAfter = false
+// Real consented Before/After clinical cases from @dermatoloq_dr.parvizdadashov
 const PILOT_DEMO_CASES = [
   {
-    slug: 'demo-case-acne-scars',
-    specialtySlug: 'lazer-dermatologiyasi',
+    slug: 'case-tinea-faciei-mycosis',
+    specialtySlug: 'dermatologiya',
     title: {
-      az: 'Postakne atrofik çapıqlarının fraksional CO2 lazer korreksiyası',
-      ru: 'Коррекция атрофических рубцов постакне фракционным CO2-лазером',
-      en: 'Fractional CO2 laser remodeling of atrophic post-acne scars',
+      az: 'Üz nahiyəsində dəri göbələyinin (mikoz) dermatoloji müalicəsi',
+      ru: 'Дерматологическое лечение микоза кожи периорбитальной области',
+      en: 'Clinical dermatology clearance of periocular tinea faciei (fungal dermatitis)',
     },
     clinicalContext: {
-      az: '3 seans fraksional CO2 lazer protokolu, seanslar arası 5 həftə fasilə və günəşdən qoruma rejimi.',
-      ru: '3 сеанса фракционного CO2-лазера с интервалом 5 недель и строгой фотозащитой.',
-      en: '3 fractional CO2 laser sessions spaced 5 weeks apart with structured photoprotection.',
+      az: 'Gözətrafı nahiyədə halqaşəkilli qızartı və qabıqlanma ilə gedən dəri göbələyinin (mikoz) hədəflənmiş antifunqal protokol sonrası tam bərpası.',
+      ru: 'Полное разрешение очага микоза кожи вокруг глаза после целенаправленной противогрибковой терапии под контролем врача.',
+      en: 'Complete clinical clearance of annular erythematous periocular tinea faciei following targeted physician-guided antifungal therapy.',
     },
-    sessionsCount: 3,
-    beforeImageUrl: '/media/pilot/case-acne-before.jpg',
-    afterImageUrl: '/media/pilot/case-acne-after.jpg',
+    sessionsCount: 2,
+    beforeImageUrl: '/images/dr-parviz/case-1-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-1-after.jpg',
     patientConsentDocumented: true,
     isPublished: true,
     sortOrder: 1,
   },
   {
-    slug: 'demo-case-rosacea-vascular',
-    specialtySlug: 'dermatologiya',
+    slug: 'case-alopecia-eyebrow-hair',
+    specialtySlug: 'trixologiya',
     title: {
-      az: 'Eritematoteleangiektatik rozaseanın kombinəedilmiş nəzarəti',
-      ru: 'Комбинированный контроль эритематозно-телеангиэктатической розацеа',
-      en: 'Combined medical and vascular laser management of rosacea',
+      az: 'Alopesiya — qaş və saç follikullarının fərdi müalicə ilə bərpası',
+      ru: 'Алопеция — восстановление густоты бровей и волосяных фолликулов',
+      en: 'Alopecia — individualized restoration of eyebrow and scalp follicle density',
     },
     clinicalContext: {
-      az: '12 həftəlik yerli dermatoloji terapiya və 2 seans damar lazeri sonrası qızartı intensivliyinin azalması.',
-      ru: '12 недель наружной терапии и 2 сеанса сосудистого лазера для снижения стойкой эритемы.',
-      en: '12 weeks of topical medical therapy paired with 2 vascular laser sessions.',
+      az: 'Trixoskopik qiymətləndirmədən sonra dəri və tük follikullarının vəziyyətinə uyğun fərdi müalicə planı ilə qaş və saç sıxlığının bərpası.',
+      ru: 'Восстановление роста и плотности бровей по индивидуальному трихологическому протоколу после цифровой трихоскопии.',
+      en: 'Restoration of eyebrow and follicular density following digital trichoscopy and an individualized dermatology care protocol.',
     },
-    sessionsCount: 2,
-    beforeImageUrl: '/media/pilot/case-rosacea-before.jpg',
-    afterImageUrl: '/media/pilot/case-rosacea-after.jpg',
+    sessionsCount: 3,
+    beforeImageUrl: '/images/dr-parviz/case-2-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-2-after.jpg',
     patientConsentDocumented: true,
     isPublished: true,
     sortOrder: 2,
+  },
+  {
+    slug: 'case-acne-vulgaris-clearance',
+    specialtySlug: 'dermatologiya',
+    title: {
+      az: 'İltihablı akne xəstəliyinin kompleks dermatoloji müalicəsi',
+      ru: 'Комплексное дерматологическое лечение воспалительного акне',
+      en: 'Comprehensive medical dermatology clearance of inflammatory acne vulgaris',
+    },
+    clinicalContext: {
+      az: 'Yanaq və çənə nahiyəsində yayılmış iltihablı akne səpgilərinin çapıq qalmadan sistemli və yerli dermatoloji protokol ilə tam təmizlənməsi.',
+      ru: 'Стойкое очищение кожи при воспалительном акне на щеках и подбородке по индивидуальной схеме системной и наружной терапии.',
+      en: 'Sustained clearance of bilateral inflammatory facial acne via a physician-supervised systemic and topical protocol.',
+    },
+    sessionsCount: 3,
+    beforeImageUrl: '/images/dr-parviz/case-3-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-3-after.jpg',
+    patientConsentDocumented: true,
+    isPublished: true,
+    sortOrder: 3,
   },
 ];
 
@@ -1270,7 +1289,7 @@ const PILOT_ARTICLES = [
       ru: 'Основной пигмент, определяющий оттенок кожи, называется **меланином**. При избыточном локальном накоплении меланина формируются пигментные пятна. **Мелазма**, особенно часто встречающаяся у женщин в возрасте около 30 лет на фоне влияния эстрогенов, заметно темнеет летом под воздействием ультрафиолета.\n\n### Основные причины пигментации\n- **Генетическая предрасположенность** и фототип кожи\n- **Ультрафиолетовое излучение** и отсутствие регулярной фотозащиты\n- **Гормональные факторы:** беременность и приём гормональных препаратов\n- **Возрастные изменения кожи**\n- **Фотосенсибилизирующие лекарственные средства**\n- **Бесконтрольная косметика и агрессивные пилинги**\n- **Перенесённые воспаления и инфекции кожи**\n\n### Основные виды пятен\n- **Мелазма и хлоазма:** симметричная пигментация на лице, часто связанная с солнцем и гормональным фоном.\n- **Лентиго:** чётко очерченные солнечные или возрастные пятна.\n- **Веснушки:** поверхностная пигментация, усиливающаяся летом.\n\n### Правила профилактики\n- Ежедневно используйте крем с **SPF 30+** и обновляйте защиту каждые **2 часа** на улице.\n- Полностью исключите солярий.\n- Не наносите парфюм и спиртовые тоники на кожу перед выходом на солнце.\n- Строго соблюдайте постпроцедурный режим после пилингов и лазера.\n\n### Сроки и методы лечения\nОптимальное время для коррекции пигментации — **осенне-зимний период**. По показаниям применяется комбинированная терапия:\n- **Мезотерапия и PRP-терапия**\n- **Осветляющие средства под контролем врача**\n- **Криотерапия** (при отдельных очагах лентиго)\n- **Лазерные платформы:** фракционный CO2, IPL, Q-Switched Nd:YAG и KTP-лазер',
       en: 'The primary pigment responsible for skin tone is **melanin**. When melanin accumulates unevenly in localized areas, brown or dark patches appear. **Melasma**, frequently seen in women in their 30s under estrogen influence, commonly darkens during sunny summer months.\n\n### Key Causes of Sun Spots & Hyperpigmentation\n- **Genetic predisposition** and baseline skin phototype\n- **Solar UV exposure** without consistent broad-spectrum protection\n- **Hormonal shifts:** pregnancy and hormonal therapy\n- **Natural skin aging** and cumulative photo-damage\n- **Photosensitizing medications**\n- **Unsupervised cosmetic products or aggressive peels**\n- **Skin infections and post-inflammatory reactions**\n\n### Common Types of Pigmentation\n- **Melasma & Chloasma:** Symmetrical facial patches triggered by UV light and hormonal activity.\n- **Lentigo:** Well-demarcated sun-induced or age-related spots.\n- **Ephelides (Freckles):** Superficial inherited spots that darken in summer.\n\n### Photoprotection Essentials\n- Apply broad-spectrum **SPF 30+** daily and reapply every **2 hours** outdoors.\n- Avoid tanning beds completely.\n- Do not apply perfume or alcohol-based toners before sun exposure.\n- Follow physician-directed post-procedure care after any peel or laser session.\n\n### Optimal Timing & Treatment Options\nActive pigment correction is safest during **autumn and winter months**. Depending on pigment depth, individualized or combination therapy is selected:\n- **Mesotherapy and PRP** to support dermal repair\n- **Physician-supervised topical brightening regimens**\n- **Cryotherapy** for selected superficial lentigines\n- **Medical lasers:** Fractional CO2, IPL, Q-Switched Nd:YAG, and KTP laser platforms',
     },
-    coverImageUrl: '/media/pilot/guide-dermoscopy.jpg',
+    coverImageUrl: '/media/pilot/device-vascular.jpg',
     readingTimeMinutes: 5,
     publishedAt: new Date('2023-08-22T09:00:00Z'),
     isFeatured: true,
@@ -1294,7 +1313,7 @@ const PILOT_ARTICLES = [
       ru: 'Выбор квалифицированного дерматолога напрямую влияет на точность диагноза и безопасность терапии. При выборе специалиста стоит опираться на шесть ключевых критериев.\n\n### 1. Медицинское образование и опыт\nУбедитесь в наличии профильного медицинского образования, официальной специализации по дерматовенерологии и регулярного повышения квалификации.\n\n### 2. Направление специализации\nДерматология включает клинический приём, трихологию, дерматохирургию, лазерную и эстетическую медицину. Важно, чтобы ваш запрос соответствовал практическому профилю врача.\n\n### 3. Коммуникация с пациентом\nВнимательный сбор анамнеза, понятное объяснение диагноза и чёткий письменный план лечения формируют доверие и повышают эффективность терапии.\n\n### 4. Отзывы пациентов и репутация\nРеальные отзывы пациентов и участие врача в профессиональных ассоциациях отражают стабильность клинических результатов.\n\n### 5. Современное оборудование и команда\nЦифровая дерматоскопия, трихоскопия и сертифицированные лазерные платформы обеспечивают высокую точность диагностики и безопасность процедур.\n\n### 6. Организация приёма и расположение клиники\nУдобный график, понятная запись и сопровождение координатора особенно важны при курсовом лечении и динамическом наблюдении.',
       en: 'Selecting the right dermatologist directly shapes diagnostic accuracy and treatment safety. Consider these six essential pillars before scheduling your consultation.\n\n### 1. Medical Education & Clinical Experience\nVerify formal medical licensure, specialist training in dermatovenerology, and ongoing international medical education.\n\n### 2. Subspecialty Alignment\nDermatology spans medical skin disease, trichology, dermatosurgery, laser protocols, and aesthetic dermatology. Ensure the physician has dedicated experience in your specific concern.\n\n### 3. Clear Patient Communication\nAn effective dermatologist listens carefully, explains the diagnosis in plain language, and provides a structured written care plan.\n\n### 4. Patient Reviews & Professional Standing\nVerified patient feedback alongside membership in recognized medical academies reflects consistent clinical care.\n\n### 5. Modern Diagnostic & Laser Technology\nDigital dermoscopy, trichoscopy, and CE-certified laser platforms improve diagnostic precision and procedural safety.\n\n### 6. Clinic Accessibility & Care Coordination\nClear clinic hours, convenient location, and organized follow-up coordination make multi-visit care seamless.',
     },
-    coverImageUrl: '/media/pilot/guide-psoriasis.jpg',
+    coverImageUrl: '/images/dr-parviz/doctor-office-consult.jpg',
     readingTimeMinutes: 4,
     publishedAt: new Date('2023-08-22T09:00:00Z'),
     isFeatured: true,
@@ -1318,7 +1337,7 @@ const PILOT_ARTICLES = [
       ru: 'Среди наиболее частых причин визита к дерматологу — состояния, которые при своевременном лечении хорошо поддаются контролю без остаточных последствий.\n\n### Акне (Acne Vulgaris)\nЧаще развивается в подростковом и молодом возрасте. После осмотра назначается курс лечения продолжительностью обычно около **3 месяцев**. Затягивание терапии повышает риск стойких рубцов.\n\n### Комплексная коррекция рубцов постакне\nАтрофические рубцы после акне требуют комбинированного подхода:\n- **Эрбиевый и фракционный CO2-лазер**\n- **Локальный пилинг TCA Cross**\n- **PRP-терапия** для стимуляции коллагена\n\n### Дерматоскопия и удаление родинок\nПеред любым удалением родинки обязательно проводится безболезненная **дерматоскопия** для оценки структуры образования и выбора безопасной тактики.\n\n### Ксантелазма век\nЖелтоватые бляшки на веках деликатно удаляются **CO2-лазером**, при этом пациенту рекомендуется проверить **липидный профиль крови**.\n\n### Бородавки и папилломы (ВПЧ)\nОбразования на руках, стопах, лице и в интимной зоне склонны к распространению, поэтому своевременное врачебное удаление особенно эффективно.',
       en: 'Several common skin conditions account for a large share of dermatology visits, and early evaluation prevents long-term complications.\n\n### Acne Vulgaris\nCommon in adolescents and young adults, acne typically requires a structured **3-month medical regimen** after clinical grading. Delaying evidence-based treatment increases the likelihood of permanent scarring.\n\n### Comprehensive Post-Acne Scar Therapy\nAtrophic acne scars respond best to tailored combination protocols:\n- **Erbium and Fractional CO2 laser resurfacing**\n- **TCA Cross focal chemical reconstruction**\n- **PRP therapy** to support collagen remodeling\n\n### Dermoscopic Mole Evaluation & Removal\nPigmented moles are first examined with painless **digital dermoscopy** before any surgical or laser removal is considered.\n\n### Xanthelasma\nYellowish lipid plaques on the eyelids can be precisely treated with **CO2 laser**, alongside testing the patient’s **blood lipid profile**.\n\n### Warts and Papillomas (HPV)\nViral warts and papillomas on the hands, feet, face, or genital area should be treated promptly to prevent autoinoculation and spread.',
     },
-    coverImageUrl: '/media/pilot/guide-acne.jpg',
+    coverImageUrl: '/media/pilot/guide-dermoscopy.jpg',
     readingTimeMinutes: 5,
     publishedAt: new Date('2021-07-06T09:00:00Z'),
     isFeatured: true,
@@ -1343,7 +1362,7 @@ const PILOT_MEDIA = [
     },
     externalUrl: 'https://www.youtube.com/watch?v=L-Z_wV9YK3U',
     embedUrl: 'https://www.youtube-nocookie.com/embed/L-Z_wV9YK3U?autoplay=1&rel=0',
-    thumbnailUrl: '/media/pilot/media-tv-1.jpg',
+    thumbnailUrl: '/images/dr-parviz/doctor-broadcast-tv.jpg',
     publishedAt: '2024-05-18',
     isFeatured: true,
     sortOrder: 1,
@@ -1854,7 +1873,11 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
       });
   }
 
-  // 7. Demo Consented Before/After Cases (flag-gated off by default in site-config)
+  // 7. Consented Before/After Cases (replace legacy placeholder slugs with real clinical cases)
+  await db
+    .delete(beforeAfterCases)
+    .where(inArray(beforeAfterCases.slug, ['demo-case-acne-scars', 'demo-case-rosacea-vascular']));
+
   for (const item of PILOT_DEMO_CASES) {
     const specialtyId = specialtyIdBySlug.get(item.specialtySlug);
     if (!specialtyId) continue;

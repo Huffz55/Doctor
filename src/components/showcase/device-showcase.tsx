@@ -38,6 +38,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
                       src={verifiedImage}
                       alt={`${device.name} — ${device.category}`}
                       fill
+                      loading="eager"
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover"
                     />

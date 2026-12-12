@@ -15,6 +15,7 @@ import {
   aftercareSheets,
   aiAssessments,
   appointmentRequests,
+  beforeAfterCases,
   blockedDates,
   clinicMediaItems,
   clinicSettings,
@@ -93,15 +94,16 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[0],
     mediaType: 'photo',
     category: 'doctor',
-    titleAz: 'Dr. Pərviz Dadaşov kliniki qəbulda',
-    titleRu: 'Д-р Парвиз Дадашов на клиническом приёме',
-    titleEn: 'Dr. Parviz Dadashov in clinical practice',
-    captionAz: 'Məlhəm Beynəlxalq Hospitalda fərdi dermatoloji və trixoloji müayinə.',
+    titleAz: 'Dr. Pərviz Dadaşov kliniki prosedur otağında',
+    titleRu: 'Д-р Парвиз Дадашов в процедурном кабинете',
+    titleEn: 'Dr. Parviz Dadashov in the clinical procedure suite',
+    captionAz:
+      'Krioterapiya və dermatoloji prosedurlar zamanı fərdi diaqnostika və həkim nəzarəti.',
     captionRu:
-      'Индивидуальный дерматологический и трихологический приём в Məlhəm Beynəlxalq Hospital.',
+      'Индивидуальная диагностика и врачебный контроль во время криотерапии и дерматологических процедур.',
     captionEn:
-      'Individual dermatology and trichology consultation at Malham International Hospital.',
-    localImagePath: '/media/pilot/doctor-portrait.jpg',
+      'Individualized diagnostics and physician supervision during cryotherapy and dermatology procedures.',
+    localImagePath: '/images/dr-parviz/doctor-clinic-coat.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 1,
@@ -124,14 +126,16 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[2],
     mediaType: 'photo',
-    category: 'procedure',
-    titleAz: 'Rəqəmsal dermatoskopik müayinə',
-    titleRu: 'Цифровая дерматоскопическая диагностика',
-    titleEn: 'Digital dermoscopy examination',
-    captionAz: 'Xalların və dəri törəmələrinin yüksək böyütmə ilə ağrısız yoxlanılması.',
-    captionRu: 'Безболезненная проверка родинок и новообразований кожи под высоким увеличением.',
-    captionEn: 'Painless high-magnification evaluation of moles and skin lesions.',
-    localImagePath: '/images/showcase/dermatology-macro.jpg',
+    category: 'doctor',
+    titleAz: 'Fərdi dermatoloji konsultasiya və anamnez',
+    titleRu: 'Индивидуальная дерматологическая консультация',
+    titleEn: 'Private dermatology consultation and history review',
+    captionAz:
+      'Hər pasiyent üçün ətraflı anamnez, analizlərin təhlili və yazılı müalicə planının hazırlanması.',
+    captionRu: 'Подробный сбор анамнеза, разбор анализов и составление письменного плана лечения.',
+    captionEn:
+      'Thorough history taking, laboratory review, and structured written treatment planning.',
+    localImagePath: '/images/dr-parviz/doctor-office-consult.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 3,
@@ -140,14 +144,13 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[3],
     mediaType: 'photo',
     category: 'procedure',
-    titleAz: 'Müasir lazer dermatologiya otağı',
-    titleRu: 'Кабинет современной лазерной дерматологии',
-    titleEn: 'Modern laser dermatology suite',
-    captionAz:
-      'Çapıq, piqmentasiya və damar dəyişiklikləri üçün sertifikatlaşdırılmış lazer sistemləri.',
-    captionRu: 'Сертифицированные лазерные системы для коррекции рубцов, пигментации и сосудов.',
-    captionEn: 'Certified laser platforms for scars, pigmentation, and vascular care.',
-    localImagePath: '/images/showcase/laser-treatment-room.jpg',
+    titleAz: 'Rəqəmsal dermatoskopik müayinə',
+    titleRu: 'Цифровая дерматоскопическая диагностика',
+    titleEn: 'Digital dermoscopy examination',
+    captionAz: 'Xalların və dəri törəmələrinin yüksək böyütmə ilə ağrısız yoxlanılması.',
+    captionRu: 'Безболезненная проверка родинок и новообразований кожи под высоким увеличением.',
+    captionEn: 'Painless high-magnification evaluation of moles and skin lesions.',
+    localImagePath: '/images/showcase/dermoscopy-consultation.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 4,
@@ -156,13 +159,15 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[4],
     mediaType: 'photo',
     category: 'doctor',
-    titleAz: 'Dəri sağlamlığı üzrə televiziya çıxışı',
-    titleRu: 'Телевизионное выступление о здоровье кожи',
-    titleEn: 'Broadcast appearance on skin health',
-    captionAz: 'Mövsümi dəri qulluğu və günəşdən qorunma üzrə maarifləndirici müsahibə.',
-    captionRu: 'Образовательное интервью о сезонном уходе за кожей и защите от солнца.',
-    captionEn: 'Educational interview on seasonal skin care and sun protection.',
-    localImagePath: '/media/pilot/media-tv-1.jpg',
+    titleAz: 'Xəzər TV · Dərdə Çarə verilişində xal və dəri sağlamlığı çıxışı',
+    titleRu: 'Выступление на Xəzər TV о родинках и здоровье кожи',
+    titleEn: 'Broadcast appearance on Xezer TV discussing moles and skin health',
+    captionAz:
+      'Xalların ABCDE meyarları, dermatoskopiya və erkən diaqnostikanın əhəmiyyəti barədə müsahibə.',
+    captionRu: 'Интервью о критериях ABCDE, дерматоскопии и важности ранней диагностики.',
+    captionEn:
+      'Interview covering ABCDE mole criteria, digital dermoscopy, and early skin cancer detection.',
+    localImagePath: '/images/dr-parviz/doctor-broadcast-tv.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 5,
@@ -170,15 +175,16 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[5],
     mediaType: 'photo',
-    category: 'hospital',
-    titleAz: 'Müasir klinika memarlığı və pasiyent rahatlığı',
-    titleRu: 'Современная архитектура клиники и комфорт пациентов',
-    titleEn: 'Modern clinical architecture and patient comfort',
+    category: 'procedure',
+    titleAz: 'Estetik dermatologiya və dəri qulluğu məsləhəti',
+    titleRu: 'Эстетическая дерматология и подбор ухода за кожей',
+    titleEn: 'Aesthetic dermatology and evidence-based skincare guidance',
     captionAz:
-      'İşıqlı, sakit və gigiyenik klinika mühiti hər müayinə üçün yüksək standart yaradır.',
-    captionRu: 'Светлая, спокойная и стерильная среда клиники для каждого приёма.',
-    captionEn: 'Sunlit, calm, and hygienic clinical environment supporting every consultation.',
-    localImagePath: '/images/showcase/clinic-corridor-modern.jpg',
+      'Retinol, günəşdən qorunma və həkim nəzarətli dəri keyfiyyəti protokollarının fərdi seçimi.',
+    captionRu: 'Индивидуальный подбор ретинола, фотозащиты и врачебных протоколов качества кожи.',
+    captionEn:
+      'Personalized selection of retinol, photoprotection, and physician-supervised skin quality regimens.',
+    localImagePath: '/images/dr-parviz/doctor-aesthetic-clinic.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 6,
@@ -187,67 +193,130 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[6],
     mediaType: 'video_reel',
     category: 'education',
-    titleAz: 'Akne müalicəsində 3 vacib qayda',
-    titleRu: '3 важных правила в лечении акне',
-    titleEn: '3 essential rules in acne treatment',
+    titleAz: 'Bədəninizdə xal varsa, diqqət! — Dermatoskopiya',
+    titleRu: 'Если на теле есть родинки — дерматоскопия и ABCDE',
+    titleEn: 'Checking Moles Safely — Dermoscopy & ABCDE Criteria',
     captionAz:
-      'Sızanaq müalicəsində səhv kosmetik vərdişlər və düzgün dermatoloji yanaşma haqqında qısa izah.',
-    captionRu:
-      'Короткое объяснение ошибок домашнего ухода и правильного дерматологического подхода при акне.',
-    captionEn: 'A brief explanation of common skincare mistakes and evidence-based acne treatment.',
-    localImagePath: '/images/showcase/acne-skincare.jpg',
-    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
-    durationLabel: '0:45',
+      'Xallı pasiyentdə anamnez, ABCDE meyarları ilə risk qiymətləndirilməsi və rəqəmsal dermatoskopiya izahı.',
+    captionRu: 'Разбор критериев ABCDE и значения дерматоскопии для своевременной оценки родинок.',
+    captionEn:
+      'How clinical history, ABCDE screening criteria, and digital dermoscopy protect skin health.',
+    localImagePath: '/images/dr-parviz/reel-1-poster.jpg',
+    videoUrl: '/media/dr-parviz/reel-1.mp4',
+    durationLabel: '0:57',
     displayOrder: 1,
   },
   {
     id: DEMO_MEDIA_IDS[7],
     mediaType: 'video_reel',
     category: 'education',
-    titleAz: 'Dermatoskopiya nə vaxt aparılmalıdır',
-    titleRu: 'Когда необходима дерматоскопия',
-    titleEn: 'When should you get a dermoscopy check',
-    captionAz: 'Xallarda forma, rəng və ölçü dəyişikliklərini vaxtında yoxlamağın əhəmiyyəti.',
-    captionRu: 'Почему важно вовремя проверять изменения формы, цвета и размера родинок.',
-    captionEn: 'Why timely checks for changes in mole shape, color, and size matter.',
-    localImagePath: '/media/pilot/guide-dermoscopy.jpg',
-    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
-    durationLabel: '0:58',
+    titleAz: 'Dəri, saç və dırnaq xəstəliklərində vaxtında müalicə',
+    titleRu: 'Своевременное лечение заболеваний кожи, волос и ногтей',
+    titleEn: 'Why Timely Dermatology Care Prevents Complications',
+    captionAz:
+      'Akne, saç tökülməsi və dırnaq dəyişikliklərində erkən dermatoloji müayinənin üstünlükləri.',
+    captionRu:
+      'Почему раннее обращение к дерматологу при акне и выпадении волос даёт лучший результат.',
+    captionEn:
+      'Dr. Parviz Dadashov explains why early specialist evaluation improves skin, hair, and nail outcomes.',
+    localImagePath: '/images/dr-parviz/reel-2-poster.jpg',
+    videoUrl: '/media/dr-parviz/reel-2.mp4',
+    durationLabel: '1:53',
     displayOrder: 2,
   },
   {
     id: DEMO_MEDIA_IDS[8],
     mediaType: 'video_reel',
-    category: 'education',
-    titleAz: 'Saç tökülməsinin əsas səbəbləri',
-    titleRu: 'Основные причины выпадения волос',
-    titleEn: 'Primary causes of hair loss',
+    category: 'procedure',
+    titleAz: 'Krioterapiya — ziyil və döyənəklərin müalicəsi',
+    titleRu: 'Криотерапия бородавок и подошвенных образований',
+    titleEn: 'Cryotherapy for Plantar Warts and Benign Skin Lesions',
     captionAz:
-      'Ferritin, Vitamin D və trixoskopiya müayinəsi ilə saç tökülməsinin düzgün diaqnostikası.',
-    captionRu:
-      'Правильная диагностика выпадения волос с учётом ферритина, витамина D и трихоскопии.',
-    captionEn: 'Accurate hair loss diagnosis combining ferritin, vitamin D, and trichoscopy.',
-    localImagePath: '/images/showcase/trichology-hair.jpg',
-    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
-    durationLabel: '0:52',
+      'Ayaq altında yerləşən ziyil və döyənəklərin maye azot krioterapiyası ilə təhlükəsiz aradan qaldırılması.',
+    captionRu: 'Безопасное лечение подошвенных бородавок методом криотерапии жидким азотом.',
+    captionEn:
+      'Targeted liquid nitrogen cryotherapy for stubborn plantar warts in the dermatology suite.',
+    localImagePath: '/images/dr-parviz/reel-3-poster.jpg',
+    videoUrl: '/media/dr-parviz/reel-3.mp4',
+    durationLabel: '0:49',
     displayOrder: 3,
   },
   {
     id: DEMO_MEDIA_IDS[9],
     mediaType: 'video_reel',
-    category: 'procedure',
-    titleAz: 'Lazer prosedurlarından sonra dəri qulluğu',
-    titleRu: 'Уход за кожей после лазерных процедур',
-    titleEn: 'Post-laser skin care essentials',
-    captionAz: 'Fraksional lazerdən sonra bərpa dövrü, günəşdən qorunma və həkim tövsiyələri.',
-    captionRu: 'Восстановление после фракционного лазера, защита от солнца и рекомендации врача.',
-    captionEn: 'Recovery timeline after fractional laser, sun protection, and physician advice.',
-    localImagePath: '/images/showcase/laser-treatment-room.jpg',
-    videoUrl: 'https://www.instagram.com/dermatoloq_dr.parvizdadashov/',
-    durationLabel: '1:05',
+    category: 'education',
+    titleAz: 'Retinol — daha hamar və parlaq dəriyə doğru',
+    titleRu: 'Ретинол — правила грамотного ухода за кожей',
+    titleEn: 'Retinol in Clinical Skincare — Benefits and Safe Use',
+    captionAz:
+      'A vitamini törəməsi olan retinolun dəri teksturası, incə qırışlar və dəri tonuna təsiri barədə həkim tövsiyəsi.',
+    captionRu:
+      'Рекомендации дерматолога о применении ретинола для выравнивания текстуры и тона кожи.',
+    captionEn:
+      'Dermatologist guidance on introducing retinol safely for smoother texture and even skin tone.',
+    localImagePath: '/images/dr-parviz/reel-4-poster.jpg',
+    videoUrl: '/media/dr-parviz/reel-4.mp4',
+    durationLabel: '1:02',
     displayOrder: 4,
   },
 ];
+
+const DEMO_REAL_BEFORE_AFTER_CASES = [
+  {
+    slug: 'case-tinea-faciei-mycosis',
+    specialtySlug: 'dermatologiya',
+    title: {
+      az: 'Üz nahiyəsində dəri göbələyinin (mikoz) dermatoloji müalicəsi',
+      ru: 'Дерматологическое лечение микоза кожи периорбитальной области',
+      en: 'Clinical dermatology clearance of periocular tinea faciei (fungal dermatitis)',
+    },
+    clinicalContext: {
+      az: 'Gözətrafı nahiyədə halqaşəkilli qızartı və qabıqlanma ilə gedən dəri göbələyinin (mikoz) hədəflənmiş antifunqal protokol sonrası tam bərpası.',
+      ru: 'Полное разрешение очага микоза кожи вокруг глаза после целенаправленной противогрибковой терапии под контролем врача.',
+      en: 'Complete clinical clearance of annular erythematous periocular tinea faciei following targeted physician-guided antifungal therapy.',
+    },
+    sessionsCount: 2,
+    beforeImageUrl: '/images/dr-parviz/case-1-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-1-after.jpg',
+    sortOrder: 1,
+  },
+  {
+    slug: 'case-alopecia-eyebrow-hair',
+    specialtySlug: 'trixologiya',
+    title: {
+      az: 'Alopesiya — qaş və saç follikullarının fərdi müalicə ilə bərpası',
+      ru: 'Алопеция — восстановление густоты бровей и волосяных фолликулов',
+      en: 'Alopecia — individualized restoration of eyebrow and scalp follicle density',
+    },
+    clinicalContext: {
+      az: 'Trixoskopik qiymətləndirmədən sonra dəri və tük follikullarının vəziyyətinə uyğun fərdi müalicə planı ilə qaş və saç sıxlığının bərpası.',
+      ru: 'Восстановление роста и плотности бровей по индивидуальному трихологическому протоколу после цифровой трихоскопии.',
+      en: 'Restoration of eyebrow and follicular density following digital trichoscopy and an individualized dermatology care protocol.',
+    },
+    sessionsCount: 3,
+    beforeImageUrl: '/images/dr-parviz/case-2-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-2-after.jpg',
+    sortOrder: 2,
+  },
+  {
+    slug: 'case-acne-vulgaris-clearance',
+    specialtySlug: 'dermatologiya',
+    title: {
+      az: 'İltihablı akne xəstəliyinin kompleks dermatoloji müalicəsi',
+      ru: 'Комплексное дерматологическое лечение воспалительного акне',
+      en: 'Comprehensive medical dermatology clearance of inflammatory acne vulgaris',
+    },
+    clinicalContext: {
+      az: 'Yanaq və çənə nahiyəsində yayılmış iltihablı akne səpgilərinin çapıq qalmadan sistemli və yerli dermatoloji protokol ilə tam təmizlənməsi.',
+      ru: 'Стойкое очищение кожи при воспалительном акне на щеках и подбородке по индивидуальной схеме системной и наружной терапии.',
+      en: 'Sustained clearance of bilateral inflammatory facial acne via a physician-supervised systemic and topical protocol.',
+    },
+    sessionsCount: 3,
+    beforeImageUrl: '/images/dr-parviz/case-3-before.jpg',
+    afterImageUrl: '/images/dr-parviz/case-3-after.jpg',
+    sortOrder: 3,
+  },
+] as const;
 
 const DEMO_REVIEW_SLUG = 'demo-showcase-pending-review';
 const DEMO_BLOCKED_REASON = 'Beynəlxalq dermatologiya konqresi';
@@ -857,6 +926,48 @@ async function main() {
         isPublished: true,
         createdAt: now,
       });
+    }
+
+    // 6c. Real Consented Before/After Clinical Cases (@dermatoloq_dr.parvizdadashov)
+    await db
+      .delete(beforeAfterCases)
+      .where(
+        inArray(beforeAfterCases.slug, ['demo-case-acne-scars', 'demo-case-rosacea-vascular'])
+      );
+
+    for (const item of DEMO_REAL_BEFORE_AFTER_CASES) {
+      const specialtyId = resolveSpecialtyId(item.specialtySlug);
+      if (!specialtyId) continue;
+
+      await db
+        .insert(beforeAfterCases)
+        .values({
+          slug: item.slug,
+          specialtyId,
+          title: item.title,
+          clinicalContext: item.clinicalContext,
+          sessionsCount: item.sessionsCount,
+          beforeImageUrl: item.beforeImageUrl,
+          afterImageUrl: item.afterImageUrl,
+          patientConsentDocumented: true,
+          isPublished: true,
+          sortOrder: item.sortOrder,
+        })
+        .onConflictDoUpdate({
+          target: beforeAfterCases.slug,
+          set: {
+            specialtyId,
+            title: item.title,
+            clinicalContext: item.clinicalContext,
+            sessionsCount: item.sessionsCount,
+            beforeImageUrl: item.beforeImageUrl,
+            afterImageUrl: item.afterImageUrl,
+            patientConsentDocumented: true,
+            isPublished: true,
+            sortOrder: item.sortOrder,
+            updatedAt: now,
+          },
+        });
     }
 
     // 7. Print concise Demo Cheat Sheet

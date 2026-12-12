@@ -228,6 +228,7 @@ export function VideoReelsShowcase({
                   src={imageSrc}
                   alt={title}
                   fill
+                  loading="eager"
                   unoptimized={imageSrc.startsWith('/api/')}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className={
@@ -322,10 +323,11 @@ export function VideoReelsShowcase({
                   />
                 </div>
               ) : activeIsMp4 && selectedReel.videoUrl ? (
-                <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-hairline bg-ink">
+                <div className="relative mx-auto aspect-[9/16] max-h-[65vh] w-full max-w-[340px] overflow-hidden rounded-xl border border-hairline bg-ink">
                   <video
                     controls
                     playsInline
+                    preload="metadata"
                     poster={selectedReel.imageUrl ?? undefined}
                     className="h-full w-full object-contain"
                   >

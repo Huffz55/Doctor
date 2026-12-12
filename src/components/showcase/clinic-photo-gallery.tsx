@@ -187,6 +187,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
             src={imageSrc}
             alt={title}
             fill
+            loading="eager"
             unoptimized={imageSrc.startsWith('/api/')}
             sizes="(max-width: 768px) 100vw, 50vw"
             className={

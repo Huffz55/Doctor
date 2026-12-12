@@ -63,7 +63,7 @@ export function MapFacade({
   return (
     <div
       data-testid="contact-map-facade"
-      className="relative h-[360px] w-full overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-subtle lg:h-full lg:min-h-[440px]"
+      className="relative h-[360px] min-h-[360px] w-full overflow-hidden rounded-sm border border-hairline bg-surface-subtle lg:h-full"
     >
       <iframe
         src={mapEmbedUrl}
@@ -71,7 +71,7 @@ export function MapFacade({
         loading="eager"
         referrerPolicy="no-referrer-when-downgrade"
         onLoad={() => setLoaded(true)}
-        className="h-full w-full border-0"
+        className="block h-full w-full border-0"
       />
 
       {/* Shimmer loading skeleton that fades out cleanly once the map loads (with 4s fallback) */}

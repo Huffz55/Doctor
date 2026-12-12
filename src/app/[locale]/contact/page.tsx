@@ -54,7 +54,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
       <section className="bg-canvas py-7 md:py-9 lg:py-10">
         <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-9">
+          <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-12 lg:gap-9">
             <EditorialReveal direction="fromLeft" className="lg:col-span-5">
               <div className="cinema-petrol-band space-y-4 rounded-xl border border-accent-warm/25 p-5 text-on-anchor shadow-[0_20px_48px_-24px_rgba(9,34,53,0.42)] sm:p-6">
                 <div className="space-y-1.5">
@@ -163,7 +163,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               </div>
             </EditorialReveal>
 
-            <EditorialReveal direction="fromRight" delay={0.08} className="lg:col-span-7">
+            <div className="h-full lg:col-span-7">
               <MapFacade
                 clinicName={clinicName}
                 fullAddress={fullAddress}
@@ -176,7 +176,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   getDirections: tContact('getDirections'),
                 }}
               />
-            </EditorialReveal>
+            </div>
           </div>
         </div>
       </section>

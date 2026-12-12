@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getClinicianSession } from '@/lib/auth/clinician-session';
+import { CLINICIAN_SESSION_COOKIE, getClinicianSession } from '@/lib/auth/clinician-session';
 import { getGalleryMediaAssetForDelivery } from '@/modules/clinician';
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const session = await getClinicianSession().catch(() => null);
+  const cookieHeader = request.headers.get('cookie') ?? '';
+  const hasSessionCookie = cookieHeader.includes(CLINICIAN_SESSION_COOKIE);
+  const session = hasSessionCookie ? await getClinicianSession().catch(() => null) : null;
 
   const asset = await getGalleryMediaAssetForDelivery(id, {
     isClinician: Boolean(session),
@@ -23,7 +25,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       'Content-Type': asset.mimeType,
       'Content-Length': String(asset.bytes.byteLength),
       'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': asset.isPublic ? 'public, max-age=3600' : 'private, no-store',
+      'Cache-Control': asset.isPublic
+        ? 'public, max-age=86400, stale-while-revalidate=604800'
+        : 'private, no-store',
     },
   });
 }

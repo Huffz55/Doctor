@@ -41,6 +41,7 @@ function CasePhotoLayer({
       <img
         src={src}
         alt={alt}
+        loading="eager"
         draggable={false}
         className="h-full w-full select-none object-cover"
       />
@@ -53,6 +54,7 @@ function CasePhotoLayer({
         src={src}
         alt={alt}
         fill
+        loading="eager"
         sizes="(max-width: 1024px) 100vw, 50vw"
         draggable={false}
         className="select-none object-cover"
@@ -75,6 +77,7 @@ function CasePhotoLayer({
         }
         alt={alt}
         fill
+        loading="eager"
         sizes="(max-width: 1024px) 100vw, 50vw"
         draggable={false}
         className="select-none object-cover opacity-55"

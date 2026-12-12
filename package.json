@@ -19,6 +19,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/lib/db/seed.ts",
     "seed:demo": "tsx scripts/seed-demo-showcase.ts",
+    "media:sync": "node scripts/optimize-media.mjs",
     "clinic:inspect": "tsx scripts/clinic-inspect.ts",
     "clinic:retry-ai": "tsx scripts/clinic-retry-ai.ts",
     "clinic:purge-expired": "tsx scripts/clinic-purge-expired.ts",

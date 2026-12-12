@@ -21,6 +21,7 @@ export async function FirstVisitSteps({ locale }: { locale: Locale }) {
           src="/images/showcase/aesthetic-clinic-suite.jpg"
           alt={t('firstVisitTitle')}
           fill
+          loading="eager"
           sizes="100vw"
           className="object-cover object-center"
         />

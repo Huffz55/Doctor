@@ -30,6 +30,7 @@ export async function DoctorStoryBand({ locale, config, portraitSrc }: DoctorSto
                 src="/images/showcase/clinic-reception.jpg"
                 alt={resolveLocalized(config.primaryClinic.name, locale)}
                 fill
+                loading="eager"
                 sizes="(max-width: 1024px) 60vw, 360px"
                 className="object-cover transition-transform duration-700 hover:scale-[1.03]"
               />
@@ -44,6 +45,7 @@ export async function DoctorStoryBand({ locale, config, portraitSrc }: DoctorSto
                     src={portraitSrc}
                     alt={`${doctorName} — ${doctorTitle}`}
                     fill
+                    loading="eager"
                     sizes="(max-width: 1024px) 40vw, 240px"
                     className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                   />

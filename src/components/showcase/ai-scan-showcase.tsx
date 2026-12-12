@@ -282,6 +282,7 @@ export function AiScanShowcase() {
                             src="/images/showcase/skin-scan-portrait.jpg"
                             alt={t('step2ImageAlt')}
                             fill
+                            loading="eager"
                             sizes="(max-width: 768px) 100vw, 260px"
                             className="object-cover object-top"
                           />
@@ -370,6 +371,7 @@ export function AiScanShowcase() {
                           src="/images/showcase/skin-scan-portrait.jpg"
                           alt={t('step2ImageAlt')}
                           fill
+                          loading="eager"
                           sizes="(max-width: 768px) 300px, 380px"
                           className="object-cover object-top"
                         />
@@ -539,6 +541,7 @@ export function AiScanShowcase() {
                             src="/images/showcase/skin-scan-portrait.jpg"
                             alt={t('step2ImageAlt')}
                             fill
+                            loading="eager"
                             sizes="48px"
                             className="object-cover object-top"
                           />

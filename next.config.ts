@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
+    unoptimized: true,
   },
   async headers() {
     const baseHeaders = buildStaticSecurityHeaders({ isProd });
@@ -36,12 +36,26 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/images/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+      {
+        source: '/media/(.*)',
+        headers: [
+          ...baseHeaders,
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+      {
         source: '/api/media/gallery/(.*)',
         headers: [
           ...baseHeaders,
           { key: 'Content-Security-Policy', value: buildApiCspHeader() },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
         ],
       },
       {

@@ -44,7 +44,7 @@ export interface ClinicianMediaItemDTO {
 }
 
 const LOCAL_GALLERY_PATH_REGEX =
-  /^(\/images\/showcase\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp)|\/media\/pilot\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp))$/i;
+  /^(\/images\/(?:showcase|dr-parviz)\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp)|\/media\/(?:pilot|dr-parviz)\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp))$/i;
 
 export function isValidLocalGalleryImagePath(value: string): boolean {
   const trimmed = value.trim();
@@ -401,23 +401,21 @@ export async function getGalleryMediaAssetForDelivery(
   }
 
   const db = opts.db ?? getDb();
-  const [asset] = await db
-    .select()
-    .from(caseMediaAssets)
-    .where(eq(caseMediaAssets.id, id))
-    .limit(1);
+  const [assetRows, publishedRows] = await Promise.all([
+    db.select().from(caseMediaAssets).where(eq(caseMediaAssets.id, id)).limit(1),
+    db
+      .select({ id: clinicMediaItems.id })
+      .from(clinicMediaItems)
+      .where(and(eq(clinicMediaItems.mediaAssetId, id), eq(clinicMediaItems.isPublished, true)))
+      .limit(1),
+  ]);
 
+  const asset = assetRows[0];
   if (!asset) {
     return null;
   }
 
-  const [publishedItem] = await db
-    .select({ id: clinicMediaItems.id })
-    .from(clinicMediaItems)
-    .where(and(eq(clinicMediaItems.mediaAssetId, asset.id), eq(clinicMediaItems.isPublished, true)))
-    .limit(1);
-
-  const isPublic = Boolean(publishedItem);
+  const isPublic = Boolean(publishedRows[0]);
   if (!isPublic && !opts.isClinician) {
     return null;
   }

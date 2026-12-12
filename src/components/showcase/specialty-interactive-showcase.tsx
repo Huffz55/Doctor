@@ -147,6 +147,7 @@ export function SpecialtyInteractiveShowcase({
                       src={resolveSpecialtyPhoto(item, index)}
                       alt={item.title}
                       fill
+                      loading="eager"
                       sizes="(max-width: 1280px) 48vw, 580px"
                       className={cn(
                         'object-cover transition-transform duration-700 ease-out',
@@ -204,6 +205,7 @@ export function SpecialtyInteractiveShowcase({
                   src={resolveSpecialtyPhoto(item, index)}
                   alt={item.title}
                   fill
+                  loading="eager"
                   sizes="(max-width: 640px) 100vw, 50vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
