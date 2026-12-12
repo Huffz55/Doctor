@@ -16,10 +16,10 @@ export function HeroVisualStage({ portraitSrc, doctorName, doctorTitle }: HeroVi
       immediate
       duration={0.55}
       distance={12}
-      className="mx-auto w-full max-w-[360px] sm:max-w-[400px] lg:ml-auto lg:mr-0 lg:max-w-[390px] xl:max-w-[432px]"
+      className="mx-auto w-full max-w-[310px] sm:max-w-[340px] lg:ml-auto lg:mr-0 lg:max-w-[320px] xl:max-w-[360px]"
     >
-      <div className="rounded-sm border border-[var(--border-subtle)] bg-surface-elevated p-2 shadow-[0_24px_60px_-32px_rgba(9,34,53,0.16)] sm:p-2.5">
-        <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-sm bg-surface-subtle lg:aspect-auto lg:h-[clamp(290px,48vh,410px)] xl:h-[clamp(320px,50vh,450px)]">
+      <div className="rounded-sm border border-on-anchor/25 bg-cinema/45 p-2 shadow-[0_28px_64px_-24px_rgba(4,16,26,0.62)] backdrop-blur-xs sm:p-2.5">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-primary-active lg:aspect-auto lg:h-[clamp(290px,49vh,400px)] xl:h-[clamp(320px,50vh,445px)]">
           {portraitSrc ? (
             <Image
               src={portraitSrc}
@@ -28,12 +28,12 @@ export function HeroVisualStage({ portraitSrc, doctorName, doctorTitle }: HeroVi
               priority
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 640px) 92vw, (max-width: 1280px) 400px, 448px"
+              sizes="(max-width: 640px) 320px, (max-width: 1280px) 340px, 360px"
               className="object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center p-8 text-center">
-              <span className="font-serif text-2xl text-ink-muted">{doctorName}</span>
+              <span className="font-serif text-2xl text-on-anchor-muted">{doctorName}</span>
             </div>
           )}
         </div>

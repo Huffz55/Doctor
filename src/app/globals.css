@@ -236,6 +236,24 @@
 }
 
 /* Luxury editorial atmospheric surfaces & optical scanner utilities */
+.hero-editorial-scrim {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(9, 34, 53, 0.28) 0%,
+      rgba(9, 34, 53, 0.06) 36%,
+      rgba(9, 34, 53, 0.14) 72%,
+      rgba(9, 34, 53, 0.56) 100%
+    ),
+    linear-gradient(
+      96deg,
+      rgba(9, 34, 53, 0.86) 0%,
+      rgba(9, 34, 53, 0.72) 38%,
+      rgba(9, 34, 53, 0.34) 64%,
+      rgba(9, 34, 53, 0.16) 100%
+    );
+}
+
 .cinema-petrol-band {
   background-color: var(--raw-petrol-950);
   background-image: radial-gradient(
@@ -311,20 +329,6 @@
   will-change: transform;
 }
 
-@keyframes ai-step-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.ai-step-progress {
-  animation: ai-step-progress 8.5s linear forwards;
-  will-change: transform;
-}
-
 .photo-editorial-scrim {
   background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
 }
@@ -344,8 +348,7 @@
   .clinical-hero-enter,
   .clinical-popover-enter,
   .clinical-shimmer,
-  .clinical-scan-sweep,
-  .ai-step-progress {
+  .clinical-scan-sweep {
     animation: none;
   }
 

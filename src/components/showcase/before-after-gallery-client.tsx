@@ -79,7 +79,7 @@ export function BeforeAfterGalleryClient({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((entry, index) => (
           <EditorialReveal
             key={entry.item.id}

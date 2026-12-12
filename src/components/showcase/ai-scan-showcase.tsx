@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   Activity,
@@ -27,24 +27,68 @@ const SCENE_COUNT = 3;
 export function AiScanShowcase() {
   const t = useTranslations('aiShowcase');
   const prefersReducedMotion = useReducedMotion();
-  const [activeScene, setActiveScene] = useState<number>(1);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const elapsedMsRef = useRef<number>(0);
+
+  const [activeScene, setActiveScene] = useState<number>(0);
+  const [progress, setProgress] = useState<number>(0);
+  const [isInView, setIsInView] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [cycleKey, setCycleKey] = useState<number>(0);
 
   const effectivePlaying = isPlaying && !prefersReducedMotion;
 
+  // Auto-play ONLY ticks while #ai-showcase is actually visible on screen (>= 25% visible)
   useEffect(() => {
-    if (!effectivePlaying) return;
-    const timer = window.setInterval(() => {
-      setActiveScene((prev) => (prev + 1) % SCENE_COUNT);
-      setCycleKey((k) => k + 1);
-    }, SCENE_DURATION_MS);
-    return () => window.clearInterval(timer);
-  }, [effectivePlaying]);
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsInView(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+        }
+      },
+      { threshold: [0, 0.25, 0.5] }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Single-source-of-truth requestAnimationFrame clock driving both progress bar and step transition
+  useEffect(() => {
+    if (!isInView || !effectivePlaying) return;
+
+    let rafId = 0;
+    let lastTimestamp: number | null = null;
+
+    const tick = (now: number) => {
+      if (lastTimestamp !== null) {
+        // Clamp delta so background browser tab throttling never causes a premature jump
+        const delta = Math.min(Math.max(now - lastTimestamp, 0), 100);
+        elapsedMsRef.current += delta;
+
+        if (elapsedMsRef.current >= SCENE_DURATION_MS) {
+          elapsedMsRef.current = 0;
+          setProgress(0);
+          setActiveScene((prev) => (prev + 1) % SCENE_COUNT);
+        } else {
+          setProgress((elapsedMsRef.current / SCENE_DURATION_MS) * 100);
+        }
+      }
+      lastTimestamp = now;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isInView, effectivePlaying]);
 
   const handleSelectScene = (index: number) => {
+    elapsedMsRef.current = 0;
+    setProgress(0);
     setActiveScene(index);
-    setCycleKey((k) => k + 1);
   };
 
   const scenes = [
@@ -100,7 +144,14 @@ export function AiScanShowcase() {
   ];
 
   return (
-    <div className="space-y-8 text-on-anchor lg:space-y-10" data-testid="ai-showcase-stage">
+    <div
+      ref={containerRef}
+      className="space-y-8 text-on-anchor lg:space-y-10"
+      data-testid="ai-showcase-stage"
+      data-active-step={activeScene}
+      data-step-progress={Math.round(progress)}
+      data-in-view={isInView ? 'true' : 'false'}
+    >
       {/* Header row with Pause/Play control */}
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div className="max-w-2xl space-y-3">
@@ -135,7 +186,7 @@ export function AiScanShowcase() {
 
       {/* Main Seamless Dark Petrol Clinical Intelligence Stage */}
       <div className="scan-stage-backdrop overflow-hidden rounded-2xl border border-on-anchor/15 text-on-anchor shadow-[0_28px_70px_-32px_rgba(0,0,0,0.55)]">
-        {/* Synced Progress Bars + Clickable Step Tabs */}
+        {/* Single-Source-of-Truth Progress Bars + Clickable Step Tabs */}
         <div
           role="tablist"
           aria-label={t('title')}
@@ -144,6 +195,7 @@ export function AiScanShowcase() {
           {scenes.map((scene) => {
             const isActive = activeScene === scene.index;
             const isCompleted = scene.index < activeScene;
+            const barWidth = isActive ? `${progress}%` : isCompleted ? '100%' : '0%';
             return (
               <button
                 key={scene.index}
@@ -157,21 +209,16 @@ export function AiScanShowcase() {
                   isActive ? 'bg-on-anchor/10' : 'bg-transparent hover:bg-on-anchor/5'
                 )}
               >
-                {/* Story Progress Track synced to 8.5s */}
+                {/* Exact Millisecond-Synced Progress Bar */}
                 <div className="h-1 w-full overflow-hidden rounded-full bg-on-anchor/20">
-                  {isActive && effectivePlaying ? (
-                    <div
-                      key={`prog-${scene.index}-${cycleKey}`}
-                      className="ai-step-progress h-full w-full origin-left bg-accent-warm"
-                    />
-                  ) : (
-                    <div
-                      className={cn(
-                        'h-full w-full origin-left bg-accent-warm transition-transform duration-300',
-                        isActive || isCompleted ? 'scale-x-100' : 'scale-x-0'
-                      )}
-                    />
-                  )}
+                  <div
+                    data-testid={`ai-showcase-progress-${scene.index}`}
+                    style={{ width: barWidth }}
+                    className={cn(
+                      'h-full bg-accent-warm',
+                      isActive ? 'transition-none' : 'transition-[width] duration-300 ease-out'
+                    )}
+                  />
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-mono text-[11px] font-medium tracking-wider text-accent-warm uppercase">
@@ -234,7 +281,7 @@ export function AiScanShowcase() {
 
           {/* Right Visual Stage — All 3 panels mounted in fixed-height grid stack, pure CSS crossfade */}
           <div className="relative grid min-h-[380px] items-center lg:col-span-7 lg:min-h-[410px]">
-            {/* SCENE 1: Dark-Glass Clinical Upload Console */}
+            {/* SCENE 1: Dark-Glass Clinical Upload Console — Equal-Height Cards + Centered Face Photo */}
             <div
               data-testid="ai-scene-upload"
               data-active={activeScene === 0 ? 'true' : 'false'}
@@ -263,20 +310,24 @@ export function AiScanShowcase() {
                   </span>
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {/* Uploaded Skin Photo Preview Card */}
-                  <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-on-anchor/14 bg-cinema/65 p-3">
+                {/* Strict Equal-Height Upload Pair */}
+                <div
+                  data-testid="ai-step1-cards"
+                  className="mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2"
+                >
+                  {/* Left Card: Uploaded Skin Photo Preview (object-center so face is cleanly framed) */}
+                  <div className="flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4">
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-on-anchor/10 bg-cinema">
                       <Image
                         src="/images/showcase/skin-scan-portrait.jpg"
                         alt={t('step2ImageAlt')}
                         fill
                         loading="eager"
-                        sizes="(max-width: 768px) 100vw, 260px"
-                        className="object-cover object-top"
+                        sizes="(max-width: 768px) 100vw, 280px"
+                        className="object-cover object-center"
                       />
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-2">
+                    <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-on-anchor/10 pt-3">
                       <span className="truncate font-mono text-xs font-medium text-on-anchor">
                         {t('step1FilePhoto')}
                       </span>
@@ -287,8 +338,8 @@ export function AiScanShowcase() {
                     </div>
                   </div>
 
-                  {/* Structured Lab PDF Preview Card */}
-                  <div className="flex flex-col justify-between gap-4 rounded-xl border border-on-anchor/14 bg-cinema/65 p-4">
+                  {/* Right Card: Structured Lab PDF Preview (matching height, padding & bottom row) */}
+                  <div className="flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4">
                     <div className="flex items-start gap-3">
                       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-on-anchor/18 bg-on-anchor/10 text-accent-warm-border">
                         <FileText className="h-4.5 w-4.5" aria-hidden="true" />
@@ -303,7 +354,7 @@ export function AiScanShowcase() {
                       </div>
                     </div>
 
-                    <div className="space-y-2 border-y border-on-anchor/10 py-3 font-mono text-xs">
+                    <div className="my-3.5 flex flex-1 flex-col justify-center space-y-2.5 border-y border-on-anchor/10 py-3 font-mono text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-on-anchor-muted">Vitamin D</span>
                         <span className="font-medium text-accent-warm-border tabular-nums">
@@ -322,12 +373,18 @@ export function AiScanShowcase() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs font-medium text-on-anchor/90">
-                      <ShieldCheck
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-on-anchor/90">
+                      <span className="inline-flex items-center gap-2 truncate">
+                        <ShieldCheck
+                          className="h-4 w-4 shrink-0 text-accent-warm"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{t('step1Shield')}</span>
+                      </span>
+                      <CheckCircle2
                         className="h-4 w-4 shrink-0 text-accent-warm"
                         aria-hidden="true"
                       />
-                      <span>{t('step1Shield')}</span>
                     </div>
                   </div>
                 </div>
@@ -512,7 +569,7 @@ export function AiScanShowcase() {
                         fill
                         loading="eager"
                         sizes="48px"
-                        className="object-cover object-top"
+                        className="object-cover object-center"
                       />
                     </div>
                     <div>

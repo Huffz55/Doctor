@@ -103,7 +103,7 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
       'Индивидуальная диагностика и врачебный контроль во время криотерапии и дерматологических процедур.',
     captionEn:
       'Individualized diagnostics and physician supervision during cryotherapy and dermatology procedures.',
-    localImagePath: '/images/dr-parviz/doctor-clinic-coat.jpg',
+    localImagePath: '/media/pilot/doctor-portrait.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 1,
@@ -126,16 +126,16 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[2],
     mediaType: 'photo',
-    category: 'doctor',
-    titleAz: 'Fərdi dermatoloji konsultasiya və anamnez',
-    titleRu: 'Индивидуальная дерматологическая консультация',
-    titleEn: 'Private dermatology consultation and history review',
+    category: 'hospital',
+    titleAz: 'Dermatoloji müayinə və konsultasiya otağı',
+    titleRu: 'Кабинет дерматологической консультации',
+    titleEn: 'Private dermatology consultation and diagnostic suite',
     captionAz:
       'Hər pasiyent üçün ətraflı anamnez, analizlərin təhlili və yazılı müalicə planının hazırlanması.',
     captionRu: 'Подробный сбор анамнеза, разбор анализов и составление письменного плана лечения.',
     captionEn:
       'Thorough history taking, laboratory review, and structured written treatment planning.',
-    localImagePath: '/images/dr-parviz/doctor-office-consult.jpg',
+    localImagePath: '/images/showcase/aesthetic-clinic-suite.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 3,
@@ -158,16 +158,17 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[4],
     mediaType: 'photo',
-    category: 'doctor',
-    titleAz: 'Xəzər TV · Dərdə Çarə verilişində xal və dəri sağlamlığı çıxışı',
-    titleRu: 'Выступление на Xəzər TV о родинках и здоровье кожи',
-    titleEn: 'Broadcast appearance on Xezer TV discussing moles and skin health',
+    category: 'procedure',
+    titleAz: 'Müasir lazer dermatologiyası otağı',
+    titleRu: 'Кабинет современной лазерной дерматологии',
+    titleEn: 'Medical laser dermatology treatment suite',
     captionAz:
-      'Xalların ABCDE meyarları, dermatoskopiya və erkən diaqnostikanın əhəmiyyəti barədə müsahibə.',
-    captionRu: 'Интервью о критериях ABCDE, дерматоскопии и важности ранней диагностики.',
+      'Akne izləri, piqmentasiya və damar ulduzcuqlarının sertifikatlı tibbi lazer protokolları ilə müalicəsi.',
+    captionRu:
+      'Лечение рубцов постакне, пигментации и сосудистых звёздочек на сертифицированных лазерных системах.',
     captionEn:
-      'Interview covering ABCDE mole criteria, digital dermoscopy, and early skin cancer detection.',
-    localImagePath: '/images/dr-parviz/doctor-broadcast-tv.jpg',
+      'Physician-guided laser protocols for acne scars, hyperpigmentation, and vascular lesions.',
+    localImagePath: '/images/showcase/laser-treatment-room.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 5,
@@ -175,7 +176,7 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[5],
     mediaType: 'photo',
-    category: 'procedure',
+    category: 'doctor',
     titleAz: 'Estetik dermatologiya və dəri qulluğu məsləhəti',
     titleRu: 'Эстетическая дерматология и подбор ухода за кожей',
     titleEn: 'Aesthetic dermatology and evidence-based skincare guidance',
