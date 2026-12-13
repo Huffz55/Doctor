@@ -45,6 +45,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'ai-showcase',
       enabled: true,
       tone: 'petrol',
+      topCurve: 'wave',
+      bottomCurve: 'arch',
       content: <AiScanShowcase />,
     },
     {
@@ -81,6 +83,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'video-reels',
       enabled: videoReels.length > 0,
       tone: 'petrol',
+      topCurve: 'wave',
+      bottomCurve: 'slant-soft',
       content: (
         <VideoReelsShowcase
           locale={locale}
@@ -124,7 +128,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-      <SurfaceBandStack bands={bands} startTone="canvas" />
+      <SurfaceBandStack bands={bands} startTone="petrol" />
       <FinalCtaBand locale={locale} />
     </>
   );

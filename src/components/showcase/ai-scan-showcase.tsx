@@ -185,7 +185,7 @@ export function AiScanShowcase() {
       </div>
 
       {/* Main Seamless Dark Petrol Clinical Intelligence Stage */}
-      <div className="scan-stage-backdrop overflow-hidden rounded-2xl border border-on-anchor/15 text-on-anchor shadow-[0_28px_70px_-32px_rgba(0,0,0,0.55)]">
+      <div className="scan-stage-backdrop overflow-hidden rounded-tl-[2rem] rounded-br-[2rem] rounded-tr-xl rounded-bl-xl border border-on-anchor/15 text-on-anchor shadow-[0_28px_70px_-32px_rgba(0,0,0,0.55)] transition-colors duration-500 hover:border-accent-warm/30">
         {/* Single-Source-of-Truth Progress Bars + Clickable Step Tabs */}
         <div
           role="tablist"
@@ -316,7 +316,7 @@ export function AiScanShowcase() {
                   className="mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2"
                 >
                   {/* Left Card: Uploaded Skin Photo Preview (object-center so face is cleanly framed) */}
-                  <div className="flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4">
+                  <div className="group flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-accent-warm/45">
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-on-anchor/10 bg-cinema">
                       <Image
                         src="/images/showcase/skin-scan-portrait.jpg"
@@ -324,7 +324,7 @@ export function AiScanShowcase() {
                         fill
                         loading="eager"
                         sizes="(max-width: 768px) 100vw, 280px"
-                        className="object-cover object-center"
+                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     </div>
                     <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-on-anchor/10 pt-3">
@@ -339,7 +339,7 @@ export function AiScanShowcase() {
                   </div>
 
                   {/* Right Card: Structured Lab PDF Preview (matching height, padding & bottom row) */}
-                  <div className="flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4">
+                  <div className="flex h-full flex-col justify-between rounded-xl border border-on-anchor/14 bg-cinema/65 p-4 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-accent-warm/45">
                     <div className="flex items-start gap-3">
                       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-on-anchor/18 bg-on-anchor/10 text-accent-warm-border">
                         <FileText className="h-4.5 w-4.5" aria-hidden="true" />
@@ -404,15 +404,15 @@ export function AiScanShowcase() {
               )}
             >
               {/* High-Resolution Skin Portrait with Champagne Viewfinder + Full-Frame Laser Sweep */}
-              <div className="relative mx-auto w-full max-w-[300px] sm:col-span-7 sm:max-w-none">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm/45 bg-cinema shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]">
+              <div className="group relative mx-auto w-full max-w-[300px] sm:col-span-7 sm:max-w-none">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-tl-[2rem] rounded-br-[2rem] rounded-tr-xl rounded-bl-xl border border-accent-warm/45 bg-cinema shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] transition-colors duration-500 group-hover:border-accent-warm/75">
                   <Image
                     src="/images/showcase/skin-scan-portrait.jpg"
                     alt={t('step2ImageAlt')}
                     fill
                     loading="eager"
                     sizes="(max-width: 768px) 300px, 380px"
-                    className="object-cover object-top"
+                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
 
                   {/* Subtle Clinical Measurement Grid + Skin Zone Target Points (off eyes) */}
@@ -525,7 +525,7 @@ export function AiScanShowcase() {
                 {telemetryBars.map((bar) => (
                   <div
                     key={bar.label}
-                    className="space-y-2.5 rounded-xl border border-on-anchor/16 bg-on-anchor/[0.06] px-4 py-3.5 backdrop-blur-md"
+                    className="space-y-2.5 rounded-xl border border-on-anchor/16 bg-on-anchor/[0.06] px-4 py-3.5 backdrop-blur-md transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/45"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium leading-snug text-on-anchor sm:text-sm">
@@ -699,11 +699,14 @@ export function AiScanShowcase() {
           asChild
           variant="inverse"
           size="lg"
-          className="w-full border border-accent-warm-border/70 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] hover:bg-accent-warm-subtle sm:w-auto"
+          className="group w-full border border-accent-warm-border/70 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] transition-[transform,background-color,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm hover:bg-accent-warm-subtle active:translate-y-0 sm:w-auto"
         >
           <Link href="/intake">
             {t('ctaButton')}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </Button>
       </div>

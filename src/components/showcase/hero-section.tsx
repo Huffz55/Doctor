@@ -61,11 +61,14 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
               asChild
               size="lg"
               variant="inverse"
-              className="w-full border border-accent-warm-border/75 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] hover:bg-accent-warm-subtle sm:w-auto"
+              className="group w-full border border-accent-warm-border/75 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm hover:bg-accent-warm-subtle active:translate-y-0 sm:w-auto"
             >
               <Link href="/book">
                 {t('primaryCta')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </Link>
             </Button>
 
@@ -73,10 +76,13 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
               asChild
               variant="inverse-outline"
               size="lg"
-              className="w-full border-on-anchor/40 bg-cinema/35 text-on-anchor backdrop-blur-sm hover:border-accent-warm/75 hover:bg-cinema/55 sm:w-auto"
+              className="group w-full border-on-anchor/40 bg-cinema/35 text-on-anchor backdrop-blur-sm transition-[transform,background-color,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/80 hover:bg-cinema/55 active:translate-y-0 sm:w-auto"
             >
               <a href="#ai-showcase">
-                <ScanLine className="h-4 w-4 text-accent-warm" aria-hidden="true" />
+                <ScanLine
+                  className="h-4 w-4 text-accent-warm transition-transform duration-300 ease-out group-hover:scale-105"
+                  aria-hidden="true"
+                />
                 {t('secondaryCta')}
               </a>
             </Button>

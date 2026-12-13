@@ -214,7 +214,7 @@ export function VideoReelsShowcase({
                 data-testid="video-reel-card"
                 onClick={() => setSelectedReel(reel)}
                 aria-label={`${t.playVideo}: ${title}`}
-                className="group relative flex aspect-[9/16] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-on-anchor/18 bg-primary-active text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent-warm/75 hover:shadow-[0_24px_48px_-18px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-warm"
+                className="group relative flex aspect-[9/16] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-tl-[1.75rem] rounded-br-[1.75rem] rounded-tr-lg rounded-bl-lg border border-on-anchor/18 bg-primary-active text-left transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-accent-warm/80 hover:shadow-[0_24px_48px_-18px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-warm"
               >
                 <Image
                   src={imageSrc}
@@ -225,8 +225,8 @@ export function VideoReelsShowcase({
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className={
                     reel.category === 'doctor'
-                      ? 'object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]'
-                      : 'object-cover transition-transform duration-500 group-hover:scale-[1.04]'
+                      ? 'object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]'
+                      : 'object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]'
                   }
                 />
 

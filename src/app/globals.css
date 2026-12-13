@@ -257,10 +257,10 @@
 .cinema-petrol-band {
   background-color: var(--raw-petrol-950);
   background-image: radial-gradient(
-    ellipse 68% 58% at 78% 18%,
-    rgba(197, 157, 95, 0.13) 0%,
-    rgba(15, 61, 94, 0.34) 48%,
-    rgba(9, 34, 53, 1) 100%
+    ellipse 64% 52% at 76% 34%,
+    rgba(197, 157, 95, 0.12) 0%,
+    rgba(15, 61, 94, 0.32) 46%,
+    rgba(9, 34, 53, 1) 88%
   );
 }
 
@@ -336,6 +336,26 @@
 .vertical-tab-text {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+}
+
+/* Tactile GPU-only editorial micro-interactions */
+.editorial-card-lift {
+  transition:
+    transform 320ms var(--ease-clinical),
+    border-color 320ms var(--ease-clinical),
+    box-shadow 360ms var(--ease-clinical);
+}
+
+.editorial-card-lift:hover {
+  transform: translateY(-4px);
+}
+
+.editorial-media-zoom {
+  transition: transform 700ms var(--ease-clinical);
+}
+
+.group:hover .editorial-media-zoom {
+  transform: scale(1.03);
 }
 
 @media (prefers-reduced-motion: no-preference) {

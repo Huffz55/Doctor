@@ -1,4 +1,9 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  OrganicDivider,
+  type OrganicDividerSurface,
+  type OrganicDividerVariant,
+} from '@/components/layout/organic-divider';
 import { cn } from '@/lib/utils';
 
 export type SurfaceTone = 'canvas' | 'surface-subtle' | 'petrol' | 'photo';
@@ -10,6 +15,8 @@ export interface BandDescriptor {
   compact?: boolean;
   tone?: SurfaceTone;
   fullBleed?: boolean;
+  topCurve?: OrganicDividerVariant | false;
+  bottomCurve?: OrganicDividerVariant | false;
 }
 
 export interface ActiveBandPlanItem {
@@ -18,6 +25,8 @@ export interface ActiveBandPlanItem {
   content: ReactNode;
   compact?: boolean;
   fullBleed?: boolean;
+  topCurve?: OrganicDividerVariant | false;
+  bottomCurve?: OrganicDividerVariant | false;
 }
 
 /**
@@ -37,6 +46,8 @@ export function buildActiveBandPlan(
       content: band.content,
       compact: band.compact,
       fullBleed: band.fullBleed,
+      topCurve: band.topCurve,
+      bottomCurve: band.bottomCurve,
     }));
 }
 
@@ -58,7 +69,7 @@ export function SurfaceBand({
   const toneClasses: Record<SurfaceTone, string> = {
     canvas: 'border-t border-[var(--border-subtle)]/70 bg-canvas text-ink',
     'surface-subtle': 'border-t border-[var(--border-subtle)]/70 bg-surface-subtle text-ink',
-    petrol: 'cinema-petrol-band border-t border-accent-warm/20 text-on-anchor',
+    petrol: 'cinema-petrol-band text-on-anchor',
     photo: 'relative overflow-hidden bg-cinema text-on-anchor',
   };
 
@@ -114,6 +125,13 @@ export function AnchorBand({
   );
 }
 
+function toDividerSurface(tone: SurfaceTone): OrganicDividerSurface | null {
+  if (tone === 'canvas' || tone === 'surface-subtle' || tone === 'petrol') {
+    return tone;
+  }
+  return null;
+}
+
 export function SurfaceBandStack({
   bands,
   startTone = 'canvas',
@@ -126,17 +144,63 @@ export function SurfaceBandStack({
 
   return (
     <>
-      {plan.map((item) => (
-        <SurfaceBand
-          key={item.id}
-          id={item.id}
-          tone={item.tone}
-          compact={item.compact}
-          fullBleed={item.fullBleed}
-        >
-          {item.content}
-        </SurfaceBand>
-      ))}
+      {plan.map((item, index) => {
+        const prevTone = index === 0 ? startTone : plan[index - 1]!.tone;
+        const nextTone = index < plan.length - 1 ? plan[index + 1]!.tone : null;
+
+        const currSurface = toDividerSurface(item.tone);
+        const prevSurface = toDividerSurface(prevTone);
+        const nextSurface = nextTone ? toDividerSurface(nextTone) : null;
+
+        // Automatically melt canvas/surface-subtle <-> petrol transitions with organic curves
+        const resolvedTopCurve: OrganicDividerVariant | false =
+          item.topCurve !== undefined
+            ? item.topCurve
+            : currSurface === 'petrol' && prevSurface && prevSurface !== 'petrol'
+              ? 'wave'
+              : false;
+
+        const resolvedBottomCurve: OrganicDividerVariant | false =
+          item.bottomCurve !== undefined
+            ? item.bottomCurve
+            : currSurface === 'petrol' && nextSurface && nextSurface !== 'petrol'
+              ? index % 2 === 0
+                ? 'arch'
+                : 'slant-soft'
+              : false;
+
+        const suppressTopBorder = currSurface !== 'petrol' && prevSurface === 'petrol' && index > 0;
+
+        return (
+          <Fragment key={item.id}>
+            {resolvedTopCurve && currSurface && prevSurface && (
+              <OrganicDivider
+                variant={resolvedTopCurve}
+                from={prevSurface}
+                to={currSurface}
+                flip={index % 2 === 1}
+              />
+            )}
+            <SurfaceBand
+              id={item.id}
+              tone={item.tone}
+              compact={item.compact}
+              fullBleed={item.fullBleed}
+              className={suppressTopBorder ? 'border-t-0' : undefined}
+            >
+              {item.content}
+            </SurfaceBand>
+            {resolvedBottomCurve && currSurface && nextSurface && (
+              <OrganicDivider
+                variant={resolvedBottomCurve}
+                from={currSurface}
+                to={nextSurface}
+                flip={index % 2 === 0}
+              />
+            )}
+          </Fragment>
+        );
+      })}
     </>
   );
 }
