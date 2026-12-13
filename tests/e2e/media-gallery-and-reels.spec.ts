@@ -19,8 +19,8 @@ test.describe('Video Reels Showcase, Editorial Photo Gallery & Clinician Media M
     // 1. Video Reels Showcase
     const reelsSection = page.getByTestId('video-reels-showcase');
     await expect(reelsSection).toBeVisible();
-    await expect(reelsSection).toContainText('21K+');
-    await expect(reelsSection).toContainText('Instagram səhifəsi');
+    await expect(reelsSection).not.toContainText('21K+');
+    await expect(reelsSection).toContainText('@dermatoloq_dr.parvizdadashov');
 
     const reelCards = reelsSection.getByTestId('video-reel-card');
     expect(await reelCards.count()).toBeGreaterThanOrEqual(4);

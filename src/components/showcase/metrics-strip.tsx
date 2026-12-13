@@ -13,6 +13,7 @@ interface MetricsStripProps {
 export async function MetricsStrip({
   locale,
   experienceYears,
+  specialtyCount = 6,
   embedded = false,
 }: MetricsStripProps) {
   const t = await getTranslations({ locale, namespace: 'metrics' });
@@ -25,10 +26,10 @@ export async function MetricsStrip({
       label: t('experienceLabel'),
     },
     {
-      key: 'followers',
-      target: 21,
-      suffix: t('followersSuffix'),
-      label: t('followersLabel'),
+      key: 'specialties',
+      target: specialtyCount,
+      suffix: t('specialtiesSuffix'),
+      label: t('specialtiesLabel'),
     },
     {
       key: 'locations',

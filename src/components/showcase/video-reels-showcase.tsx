@@ -43,7 +43,6 @@ const COPY: Record<
   {
     title: string;
     subtitle: string;
-    communityLine: string;
     instagramProfileCta: string;
     watchOnInstagram: string;
     closeModal: string;
@@ -61,8 +60,7 @@ const COPY: Record<
     title: 'Video bələdçilər',
     subtitle:
       'Dr. Pərviz Dadaşovun dəri, saç və lazer müalicələri üzrə qısa maarifləndirici video izahları.',
-    communityLine: '21K+ izləyici · @dermatoloq_dr.parvizdadashov',
-    instagramProfileCta: 'Instagram səhifəsi',
+    instagramProfileCta: '@dermatoloq_dr.parvizdadashov',
     watchOnInstagram: 'Instagramda izlə',
     closeModal: 'Pəncərəni bağla',
     playVideo: 'Videonu aç',
@@ -83,8 +81,7 @@ const COPY: Record<
     title: 'Видеогиды',
     subtitle:
       'Короткие образовательные видео д-ра Парвиза Дадашова о лечении кожи, волос и лазерных процедурах.',
-    communityLine: '21K+ подписчиков · @dermatoloq_dr.parvizdadashov',
-    instagramProfileCta: 'Страница Instagram',
+    instagramProfileCta: '@dermatoloq_dr.parvizdadashov',
     watchOnInstagram: 'Смотреть в Instagram',
     closeModal: 'Закрыть окно',
     playVideo: 'Открыть видео',
@@ -102,11 +99,10 @@ const COPY: Record<
     },
   },
   en: {
-    title: 'Video guides',
+    title: 'Video Guides',
     subtitle:
       'Short clinical explanations by Dr. Parviz Dadashov covering skin health, hair loss, and laser care.',
-    communityLine: '21K+ followers · @dermatoloq_dr.parvizdadashov',
-    instagramProfileCta: 'Instagram page',
+    instagramProfileCta: '@dermatoloq_dr.parvizdadashov',
     watchOnInstagram: 'Watch on Instagram',
     closeModal: 'Close dialog',
     playVideo: 'Open video',
@@ -181,10 +177,6 @@ export function VideoReelsShowcase({
             {t.title}
           </h2>
           <p className="text-base leading-relaxed text-on-anchor-muted">{t.subtitle}</p>
-          <p className="inline-flex items-center gap-2 text-sm font-medium text-accent-warm-border">
-            <InstagramIcon className="h-4 w-4 shrink-0 text-accent-warm" />
-            <span>{t.communityLine}</span>
-          </p>
         </EditorialReveal>
 
         <EditorialReveal direction="fromRight" delay={0.08} className="shrink-0">

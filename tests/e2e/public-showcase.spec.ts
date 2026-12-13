@@ -143,6 +143,10 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await expect(page.locator('header nav')).toContainText('Bloq və Media');
     await expect(page.getByTestId('header-search-trigger')).not.toContainText('Ctrl+K');
     await expect(page.locator('main')).toContainText('15+');
+    await expect(page.locator('main')).not.toContainText('21K+');
+    await expect(page.locator('main')).toContainText('Qəbul öncəsi dəri analizi');
+    await expect(page.locator('main')).toContainText('Tibbi məqalələr');
+    await expect(page.locator('main')).not.toContainText('Seçilmiş tibbi məqalələr');
     await expect(page.locator('main')).toContainText('Pasiyent rəyləri');
     await expect(page.locator('main')).not.toContainText('Doğrulanmış pasiyent rəyləri');
     await expect(page.locator('main')).toContainText('Çox verilən suallar');

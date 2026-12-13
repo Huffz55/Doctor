@@ -16,8 +16,8 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
       en: 'Dr. Parviz Dadashov',
     },
     title: {
-      az: 'Həkim Dermatoveneroloq — Trixoloq — Kosmetoloq',
-      ru: 'Врач дерматовенеролог — трихолог — косметолог',
+      az: 'Həkim Dermatoveneroloq · Trixoloq · Kosmetoloq',
+      ru: 'Врач дерматовенеролог · трихолог · косметолог',
       en: 'Specialist Dermatologist, Trichologist & Laser Dermatologist',
     },
     subtitle: {
