@@ -43,7 +43,7 @@ function CasePhotoLayer({
         alt={alt}
         loading="eager"
         draggable={false}
-        className="h-full w-full select-none bg-cinema object-contain object-center"
+        className="h-full w-full select-none object-cover object-center"
       />
     );
   }
@@ -57,7 +57,7 @@ function CasePhotoLayer({
         loading="eager"
         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
         draggable={false}
-        className="select-none bg-cinema object-contain object-center"
+        className="select-none object-cover object-center"
       />
     );
   }
@@ -166,7 +166,7 @@ export function BeforeAfterCard({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         className={cn(
-          'relative aspect-square w-full overflow-hidden rounded-sm bg-cinema',
+          'relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-surface-subtle',
           revealed && 'cursor-ew-resize touch-none select-none'
         )}
       >

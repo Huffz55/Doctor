@@ -162,7 +162,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
   ) => {
     const title = getLocalizedTitle(photo, locale);
     const caption = getLocalizedCaption(photo, locale);
-    const imageSrc = photo.imageUrl ?? '/images/showcase/clinic-reception.jpg';
+    const imageSrc = photo.imageUrl ?? '/images/showcase/clinic-corridor-modern.jpg';
     const isTallFrame =
       (columnSide === 'left' && rowInColumn % 2 === 0) ||
       (columnSide === 'right' && rowInColumn % 2 === 1);
@@ -187,7 +187,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
             unoptimized={imageSrc.startsWith('/api/')}
             sizes="(max-width: 768px) 100vw, 50vw"
             className={
-              photo.category === 'doctor' && !imageSrc.includes('doctor-aesthetic-clinic')
+              photo.category === 'doctor'
                 ? 'object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]'
                 : 'object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]'
             }
@@ -299,7 +299,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
 
             <div className="relative aspect-[16/10] w-full bg-surface-backdrop">
               <Image
-                src={activePhoto.imageUrl ?? '/images/showcase/clinic-reception.jpg'}
+                src={activePhoto.imageUrl ?? '/images/showcase/clinic-corridor-modern.jpg'}
                 alt={getLocalizedTitle(activePhoto, locale)}
                 fill
                 unoptimized={(activePhoto.imageUrl ?? '').startsWith('/api/')}

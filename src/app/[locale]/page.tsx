@@ -37,8 +37,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getPublishedClinicMedia(),
   ]);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
-  const storyPortraitSrc =
-    resolveVerifiedPublicAsset('/images/dr-parviz/doctor-aesthetic-clinic.jpg') ?? portraitSrc;
   const videoReels = clinicMedia.filter((item) => item.mediaType === 'video_reel');
   const galleryPhotos = clinicMedia.filter((item) => item.mediaType === 'photo');
 
@@ -59,7 +57,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'doctor-story',
       enabled: true,
       tone: 'canvas',
-      content: <DoctorStoryBand locale={locale} config={config} portraitSrc={storyPortraitSrc} />,
+      content: <DoctorStoryBand locale={locale} config={config} portraitSrc={portraitSrc} />,
     },
     {
       id: 'first-visit',
