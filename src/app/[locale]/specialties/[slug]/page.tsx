@@ -29,6 +29,7 @@ import { routing } from '@/i18n/routing';
 import { getProcedureOverview } from '@/lib/clinical/procedure-overview';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { resolveSpecialtyPhotoBySlug } from '@/lib/media/specialty-photos';
 import { buildSpecialtyJsonLd, serializeJsonLd } from '@/lib/seo/json-ld';
 import { getSpecialtyBySlug } from '@/modules/clinical-cms';
@@ -86,7 +87,8 @@ export default async function SpecialtyDetailPage({
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
   const overview = getProcedureOverview(detail.slug, locale);
-  const heroPhotoSrc = resolveSpecialtyPhotoBySlug(detail.slug);
+  const rawHeroPhoto = resolveSpecialtyPhotoBySlug(detail.slug);
+  const heroPhotoSrc = resolveVerifiedPublicAsset(rawHeroPhoto) ?? rawHeroPhoto;
 
   const overviewItems = [
     {

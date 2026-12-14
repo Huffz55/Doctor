@@ -29,7 +29,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
         eyebrow={tGuides('eyebrow')}
         title={tGuides('title')}
         subtitle={tGuides('subtitle')}
-        imageSrc="/images/showcase/clinic-corridor-modern.jpg"
+        imageSrc="/images/showcase/clinic-room-real.jpg"
         imageAlt={tGuides('title')}
         imageAspect="wide"
       />

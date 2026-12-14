@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
+import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
+import { resolveSpecialtyPhotoBySlug } from '@/lib/media/specialty-photos';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
 import { SpecialtyInteractiveShowcase } from './specialty-interactive-showcase';
 
@@ -20,6 +22,13 @@ export async function SpecialtyGrid({
   showHeading = true,
 }: SpecialtyGridProps) {
   const t = await getTranslations({ locale, namespace: 'home' });
+
+  const resolvedPhotos = Object.fromEntries(
+    specialties.map((item, index) => {
+      const rawPath = resolveSpecialtyPhotoBySlug(item.slug, index);
+      return [item.slug, resolveVerifiedPublicAsset(rawPath) ?? rawPath];
+    })
+  );
 
   return (
     <div className="space-y-10">
@@ -45,7 +54,11 @@ export async function SpecialtyGrid({
         </EditorialReveal>
       )}
 
-      <SpecialtyInteractiveShowcase specialties={specialties} learnMoreLabel={t('learnMore')} />
+      <SpecialtyInteractiveShowcase
+        specialties={specialties}
+        resolvedPhotos={resolvedPhotos}
+        learnMoreLabel={t('learnMore')}
+      />
     </div>
   );
 }

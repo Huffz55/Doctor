@@ -27,17 +27,23 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
   'heart-handshake': HeartHandshake,
 };
 
-function resolveSpecialtyPhoto(item: SpecialtySummaryDTO, index: number): string {
-  return resolveSpecialtyPhotoBySlug(item.slug, index);
+function resolveSpecialtyPhoto(
+  item: SpecialtySummaryDTO,
+  index: number,
+  resolvedPhotos?: Record<string, string>
+): string {
+  return resolvedPhotos?.[item.slug] ?? resolveSpecialtyPhotoBySlug(item.slug, index);
 }
 
 interface SpecialtyInteractiveShowcaseProps {
   specialties: SpecialtySummaryDTO[];
+  resolvedPhotos?: Record<string, string>;
   learnMoreLabel: string;
 }
 
 export function SpecialtyInteractiveShowcase({
   specialties,
+  resolvedPhotos,
   learnMoreLabel,
 }: SpecialtyInteractiveShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -134,6 +140,7 @@ export function SpecialtyInteractiveShowcase({
             <div className="relative aspect-[4/3.6] w-full overflow-hidden bg-cinema">
               {specialties.map((item, index) => {
                 const isActive = index === activeIndex;
+                const photoSrc = resolveSpecialtyPhoto(item, index, resolvedPhotos);
                 return (
                   <div
                     key={item.id}
@@ -144,13 +151,14 @@ export function SpecialtyInteractiveShowcase({
                     )}
                   >
                     <Image
-                      src={resolveSpecialtyPhoto(item, index)}
+                      src={photoSrc}
                       alt={item.title}
                       fill
                       loading="eager"
                       sizes="(max-width: 1280px) 48vw, 580px"
                       className={cn(
                         'object-cover transition-transform duration-700 ease-out',
+                        photoSrc.includes('/dr-parviz/') ? 'object-top' : 'object-center',
                         isActive ? 'scale-100' : 'scale-[1.03]'
                       )}
                     />
@@ -194,6 +202,7 @@ export function SpecialtyInteractiveShowcase({
         {specialties.map((item, index) => {
           const Icon = SPECIALTY_ICONS[item.iconKey] ?? Stethoscope;
           const num = String(index + 1).padStart(2, '0');
+          const photoSrc = resolveSpecialtyPhoto(item, index, resolvedPhotos);
           return (
             <Link
               key={item.id}
@@ -202,12 +211,15 @@ export function SpecialtyInteractiveShowcase({
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-backdrop">
                 <Image
-                  src={resolveSpecialtyPhoto(item, index)}
+                  src={photoSrc}
                   alt={item.title}
                   fill
                   loading="eager"
                   sizes="(max-width: 640px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  className={cn(
+                    'object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
+                    photoSrc.includes('/dr-parviz/') ? 'object-top' : 'object-center'
+                  )}
                 />
                 <div className="photo-editorial-scrim absolute inset-0" aria-hidden="true" />
                 <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-2 rounded-full border border-on-anchor/25 bg-cinema/82 px-2.5 py-1 text-xs font-medium text-on-anchor backdrop-blur-sm">

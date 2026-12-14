@@ -37,7 +37,7 @@ function CasePhotoLayer({
 }) {
   if (src && src.startsWith('/api/media/cases/')) {
     return (
-      <div className="relative h-full w-full overflow-hidden bg-cinema">
+      <div className="relative h-full w-full overflow-hidden bg-[var(--color-cinema)]">
         {/* Atmospheric blurred same-image backdrop eliminates solid letterbox bars */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -46,7 +46,7 @@ function CasePhotoLayer({
           aria-hidden="true"
           loading="eager"
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -62,7 +62,7 @@ function CasePhotoLayer({
 
   if (src) {
     return (
-      <div className="relative h-full w-full overflow-hidden bg-cinema">
+      <div className="relative h-full w-full overflow-hidden bg-[var(--color-cinema)]">
         {/* Atmospheric blurred same-image backdrop eliminates solid letterbox bars */}
         <Image
           src={src}
@@ -72,7 +72,7 @@ function CasePhotoLayer({
           loading="eager"
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           draggable={false}
-          className="pointer-events-none select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
+          className="pointer-events-none z-0 select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
         />
         <Image
           src={src}
@@ -91,14 +91,14 @@ function CasePhotoLayer({
     <div
       className={cn(
         'relative flex h-full w-full flex-col items-center justify-center p-6 text-center',
-        variant === 'before' ? 'bg-cinema' : 'bg-primary-active'
+        variant === 'before' ? 'bg-[var(--color-cinema)]' : 'bg-primary-active'
       )}
     >
       <Image
         src={
           variant === 'before'
-            ? '/images/showcase/dermatology-macro.jpg'
-            : '/images/showcase/acne-skincare.jpg'
+            ? '/media/pilot/device-dermoscopy.jpg'
+            : '/images/showcase/clinic-room-real.jpg'
         }
         alt={alt}
         fill
@@ -202,8 +202,8 @@ export function BeforeAfterCard({
             revealed ? 'blur-none scale-100' : 'blur-[18px] scale-105 select-none'
           )}
         >
-          {/* Base Layer: After */}
-          <div className="absolute inset-0">
+          {/* Base Layer: After (isolated stacking context at z-0 so its inner z-10 foreground never paints over Before) */}
+          <div className="absolute inset-0 z-0 overflow-hidden bg-[var(--color-cinema)]">
             <CasePhotoLayer
               src={afterVerifiedSrc}
               alt={`${item.title} · ${labels.afterLabel}`}
@@ -212,8 +212,11 @@ export function BeforeAfterCard({
             />
           </div>
 
-          {/* Clipped Overlay Layer: Before */}
-          <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
+          {/* Clipped Overlay Layer: Before (z-10 stacking context clipped cleanly at position%) */}
+          <div
+            className="absolute inset-0 z-10 overflow-hidden bg-[var(--color-cinema)]"
+            style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+          >
             <CasePhotoLayer
               src={beforeVerifiedSrc}
               alt={`${item.title} · ${labels.beforeLabel}`}

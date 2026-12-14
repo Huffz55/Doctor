@@ -199,7 +199,7 @@ export function VideoReelsShowcase({
         {reels.map((reel, index) => {
           const title = getLocalizedTitle(reel, locale);
           const tag = resolveReelCategoryTag(reel, locale);
-          const imageSrc = reel.imageUrl ?? '/images/showcase/acne-skincare.jpg';
+          const imageSrc = reel.imageUrl ?? '/images/dr-parviz/doctor-desk-consult.jpg';
           const direction = index < 2 ? 'fromLeft' : 'fromRight';
 
           return (
@@ -330,7 +330,7 @@ export function VideoReelsShowcase({
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-center">
                   <div className="relative mx-auto aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-xl border border-hairline bg-surface-backdrop sm:col-span-5">
                     <Image
-                      src={selectedReel.imageUrl ?? '/images/showcase/acne-skincare.jpg'}
+                      src={selectedReel.imageUrl ?? '/images/dr-parviz/doctor-desk-consult.jpg'}
                       alt={getLocalizedTitle(selectedReel, locale)}
                       fill
                       unoptimized={(selectedReel.imageUrl ?? '').startsWith('/api/')}

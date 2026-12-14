@@ -30,7 +30,7 @@ export default async function CasesPage({ params }: { params: Promise<{ locale: 
         eyebrow={tCases('eyebrow')}
         title={tCases('title')}
         subtitle={tCases('subtitle')}
-        imageSrc="/images/showcase/dermatology-macro.jpg"
+        imageSrc="/media/pilot/device-dermoscopy.jpg"
         imageAlt={tCases('title')}
         imageAspect="wide"
       />

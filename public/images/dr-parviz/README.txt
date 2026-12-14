@@ -25,6 +25,9 @@ Doctor, Device & Clinic Photography (`public/images/dr-parviz/`):
   - doctor-office-consult.jpg   (Dr. Pərviz at consultation desk)
   - doctor-broadcast-tv.jpg     (Dr. Pərviz TV/Radio broadcast appearance)
   - doctor-aesthetic-clinic.jpg (Dr. Pərviz in clinic)
+  - ig-clinic-1.jpg             (Optional clean clinic photo drop-in; /p/CjQMsAPjxl5/ was a casual yacht video with pillarbox bars)
+  - ig-clinic-2.jpg             (Optional clean clinic photo drop-in; /p/Cgb6nl6KHSc/ had TikTok & psoriasis text overlays)
+  - ig-clinic-3.jpg             (Optional clean clinic photo drop-in; /p/CZnHKzAOvsC/ had a TikTok watermark across the laser unit)
 
 Ambient Clinical Showreel & Video Reels (`public/media/dr-parviz/` + posters in `public/images/dr-parviz/`):
   - public/media/dr-parviz/clinic-showreel.mp4 + clinic-showreel-poster.jpg  (Ambient clinical showreel — /p/DQGtrvuCDi3/)
