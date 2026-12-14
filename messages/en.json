@@ -118,9 +118,26 @@
     "body": "Our goal is never to mask symptoms, but to restore lasting skin health through evidence-based medicine. Both in Baku at Məlhəm International Hospital and across four weekend regional clinics, every patient receives the same standard of care.",
     "badge1": "Member of the European Academy of Dermatology & Venereology",
     "badge2": "Digital dermoscopy & modern laser protocols",
-    "cta": "Read full physician profile"
+    "cta": "Read full physician profile",
+    "showreelAriaLabel": "Dr. Parviz Dadashov clinical procedure showreel",
+    "showreelUnmute": "Unmute",
+    "showreelMute": "Muted",
+    "showreelPause": "Pause video",
+    "showreelPlay": "Play video",
+    "showreelInstagram": "Watch on Instagram"
   },
   "home": {
+    "symptomNav": {
+      "label": "What brings you in?",
+      "items": {
+        "acne": "Acne & breakouts",
+        "hairLoss": "Hair thinning",
+        "pigmentation": "Dark spots & melasma",
+        "moleCheck": "Mole check",
+        "rejuvenation": "Skin rejuvenation",
+        "redness": "Redness & rash"
+      }
+    },
     "specialtiesEyebrow": "Clinical Disciplines",
     "specialtiesTitle": "6 core medical specialties",
     "specialtiesSubtitle": "Accurate diagnosis and tailored care for skin, hair, and nail conditions.",

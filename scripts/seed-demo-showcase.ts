@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { eq, inArray, or } from 'drizzle-orm';
+import { eq, inArray, notInArray, or } from 'drizzle-orm';
 import { AFTERCARE_TEMPLATES } from '@/lib/clinical/aftercare-templates';
 import { buildFieldAad, encryptField } from '@/lib/crypto/aes-gcm';
 import {
@@ -19,6 +19,7 @@ import {
   blockedDates,
   clinicMediaItems,
   clinicSettings,
+  devices,
   intakeSubmissions,
   patientReviews,
   practiceLocations,
@@ -94,22 +95,76 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[0],
     mediaType: 'photo',
     category: 'doctor',
-    titleAz: 'Dr. Pərviz Dadaşov kliniki prosedur otağında',
-    titleRu: 'Д-р Парвиз Дадашов в клиническом кабинете',
-    titleEn: 'Dr. Parviz Dadashov in the clinical suite',
+    titleAz: 'Fərdi dermatoloji konsultasiya və müalicə planı',
+    titleRu: 'Индивидуальная дерматологическая консультация',
+    titleEn: 'Individual dermatology consultation and care planning',
     captionAz:
-      'Məlhəm Beynəlxalq Hospitalda fərdi dermatoloji diaqnostika, müalicə planlaması və həkim nəzarəti.',
+      'Dr. Pərviz Dadaşovun qəbul otağında anamnez, diaqnostik dəyərləndirmə və fərdi müalicə planlaması.',
     captionRu:
-      'Индивидуальная дерматологическая диагностика, планирование лечения и врачебный контроль в Məlhəm Beynəlxalq Hospital.',
+      'Сбор анамнеза, клиническая диагностика и составление индивидуального плана лечения на приёме.',
     captionEn:
-      'Individualized dermatology diagnostics, treatment planning, and physician supervision at Malham International Hospital.',
-    localImagePath: '/media/pilot/doctor-portrait.jpg',
+      'Unhurried clinical history review, diagnostic evaluation, and individualized care planning.',
+    localImagePath: '/images/dr-parviz/doctor-desk-consult.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 1,
   },
   {
     id: DEMO_MEDIA_IDS[1],
+    mediaType: 'photo',
+    category: 'procedure',
+    titleAz: 'Thulium Lazer Lutronic Ultra ilə dəri yenilənməsi',
+    titleRu: 'Обновление кожи на лазере Thulium Lutronic Ultra',
+    titleEn: 'Skin resurfacing with Lutronic Ultra Thulium Laser',
+    captionAz:
+      'Piqmentasiya, melazma və dəri tonunun bərabərləşdirilməsi üçün sertifikatlı 1927 nm thulium lazer sistemi.',
+    captionRu:
+      'Сертифицированная система тулиевого лазера 1927 нм для коррекции пигментации, мелазмы и выравнивания тона.',
+    captionEn:
+      'Certified 1927 nm thulium laser platform for pigmentation, melasma, and refined skin texture.',
+    localImagePath: '/images/dr-parviz/doctor-thulium-laser.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 2,
+  },
+  {
+    id: DEMO_MEDIA_IDS[2],
+    mediaType: 'photo',
+    category: 'procedure',
+    titleAz: 'Morpheus8 InMode fraksional RF proseduru',
+    titleRu: 'Фракционный RF-лифтинг Morpheus8 InMode',
+    titleEn: 'Morpheus8 InMode fractional RF procedure',
+    captionAz:
+      'Akne çapıqlarının hamarlaşdırılması və kollagen bərpası üçün həkim nəzarətli iynəli RF terapiyası.',
+    captionRu:
+      'Врачебная микроигольчатая RF-терапия для коррекции рубцов постакне и глубокого уплотнения кожи.',
+    captionEn:
+      'Physician-performed fractional RF microneedling for acne scars and dermal collagen renewal.',
+    localImagePath: '/images/dr-parviz/doctor-morpheus8.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 3,
+  },
+  {
+    id: DEMO_MEDIA_IDS[3],
+    mediaType: 'photo',
+    category: 'doctor',
+    titleAz: 'Dr. Pərviz Dadaşov · Məlhəm Beynəlxalq Hospital',
+    titleRu: 'Д-р Парвиз Дадашов · Məlhəm Beynəlxalq Hospital',
+    titleEn: 'Dr. Parviz Dadashov · Malham International Hospital',
+    captionAz:
+      'Məlhəm Beynəlxalq Hospitalda klinik dermatologiya, trixologiya və lazer müalicələri.',
+    captionRu:
+      'Клиническая дерматология, трихология и лазерные процедуры в Məlhəm Beynəlxalq Hospital.',
+    captionEn:
+      'Clinical dermatology, trichology, and laser medicine at Malham International Hospital.',
+    localImagePath: '/media/pilot/doctor-portrait.jpg',
+    videoUrl: null,
+    durationLabel: null,
+    displayOrder: 4,
+  },
+  {
+    id: DEMO_MEDIA_IDS[4],
     mediaType: 'photo',
     category: 'hospital',
     titleAz: 'Məlhəm Beynəlxalq Hospital klinika mühiti',
@@ -121,69 +176,19 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     localImagePath: '/images/showcase/clinic-corridor-modern.jpg',
     videoUrl: null,
     durationLabel: null,
-    displayOrder: 2,
-  },
-  {
-    id: DEMO_MEDIA_IDS[2],
-    mediaType: 'photo',
-    category: 'procedure',
-    titleAz: 'Trixologiya və saç sağlamlığı müayinəsi',
-    titleRu: 'Трихология и диагностика здоровья волос',
-    titleEn: 'Trichology and hair health evaluation',
-    captionAz:
-      'Saç tökülməsi və baş dərisi problemlərində fərdi trixoloji müalicə protokollarının tətbiqi.',
-    captionRu:
-      'Индивидуальные трихологические протоколы при выпадении волос и заболеваниях кожи головы.',
-    captionEn: 'Individualized trichology protocols for hair thinning and scalp conditions.',
-    localImagePath: '/images/showcase/trichology-hair.jpg',
-    videoUrl: null,
-    durationLabel: null,
-    displayOrder: 3,
-  },
-  {
-    id: DEMO_MEDIA_IDS[3],
-    mediaType: 'photo',
-    category: 'procedure',
-    titleAz: 'Xalların və dəri törəmələrinin dermatoloji qiymətləndirilməsi',
-    titleRu: 'Дерматологическая оценка родинок и образований кожи',
-    titleEn: 'Clinical dermatology evaluation of moles and skin lesions',
-    captionAz: 'Dəri törəmələrinin və piqmentli xalların erkən və ağrısız diaqnostikası.',
-    captionRu: 'Ранняя и безболезненная диагностика новообразований и пигментных родинок.',
-    captionEn: 'Early, painless specialist assessment of pigmented moles and skin lesions.',
-    localImagePath: '/images/showcase/dermatology-macro.jpg',
-    videoUrl: null,
-    durationLabel: null,
-    displayOrder: 4,
-  },
-  {
-    id: DEMO_MEDIA_IDS[4],
-    mediaType: 'photo',
-    category: 'procedure',
-    titleAz: 'Klinik estetik dermatologiya proseduru',
-    titleRu: 'Процедура клинической эстетической дерматологии',
-    titleEn: 'Clinical aesthetic dermatology procedure',
-    captionAz:
-      'Həkim nəzarəti altında həssas dəri üçün bərpaedici və qoruyucu dermatoloji prosedurlar.',
-    captionRu: 'Восстановительные и защитные дерматологические процедуры под контролем врача.',
-    captionEn: 'Physician-supervised restorative dermatology and skin barrier procedures.',
-    localImagePath: '/images/showcase/laser-treatment-room.jpg',
-    videoUrl: null,
-    durationLabel: null,
     displayOrder: 5,
   },
   {
     id: DEMO_MEDIA_IDS[5],
     mediaType: 'photo',
     category: 'procedure',
-    titleAz: 'Fərdi dermatoloji dəri qulluğu və akne terapiyası',
-    titleRu: 'Индивидуальный дерматологический уход и терапия акне',
-    titleEn: 'Personalized clinical skincare and acne therapy',
-    captionAz:
-      'Retinol, günəşdən qorunma və həkim nəzarətli dəri keyfiyyəti protokollarının fərdi seçimi.',
-    captionRu: 'Индивидуальный подбор ретинола, фотозащиты и врачебных протоколов качества кожи.',
-    captionEn:
-      'Personalized selection of retinol, photoprotection, and physician-supervised skin quality regimens.',
-    localImagePath: '/images/showcase/acne-skincare.jpg',
+    titleAz: 'Xalların və dəri törəmələrinin dermatoskopik qiymətləndirilməsi',
+    titleRu: 'Дерматоскопическая оценка родинок и образований кожи',
+    titleEn: 'Dermoscopic evaluation of moles and skin lesions',
+    captionAz: 'Dəri törəmələrinin və piqmentli xalların erkən və ağrısız diaqnostikası.',
+    captionRu: 'Ранняя и безболезненная диагностика новообразований и пигментных родинок.',
+    captionEn: 'Early, painless specialist assessment of pigmented moles and skin lesions.',
+    localImagePath: '/images/showcase/dermatology-macro.jpg',
     videoUrl: null,
     durationLabel: null,
     displayOrder: 6,
@@ -192,9 +197,9 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[6],
     mediaType: 'video_reel',
     category: 'education',
-    titleAz: 'Bədəninizdə xal varsa, diqqət! — Dermatoskopiya',
-    titleRu: 'Если на теле есть родинки — дерматоскопия и ABCDE',
-    titleEn: 'Checking Moles Safely — Dermoscopy & ABCDE Criteria',
+    titleAz: 'Bədəninizdə xal varsa, diqqət: Dermatoskopiya',
+    titleRu: 'Если на теле есть родинки: дерматоскопия и ABCDE',
+    titleEn: 'Checking Moles Safely: Dermoscopy & ABCDE Criteria',
     captionAz:
       'Xallı pasiyentdə anamnez, ABCDE meyarları ilə risk qiymətləndirilməsi və rəqəmsal dermatoskopiya izahı.',
     captionRu: 'Разбор критериев ABCDE и значения дерматоскопии для своевременной оценки родинок.',
@@ -208,26 +213,26 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
   {
     id: DEMO_MEDIA_IDS[7],
     mediaType: 'video_reel',
-    category: 'education',
-    titleAz: 'Dəri, saç və dırnaq xəstəliklərində vaxtında müalicə',
-    titleRu: 'Своевременное лечение заболеваний кожи, волос и ногтей',
-    titleEn: 'Why Timely Dermatology Care Prevents Complications',
+    category: 'procedure',
+    titleAz: 'Klinik dermatoloji və kosmetoloji prosedurlardan özət',
+    titleRu: 'Обзор дерматологических и косметологических процедур',
+    titleEn: 'Clinical Dermatology & Aesthetic Procedure Highlights',
     captionAz:
-      'Akne, saç tökülməsi və dırnaq dəyişikliklərində erkən dermatoloji müayinənin üstünlükləri.',
+      'Həkim nəzarəti altında icra olunan gündəlik dermatoloji, lazer və kosmetoloji prosedurlardan qısa görüntülər.',
     captionRu:
-      'Почему раннее обращение к дерматологу при акне и выпадении волос даёт лучший результат.',
+      'Короткий обзор клинических дерматологических, лазерных и косметологических процедур за месяц.',
     captionEn:
-      'Dr. Parviz Dadashov explains why early specialist evaluation improves skin, hair, and nail outcomes.',
-    localImagePath: '/images/dr-parviz/reel-2-poster.jpg',
-    videoUrl: '/media/dr-parviz/reel-2.mp4',
-    durationLabel: '1:53',
+      'Highlights of physician-performed dermatology, laser, and aesthetic procedures in clinic.',
+    localImagePath: '/images/dr-parviz/reel-procedures-poster.jpg',
+    videoUrl: '/media/dr-parviz/reel-procedures.mp4',
+    durationLabel: '0:20',
     displayOrder: 2,
   },
   {
     id: DEMO_MEDIA_IDS[8],
     mediaType: 'video_reel',
     category: 'procedure',
-    titleAz: 'Krioterapiya — ziyil və döyənəklərin müalicəsi',
+    titleAz: 'Krioterapiya: ziyil və döyənəklərin müalicəsi',
     titleRu: 'Криотерапия бородавок и подошвенных образований',
     titleEn: 'Cryotherapy for Plantar Warts and Benign Skin Lesions',
     captionAz:
@@ -244,9 +249,9 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     id: DEMO_MEDIA_IDS[9],
     mediaType: 'video_reel',
     category: 'education',
-    titleAz: 'Retinol — daha hamar və parlaq dəriyə doğru',
-    titleRu: 'Ретинол — правила грамотного ухода за кожей',
-    titleEn: 'Retinol in Clinical Skincare — Benefits and Safe Use',
+    titleAz: 'Retinol: daha hamar və parlaq dəriyə doğru',
+    titleRu: 'Ретинол: правила грамотного ухода за кожей',
+    titleEn: 'Retinol in Clinical Skincare: Benefits and Safe Use',
     captionAz:
       'A vitamini törəməsi olan retinolun dəri teksturası, incə qırışlar və dəri tonuna təsiri barədə həkim tövsiyəsi.',
     captionRu:
@@ -257,6 +262,111 @@ const DEMO_CLINIC_MEDIA: ReadonlyArray<{
     videoUrl: '/media/dr-parviz/reel-4.mp4',
     durationLabel: '1:02',
     displayOrder: 4,
+  },
+];
+
+const DEMO_FLAGSHIP_DEVICES = [
+  {
+    slug: 'thulium-laser-lutronic-ultra',
+    name: 'Thulium Lazer (Lutronic Ultra)',
+    manufacturer: 'Lutronic, South Korea',
+    category: {
+      az: 'Fraksional Lazer',
+      ru: 'Фракционный лазер',
+      en: 'Fractional Laser',
+    },
+    summary: {
+      az: 'Piqment ləkələri, melazma, genişlənmiş məsamələr və dəri tonunun bərabərləşdirilməsi üçün qeyri-ablativ 1927 nm thulium lazer sistemi.',
+      ru: 'Неабляционный тулиевый лазер 1927 нм для коррекции пигментации, мелазмы, расширенных пор и выравнивания тона кожи.',
+      en: 'Non-ablative 1927 nm thulium laser platform for pigmentation, melasma, enlarged pores, and even skin tone.',
+    },
+    clinicalBenefits: {
+      az: [
+        'Melazma və günəş ləkələrinə hədəfli təsir',
+        'Dərinin üst qatını zədələmədən qısa bərpa müddəti',
+        'Dəri fototipinə uyğun fərdi enerji nəzarəti',
+      ],
+      ru: [
+        'Прицельное воздействие на мелазму и солнечную пигментацию',
+        'Короткое восстановление без повреждения поверхности кожи',
+        'Индивидуальный подбор энергии под фототип кожи',
+      ],
+      en: [
+        'Targeted clearance of melasma and sun spots',
+        'Minimal downtime with epidermal sparing',
+        'Phototype-calibrated physician energy control',
+      ],
+    },
+    imageUrl: '/images/dr-parviz/doctor-thulium-laser.jpg',
+    sortOrder: 1,
+  },
+  {
+    slug: 'morpheus8-inmode-rf',
+    name: 'Morpheus8 (InMode RF)',
+    manufacturer: 'InMode, Israel',
+    category: {
+      az: 'İynəli RF Liftinq',
+      ru: 'Микроигольчатый RF-лифтинг',
+      en: 'Fractional RF Microneedling',
+    },
+    summary: {
+      az: 'Dərinin dərin qatlarında kollagen sintezini aktivləşdirən, akne çapıqları və dəri sallanmasını korreksiya edən fraksional radiotezlik sistemi.',
+      ru: 'Фракционная радиочастотная система для глубокой стимуляции коллагена, коррекции рубцов постакне и уплотнения кожи.',
+      en: 'Subdermal fractional radiofrequency system for collagen remodeling, acne scar smoothing, and skin tightening.',
+    },
+    clinicalBenefits: {
+      az: [
+        'Akne çapıqları və dəri teksturasında nəzərəçarpan hamarlaşma',
+        'Cərrahi kəsik olmadan dəri sıxlığının bərpası',
+        'Hər nahiyə üçün dəqiq iynə dərinliyi nəzarəti',
+      ],
+      ru: [
+        'Заметное сглаживание рубцов постакне и текстуры',
+        'Уплотнение и лифтинг кожи без хирургического вмешательства',
+        'Точный контроль глубины воздействия для каждой зоны',
+      ],
+      en: [
+        'Visible smoothing of acne scars and uneven texture',
+        'Non-surgical dermal tightening and lifting',
+        'Precision depth control tailored to each facial zone',
+      ],
+    },
+    imageUrl: '/images/dr-parviz/doctor-morpheus8.jpg',
+    sortOrder: 2,
+  },
+  {
+    slug: 'digital-dermoscopy-system',
+    name: 'FotoFinder Digital Dermoscopy',
+    manufacturer: 'Germany',
+    category: {
+      az: 'Rəqəmsal dermatoskopiya',
+      ru: 'Цифровая дерматоскопия',
+      en: 'Digital Dermoscopy',
+    },
+    summary: {
+      az: 'Dəri törəmələri, nevuslar və saç follikullarının yüksək optik dəqiqliklə görüntülənməsi və müqayisəli izlənməsi.',
+      ru: 'Высокоточная оптическая визуализация и динамическое наблюдение новообразований кожи и волосяных фолликулов.',
+      en: 'High-resolution optical dermoscopy and trichoscopy enabling longitudinal monitoring of skin lesions and follicles.',
+    },
+    clinicalBenefits: {
+      az: [
+        'Atipik xalların erkən mərhələdə aşkarlanması',
+        'Ağrısız və şüalanmasız optik müayinə',
+        'Saç sıxlığının obyektiv rəqəmsal ölçülməsi',
+      ],
+      ru: [
+        'Раннее выявление атипичных невусов',
+        'Безболезненный оптический осмотр без облучения',
+        'Объективная цифровая оценка плотности волос',
+      ],
+      en: [
+        'Early detection of atypical pigmented lesions',
+        'Painless, radiation-free optical assessment',
+        'Objective digital measurement of hair density',
+      ],
+    },
+    imageUrl: '/media/pilot/device-dermoscopy.jpg',
+    sortOrder: 3,
   },
 ];
 
@@ -968,6 +1078,43 @@ async function main() {
           },
         });
     }
+
+    // 6d. Flagship Real Devices (Thulium Laser, Morpheus8 RF, Digital Dermoscopy)
+    for (const item of DEMO_FLAGSHIP_DEVICES) {
+      await db
+        .insert(devices)
+        .values({
+          slug: item.slug,
+          name: item.name,
+          manufacturer: item.manufacturer,
+          category: item.category,
+          summary: item.summary,
+          clinicalBenefits: item.clinicalBenefits,
+          imageUrl: item.imageUrl,
+          isPublished: true,
+          sortOrder: item.sortOrder,
+        })
+        .onConflictDoUpdate({
+          target: devices.slug,
+          set: {
+            name: item.name,
+            manufacturer: item.manufacturer,
+            category: item.category,
+            summary: item.summary,
+            clinicalBenefits: item.clinicalBenefits,
+            imageUrl: item.imageUrl,
+            isPublished: true,
+            sortOrder: item.sortOrder,
+            updatedAt: now,
+          },
+        });
+    }
+    await db.delete(devices).where(
+      notInArray(
+        devices.slug,
+        DEMO_FLAGSHIP_DEVICES.map((d) => d.slug)
+      )
+    );
 
     // 7. Print concise Demo Cheat Sheet
     const preservedList =

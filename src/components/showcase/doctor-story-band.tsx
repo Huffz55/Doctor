@@ -3,9 +3,11 @@ import { ArrowRight, Award, ShieldCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { EditorialParallaxFrame, EditorialReveal } from '@/components/motion/editorial-reveal';
+import { AmbientClinicalShowreel } from '@/components/showcase/ambient-clinical-showreel';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { SiteConfig } from '@/modules/site-config';
 
 interface DoctorStoryBandProps {
@@ -19,35 +21,60 @@ export async function DoctorStoryBand({ locale, config, portraitSrc }: DoctorSto
   const doctorName = resolveLocalized(config.doctor.fullName, locale);
   const doctorTitle = resolveLocalized(config.doctor.title, locale);
 
+  const showreelVideoSrc =
+    resolveVerifiedPublicAsset('/media/dr-parviz/clinic-showreel.mp4') ??
+    resolveVerifiedPublicAsset('/media/dr-parviz/reel-1.mp4');
+  const showreelPosterSrc =
+    resolveVerifiedPublicAsset('/images/dr-parviz/clinic-showreel-poster.jpg') ??
+    resolveVerifiedPublicAsset('/images/dr-parviz/reel-1-poster.jpg');
+  const consultPhotoSrc =
+    resolveVerifiedPublicAsset('/images/dr-parviz/doctor-desk-consult.jpg') ?? portraitSrc;
+
   return (
     <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      {/* Left: Paired Editorial Photography (Clinic Suite + Physician Portrait) */}
+      {/* Left: Sculpted Ambient Clinical Showreel paired with Consultation Photography */}
       <div className="relative lg:col-span-6">
         <div className="grid grid-cols-12 items-end gap-4">
           <EditorialReveal direction="fromLeft" className="col-span-7">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm-border bg-surface-backdrop shadow-[0_20px_44px_-18px_rgba(8,34,54,0.18)]">
-              <Image
-                src="/images/showcase/clinic-reception.jpg"
-                alt={resolveLocalized(config.primaryClinic.name, locale)}
-                fill
-                loading="eager"
-                sizes="(max-width: 1024px) 60vw, 360px"
-                className="object-cover transition-transform duration-700 hover:scale-[1.03]"
+            {showreelVideoSrc ? (
+              <AmbientClinicalShowreel
+                videoSrc={showreelVideoSrc}
+                posterSrc={showreelPosterSrc}
+                instagramUrl={config.socials.instagram}
+                labels={{
+                  videoAriaLabel: t('showreelAriaLabel'),
+                  unmuteLabel: t('showreelUnmute'),
+                  muteLabel: t('showreelMute'),
+                  pauseLabel: t('showreelPause'),
+                  playLabel: t('showreelPlay'),
+                  watchOnInstagram: t('showreelInstagram'),
+                }}
               />
-            </div>
+            ) : (
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-accent-warm-border bg-surface-backdrop shadow-[0_20px_44px_-18px_rgba(8,34,54,0.18)]">
+                <Image
+                  src="/images/showcase/clinic-reception.jpg"
+                  alt={resolveLocalized(config.primaryClinic.name, locale)}
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1024px) 60vw, 360px"
+                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+            )}
           </EditorialReveal>
 
           <EditorialReveal direction="fromRight" delay={0.14} className="col-span-5">
             <EditorialParallaxFrame offsetY={12}>
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-accent-warm-border bg-surface-backdrop shadow-[0_20px_44px_-18px_rgba(8,34,54,0.22)]">
-                {portraitSrc ? (
+                {consultPhotoSrc ? (
                   <Image
-                    src={portraitSrc}
-                    alt={`${doctorName} — ${doctorTitle}`}
+                    src={consultPhotoSrc}
+                    alt={`${doctorName} · ${doctorTitle}`}
                     fill
                     loading="eager"
                     sizes="(max-width: 1024px) 40vw, 240px"
-                    className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                    className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center p-4 text-center">

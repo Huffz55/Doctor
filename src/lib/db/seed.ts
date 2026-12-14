@@ -755,13 +755,81 @@ const PILOT_CONDITIONS: Array<{
 
 const PILOT_DEVICES = [
   {
+    slug: 'thulium-laser-lutronic-ultra',
+    name: 'Thulium Lazer (Lutronic Ultra)',
+    manufacturer: 'Lutronic, South Korea',
+    category: {
+      az: 'Fraksional Lazer',
+      ru: 'Фракционный лазер',
+      en: 'Fractional Laser',
+    },
+    summary: {
+      az: 'Piqment ləkələri, melazma, genişlənmiş məsamələr və dəri tonunun bərabərləşdirilməsi üçün qeyri-ablativ 1927 nm thulium lazer sistemi.',
+      ru: 'Неабляционный тулиевый лазер 1927 нм для коррекции пигментации, мелазмы, расширенных пор и выравнивания тона кожи.',
+      en: 'Non-ablative 1927 nm thulium laser platform for pigmentation, melasma, enlarged pores, and even skin tone.',
+    },
+    clinicalBenefits: {
+      az: [
+        'Melazma və günəş ləkələrinə hədəfli təsir',
+        'Dərinin üst qatını zədələmədən qısa bərpa müddəti',
+        'Dəri fototipinə uyğun fərdi enerji nəzarəti',
+      ],
+      ru: [
+        'Прицельное воздействие на мелазму и солнечную пигментацию',
+        'Короткое восстановление без повреждения поверхности кожи',
+        'Индивидуальный подбор энергии под фототип кожи',
+      ],
+      en: [
+        'Targeted clearance of melasma and sun spots',
+        'Minimal downtime with epidermal sparing',
+        'Phototype-calibrated physician energy control',
+      ],
+    },
+    imageUrl: '/images/dr-parviz/doctor-thulium-laser.jpg',
+    sortOrder: 1,
+  },
+  {
+    slug: 'morpheus8-inmode-rf',
+    name: 'Morpheus8 (InMode RF)',
+    manufacturer: 'InMode, Israel',
+    category: {
+      az: 'İynəli RF Liftinq',
+      ru: 'Микроигольчатый RF-лифтинг',
+      en: 'Fractional RF Microneedling',
+    },
+    summary: {
+      az: 'Dərinin dərin qatlarında kollagen sintezini aktivləşdirən, akne çapıqları və dəri sallanmasını korreksiya edən fraksional radiotezlik sistemi.',
+      ru: 'Фракционная радиочастотная система для глубокой стимуляции коллагена, коррекции рубцов постакне и уплотнения кожи.',
+      en: 'Subdermal fractional radiofrequency system for collagen remodeling, acne scar smoothing, and skin tightening.',
+    },
+    clinicalBenefits: {
+      az: [
+        'Akne çapıqları və dəri teksturasında nəzərəçarpan hamarlaşma',
+        'Cərrahi kəsik olmadan dəri sıxlığının bərpası',
+        'Hər nahiyə üçün dəqiq iynə dərinliyi nəzarəti',
+      ],
+      ru: [
+        'Заметное сглаживание рубцов постакне и текстуры',
+        'Уплотнение и лифтинг кожи без хирургического вмешательства',
+        'Точный контроль глубины воздействия для каждой зоны',
+      ],
+      en: [
+        'Visible smoothing of acne scars and uneven texture',
+        'Non-surgical dermal tightening and lifting',
+        'Precision depth control tailored to each facial zone',
+      ],
+    },
+    imageUrl: '/images/dr-parviz/doctor-morpheus8.jpg',
+    sortOrder: 2,
+  },
+  {
     slug: 'digital-dermoscopy-system',
     name: 'FotoFinder Digital Dermoscopy',
     manufacturer: 'Germany',
     category: {
-      az: 'Rəqəmsal Diaqnostika',
-      ru: 'Цифровая диагностика',
-      en: 'Digital Diagnostics',
+      az: 'Rəqəmsal dermatoskopiya',
+      ru: 'Цифровая дерматоскопия',
+      en: 'Digital Dermoscopy',
     },
     summary: {
       az: 'Dəri törəmələri, nevuslar və saç follikullarının yüksək optik dəqiqliklə görüntülənməsi və müqayisəli izlənməsi.',
@@ -786,74 +854,6 @@ const PILOT_DEVICES = [
       ],
     },
     imageUrl: '/media/pilot/device-dermoscopy.jpg',
-    sortOrder: 1,
-  },
-  {
-    slug: 'fractional-co2-laser',
-    name: 'Fractional CO2 Medical Laser',
-    manufacturer: 'European CE Certified',
-    category: {
-      az: 'Lazer Dermatologiyası',
-      ru: 'Лазерная дерматология',
-      en: 'Laser Dermatology',
-    },
-    summary: {
-      az: 'Akne çapıqları, cərrahi izlər və dəri yenilənməsi üçün dərinliyi dəqiq tənzimlənən fraksional lazer platforması.',
-      ru: 'Фракционная лазерная платформа с точной настройкой глубины для коррекции рубцов постакне и шрамов.',
-      en: 'Precision-calibrated fractional laser system for acne scars, surgical scars, and controlled dermal remodeling.',
-    },
-    clinicalBenefits: {
-      az: [
-        'Dəri fototipinə uyğun fərdi enerji nəzarəti',
-        'Ətraf sağlam toxumanın qorunması ilə sürətli bərpa',
-        'Sertifikatlı tibbi təhlükəsizlik standartları',
-      ],
-      ru: [
-        'Индивидуальный подбор энергии под фототип кожи',
-        'Быстрое восстановление за счёт сохранения интактной ткани',
-        'Сертифицированные медицинские стандарты безопасности',
-      ],
-      en: [
-        'Phototype-calibrated energy control',
-        'Faster recovery via fractional sparing of intact skin',
-        'Medical CE-certified safety protocols',
-      ],
-    },
-    imageUrl: '/media/pilot/device-laser-co2.jpg',
-    sortOrder: 2,
-  },
-  {
-    slug: 'vascular-ndyag-platform',
-    name: 'Vascular & Pigment Nd:YAG / IPL',
-    manufacturer: 'European CE Certified',
-    category: {
-      az: 'Damar və Piqment Korreksiyası',
-      ru: 'Сосудистая и пигментная коррекция',
-      en: 'Vascular & Pigment Platform',
-    },
-    summary: {
-      az: 'Rozasea, üzdə xırda kapilyar şəbəkələri və səthi piqment ləkələrinin selektiv işıq enerjisi ilə korreksiyası.',
-      ru: 'Селективная коррекция розацеа, телеангиэктазий и поверхностной гиперпигментации.',
-      en: 'Selective light-based targeting of rosacea erythema, facial telangiectasias, and superficial pigment.',
-    },
-    clinicalBenefits: {
-      az: [
-        'İnteqrasiya olunmuş dəri soyutma sistemi',
-        'Epidermisi zədələmədən hədəf damarlara təsir',
-        'Minimal reabilitasiya müddəti',
-      ],
-      ru: [
-        'Встроенная система контактного охлаждения',
-        'Прицельное воздействие на сосуды без повреждения эпидермиса',
-        'Минимальный период восстановления',
-      ],
-      en: [
-        'Integrated contact skin cooling',
-        'Selective vascular targeting sparing the epidermis',
-        'Minimal post-session downtime',
-      ],
-    },
-    imageUrl: '/media/pilot/device-vascular.jpg',
     sortOrder: 3,
   },
 ];
@@ -1768,6 +1768,12 @@ export async function seedPilotClinic(db: DrizzleDb = getDb()): Promise<void> {
         },
       });
   }
+  await db.delete(devices).where(
+    notInArray(
+      devices.slug,
+      PILOT_DEVICES.map((d) => d.slug)
+    )
+  );
 
   // 4. Career Milestones
   for (const item of PILOT_MILESTONES) {

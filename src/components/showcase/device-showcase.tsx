@@ -36,11 +36,15 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
                   {verifiedImage ? (
                     <Image
                       src={verifiedImage}
-                      alt={`${device.name} — ${device.category}`}
+                      alt={`${device.name} · ${device.category}`}
                       fill
                       loading="eager"
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
+                      className={
+                        verifiedImage.includes('/dr-parviz/')
+                          ? 'object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]'
+                          : 'object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]'
+                      }
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center p-6 text-center">

@@ -118,9 +118,26 @@
     "body": "Məqsədimiz yalnız görünən əlaməti gizlətmək deyil, dərinin sağlamlığını elmi əsaslarla bərpa etməkdir. Bakıda Məlhəm Beynəlxalq Hospitalda və həftəsonları Azərbaycanın 4 regionunda hər pasiyentə eyni klinik standartı təqdim edirik.",
     "badge1": "Avropa Dermatologiya və Venerologiya Akademiyasının üzvü",
     "badge2": "Rəqəmsal dermatoskopiya və müasir lazer protokolları",
-    "cta": "Həkim haqqında ətraflı"
+    "cta": "Həkim haqqında ətraflı",
+    "showreelAriaLabel": "Dr. Pərviz Dadaşovun kliniki fəaliyyət videosu",
+    "showreelUnmute": "Səsi aç",
+    "showreelMute": "Səssiz",
+    "showreelPause": "Videonu dayandır",
+    "showreelPlay": "Videonu oynat",
+    "showreelInstagram": "Instagramda izlə"
   },
   "home": {
+    "symptomNav": {
+      "label": "Nə sizi narahat edir?",
+      "items": {
+        "acne": "Sızanaq və akne",
+        "hairLoss": "Saç tökülməsi",
+        "pigmentation": "Ləkə və çillər",
+        "moleCheck": "Xal yoxlanışı",
+        "rejuvenation": "Dəri cavanlaşması",
+        "redness": "Qızartı və səpgi"
+      }
+    },
     "specialtiesEyebrow": "Klinik İstiqamətlər",
     "specialtiesTitle": "6 əsas tibbi ixtisas",
     "specialtiesSubtitle": "Dəri, saç və dırnaq xəstəliklərinin dəqiq diaqnostikası və fərdi müalicəsi.",

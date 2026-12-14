@@ -15,6 +15,7 @@ import { PrepFaqSection } from '@/components/showcase/prep-faq-section';
 import { RegionalScheduleSummary } from '@/components/showcase/regional-schedule-summary';
 import { ReviewSummary } from '@/components/showcase/review-summary';
 import { SpecialtyGrid } from '@/components/showcase/specialty-grid';
+import { SymptomQuickNav } from '@/components/showcase/symptom-quick-nav';
 import { VideoReelsShowcase } from '@/components/showcase/video-reels-showcase';
 import { routing } from '@/i18n/routing';
 import { getPublishedClinicMedia } from '@/lib/cache/public-read-cache';
@@ -60,7 +61,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'specialties',
       enabled: home.specialties.length > 0,
       tone: 'canvas',
-      content: <SpecialtyGrid locale={locale} specialties={home.specialties} />,
+      content: (
+        <div className="space-y-10">
+          <SymptomQuickNav locale={locale} />
+          <SpecialtyGrid locale={locale} specialties={home.specialties} />
+        </div>
+      ),
     },
     {
       id: 'doctor-story',

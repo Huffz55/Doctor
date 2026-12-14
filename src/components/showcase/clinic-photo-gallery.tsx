@@ -187,7 +187,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
             unoptimized={imageSrc.startsWith('/api/')}
             sizes="(max-width: 768px) 100vw, 50vw"
             className={
-              photo.category === 'doctor'
+              photo.category === 'doctor' || imageSrc.includes('/dr-parviz/')
                 ? 'object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]'
                 : 'object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]'
             }

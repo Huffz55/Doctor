@@ -37,28 +37,53 @@ function CasePhotoLayer({
 }) {
   if (src && src.startsWith('/api/media/cases/')) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt={alt}
-        loading="eager"
-        draggable={false}
-        className="h-full w-full select-none object-cover object-center"
-      />
+      <div className="relative h-full w-full overflow-hidden bg-cinema">
+        {/* Atmospheric blurred same-image backdrop eliminates solid letterbox bars */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt}
+          loading="eager"
+          draggable={false}
+          className="pointer-events-none relative z-10 h-full w-full select-none object-contain object-center"
+        />
+      </div>
     );
   }
 
   if (src) {
     return (
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        loading="eager"
-        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        draggable={false}
-        className="select-none object-cover object-center"
-      />
+      <div className="relative h-full w-full overflow-hidden bg-cinema">
+        {/* Atmospheric blurred same-image backdrop eliminates solid letterbox bars */}
+        <Image
+          src={src}
+          alt=""
+          aria-hidden="true"
+          fill
+          loading="eager"
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          draggable={false}
+          className="pointer-events-none select-none object-cover scale-110 blur-xl opacity-45 brightness-75"
+        />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          loading="eager"
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          draggable={false}
+          className="pointer-events-none z-10 select-none object-contain object-center"
+        />
+      </div>
     );
   }
 
@@ -153,7 +178,7 @@ export function BeforeAfterCard({
   };
 
   const sliderAriaLabel =
-    labels.sliderAriaLabel ?? `${item.title} — ${labels.beforeLabel} / ${labels.afterLabel}`;
+    labels.sliderAriaLabel ?? `${item.title}: ${labels.beforeLabel} / ${labels.afterLabel}`;
 
   return (
     <article className="space-y-4">
@@ -173,7 +198,7 @@ export function BeforeAfterCard({
         <div
           data-testid="before-after-frame-filter"
           className={cn(
-            'relative h-full w-full transition-all duration-300 ease-out',
+            'relative z-0 h-full w-full transition-all duration-300 ease-out',
             revealed ? 'blur-none scale-100' : 'blur-[18px] scale-105 select-none'
           )}
         >
@@ -198,10 +223,10 @@ export function BeforeAfterCard({
           </div>
 
           {/* Labels */}
-          <span className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
+          <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
             {labels.beforeLabel}
           </span>
-          <span className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
+          <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-[var(--radius-sm)] border border-on-anchor/20 bg-cinema/82 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-anchor backdrop-blur-xs">
             {labels.afterLabel}
           </span>
 
@@ -217,7 +242,7 @@ export function BeforeAfterCard({
               data-testid="before-after-slider-handle"
               onKeyDown={handleSliderKeyDown}
               style={{ left: `${position}%` }}
-              className="absolute inset-y-0 z-10 -translate-x-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-warm"
+              className="absolute inset-y-0 z-20 -translate-x-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-warm"
             >
               <div className="mx-auto h-full w-0.5 bg-canvas shadow-[0_0_6px_rgba(17,24,39,0.35)]" />
               <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-canvas text-primary shadow-[0_4px_14px_-4px_rgba(17,24,39,0.22)]">
@@ -229,7 +254,7 @@ export function BeforeAfterCard({
 
         {/* Sleek Dark-Petrol Editorial Privacy Veil / Hide Control */}
         {!revealed ? (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-cinema/62 p-5 backdrop-blur-xs">
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-cinema/62 p-5 backdrop-blur-xs">
             <div className="flex max-w-xs flex-col items-center gap-3.5 text-center text-on-anchor">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-on-anchor/20 bg-cinema/75 px-3 py-1 text-xs font-medium text-on-anchor/90">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
@@ -248,7 +273,7 @@ export function BeforeAfterCard({
             </div>
           </div>
         ) : (
-          <div className="absolute bottom-3 right-3 z-20">
+          <div className="absolute bottom-3 right-3 z-30">
             <Button
               type="button"
               variant="inverse"
