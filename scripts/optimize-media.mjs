@@ -17,7 +17,11 @@ import sharp from 'sharp';
 const ROOT = process.cwd();
 const SCAN_DIRS = [path.join(ROOT, 'public', 'images'), path.join(ROOT, 'public', 'media')];
 
-const HERO_FILENAMES = new Set(['hero-backdrop.jpg', 'aesthetic-clinic-suite.jpg']);
+const HERO_FILENAMES = new Set([
+  'hero-backdrop.jpg',
+  'hero-bg-poster.jpg',
+  'aesthetic-clinic-suite.jpg',
+]);
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
 function walk(dir) {

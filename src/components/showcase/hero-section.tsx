@@ -23,6 +23,9 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const roleLine = t('roleLine');
   const heroVideoSrc =
     resolveVerifiedPublicAsset('/media/dr-parviz/hero-bg.mp4') ?? '/media/dr-parviz/hero-bg.mp4';
+  const heroPosterSrc =
+    resolveVerifiedPublicAsset('/images/dr-parviz/hero-bg-poster.jpg') ??
+    '/images/dr-parviz/hero-bg-poster.jpg';
 
   return (
     <section
@@ -87,7 +90,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           loop
           playsInline
           preload="metadata"
-          poster="/images/showcase/hero-backdrop.jpg"
+          poster={heroPosterSrc}
           aria-hidden="true"
           className="h-full w-full object-cover object-center motion-reduce:hidden"
         >
