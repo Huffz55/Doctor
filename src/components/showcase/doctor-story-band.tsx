@@ -90,13 +90,8 @@ export async function DoctorStoryBand({ locale, config, portraitSrc }: DoctorSto
       {/* Right: Clinical Philosophy Narrative */}
       <EditorialReveal direction="fromRight" delay={0.1} className="space-y-6 lg:col-span-6">
         <div className="space-y-3">
-          <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.06em] text-accent-warm-ink">
-            <span className="h-px w-7 bg-accent-warm" aria-hidden="true" />
-            <span>{doctorName}</span>
-          </div>
           <h2 className="type-h2">{t('title')}</h2>
-          <p className="text-base font-medium leading-relaxed text-primary">{t('lead')}</p>
-          <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary">{t('body')}</p>
+          <p className="max-w-[54ch] text-base leading-relaxed text-ink-secondary">{t('lead')}</p>
         </div>
 
         <ul className="space-y-3 border-t border-hairline pt-5 text-sm text-ink">

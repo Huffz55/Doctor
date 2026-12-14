@@ -60,12 +60,12 @@ export function SpecialtyInteractiveShowcase({
         className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-12"
         data-testid="specialties-interactive-showcase"
       >
-        {/* Left: Large Interactive Editorial Serif List (01–06) */}
+        {/* Left: Clean Heading-Only Editorial Serif List */}
         <EditorialReveal direction="fromLeft" className="lg:col-span-6">
           <ol className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {specialties.map((item, index) => {
               const isActive = index === activeIndex;
-              const num = String(index + 1).padStart(2, '0');
+              const Icon = SPECIALTY_ICONS[item.iconKey] ?? Stethoscope;
               return (
                 <li key={item.id}>
                   <Link
@@ -76,47 +76,38 @@ export function SpecialtyInteractiveShowcase({
                     data-testid={`specialty-row-${index}`}
                     data-active={isActive ? 'true' : 'false'}
                     className={cn(
-                      'group flex items-start justify-between gap-5 py-6 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
+                      'group flex items-center justify-between gap-5 py-5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
                       isActive ? 'text-primary' : 'text-ink hover:text-primary'
                     )}
                   >
-                    <div className="flex min-w-0 items-baseline gap-5">
+                    <div className="flex min-w-0 items-center gap-4">
                       <span
                         className={cn(
-                          'shrink-0 font-mono text-xs font-medium tracking-wider tabular-nums transition-colors',
+                          'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
                           isActive
-                            ? 'text-accent-warm-ink'
-                            : 'text-ink-muted group-hover:text-accent-warm-ink'
+                            ? 'border-accent-warm/70 bg-accent-warm-subtle text-primary'
+                            : 'border-[var(--border-subtle)] bg-surface-elevated text-ink-muted group-hover:border-accent-warm-border group-hover:text-primary'
                         )}
+                        aria-hidden="true"
                       >
-                        {num}
+                        <Icon className="h-4 w-4" />
                       </span>
 
-                      <div className="min-w-0 space-y-1.5">
-                        <h3
-                          className={cn(
-                            'font-serif text-[1.6rem] font-medium leading-[1.2] tracking-[-0.015em] transition-colors xl:text-[1.8rem]',
-                            isActive ? 'text-primary' : 'text-ink group-hover:text-primary'
-                          )}
-                        >
-                          {item.title}
-                        </h3>
-                        <p
-                          className={cn(
-                            'line-clamp-2 text-sm leading-relaxed transition-colors',
-                            isActive ? 'text-ink-secondary' : 'text-ink-muted'
-                          )}
-                        >
-                          {item.shortSummary}
-                        </p>
-                      </div>
+                      <h3
+                        className={cn(
+                          'truncate font-serif text-[1.55rem] font-medium leading-[1.2] tracking-[-0.015em] transition-colors xl:text-[1.75rem]',
+                          isActive ? 'text-primary' : 'text-ink group-hover:text-primary'
+                        )}
+                      >
+                        {item.title}
+                      </h3>
                     </div>
 
                     <span
                       className={cn(
-                        'mt-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
+                        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
                         isActive
-                          ? 'border-accent-warm bg-accent-warm-subtle text-primary translate-x-0.5'
+                          ? 'translate-x-0.5 border-accent-warm bg-accent-warm-subtle text-primary'
                           : 'border-[var(--border-subtle)] bg-surface-elevated text-ink-muted group-hover:border-accent-warm-border group-hover:text-primary'
                       )}
                       aria-hidden="true"
@@ -130,14 +121,14 @@ export function SpecialtyInteractiveShowcase({
           </ol>
         </EditorialReveal>
 
-        {/* Right: Sticky High-Res Crossfading Clinical Photo Preview + Summary Card */}
+        {/* Right: Sticky Crossfading Clinical Photo Preview */}
         <EditorialReveal
           direction="fromRight"
           delay={0.08}
           className="lg:sticky lg:top-24 lg:col-span-6"
         >
           <div className="overflow-hidden rounded-2xl border border-accent-warm-border/80 bg-surface-elevated shadow-[0_24px_56px_-26px_rgba(9,34,53,0.22)]">
-            <div className="relative aspect-[4/3.6] w-full overflow-hidden bg-cinema">
+            <div className="relative aspect-[4/3.4] w-full overflow-hidden bg-cinema">
               {specialties.map((item, index) => {
                 const isActive = index === activeIndex;
                 const photoSrc = resolveSpecialtyPhoto(item, index, resolvedPhotos);
@@ -147,7 +138,7 @@ export function SpecialtyInteractiveShowcase({
                     aria-hidden={!isActive}
                     className={cn(
                       'absolute inset-0 transition-opacity duration-500 ease-out',
-                      isActive ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
+                      isActive ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
                     )}
                   >
                     <Image
@@ -168,25 +159,22 @@ export function SpecialtyInteractiveShowcase({
 
               <div className="specialty-photo-scrim absolute inset-0 z-20" aria-hidden="true" />
 
-              {/* Top-left subtle index badge */}
-              <div className="absolute left-5 top-5 z-30 inline-flex items-center gap-2 rounded-full border border-on-anchor/25 bg-cinema/80 px-3.5 py-1.5 text-xs font-medium text-on-anchor backdrop-blur-md">
-                <ActiveIcon className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
-                <span className="font-mono text-accent-warm-border tabular-nums">
-                  {String(activeIndex + 1).padStart(2, '0')}
-                </span>
-              </div>
-
-              {/* Bottom Editorial Summary Overlay */}
-              <div className="absolute inset-x-0 bottom-0 z-30 p-6 text-on-anchor xl:p-7">
-                <h3 className="font-serif text-2xl font-medium leading-tight text-on-anchor">
-                  {activeSpecialty.title}
-                </h3>
-                <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-on-anchor/90">
-                  {activeSpecialty.shortSummary}
-                </p>
+              {/* Bottom Minimal Title + Action Overlay */}
+              <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 p-6 text-on-anchor xl:p-7">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-on-anchor/25 bg-cinema/75 text-accent-warm backdrop-blur-md"
+                    aria-hidden="true"
+                  >
+                    <ActiveIcon className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="font-serif text-2xl font-medium leading-tight text-on-anchor">
+                    {activeSpecialty.title}
+                  </h3>
+                </div>
                 <Link
                   href={`/specialties/${activeSpecialty.slug}`}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-accent-warm-border/75 bg-canvas px-4 py-2 text-sm font-medium text-cinema transition-colors hover:bg-accent-warm-subtle"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-accent-warm-border/75 bg-canvas px-4 py-2 text-sm font-medium text-cinema transition-colors hover:bg-accent-warm-subtle"
                 >
                   <span>{learnMoreLabel}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -197,11 +185,10 @@ export function SpecialtyInteractiveShowcase({
         </EditorialReveal>
       </div>
 
-      {/* Mobile & Tablet: Rich Photo-Header Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:hidden">
+      {/* Mobile & Tablet: Heading-Only Photo Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
         {specialties.map((item, index) => {
           const Icon = SPECIALTY_ICONS[item.iconKey] ?? Stethoscope;
-          const num = String(index + 1).padStart(2, '0');
           const photoSrc = resolveSpecialtyPhoto(item, index, resolvedPhotos);
           return (
             <Link
@@ -222,26 +209,22 @@ export function SpecialtyInteractiveShowcase({
                   )}
                 />
                 <div className="photo-editorial-scrim absolute inset-0" aria-hidden="true" />
-                <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-2 rounded-full border border-on-anchor/25 bg-cinema/82 px-2.5 py-1 text-xs font-medium text-on-anchor backdrop-blur-sm">
-                  <Icon className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
-                  <span className="font-mono text-accent-warm-border tabular-nums">{num}</span>
-                </div>
+                <span
+                  className="absolute bottom-3 left-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-on-anchor/25 bg-cinema/82 text-accent-warm backdrop-blur-sm"
+                  aria-hidden="true"
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-medium text-ink transition-colors group-hover:text-primary">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-ink-secondary">{item.shortSummary}</p>
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                  <span>{learnMoreLabel}</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </span>
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <h3 className="font-serif text-xl font-medium text-ink transition-colors group-hover:text-primary">
+                  {item.title}
+                </h3>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </div>
             </Link>
           );

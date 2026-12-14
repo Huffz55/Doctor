@@ -43,10 +43,7 @@ export async function BeforeAfterShowcase({
     <div className="space-y-8">
       {showHeading && (
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-2xl space-y-3">
-            <h2 className="type-h2">{t('title')}</h2>
-            <p className="text-base leading-relaxed text-ink-secondary">{t('subtitle')}</p>
-          </div>
+          <h2 className="type-h2">{t('title')}</h2>
           {showAllLink && (
             <Link
               href="/cases"

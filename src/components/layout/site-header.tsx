@@ -134,9 +134,17 @@ export function SiteHeader({
       <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="whitespace-nowrap rounded-[var(--radius-sm)] font-serif text-base font-medium tracking-tight text-cinema transition-colors hover:text-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[375px]:text-lg sm:text-xl"
+          className="group flex min-w-0 flex-col rounded-[var(--radius-sm)] py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          {doctorName}
+          <span className="truncate font-serif text-base font-medium leading-tight tracking-tight text-cinema transition-colors group-hover:text-primary min-[375px]:text-lg sm:text-xl">
+            {doctorName}
+          </span>
+          <span
+            data-testid="header-brand-subtitle"
+            className="truncate text-[10px] font-normal leading-tight tracking-[0.02em] text-ink-muted sm:text-[11px]"
+          >
+            {t('brandSubtitle')}
+          </span>
         </Link>
 
         <nav

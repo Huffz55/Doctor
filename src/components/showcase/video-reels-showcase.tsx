@@ -172,11 +172,10 @@ export function VideoReelsShowcase({
   return (
     <div className="space-y-10 text-on-anchor" data-testid="video-reels-showcase">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <EditorialReveal direction="fromLeft" className="max-w-2xl space-y-3">
+        <EditorialReveal direction="fromLeft" className="max-w-2xl">
           <h2 className="font-serif text-[clamp(1.65rem,2.5vw,2.25rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor">
             {t.title}
           </h2>
-          <p className="text-base leading-relaxed text-on-anchor-muted">{t.subtitle}</p>
         </EditorialReveal>
 
         <EditorialReveal direction="fromRight" delay={0.08} className="shrink-0">

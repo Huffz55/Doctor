@@ -18,7 +18,8 @@
     "skipToContent": "Əsas məzmuna keç",
     "openMenu": "Menyunu aç",
     "closeMenu": "Menyunu bağla",
-    "openSubmenu": "Alt menyunu aç"
+    "openSubmenu": "Alt menyunu aç",
+    "brandSubtitle": "Dermatoveneroloq · Trixoloq · Kosmetoloq"
   },
   "search": {
     "buttonLabel": "Axtarış",
@@ -42,6 +43,7 @@
   "hero": {
     "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı",
     "roleLine": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
+    "valueLine": "Bakıda və 4 regionda müasir dermatologiya, dermatoskopiya və lazer müalicəsi.",
     "primaryCta": "Qəbula yazıl",
     "secondaryCta": "AI Ön Analizini İzlə",
     "factExperience": "{years}+ il klinik təcrübə",
@@ -59,8 +61,8 @@
     "clinicCardAlt": "Məlhəm Beynəlxalq Hospital klinika zalı"
   },
   "aiShowcase": {
-    "title": "Qəbul öncəsi dəri analizi",
-    "subtitle": "Foto və ya analiz sənədinizi göndərin, həkim qəbulunuza hazırlıqlı başlasın.",
+    "title": "Süni intellekt ilə dəri təhlili",
+    "subtitle": "Foto və analiz sənədlərinizi qəbuldan əvvəl göndərin.",
     "pauseLabel": "Dayandır",
     "playLabel": "Davam et",
     "step1Tab": "Addım 01",
@@ -88,7 +90,7 @@
     "reportPriorityLabel": "Prioritet göstəricisi",
     "reportPriorityValue": "Planlı dermatoskopiya",
     "reportVisualLabel": "Vizual müşahidələr",
-    "reportVisualValue": "Yanaq nahiyəsində yüngül piqment bərabərsizliyi və səthi həssaslıq qeyd olunur. İltihabi kəskinləşmə əlaməti görünmür.",
+    "reportVisualValue": "Yanaq nahiyəsində yüngül piqment bərabərsizliyi qeyd olunur; kəskin iltihab yoxdur.",
     "reportAbcdeLabel": "ABCDE ilkin qiymətləndirmə",
     "reportBiomarkersLabel": "Analiz göstəriciləri",
     "reportAbcdeA": "A · Simmetrik",
@@ -100,7 +102,7 @@
     "reportQ1": "Son 6 ayda günəşdən qoruyucu və ya turşulu qulluq vasitəsi istifadə olunubmu?",
     "reportQ2": "Ailədə oxşar dəri həssaslığı və ya piqmentasiya halları varmı?",
     "reportConfidentialBadge": "Hesabat birbaşa Dr. Pərviz Dadaşovun panelinə məxfi göndərilir",
-    "reportNote": "Bu mərhələ diaqnoz deyil, yalnız həkim müayinəsinə hazırlıq üçündür.",
+    "reportNote": "Diaqnoz deyil, yalnız həkim müayinəsinə hazırlıq üçündür.",
     "card1Num": "01",
     "card1Title": "Aydın foto və ya analiz",
     "card1Body": "Telefonunuzla çəkdiyiniz görüntünü və ya əvvəlki analiz sənədini saniyələr içində məxfi yükləyin.",
@@ -110,12 +112,12 @@
     "card3Num": "03",
     "card3Title": "Həkim qəbulunda hazır hesabat",
     "card3Body": "Dr. Pərviz bütün detalları əvvəlcədən görür, müayinə vaxtınız səmərəli keçir.",
-    "ctaButton": "Şəkil göndər və qəbula yazıl"
+    "ctaButton": "Qəbula yazıl"
   },
   "doctorStory": {
     "title": "Hər dəri fərdidir, müalicə də fərdi olmalıdır",
-    "lead": "15 ildən artıq klinik təcrübə, Avropa Dermatologiya Akademiyasının protokolları və pasiyentlə tələsmədən qurulan ünsiyyət.",
-    "body": "Məqsədimiz yalnız görünən əlaməti gizlətmək deyil, dərinin sağlamlığını elmi əsaslarla bərpa etməkdir. Bakıda Məlhəm Beynəlxalq Hospitalda və həftəsonları Azərbaycanın 4 regionunda hər pasiyentə eyni klinik standartı təqdim edirik.",
+    "lead": "15+ il klinik təcrübə, Avropa Dermatologiya Akademiyası protokolları və sübuta əsaslanan müalicə.",
+    "body": "Bakıda Məlhəm Beynəlxalq Hospitalda və həftəsonları 4 regionda eyni klinik standart.",
     "badge1": "Avropa Dermatologiya və Venerologiya Akademiyasının üzvü",
     "badge2": "Rəqəmsal dermatoskopiya və müasir lazer protokolları",
     "cta": "Həkim haqqında ətraflı",
@@ -147,17 +149,17 @@
     "firstVisitTitle": "İlk müayinə necə keçir?",
     "firstVisitSteps": {
       "step1Title": "Qəbul və ətraflı söhbət",
-      "step1Body": "Şikayətlərin başlama müddəti, əvvəlki müalicələr, allergiyalar və gündəlik dəri vərdişləri sakit mühitdə qiymətləndirilir.",
+      "step1Body": "Şikayət tarixçəsi və əvvəlki müalicələr sakit mühitdə dəyərləndirilir.",
       "step2Title": "Dermatoskopiya və baxış",
-      "step2Body": "Klinik müayinə və lazım olduqda ağrısız rəqəmsal dermatoskopiya və ya trixoskopiya aparılır.",
+      "step2Body": "Ağrısız rəqəmsal dermatoskopiya və ya trixoskopiya aparılır.",
       "step3Title": "Yazılı fərdi müalicə planı",
-      "step3Body": "Hər dərman, gündəlik qulluq mərhələsi və gözlənilən bərpa müddəti aydın şəkildə yazılı təqdim olunur.",
+      "step3Body": "Dərmanlar, qulluq addımları və bərpa müddəti yazılı təqdim olunur.",
       "step4Title": "Müalicədən sonrakı izləmə",
-      "step4Body": "Nəzarət tarixi təyin edilir, sağalma gedişi izlənilir və ehtiyac olduqda müalicə yenilənir."
+      "step4Body": "Nəzarət tarixi təyin edilir və sağalma gedişi izlənilir."
     },
     "scheduleEyebrow": "Qəbul Cədvəli",
     "scheduleTitle": "Bakı və regional qəbullar",
-    "scheduleSubtitle": "Həftəiçi Bakıda Məlhəm Beynəlxalq Hospitalda, həftəsonları isə planlaşdırılmış tarixlərdə regionlarda qəbul aparılır.",
+    "scheduleSubtitle": "Həftəiçi Bakıda, həftəsonları 4 regionda qəbul.",
     "schedulePrimaryLabel": "Bakı · Əsas klinika",
     "scheduleWeekdayRule": "Bazar ertəsi – Cümə",
     "scheduleSaturdayLabel": "Şənbə · Regional qəbul",
@@ -178,9 +180,9 @@
     "faqEyebrow": "Hazırlıq və Suallar",
     "faqTitle": "Çox verilən suallar",
     "faqCardTitle": "Sualınız qalıbsa, birbaşa əlaqə saxlayın",
-    "faqCardBody": "Bakıda həftəiçi 09:00–16:00, həftəsonları isə regionlarda qəbul aparılır. Qəbul sorğunuza qısa müddətdə cavab verilir.",
-    "ctaTitle": "Sakit və dəqiq dermatoloji qəbul üçün müraciət edin",
-    "ctaBody": "Qəbul sorğunuzu göndərin; klinika koordinatoru tarix və saatı sizinlə təsdiqləyəcək. Ön müayinə anketi tamamilə könüllüdür.",
+    "faqCardBody": "Bakıda həftəiçi 09:00–16:00, həftəsonları regionlarda qəbul.",
+    "ctaTitle": "Dermatoloji qəbul üçün müraciət edin",
+    "ctaBody": "Sorğunuzu göndərin, koordinator dəqiq saatı təsdiqləsin.",
     "ctaPrimary": "Qəbula yazıl",
     "ctaSecondary": "Ön müayinə anketi"
   },

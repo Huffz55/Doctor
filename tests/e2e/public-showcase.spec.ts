@@ -78,7 +78,7 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await page.waitForURL('**/en');
     await page.waitForLoadState('networkidle');
     const enBody = await page.locator('body').innerText();
-    expect(enBody).toContain('Dermatologist');
+    expect(enBody).toContain('Dermatovenerologist');
 
     await collectCspViolations(page, telemetry);
     expect(telemetry.cspViolations).toEqual([]);
@@ -141,10 +141,20 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('header nav')).toContainText('Bloq və Media');
+    await expect(page.getByTestId('header-brand-subtitle')).toContainText(
+      'Dermatoveneroloq · Trixoloq · Kosmetoloq'
+    );
+    await expect(page.getByTestId('hero-section')).not.toContainText(
+      'Dermatoveneroloq · Trixoloq · Kosmetoloq'
+    );
+    await expect(page.getByTestId('hero-section')).not.toContainText('AI Ön Analizini İzlə');
+    await expect(page.getByTestId('hero-bg-video')).toBeAttached();
+    await expect(page.getByTestId('hero-metric-card-experience')).toBeVisible();
     await expect(page.getByTestId('header-search-trigger')).not.toContainText('Ctrl+K');
     await expect(page.locator('main')).toContainText('15+');
     await expect(page.locator('main')).not.toContainText('21K+');
-    await expect(page.locator('main')).toContainText('Qəbul öncəsi dəri analizi');
+    await expect(page.locator('main')).toContainText('Süni intellekt ilə dəri təhlili');
+    await expect(page.getByTestId('ai-showcase-toggle')).toHaveCount(0);
     await expect(page.locator('main')).toContainText('Tibbi məqalələr');
     await expect(page.locator('main')).not.toContainText('Seçilmiş tibbi məqalələr');
     await expect(page.locator('main')).toContainText('Pasiyent rəyləri');

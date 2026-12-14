@@ -35,12 +35,7 @@ export async function SpecialtyGrid({
       {showHeading && (
         <EditorialReveal direction="fromLeft">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="type-h2">{t('specialtiesTitle')}</h2>
-              <p className="text-base leading-relaxed text-ink-secondary">
-                {t('specialtiesSubtitle')}
-              </p>
-            </div>
+            <h2 className="type-h2">{t('specialtiesTitle')}</h2>
             {showAllLink && (
               <Link
                 href="/specialties"

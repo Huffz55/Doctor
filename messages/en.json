@@ -18,7 +18,8 @@
     "skipToContent": "Skip to main content",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
-    "openSubmenu": "Open submenu"
+    "openSubmenu": "Open submenu",
+    "brandSubtitle": "Dermatovenerologist · Trichologist · Cosmetologist"
   },
   "search": {
     "buttonLabel": "Search",
@@ -41,8 +42,9 @@
   },
   "hero": {
     "eyebrow": "Məlhəm International Hospital · Baku",
-    "roleLine": "Dermatologist · Trichologist · Cosmetologist",
-    "primaryCta": "Request an appointment",
+    "roleLine": "Dermatovenerologist · Trichologist · Cosmetologist",
+    "valueLine": "Modern dermatology, digital dermoscopy, and laser care in Baku and 4 regions.",
+    "primaryCta": "Book appointment",
     "secondaryCta": "Watch AI Pre-Analysis",
     "factExperience": "{years}+ years clinical experience",
     "factHours": "Mon–Fri {hours} · Baku",
@@ -59,8 +61,8 @@
     "clinicCardAlt": "Private dermatology clinic interior"
   },
   "aiShowcase": {
-    "title": "Pre-visit skin analysis",
-    "subtitle": "Share a photo or lab report ahead of time so your dermatologist prepares before you arrive.",
+    "title": "AI Skin Analysis",
+    "subtitle": "Share a photo or lab report ahead of your visit.",
     "pauseLabel": "Pause",
     "playLabel": "Play",
     "step1Tab": "Step 01",
@@ -88,7 +90,7 @@
     "reportPriorityLabel": "Priority indicator",
     "reportPriorityValue": "Scheduled dermoscopy",
     "reportVisualLabel": "Visual observations",
-    "reportVisualValue": "Mild pigment irregularity and surface sensitivity noted across the cheek area, with no acute inflammatory flare visible.",
+    "reportVisualValue": "Mild cheek pigment irregularity with no signs of acute inflammation.",
     "reportAbcdeLabel": "Initial ABCDE screening",
     "reportBiomarkersLabel": "Laboratory markers",
     "reportAbcdeA": "A · Symmetric",
@@ -100,7 +102,7 @@
     "reportQ1": "Have you used daily sun protection or exfoliating acids over the past 6 months?",
     "reportQ2": "Is there any family history of similar skin sensitivity or pigmentation?",
     "reportConfidentialBadge": "Report is delivered confidentially straight to Dr. Parviz Dadashov's panel",
-    "reportNote": "This step is not a diagnosis and only prepares for your in-person visit.",
+    "reportNote": "Not a diagnosis; prepares for your in-person exam.",
     "card1Num": "01",
     "card1Title": "Clear photo or lab report",
     "card1Body": "Confidentially upload a smartphone photo or previous lab file in seconds.",
@@ -110,12 +112,12 @@
     "card3Num": "03",
     "card3Title": "Ready brief at your consultation",
     "card3Body": "Dr. Parviz reviews every detail in advance so your visit stays focused.",
-    "ctaButton": "Send photo & book consultation"
+    "ctaButton": "Book appointment"
   },
   "doctorStory": {
     "title": "Every skin is unique, and treatment should be too",
-    "lead": "Over 15 years of clinical practice, European Academy of Dermatology protocols, and unhurried dialogue with every patient.",
-    "body": "Our goal is never to mask symptoms, but to restore lasting skin health through evidence-based medicine. Both in Baku at Məlhəm International Hospital and across four weekend regional clinics, every patient receives the same standard of care.",
+    "lead": "15+ years of clinical practice, European Academy of Dermatology protocols, and evidence-based care.",
+    "body": "Consistent clinical standards in Baku and four weekend regional clinics.",
     "badge1": "Member of the European Academy of Dermatology & Venereology",
     "badge2": "Digital dermoscopy & modern laser protocols",
     "cta": "Read full physician profile",
@@ -146,18 +148,18 @@
     "firstVisitEyebrow": "Patient Journey",
     "firstVisitTitle": "How does your first visit work?",
     "firstVisitSteps": {
-      "step1Title": "Unhurried clinical history",
-      "step1Body": "We review symptom onset, previous treatments, allergies, and daily skincare habits in a calm, private setting.",
-      "step2Title": "Examination & digital dermoscopy",
-      "step2Body": "Focused clinical inspection supported by painless digital dermoscopy or trichoscopy whenever indicated.",
-      "step3Title": "Written individualized care plan",
-      "step3Body": "You leave with a structured written protocol explaining each prescription, daily care step, and realistic timeline.",
-      "step4Title": "Follow-up & refinement",
-      "step4Body": "A planned follow-up tracks recovery and adjusts your care plan whenever needed."
+      "step1Title": "Clinical history",
+      "step1Body": "Unhurried review of symptoms, prior care, and routines.",
+      "step2Title": "Exam & dermoscopy",
+      "step2Body": "Painless digital dermoscopy or trichoscopy when indicated.",
+      "step3Title": "Written care plan",
+      "step3Body": "Clear written protocol for prescriptions, skincare, and recovery.",
+      "step4Title": "Planned follow-up",
+      "step4Body": "Progress review and treatment adjustment when needed."
     },
     "scheduleEyebrow": "Practice Schedule",
     "scheduleTitle": "Baku & regional clinic calendar",
-    "scheduleSubtitle": "Weekday consultations in Baku at Məlhəm International Hospital, plus scheduled regional clinic days on weekends.",
+    "scheduleSubtitle": "Weekdays in Baku, scheduled regional visits on weekends.",
     "schedulePrimaryLabel": "Baku · Primary Clinic",
     "scheduleWeekdayRule": "Monday – Friday",
     "scheduleSaturdayLabel": "Saturday · Regional Clinic",
@@ -178,9 +180,9 @@
     "faqEyebrow": "Preparation & FAQ",
     "faqTitle": "Frequently asked questions",
     "faqCardTitle": "Still have questions? Reach out directly",
-    "faqCardBody": "Weekday clinic in Baku, 09:00–16:00, and scheduled weekend regional visits. Our coordinator responds promptly.",
-    "ctaTitle": "Request a calm, evidence-based dermatology consultation",
-    "ctaBody": "Send your request and our coordinator will confirm the date and time. The pre-visit questionnaire is entirely optional.",
+    "faqCardBody": "Weekdays in Baku 09:00–16:00, weekends in 4 regions.",
+    "ctaTitle": "Request a dermatology consultation",
+    "ctaBody": "Send your request and our coordinator will confirm the exact time.",
     "ctaPrimary": "Request an appointment",
     "ctaSecondary": "Pre-visit questionnaire"
   },
