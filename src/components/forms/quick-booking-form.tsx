@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, Sparkles } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import type {
   SchedulingOptionsDTO,
   TimeWindow,
 } from '@/modules/scheduling';
+import { ClinicDatePicker } from './clinic-date-picker';
 import { ClinicalPhotoUploader } from './clinical-photo-uploader';
 import { MultiStepIntakeForm, type IntakeFormMode } from './multi-step-intake-form';
 import { PostBookingConfirmation } from './post-booking-confirmation';
@@ -105,8 +106,6 @@ export function QuickBookingFlow({
   const tIntake = useTranslations('intake');
   const tErrors = useTranslations('errors');
 
-  const dateInputRef = useRef<HTMLInputElement | null>(null);
-
   const destinations = useMemo<UnifiedDestinationOption[]>(() => {
     const list: UnifiedDestinationOption[] = [];
     if (options.primaryLocation && options.enabledConsultationTypes.includes('in_clinic')) {
@@ -159,13 +158,15 @@ export function QuickBookingFlow({
     return destinations[0] ?? null;
   }, [destinations, initialLocationSlug, initialType]);
 
-  const initialSpecialty = specialties.find((s) => s.slug === initialSpecialtySlug);
+  const initialSpecialty =
+    specialties.find((s) => s.slug === initialSpecialtySlug) ??
+    specialties.find((s) => s.slug === 'dermatologiya');
 
   const [consultationType, setConsultationType] = useState<ConsultationType>(
     initialDestination?.type ?? 'in_clinic'
   );
   const [locationId, setLocationId] = useState<string>(initialDestination?.locationId ?? '');
-  const [specialtyId, setSpecialtyId] = useState<string>(initialSpecialty?.id ?? '');
+  const specialtyId = initialSpecialty?.id ?? '';
   const [preferredDate, setPreferredDate] = useState<string>(
     initialDate ??
       (initialDestination?.type === 'regional'
@@ -444,23 +445,6 @@ export function QuickBookingFlow({
   }
 
   const timeWindows: TimeWindow[] = ['morning', 'midday', 'afternoon', 'any'];
-  const formattedDateDisplay = preferredDate
-    ? formatHumanDate(preferredDate, locale, { includeYear: false })
-    : t('selectDateButton');
-
-  const triggerDatePicker = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
-    if (typeof input.showPicker === 'function') {
-      try {
-        input.showPicker();
-        return;
-      } catch {
-        // Fallback to focus if browser restricts showPicker
-      }
-    }
-    input.focus();
-  };
 
   return (
     <form
@@ -469,9 +453,9 @@ export function QuickBookingFlow({
       data-testid="quick-booking-form"
       className="space-y-5 rounded-2xl border border-hairline bg-surface-elevated p-5 shadow-[0_18px_46px_-28px_rgba(9,34,53,0.16)] sm:p-7"
     >
-      {/* Unified 3-Filter Bar: City/Format + Specialty + Single Date Button */}
-      <div data-testid="booking-filter-bar" className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        {/* 1. City / Format Filter */}
+      {/* Clean 2-Column Filter Bar: City + Custom Theme-Matched Date Picker */}
+      <div data-testid="booking-filter-bar" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {/* 1. City Filter */}
         <div className="space-y-1.5">
           <Label htmlFor="booking-location">{t('cityFormatLabel')}</Label>
           <NativeSelect
@@ -489,26 +473,7 @@ export function QuickBookingFlow({
           </NativeSelect>
         </div>
 
-        {/* 2. Specialty Filter (Title-Only Dropdown) */}
-        <div className="space-y-1.5">
-          <Label htmlFor="booking-specialty">{t('specialty')}</Label>
-          <NativeSelect
-            id="booking-specialty"
-            data-testid="booking-specialty-filter"
-            value={specialtyId}
-            onChange={(e) => setSpecialtyId(e.target.value)}
-            className="min-h-[44px]"
-          >
-            <option value="">{t('specialtyAny')}</option>
-            {specialties.map((spec) => (
-              <option key={spec.id} value={spec.id}>
-                {spec.title}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-
-        {/* 3. Single Clean Date Button */}
+        {/* 2. Date Filter (Custom Localized Calendar Popover) */}
         <div className="space-y-1.5">
           <Label htmlFor="booking-date">{t('preferredDate')}</Label>
           {consultationType === 'regional' && regionalDatesForSelectedCity.length > 0 ? (
@@ -530,46 +495,27 @@ export function QuickBookingFlow({
               ))}
             </NativeSelect>
           ) : (
-            <div
-              data-testid="booking-date-button"
-              onClick={triggerDatePicker}
-              className={cn(
-                'relative flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border bg-canvas px-3.5 text-sm font-medium text-ink transition-colors hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25',
-                fieldErrors.preferredDate || blockedDateMatch
-                  ? 'border-danger-fg'
-                  : 'border-border-strong'
-              )}
-            >
-              <span className="flex items-center gap-2 truncate">
-                <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span className="truncate">{formattedDateDisplay}</span>
-              </span>
-              <span className="shrink-0 text-xs font-medium text-primary">
-                {t('selectDateButton')}
-              </span>
-              <input
-                ref={dateInputRef}
-                id="booking-date"
-                name="preferredDate"
-                type="date"
-                value={preferredDate}
-                onChange={(e) => {
-                  setPreferredDate(e.target.value);
-                  setRegionalVisitDateId(null);
-                }}
-                aria-label={t('selectDateButton')}
-                aria-invalid={Boolean(fieldErrors.preferredDate || blockedDateMatch)}
-                aria-describedby={
-                  blockedDateMatch
-                    ? 'booking-date-blocked'
-                    : fieldErrors.preferredDate
-                      ? 'booking-date-error'
-                      : undefined
-                }
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                required
-              />
-            </div>
+            <ClinicDatePicker
+              id="booking-date"
+              name="preferredDate"
+              locale={locale}
+              value={preferredDate}
+              onChange={(nextIso) => {
+                setPreferredDate(nextIso);
+                setRegionalVisitDateId(null);
+              }}
+              placeholder={t('selectDateButton')}
+              hasError={Boolean(fieldErrors.preferredDate || blockedDateMatch)}
+              ariaDescribedBy={
+                blockedDateMatch
+                  ? 'booking-date-blocked'
+                  : fieldErrors.preferredDate
+                    ? 'booking-date-error'
+                    : undefined
+              }
+              blockedDates={options.blockedDates}
+              consultationType={consultationType}
+            />
           )}
         </div>
       </div>
@@ -687,10 +633,7 @@ export function QuickBookingFlow({
             onClick={() => setAiDrawerOpen((prev) => !prev)}
             className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle/60"
           >
-            <span className="flex items-center gap-2.5 text-sm font-medium text-ink">
-              <Sparkles className="h-4 w-4 shrink-0 text-accent-warm-ink" aria-hidden="true" />
-              <span>{t('aiToggleTitle')}</span>
-            </span>
+            <span className="text-sm font-medium text-ink">{t('aiToggleTitle')}</span>
             <span className="flex shrink-0 items-center gap-2">
               <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
                 {t('aiOptionalBadge')}

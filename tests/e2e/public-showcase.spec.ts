@@ -146,7 +146,7 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     );
     const heroSection = page.getByTestId('hero-section');
     await expect(heroSection).toContainText('Dəriniz üçün dəqiq tibb');
-    await expect(heroSection).not.toContainText('Dr. Pərviz Dadaşov');
+    await expect(heroSection).toContainText('Dr. Pərviz Dadaşov · Məlhəm Beynəlxalq Hospital');
     await expect(heroSection).not.toContainText('Bakıda və 4 regionda');
     await expect(heroSection).not.toContainText('Dermatoveneroloq · Trixoloq · Kosmetoloq');
     await expect(heroSection).not.toContainText('AI Ön Analizini İzlə');

@@ -42,6 +42,7 @@
   },
   "hero": {
     "headline": "Precision skin medicine",
+    "signatureLine": "Dr. Parviz Dadashov · Məlhəm International Hospital",
     "portraitAlt": "Clinical dermatologist portrait",
     "eyebrow": "Məlhəm International Hospital · Baku",
     "roleLine": "Dermatovenerologist · Trichologist · Cosmetologist",
@@ -284,8 +285,8 @@
   "booking": {
     "eyebrow": "Quick Appointment Request",
     "title": "Request an appointment",
-    "subtitle": "Choose your city, specialty, and date to send a request.",
-    "cityFormatLabel": "City & format",
+    "subtitle": "Choose your city and date to send a request.",
+    "cityFormatLabel": "City",
     "onlineOption": "Online",
     "selectDateButton": "Select date",
     "aiToggleTitle": "Add AI skin analysis",

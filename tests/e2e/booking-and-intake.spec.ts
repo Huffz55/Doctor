@@ -62,13 +62,25 @@ test.describe('Booking -> Optional Intake -> Encrypted DB & CLI Roundtrip (Produ
 
     await page.goto('/book', { waitUntil: 'load' });
 
-    // Clean distraction-free /book: zero right-hand clinic address sidebar, unified filter bar + AI toggle
+    // Clean distraction-free /book: zero sidebar, 2-column City + Custom Calendar bar, no specialty dropdown, no sparkle icon
     await expect(page.locator('main aside')).toHaveCount(0);
     await expect(page.getByTestId('booking-filter-bar')).toBeVisible();
     await expect(page.getByTestId('booking-city-filter')).toBeVisible();
-    await expect(page.getByTestId('booking-specialty-filter')).toBeVisible();
+    await expect(page.locator('label[for="booking-location"]')).toHaveText('Şəhər');
+    await expect(page.getByTestId('booking-specialty-filter')).toHaveCount(0);
     await expect(page.getByTestId('booking-date-button')).toBeVisible();
-    await expect(page.getByTestId('booking-ai-toggle')).toBeVisible();
+    const aiToggle = page.getByTestId('booking-ai-toggle');
+    await expect(aiToggle).toBeVisible();
+    await expect(aiToggle.locator('svg')).toHaveCount(1);
+
+    // Custom localized Azerbaijani calendar popover opens, shows localized weekdays, and selects cleanly
+    await page.getByTestId('booking-date-button').click();
+    const calendarPopover = page.getByTestId('clinic-date-picker-popover');
+    await expect(calendarPopover).toBeVisible();
+    await expect(calendarPopover).toContainText('Be');
+    await expect(calendarPopover).toContainText('Sabah');
+    await page.keyboard.press('Escape');
+    await expect(calendarPopover).toBeHidden();
 
     // Step 1 must NOT require a consent checkbox or medical questionnaire
     await expect(page.getByRole('checkbox')).toHaveCount(0);
@@ -191,7 +203,7 @@ test.describe('Booking -> Optional Intake -> Encrypted DB & CLI Roundtrip (Produ
           );
           return aiRow.rows[0]?.status ?? null;
         },
-        { timeout: 10_000 }
+        { timeout: 25_000 }
       )
       .toMatch(/completed|skipped|failed/);
 

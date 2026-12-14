@@ -105,7 +105,8 @@ test.describe('Verified Post-Visit Reviews + Letterhead Aftercare + Blocked Date
       page.locator('form button[type="submit"]').click(),
     ]);
 
-    // 3. Generate review invite for the seeded appointment
+    // 3. Generate review invite for the seeded appointment via row quick-actions menu
+    await page.getByTestId(`row-actions-trigger-${refCode}`).click();
     const inviteBtn = page.getByTestId(`review-invite-btn-${refCode}`);
     await expect(inviteBtn).toBeVisible();
 

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import type { Locale } from '@/lib/db/types';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { SiteConfig } from '@/modules/site-config';
-import { HeroVisualStage } from './hero-visual-stage';
 import { MetricsStrip } from './metrics-strip';
 
 interface HeroSectionProps {
@@ -23,35 +22,58 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   const heroPosterSrc =
     resolveVerifiedPublicAsset('/images/dr-parviz/hero-bg-poster.jpg') ??
     '/images/dr-parviz/hero-bg-poster.jpg';
+  const avatarSrc =
+    portraitSrc ??
+    resolveVerifiedPublicAsset('/images/dr-parviz/doctor-portrait.jpg') ??
+    '/images/dr-parviz/doctor-portrait.jpg';
 
   return (
     <section
       data-testid="hero-section"
-      className="relative isolate flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden bg-cinema text-on-anchor"
+      className="relative isolate flex min-h-[calc(100svh-4rem)] w-full flex-col justify-end overflow-hidden bg-cinema text-on-anchor"
     >
-      {/* Foreground Split Composition (z-10) — keeps Doctor Portrait as first <img> in <main> */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-7 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-4 xl:py-6">
-        {/* Left Stage — Smoked Frosted-Glass Architectural Editorial Plinth */}
+      {/* Balanced 2-Anchor Bottom Composition (z-10) — Circular doctor avatar is first <img> in <main> */}
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-4 px-4 pb-24 pt-10 sm:gap-5 sm:px-6 md:pb-8 md:pt-24 lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-8 lg:pb-9 lg:pt-36">
+        {/* Bottom-Left Anchor — Tight Sculpted Editorial Frosted-Glass Card */}
         <EditorialReveal
           direction="fromBottom"
           immediate
           duration={0.55}
           distance={12}
-          className="lg:col-span-7"
+          className="flex lg:col-span-6"
         >
-          <div className="hero-glass-plinth max-w-[600px] space-y-6 rounded-2xl p-6 sm:p-8 lg:p-9 xl:space-y-7 xl:p-10">
-            <span className="block h-[2px] w-12 bg-accent-warm/90" aria-hidden="true" />
+          <div className="hero-glass-plinth flex w-full max-w-[560px] flex-col justify-between gap-5 rounded-2xl p-6 sm:gap-6 sm:p-7 lg:p-8">
+            {/* Sleek Doctor Signature Row */}
+            <div className="flex items-center gap-3">
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-primary-active ring-1 ring-accent-warm/75">
+                <Image
+                  src={avatarSrc}
+                  alt={t('portraitAlt')}
+                  fill
+                  priority
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="40px"
+                  className="object-cover object-top"
+                />
+              </div>
+              <p className="min-w-0 text-[13px] font-medium leading-snug tracking-[0.01em] text-on-anchor/90 sm:text-sm">
+                {t('signatureLine')}
+              </p>
+            </div>
 
-            <h1 className="font-serif text-[clamp(2.35rem,4.3vw,4rem)] font-medium leading-[1.04] tracking-[-0.025em] text-on-anchor text-balance">
+            {/* Bold Editorial H1 */}
+            <h1 className="font-serif text-[clamp(2rem,3.6vw,3.35rem)] font-medium leading-[1.06] tracking-[-0.025em] text-on-anchor text-balance">
               {t('headline')}
             </h1>
 
-            <div className="pt-1">
+            {/* Single Luminous Primary CTA */}
+            <div>
               <Button
                 asChild
                 size="lg"
                 variant="inverse"
-                className="hero-primary-cta group min-h-[52px] w-full rounded-xl border border-accent-warm-border/85 bg-canvas px-7 text-[15px] font-semibold text-cinema transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm hover:bg-accent-warm-subtle active:translate-y-0 sm:w-auto"
+                className="hero-primary-cta group min-h-[48px] w-full rounded-xl border border-accent-warm-border/85 bg-canvas px-6 text-[15px] font-semibold text-cinema transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm hover:bg-accent-warm-subtle active:translate-y-0 sm:w-auto"
               >
                 <Link href="/book">
                   {t('primaryCta')}
@@ -65,16 +87,19 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           </div>
         </EditorialReveal>
 
-        {/* Right Stage — Architectural Luxury Portrait Focal Piece */}
-        <div className="lg:col-span-5">
-          <HeroVisualStage portraitSrc={portraitSrc} portraitAlt={t('portraitAlt')} />
-        </div>
+        {/* Bottom-Right Anchor — Matching Sculptural 2x2 Frosted-Glass Metrics Card */}
+        <EditorialReveal
+          direction="fromBottom"
+          immediate
+          duration={0.6}
+          distance={14}
+          className="flex lg:col-span-5 lg:col-start-8"
+        >
+          <MetricsStrip locale={locale} experienceYears={config.doctor.experienceYears} embedded />
+        </EditorialReveal>
       </div>
 
-      {/* Bottom 4 Floating Frosted Glass Metric Cards — fits above the fold at 1280x680 & 1440x900 */}
-      <MetricsStrip locale={locale} experienceYears={config.doctor.experienceYears} embedded />
-
-      {/* Full-Bleed Ambient Clinic Video Background + Deep Cinematic Petrol Scrim (z-0) */}
+      {/* Full-Bleed Ambient Clinic Video Background + Balanced Light Editorial Petrol Scrim (z-0) */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <video
           data-testid="hero-bg-video"

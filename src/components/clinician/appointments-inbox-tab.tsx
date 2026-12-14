@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BellRing,
@@ -10,8 +10,6 @@ import {
   Camera,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
   Clock,
   Copy,
@@ -22,8 +20,8 @@ import {
   List,
   Lock,
   MessageCircle,
+  MoreHorizontal,
   ShieldAlert,
-  Sparkles,
   Star,
   Video,
   X,
@@ -87,11 +85,11 @@ const STATUS_META: Record<
   no_show: { label: 'Gəlməyib', variant: 'neutral' },
 };
 
-const TIME_WINDOW_LABELS: Record<string, string> = {
-  morning: 'Səhər · 09:00–11:30',
-  midday: 'Günorta · 11:30–14:00',
-  afternoon: 'Günortadan sonra · 14:00–16:00',
-  any: 'İstənilən uyğun saat',
+const TIME_WINDOW_SHORT: Record<string, string> = {
+  morning: '09:00–11:30',
+  midday: '11:30–14:00',
+  afternoon: '14:00–16:00',
+  any: 'İstənilən saat',
 };
 
 const FOLLOW_UP_STATUS_META: Record<
@@ -155,7 +153,8 @@ interface RecallDraft {
 }
 
 type InboxLens = 'all' | 'urgent' | 'tomorrow' | 'recall';
-type DossierTab = 'ai' | 'notes';
+type DossierTab = 'ai' | 'intake' | 'notes';
+type StandaloneTab = 'ai' | 'intake';
 
 export function AppointmentsInboxTab({
   role,
@@ -176,7 +175,9 @@ export function AppointmentsInboxTab({
   const [statusDropdown, setStatusDropdown] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [openMenuApptId, setOpenMenuApptId] = useState<string | null>(null);
   const [dossierTabById, setDossierTabById] = useState<Record<string, DossierTab>>({});
+  const [standaloneTabById, setStandaloneTabById] = useState<Record<string, StandaloneTab>>({});
   const [noteTransferredNoticeId, setNoteTransferredNoticeId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
@@ -192,6 +193,30 @@ export function AppointmentsInboxTab({
   const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null);
   const [aftercareTarget, setAftercareTarget] = useState<InspectedAppointment | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const openMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenuApptId) return;
+
+    const handleOutside = (e: MouseEvent) => {
+      if (openMenuRef.current && !openMenuRef.current.contains(e.target as Node)) {
+        setOpenMenuApptId(null);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenuApptId(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [openMenuApptId]);
 
   const visitsByPhoneHash = useMemo(() => {
     const map = new Map<string, InspectedAppointment[]>();
@@ -289,6 +314,7 @@ export function AppointmentsInboxTab({
   };
 
   const handleToggleExpand = (appt: InspectedAppointment) => {
+    setOpenMenuApptId(null);
     const isCurrentlyExpanded = expandedId === appt.id;
     if (isCurrentlyExpanded) {
       setExpandedId(null);
@@ -431,6 +457,7 @@ export function AppointmentsInboxTab({
   };
 
   const handleGenerateReviewInvite = async (appt: InspectedAppointment) => {
+    setOpenMenuApptId(null);
     setReviewInviteLoadingId(appt.id);
     setErrorBanner(null);
     try {
@@ -448,6 +475,10 @@ export function AppointmentsInboxTab({
       }
       setReviewInvitesByAppt((prev) => ({ ...prev, [appt.id]: json.data! }));
       setExpandedId(appt.id);
+      setDossierTabById((prev) => ({
+        ...prev,
+        [appt.id]: prev[appt.id] ?? (isDoctor && appt.intake ? 'ai' : 'notes'),
+      }));
       try {
         await navigator.clipboard.writeText(json.data.publicUrl);
         setCopiedInviteId(appt.id);
@@ -509,13 +540,13 @@ export function AppointmentsInboxTab({
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Architectural KPI Summary Tiles */}
+    <div className="space-y-6">
+      {/* Calm KPI Summary Tiles */}
       <div
         className={
           isDoctor
-            ? 'grid grid-cols-2 gap-3.5 lg:grid-cols-4'
-            : 'grid grid-cols-1 gap-3.5 sm:grid-cols-3'
+            ? 'grid grid-cols-2 gap-4 lg:grid-cols-4'
+            : 'grid grid-cols-1 gap-4 sm:grid-cols-3'
         }
       >
         {kpiCards.map((card) => {
@@ -523,7 +554,7 @@ export function AppointmentsInboxTab({
           return (
             <div
               key={card.label}
-              className="group flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-border"
+              className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated px-5 py-4"
             >
               <div>
                 <p className="text-xs font-medium text-ink-muted">{card.label}</p>
@@ -535,7 +566,7 @@ export function AppointmentsInboxTab({
                 >
                   {card.value}
                 </p>
-                <p className="mt-1.5 text-[11px] text-ink-secondary">{card.meta}</p>
+                <p className="mt-1.5 text-xs text-ink-secondary">{card.meta}</p>
               </div>
               <div
                 className={cn(
@@ -550,9 +581,8 @@ export function AppointmentsInboxTab({
         })}
       </div>
 
-      {/* Single-Row Unified Segmented Filter Bar + Status Dropdown + View Toggle + Search */}
-      <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-2.5 lg:flex-row lg:items-center lg:justify-between">
-        {/* Segmented Primary Filter Pills */}
+      {/* Unified Filter Bar + Status Dropdown + View Toggle + Search */}
+      <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label="Əsas filtrlər"
@@ -609,7 +639,6 @@ export function AppointmentsInboxTab({
           })}
         </div>
 
-        {/* Right Controls: Compact Status Select + View Toggle + Search */}
         <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
           <div className="w-36 shrink-0">
             <NativeSelect
@@ -702,20 +731,21 @@ export function AppointmentsInboxTab({
           }}
         />
       ) : (
-        /* Appointments Queue List */
-        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
+        /* Clean, Uncluttered Appointments Queue List */
+        <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
           {filteredAppointments.length === 0 ? (
-            <div className="p-10 text-center text-sm text-ink-secondary">
+            <div className="p-12 text-center text-sm text-ink-secondary">
               Seçilmiş filtr üzrə qəbul müraciəti tapılmadı.
             </div>
           ) : (
             <div className="divide-y divide-hairline">
-              {filteredAppointments.map((appt) => {
+              {filteredAppointments.map((appt, rowIdx) => {
                 const statusMeta = STATUS_META[appt.status] ?? {
                   label: appt.status,
                   variant: 'neutral' as const,
                 };
                 const isExpanded = expandedId === appt.id;
+                const isMenuOpen = openMenuApptId === appt.id;
                 const relatedVisits = appt.phoneHash
                   ? (visitsByPhoneHash.get(appt.phoneHash) ?? [])
                   : [];
@@ -738,54 +768,70 @@ export function AppointmentsInboxTab({
                 const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
                 const recallDraft = getRecallDraft(appt);
 
+                const googleCalendarUrl = buildGoogleCalendarTemplateUrl({
+                  referenceCode: appt.referenceCode,
+                  preferredDate: appt.preferredDate,
+                  preferredTimeWindow: appt.preferredTimeWindow as
+                    'morning' | 'midday' | 'afternoon' | 'any',
+                  consultationType: appt.consultationType as 'in_clinic' | 'regional' | 'online',
+                  locationName: appt.locationName,
+                  city: appt.city,
+                  specialtyTitle: appt.specialtyTitle,
+                  patientName: appt.patientName,
+                  locale: 'az',
+                });
+
+                const isFirstRow = rowIdx === 0;
+                const isLastRow = rowIdx === filteredAppointments.length - 1;
+
                 return (
                   <div
                     key={appt.id}
                     data-testid={`appointment-row-${appt.referenceCode}`}
-                    className={cn(isExpanded && 'bg-canvas/70')}
+                    className={cn(
+                      isFirstRow && 'rounded-t-[var(--radius-lg)]',
+                      isLastRow && 'rounded-b-[var(--radius-lg)]'
+                    )}
                   >
+                    {/* Clean 2-Line Left + 3-Control Right Row */}
                     <div
                       onClick={() => handleToggleExpand(appt)}
                       className={cn(
-                        'flex cursor-pointer flex-col justify-between gap-4 px-5 py-4 transition-colors lg:flex-row lg:items-center',
-                        isExpanded ? 'bg-primary-subtle/25' : 'hover:bg-canvas/80'
+                        'flex cursor-pointer flex-col justify-between gap-4 px-5 py-4 transition-colors sm:px-6 lg:flex-row lg:items-center',
+                        isFirstRow && 'rounded-t-[var(--radius-lg)]',
+                        isLastRow && !isExpanded && 'rounded-b-[var(--radius-lg)]',
+                        isExpanded ? 'bg-canvas' : 'hover:bg-canvas/70'
                       )}
                     >
+                      {/* Left: Calm 2-Line Hierarchy */}
                       <div className="min-w-0 flex-1 space-y-1.5">
+                        {/* Line 1: Patient Name + Reference Badge + Status Pill (+ critical alerts only) */}
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs font-semibold text-ink">
+                          <span className="text-[15px] font-semibold text-ink">
+                            {appt.patientName}
+                          </span>
+                          <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary">
                             {appt.referenceCode}
                           </span>
-                          <span className="font-semibold text-ink">{appt.patientName}</span>
-                          <span className="font-mono text-xs text-ink-muted tabular-nums">
-                            {appt.patientPhone}
-                          </span>
                           <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+
                           {appt.patientConfirmedAt && (
                             <Badge
                               variant="success"
                               data-testid={`attendance-confirmed-badge-${appt.referenceCode}`}
                             >
-                              <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
                               İştirak təsdiqləndi
                             </Badge>
                           )}
-                          {appt.followUpDate && appt.followUpStatus === 'pending' && (
-                            <Badge
-                              variant="primary"
-                              data-testid={`recall-badge-${appt.referenceCode}`}
-                            >
-                              <CalendarPlus className="mr-1 h-3 w-3" aria-hidden="true" />
-                              Nəzarət ·{' '}
-                              {formatHumanDate(appt.followUpDate, 'az', { includeYear: true })}
-                            </Badge>
+                          {redFlags > 0 && <Badge variant="danger">AI · {redFlags} diqqət</Badge>}
+                          {hasIntake && redFlags === 0 && (
+                            <Badge variant="primary">AI xülasə</Badge>
                           )}
                           {isReturning && (
                             <Badge
-                              variant="primary"
+                              variant="neutral"
                               data-testid={`returning-patient-badge-${appt.referenceCode}`}
                             >
-                              <History className="mr-1 h-3 w-3" aria-hidden="true" />
                               Təkrar pasiyent
                             </Badge>
                           )}
@@ -795,7 +841,15 @@ export function AppointmentsInboxTab({
                               data-testid={`online-badge-${appt.referenceCode}`}
                             >
                               <Video className="mr-1 h-3 w-3" aria-hidden="true" />
-                              Onlayn konsultasiya
+                              Onlayn
+                            </Badge>
+                          )}
+                          {appt.followUpDate && appt.followUpStatus === 'pending' && (
+                            <Badge
+                              variant="neutral"
+                              data-testid={`recall-badge-${appt.referenceCode}`}
+                            >
+                              Nəzarət · {formatHumanDate(appt.followUpDate, 'az')}
                             </Badge>
                           )}
                           {appt.patientRequestType === 'reschedule' && (
@@ -806,7 +860,7 @@ export function AppointmentsInboxTab({
                               <CalendarClock className="mr-1 h-3 w-3" aria-hidden="true" />
                               Tarix dəyişikliyi istəyi
                               {appt.patientRequestedDate
-                                ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az', { includeYear: true })}`
+                                ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az')}`
                                 : ''}
                             </Badge>
                           )}
@@ -816,12 +870,6 @@ export function AppointmentsInboxTab({
                               data-testid={`change-request-badge-${appt.referenceCode}`}
                             >
                               Ləğv etmə istəyi
-                            </Badge>
-                          )}
-                          {hasIntake && (
-                            <Badge variant={redFlags > 0 ? 'danger' : 'primary'}>
-                              <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
-                              {redFlags > 0 ? `AI xülasə · ${redFlags} diqqət` : 'AI xülasə hazır'}
                             </Badge>
                           )}
                           {photoCount > 0 && (
@@ -844,27 +892,26 @@ export function AppointmentsInboxTab({
                           )}
                         </div>
 
+                        {/* Line 2: City · Date · Time · Phone */}
                         <p className="text-sm text-ink-secondary">
                           <span className="font-medium text-ink">
                             {appt.consultationType === 'online' ? 'Onlayn konsultasiya' : appt.city}
                           </span>
-                          {appt.consultationType !== 'online' && (
-                            <>
-                              {' · '}
-                              {appt.locationName}
-                            </>
-                          )}
                           {' · '}
                           <span className="tabular-nums">
                             {formatHumanDate(appt.preferredDate, 'az', { includeYear: true })}
                           </span>
                           {' · '}
-                          {TIME_WINDOW_LABELS[appt.preferredTimeWindow] ?? appt.preferredTimeWindow}
+                          <span className="tabular-nums">
+                            {TIME_WINDOW_SHORT[appt.preferredTimeWindow] ??
+                              appt.preferredTimeWindow}
+                          </span>
                           {' · '}
-                          <span className="text-ink-muted">
-                            {appt.specialtyTitle ?? 'Ümumi dermatoloji qəbul'}
+                          <span className="font-mono text-xs text-ink-muted tabular-nums">
+                            {appt.patientPhone}
                           </span>
                         </p>
+
                         {appt.patientRequestNote && (
                           <p className="text-xs text-ink-secondary">
                             <span className="font-medium text-ink">Pasiyent qeydi:</span>{' '}
@@ -873,77 +920,12 @@ export function AppointmentsInboxTab({
                         )}
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">
-                        {isTomorrow && (
-                          <a
-                            href={buildWhatsappTomorrowReminderUrl(appt)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-primary bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-border/40"
-                          >
-                            <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Sabah xatırlatma</span>
-                          </a>
-                        )}
-
-                        <a
-                          href={buildWhatsappConfirmationUrl(appt)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-surface-elevated px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>WhatsApp təsdiq</span>
-                        </a>
-
-                        {appt.status === 'confirmed' && (
-                          <a
-                            href={buildGoogleCalendarTemplateUrl({
-                              referenceCode: appt.referenceCode,
-                              preferredDate: appt.preferredDate,
-                              preferredTimeWindow: appt.preferredTimeWindow as
-                                'morning' | 'midday' | 'afternoon' | 'any',
-                              consultationType: appt.consultationType as
-                                'in_clinic' | 'regional' | 'online',
-                              locationName: appt.locationName,
-                              city: appt.city,
-                              specialtyTitle: appt.specialtyTitle,
-                              patientName: appt.patientName,
-                              locale: 'az',
-                            })}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-testid={`google-calendar-btn-${appt.referenceCode}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-surface-elevated px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
-                          >
-                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Google Təqvimə əlavə et</span>
-                          </a>
-                        )}
-
-                        {(appt.status === 'confirmed' || appt.status === 'completed') && (
-                          <button
-                            type="button"
-                            data-testid={`review-invite-btn-${appt.referenceCode}`}
-                            disabled={reviewInviteLoadingId === appt.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleGenerateReviewInvite(appt);
-                            }}
-                            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-surface-elevated px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary disabled:opacity-60"
-                          >
-                            <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>
-                              {reviewInviteLoadingId === appt.id ? 'Hazırlanır...' : 'Rəy dəvəti'}
-                            </span>
-                          </button>
-                        )}
-
-                        <div className="w-36 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      {/* Right: ONLY 3 Clean Controls — Status Select + Bax Button + ⋯ Quick-Actions Menu */}
+                      <div
+                        className="flex shrink-0 items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="w-36 shrink-0">
                           <NativeSelect
                             aria-label={`${appt.referenceCode} statusu`}
                             value={appt.status}
@@ -961,135 +943,238 @@ export function AppointmentsInboxTab({
                         <button
                           type="button"
                           data-testid={`expand-appointment-${appt.referenceCode}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleToggleExpand(appt);
-                          }}
+                          onClick={() => handleToggleExpand(appt)}
                           aria-expanded={isExpanded}
                           className={cn(
-                            'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border px-3 text-xs font-semibold transition-colors',
+                            'inline-flex min-h-[38px] min-w-[74px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-3.5 text-xs font-semibold transition-colors',
                             isExpanded
                               ? 'border-primary bg-primary text-on-primary'
-                              : 'border-primary/35 bg-primary-subtle text-primary hover:bg-primary-border/40'
+                              : 'border-primary/40 bg-primary-subtle text-primary hover:border-primary hover:bg-primary-border/40'
                           )}
                         >
-                          <span>
-                            {hasIntake
-                              ? 'Anamnez və AI'
-                              : isDoctor
-                                ? 'Qeyd və nəzarət'
-                                : 'Nəzarət çağırışı'}
-                          </span>
-                          {isExpanded ? (
-                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
+                          {isExpanded ? 'Bağla' : 'Bax'}
                         </button>
+
+                        {/* Compact ⋯ Quick-Actions Popover Menu */}
+                        <div ref={isMenuOpen ? openMenuRef : undefined} className="relative">
+                          <button
+                            type="button"
+                            data-testid={`row-actions-trigger-${appt.referenceCode}`}
+                            aria-label="Sürətli əməliyyatlar"
+                            aria-haspopup="menu"
+                            aria-expanded={isMenuOpen}
+                            onClick={() =>
+                              setOpenMenuApptId((cur) => (cur === appt.id ? null : appt.id))
+                            }
+                            className={cn(
+                              'inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors',
+                              isMenuOpen
+                                ? 'border-primary bg-primary-subtle text-primary'
+                                : 'border-hairline bg-surface-elevated text-ink-secondary hover:border-border-strong hover:text-ink'
+                            )}
+                          >
+                            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                          </button>
+
+                          {isMenuOpen && (
+                            <div
+                              role="menu"
+                              data-testid={`row-actions-menu-${appt.referenceCode}`}
+                              className="clinical-popover-enter absolute right-0 top-full z-30 mt-1.5 min-w-[220px] rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-1.5 shadow-[0_18px_42px_-16px_rgba(9,34,53,0.22)]"
+                            >
+                              <a
+                                role="menuitem"
+                                href={buildWhatsappConfirmationUrl(appt)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpenMenuApptId(null)}
+                                className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary"
+                              >
+                                <MessageCircle
+                                  className="h-3.5 w-3.5 text-primary"
+                                  aria-hidden="true"
+                                />
+                                <span>WhatsApp təsdiq</span>
+                              </a>
+
+                              {isTomorrow && (
+                                <a
+                                  role="menuitem"
+                                  href={buildWhatsappTomorrowReminderUrl(appt)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
+                                  onClick={() => setOpenMenuApptId(null)}
+                                  className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-subtle"
+                                >
+                                  <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Sabah xatırlatma</span>
+                                </a>
+                              )}
+
+                              {appt.status === 'confirmed' && (
+                                <a
+                                  role="menuitem"
+                                  href={googleCalendarUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-testid={`google-calendar-btn-${appt.referenceCode}`}
+                                  onClick={() => setOpenMenuApptId(null)}
+                                  className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary"
+                                >
+                                  <CalendarPlus
+                                    className="h-3.5 w-3.5 text-ink-secondary"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Google Təqvimə əlavə et</span>
+                                </a>
+                              )}
+
+                              {(appt.status === 'confirmed' || appt.status === 'completed') && (
+                                <button
+                                  role="menuitem"
+                                  type="button"
+                                  data-testid={`review-invite-btn-${appt.referenceCode}`}
+                                  disabled={reviewInviteLoadingId === appt.id}
+                                  onClick={() => {
+                                    void handleGenerateReviewInvite(appt);
+                                  }}
+                                  className="flex min-h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-left text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary disabled:opacity-50"
+                                >
+                                  <Star
+                                    className="h-3.5 w-3.5 text-accent-warm-ink"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {reviewInviteLoadingId === appt.id
+                                      ? 'Hazırlanır...'
+                                      : 'Rəy dəvəti'}
+                                  </span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Focused Clinical Dossier Panel */}
+                    {/* Calm, Spacious 3-Tab Patient Dossier */}
                     {isExpanded && (
                       <div
                         data-testid={`patient-dossier-${appt.referenceCode}`}
-                        className="clinical-popover-enter border-t border-primary-border/70 bg-surface-subtle/75"
+                        className="clinical-popover-enter border-t border-hairline bg-surface-elevated"
                       >
-                        {/* Dossier Executive Bar & Focus Tab Switcher */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas px-5 py-3">
-                          <div className="flex flex-wrap items-center gap-3">
-                            {hasIntake ? (
-                              <div
-                                role="tablist"
-                                aria-label="Pasiyent dosyesi bölmələri"
-                                className="inline-flex rounded-[var(--radius-md)] border border-hairline bg-surface-subtle p-0.5"
-                              >
-                                <button
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={activeDossierTab === 'ai'}
-                                  data-testid={`dossier-tab-ai-${appt.referenceCode}`}
-                                  onClick={() =>
-                                    setDossierTabById((prev) => ({ ...prev, [appt.id]: 'ai' }))
-                                  }
-                                  className={cn(
-                                    'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold transition-colors',
-                                    activeDossierTab === 'ai'
-                                      ? 'bg-surface-elevated text-primary shadow-xs'
-                                      : 'text-ink-secondary hover:text-ink'
-                                  )}
-                                >
-                                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>AI & Ön Müayinə</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={activeDossierTab === 'notes'}
-                                  data-testid={`dossier-tab-notes-${appt.referenceCode}`}
-                                  onClick={() =>
-                                    setDossierTabById((prev) => ({ ...prev, [appt.id]: 'notes' }))
-                                  }
-                                  className={cn(
-                                    'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold transition-colors',
-                                    activeDossierTab === 'notes'
-                                      ? 'bg-surface-elevated text-primary shadow-xs'
-                                      : 'text-ink-secondary hover:text-ink'
-                                  )}
-                                >
-                                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Həkim qeydi və nəzarət</span>
-                                  {noteTransferredNoticeId === appt.id && (
-                                    <span
-                                      aria-hidden="true"
-                                      className="h-2 w-2 rounded-full bg-success-fg"
-                                    />
-                                  )}
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-xs font-semibold text-ink">
-                                {isDoctor
-                                  ? 'Həkim qeydi, tarixçə və nəzarət paneli'
-                                  : 'Nəzarət çağırışı və müraciət tarixçəsi'}
-                              </span>
-                            )}
-
-                            {noteTransferredNoticeId === appt.id && activeDossierTab === 'ai' && (
+                        {/* Clean Horizontal Underline Tab Bar */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas/70 px-6">
+                          <div className="flex flex-wrap items-center gap-6">
+                            <div
+                              role="tablist"
+                              aria-label="Pasiyent dosyesi bölmələri"
+                              className="flex items-center gap-5"
+                            >
+                              {hasIntake && (
+                                <>
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeDossierTab === 'ai'}
+                                    data-testid={`dossier-tab-ai-${appt.referenceCode}`}
+                                    onClick={() =>
+                                      setDossierTabById((prev) => ({ ...prev, [appt.id]: 'ai' }))
+                                    }
+                                    className={cn(
+                                      '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
+                                      activeDossierTab === 'ai'
+                                        ? 'border-primary font-semibold text-primary'
+                                        : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                                    )}
+                                  >
+                                    AI Xülasə
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeDossierTab === 'intake'}
+                                    data-testid={`dossier-tab-intake-${appt.referenceCode}`}
+                                    onClick={() =>
+                                      setDossierTabById((prev) => ({
+                                        ...prev,
+                                        [appt.id]: 'intake',
+                                      }))
+                                    }
+                                    className={cn(
+                                      '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
+                                      activeDossierTab === 'intake'
+                                        ? 'border-primary font-semibold text-primary'
+                                        : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                                    )}
+                                  >
+                                    Ön Anamnez
+                                  </button>
+                                </>
+                              )}
                               <button
                                 type="button"
+                                role="tab"
+                                aria-selected={activeDossierTab === 'notes'}
+                                data-testid={`dossier-tab-notes-${appt.referenceCode}`}
                                 onClick={() =>
                                   setDossierTabById((prev) => ({ ...prev, [appt.id]: 'notes' }))
                                 }
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-success-fg/25 bg-success-bg px-2.5 py-1 text-xs font-medium text-success-fg transition-colors hover:opacity-90"
+                                className={cn(
+                                  '-mb-px inline-flex min-h-[46px] cursor-pointer items-center gap-2 border-b-2 text-sm transition-colors',
+                                  activeDossierTab === 'notes'
+                                    ? 'border-primary font-semibold text-primary'
+                                    : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                                )}
                               >
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Qeydə köçürüldü — Bax və yadda saxla</span>
-                                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                                <span>Qeyd və nəzarət</span>
+                                {noteTransferredNoticeId === appt.id && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-2 w-2 rounded-full bg-success-fg"
+                                  />
+                                )}
                               </button>
-                            )}
+                            </div>
+
+                            {noteTransferredNoticeId === appt.id &&
+                              activeDossierTab !== 'notes' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDossierTabById((prev) => ({ ...prev, [appt.id]: 'notes' }))
+                                  }
+                                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-success-bg px-2.5 py-1 text-xs font-medium text-success-fg transition-opacity hover:opacity-90"
+                                >
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Qeydə köçürüldü — Bax</span>
+                                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              )}
                           </div>
 
                           <button
                             type="button"
                             aria-label="Dosyeni bağla"
                             onClick={() => setExpandedId(null)}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-hairline bg-surface-elevated text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
                           >
                             <X className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <div className="space-y-4 p-5">
-                          {/* Review Invite Ready Banner (visible on any tab) */}
+                        {/* Spacious Dossier Body */}
+                        <div className="space-y-6 p-6">
+                          {/* Review Invite Ready Banner */}
                           {reviewInvitesByAppt[appt.id] && (
                             <div
                               data-testid={`review-invite-ready-${appt.referenceCode}`}
                               data-public-path={reviewInvitesByAppt[appt.id]!.publicPath}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/60 px-4 py-3"
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/50 px-4 py-3.5"
                             >
                               <div className="space-y-0.5">
-                                <p className="text-xs font-semibold text-primary">
+                                <p className="text-sm font-semibold text-primary">
                                   Rəy dəvəti hazırdır
                                 </p>
                                 <p className="text-xs text-ink-secondary">
@@ -1102,7 +1187,7 @@ export function AppointmentsInboxTab({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid={`review-invite-whatsapp-${appt.referenceCode}`}
-                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>WhatsApp ilə göndər</span>
@@ -1144,12 +1229,13 @@ export function AppointmentsInboxTab({
                             </div>
                           )}
 
-                          {/* TAB 1: Visual AI & Pre-Visit Clinical Cockpit */}
+                          {/* TAB 1: AI Xülasə */}
                           {hasIntake && appt.intake && activeDossierTab === 'ai' && (
                             <IntakeDetailPanel
                               intake={appt.intake}
                               schema={intakeSchema}
                               clinicianDisclaimer={clinicianDisclaimer}
+                              view="ai"
                               onAssessmentUpdated={onAssessmentUpdated}
                               onAppendToClinicianNote={(snippet) =>
                                 handleAppendNoteFromAi(appt, snippet)
@@ -1157,29 +1243,37 @@ export function AppointmentsInboxTab({
                             />
                           )}
 
-                          {/* TAB 2: Doctor Private Note, Aftercare, History & Follow-Up Recall (2-Column Focused Grid) */}
+                          {/* TAB 2: Ön Anamnez */}
+                          {hasIntake && appt.intake && activeDossierTab === 'intake' && (
+                            <IntakeDetailPanel
+                              intake={appt.intake}
+                              schema={intakeSchema}
+                              clinicianDisclaimer={clinicianDisclaimer}
+                              view="intake"
+                              onAssessmentUpdated={onAssessmentUpdated}
+                            />
+                          )}
+
+                          {/* TAB 3: Qeyd və nəzarət */}
                           {activeDossierTab === 'notes' && (
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                              {/* Left Column: Private Note + Visit History */}
-                              <div className="space-y-4 lg:col-span-7">
+                            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                              {/* Left: Private Note + Visit History */}
+                              <div className="space-y-6 lg:col-span-7">
                                 {isDoctor && (
                                   <div
                                     data-testid={`clinician-note-panel-${appt.referenceCode}`}
-                                    className="rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-4"
+                                    className="space-y-3 border-b border-hairline pb-6"
                                   >
-                                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                                    <div className="flex items-center justify-between gap-2">
                                       <label
                                         htmlFor={`clinician-note-${appt.id}`}
-                                        className="flex items-center gap-1.5 text-xs font-semibold text-ink"
+                                        className="flex items-center gap-2 text-sm font-semibold text-ink"
                                       >
-                                        <Lock
-                                          className="h-3.5 w-3.5 text-primary"
-                                          aria-hidden="true"
-                                        />
+                                        <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
                                         <span>Şəxsi həkim qeydi</span>
                                       </label>
-                                      <span className="text-[11px] text-ink-muted">
-                                        Yalnız həkim üçün məxfi saxlanılır
+                                      <span className="text-xs text-ink-muted">
+                                        Yalnız həkim üçün məxfi
                                       </span>
                                     </div>
                                     <Textarea
@@ -1197,7 +1291,7 @@ export function AppointmentsInboxTab({
                                       placeholder="Müayinə sonrası müşahidə, müalicə planı və ya nəzarət tarixi qeydi..."
                                       className="text-sm"
                                     />
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
                                       <span className="text-xs text-success-fg">
                                         {savedNoteId === appt.id
                                           ? 'Həkim qeydi yadda saxlanıldı.'
@@ -1221,12 +1315,12 @@ export function AppointmentsInboxTab({
                                 {isReturning && (
                                   <div
                                     data-testid={`visit-history-${appt.referenceCode}`}
-                                    className="rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-4"
+                                    className="space-y-3"
                                   >
-                                    <div className="mb-3 flex items-center justify-between gap-2">
-                                      <h4 className="flex items-center gap-2 text-xs font-semibold text-ink">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
                                         <History
-                                          className="h-3.5 w-3.5 text-primary"
+                                          className="h-4 w-4 text-primary"
                                           aria-hidden="true"
                                         />
                                         <span>Müraciət tarixçəsi</span>
@@ -1235,7 +1329,7 @@ export function AppointmentsInboxTab({
                                         {relatedVisits.length} qəbul
                                       </span>
                                     </div>
-                                    <ol className="space-y-2 border-l border-primary-border pl-3.5">
+                                    <ol className="space-y-2.5 border-l border-primary-border pl-4">
                                       {relatedVisits.map((visit) => {
                                         const visitStatus = STATUS_META[visit.status] ?? {
                                           label: visit.status,
@@ -1245,28 +1339,25 @@ export function AppointmentsInboxTab({
                                         return (
                                           <li
                                             key={visit.id}
-                                            className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                                            className="flex flex-wrap items-center justify-between gap-2 text-sm"
                                           >
                                             <div className="flex flex-wrap items-center gap-2">
-                                              <span className="font-mono font-medium text-ink tabular-nums">
+                                              <span className="font-mono text-xs font-medium text-ink tabular-nums">
                                                 {formatHumanDate(visit.preferredDate, 'az', {
                                                   includeYear: true,
                                                 })}
                                               </span>
-                                              <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
+                                              <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink-secondary">
                                                 {visit.referenceCode}
                                               </span>
-                                              <span className="text-ink-secondary">
+                                              <span className="text-xs text-ink-secondary">
                                                 {visit.consultationType === 'online'
                                                   ? 'Onlayn konsultasiya'
                                                   : visit.city}
-                                                {visit.specialtyTitle
-                                                  ? ` · ${visit.specialtyTitle}`
-                                                  : ''}
                                               </span>
                                               {isCurrent && (
-                                                <span className="text-[11px] font-semibold text-primary">
-                                                  Cari müraciət
+                                                <span className="text-xs font-semibold text-primary">
+                                                  Cari
                                                 </span>
                                               )}
                                             </div>
@@ -1281,16 +1372,16 @@ export function AppointmentsInboxTab({
                                 )}
                               </div>
 
-                              {/* Right Column: Follow-Up Recall + Aftercare Sheet */}
-                              <div className="space-y-4 lg:col-span-5">
+                              {/* Right: Recall + Aftercare + Quick Actions */}
+                              <div className="space-y-6 lg:col-span-5">
                                 <div
                                   data-testid={`recall-panel-${appt.referenceCode}`}
-                                  className="rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-4"
+                                  className="space-y-4 border-b border-hairline pb-6"
                                 >
-                                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                    <h4 className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
                                       <CalendarPlus
-                                        className="h-3.5 w-3.5 text-primary"
+                                        className="h-4 w-4 text-primary"
                                         aria-hidden="true"
                                       />
                                       <span>Nəzarət çağırışı</span>
@@ -1304,7 +1395,7 @@ export function AppointmentsInboxTab({
                                     )}
                                   </div>
 
-                                  <div className="mb-3 flex flex-wrap gap-1.5">
+                                  <div className="flex flex-wrap gap-1.5">
                                     {(
                                       [
                                         { months: 1 as const, label: '1 ay sonra' },
@@ -1322,94 +1413,87 @@ export function AppointmentsInboxTab({
                                             followUpStatus: 'pending',
                                           })
                                         }
-                                        className="min-h-[32px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
+                                        className="min-h-[34px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
                                       >
                                         {preset.label}
                                       </button>
                                     ))}
                                   </div>
 
-                                  <div className="space-y-3">
-                                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                      <div className="space-y-1">
-                                        <label
-                                          htmlFor={`recall-date-${appt.id}`}
-                                          className="block text-[11px] font-medium text-ink-muted"
-                                        >
-                                          Nəzarət tarixi
-                                        </label>
-                                        <Input
-                                          id={`recall-date-${appt.id}`}
-                                          type="date"
-                                          data-testid={`recall-date-input-${appt.referenceCode}`}
-                                          value={recallDraft.followUpDate}
-                                          onChange={(e) =>
-                                            updateRecallDraft(appt, {
-                                              followUpDate: e.target.value,
-                                            })
-                                          }
-                                          className="min-h-[38px] font-mono text-xs tabular-nums"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1">
-                                        <label
-                                          htmlFor={`recall-reason-${appt.id}`}
-                                          className="block text-[11px] font-medium text-ink-muted"
-                                        >
-                                          Çağırış səbəbi
-                                        </label>
-                                        <NativeSelect
-                                          id={`recall-reason-${appt.id}`}
-                                          data-testid={`recall-reason-select-${appt.referenceCode}`}
-                                          value={recallDraft.followUpReason}
-                                          onChange={(e) =>
-                                            updateRecallDraft(appt, {
-                                              followUpReason: e.target.value,
-                                            })
-                                          }
-                                          className="min-h-[38px] py-1 text-xs"
-                                        >
-                                          {FOLLOW_UP_REASONS.map((reason) => (
-                                            <option key={reason} value={reason}>
-                                              {reason}
-                                            </option>
-                                          ))}
-                                        </NativeSelect>
-                                      </div>
+                                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div className="space-y-1">
+                                      <label
+                                        htmlFor={`recall-date-${appt.id}`}
+                                        className="block text-xs font-medium text-ink-muted"
+                                      >
+                                        Nəzarət tarixi
+                                      </label>
+                                      <Input
+                                        id={`recall-date-${appt.id}`}
+                                        type="date"
+                                        data-testid={`recall-date-input-${appt.referenceCode}`}
+                                        value={recallDraft.followUpDate}
+                                        onChange={(e) =>
+                                          updateRecallDraft(appt, {
+                                            followUpDate: e.target.value,
+                                          })
+                                        }
+                                        className="min-h-[40px] font-mono text-xs tabular-nums"
+                                      />
                                     </div>
 
                                     <div className="space-y-1">
-                                      <span className="block text-[11px] font-medium text-ink-muted">
-                                        Vəziyyət
-                                      </span>
-                                      <div className="flex flex-wrap gap-1">
-                                        {(['pending', 'contacted', 'booked'] as const).map((st) => {
-                                          const active = recallDraft.followUpStatus === st;
-                                          return (
-                                            <button
-                                              key={st}
-                                              type="button"
-                                              aria-pressed={active}
-                                              data-testid={`recall-status-${st}-${appt.referenceCode}`}
-                                              onClick={() =>
-                                                updateRecallDraft(appt, { followUpStatus: st })
-                                              }
-                                              className={
-                                                active
-                                                  ? 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-[11px] font-semibold text-primary'
-                                                  : 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-[11px] font-medium text-ink-secondary hover:border-border-strong'
-                                              }
-                                            >
-                                              {FOLLOW_UP_STATUS_META[st].label}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
+                                      <label
+                                        htmlFor={`recall-reason-${appt.id}`}
+                                        className="block text-xs font-medium text-ink-muted"
+                                      >
+                                        Çağırış səbəbi
+                                      </label>
+                                      <NativeSelect
+                                        id={`recall-reason-${appt.id}`}
+                                        data-testid={`recall-reason-select-${appt.referenceCode}`}
+                                        value={recallDraft.followUpReason}
+                                        onChange={(e) =>
+                                          updateRecallDraft(appt, {
+                                            followUpReason: e.target.value,
+                                          })
+                                        }
+                                        className="min-h-[40px] py-1 text-xs"
+                                      >
+                                        {FOLLOW_UP_REASONS.map((reason) => (
+                                          <option key={reason} value={reason}>
+                                            {reason}
+                                          </option>
+                                        ))}
+                                      </NativeSelect>
                                     </div>
                                   </div>
 
-                                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {(['pending', 'contacted', 'booked'] as const).map((st) => {
+                                      const active = recallDraft.followUpStatus === st;
+                                      return (
+                                        <button
+                                          key={st}
+                                          type="button"
+                                          aria-pressed={active}
+                                          data-testid={`recall-status-${st}-${appt.referenceCode}`}
+                                          onClick={() =>
+                                            updateRecallDraft(appt, { followUpStatus: st })
+                                          }
+                                          className={
+                                            active
+                                              ? 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-xs font-semibold text-primary'
+                                              : 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-xs font-medium text-ink-secondary hover:border-border-strong'
+                                          }
+                                        >
+                                          {FOLLOW_UP_STATUS_META[st].label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="text-xs text-success-fg">
                                       {savedRecallId === appt.id
                                         ? 'Nəzarət çağırışı yadda saxlanıldı.'
@@ -1426,7 +1510,7 @@ export function AppointmentsInboxTab({
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         data-testid={`whatsapp-recall-${appt.referenceCode}`}
-                                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-2.5 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
                                       >
                                         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                                         <span>WhatsApp dəvət</span>
@@ -1447,10 +1531,11 @@ export function AppointmentsInboxTab({
                                   </div>
                                 </div>
 
+                                {/* Care Instructions */}
                                 {isDoctor && (
-                                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-4">
+                                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-6">
                                     <div className="space-y-0.5">
-                                      <p className="text-xs font-semibold text-ink">
+                                      <p className="text-sm font-semibold text-ink">
                                         Baxım təlimatı
                                       </p>
                                       <p className="text-xs text-ink-secondary">
@@ -1469,6 +1554,36 @@ export function AppointmentsInboxTab({
                                     </Button>
                                   </div>
                                 )}
+
+                                {/* Quick Communication & Calendar Actions */}
+                                <div className="space-y-2.5">
+                                  <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                                    Sürətli əlaqə və təqvim
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    <a
+                                      href={buildWhatsappConfirmationUrl(appt)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
+                                    >
+                                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>WhatsApp təsdiq</span>
+                                    </a>
+
+                                    {appt.status === 'confirmed' && (
+                                      <a
+                                        href={googleCalendarUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:text-primary"
+                                      >
+                                        <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <span>Google Təqvimə əlavə et</span>
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           )}
@@ -1495,6 +1610,7 @@ export function AppointmentsInboxTab({
           <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
             {filteredStandaloneIntakes.map((intake) => {
               const isExpanded = expandedId === intake.id;
+              const activeStandaloneTab: StandaloneTab = standaloneTabById[intake.id] ?? 'ai';
               const redFlags = intake.aiAssessment?.redFlagCount ?? 0;
               const allAtts = intake.attachments ?? [];
               const photoCount = allAtts.filter((a) => a.mimeType !== 'application/pdf').length;
@@ -1506,20 +1622,15 @@ export function AppointmentsInboxTab({
                   <div
                     onClick={() => setExpandedId(isExpanded ? null : intake.id)}
                     className={cn(
-                      'flex cursor-pointer flex-col justify-between gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center',
-                      isExpanded ? 'bg-primary-subtle/25' : 'hover:bg-canvas/80'
+                      'flex cursor-pointer flex-col justify-between gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:px-6',
+                      isExpanded ? 'bg-canvas' : 'hover:bg-canvas/70'
                     )}
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-ink">
+                        <span className="text-[15px] font-semibold text-ink">
                           {intake.patientName ?? 'Adsız qeyd'}
                         </span>
-                        {intake.patientPhone && (
-                          <span className="font-mono text-xs text-ink-muted tabular-nums">
-                            {intake.patientPhone}
-                          </span>
-                        )}
                         {intake.referenceCodeProvided && (
                           <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary">
                             {intake.referenceCodeProvided}
@@ -1543,46 +1654,107 @@ export function AppointmentsInboxTab({
                             {pdfCount} PDF
                           </Badge>
                         )}
-                        {redFlags > 0 && <Badge variant="danger">{redFlags} xəbərdarlıq</Badge>}
+                        {redFlags > 0 && <Badge variant="danger">{redFlags} diqqət</Badge>}
                       </div>
-                      <p className="text-xs text-ink-muted">
-                        İxtisas:{' '}
-                        <span className="font-medium text-ink-secondary">{specialtyLabel}</span> ·{' '}
-                        {formatHumanDate(intake.createdAt, 'az', { includeYear: true })}
+                      <p className="text-sm text-ink-secondary">
+                        <span>{specialtyLabel}</span>
+                        {' · '}
+                        <span>
+                          {formatHumanDate(intake.createdAt, 'az', { includeYear: true })}
+                        </span>
+                        {intake.patientPhone && (
+                          <>
+                            {' · '}
+                            <span className="font-mono text-xs text-ink-muted tabular-nums">
+                              {intake.patientPhone}
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
 
                     <button
                       type="button"
+                      data-testid={`expand-standalone-${intake.id}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setExpandedId(isExpanded ? null : intake.id);
                       }}
                       aria-expanded={isExpanded}
                       className={cn(
-                        'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-xs font-semibold transition-colors',
+                        'inline-flex min-h-[38px] min-w-[74px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-3.5 text-xs font-semibold transition-colors',
                         isExpanded
                           ? 'border-primary bg-primary text-on-primary'
-                          : 'border-primary/35 bg-primary-subtle text-primary hover:bg-primary-border/40'
+                          : 'border-primary/40 bg-primary-subtle text-primary hover:border-primary hover:bg-primary-border/40'
                       )}
                     >
-                      <span>Anamnez və AI</span>
-                      {isExpanded ? (
-                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
+                      {isExpanded ? 'Bağla' : 'Bax'}
                     </button>
                   </div>
 
                   {isExpanded && (
-                    <div className="clinical-popover-enter border-t border-primary-border/70 bg-surface-subtle/75 p-5">
-                      <IntakeDetailPanel
-                        intake={intake}
-                        schema={intakeSchema}
-                        clinicianDisclaimer={clinicianDisclaimer}
-                        onAssessmentUpdated={onAssessmentUpdated}
-                      />
+                    <div className="clinical-popover-enter border-t border-hairline bg-surface-elevated">
+                      <div className="flex items-center justify-between gap-3 border-b border-hairline bg-canvas/70 px-6">
+                        <div
+                          role="tablist"
+                          aria-label="Anamnez bölmələri"
+                          className="flex items-center gap-5"
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeStandaloneTab === 'ai'}
+                            data-testid={`standalone-tab-ai-${intake.id}`}
+                            onClick={() =>
+                              setStandaloneTabById((prev) => ({ ...prev, [intake.id]: 'ai' }))
+                            }
+                            className={cn(
+                              '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
+                              activeStandaloneTab === 'ai'
+                                ? 'border-primary font-semibold text-primary'
+                                : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                            )}
+                          >
+                            AI Xülasə
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeStandaloneTab === 'intake'}
+                            data-testid={`standalone-tab-intake-${intake.id}`}
+                            onClick={() =>
+                              setStandaloneTabById((prev) => ({ ...prev, [intake.id]: 'intake' }))
+                            }
+                            className={cn(
+                              '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
+                              activeStandaloneTab === 'intake'
+                                ? 'border-primary font-semibold text-primary'
+                                : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                            )}
+                          >
+                            Ön Anamnez
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label="Bağla"
+                          onClick={() => setExpandedId(null)}
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="p-6">
+                        <IntakeDetailPanel
+                          intake={intake}
+                          schema={intakeSchema}
+                          clinicianDisclaimer={clinicianDisclaimer}
+                          view={activeStandaloneTab}
+                          onAssessmentUpdated={onAssessmentUpdated}
+                        />
+                      </div>
                     </div>
                   )}
                 </div>

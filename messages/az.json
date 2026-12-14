@@ -42,6 +42,7 @@
   },
   "hero": {
     "headline": "Dəriniz üçün dəqiq tibb",
+    "signatureLine": "Dr. Pərviz Dadaşov · Məlhəm Beynəlxalq Hospital",
     "portraitAlt": "Klinik dermatoloq portreti",
     "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı",
     "roleLine": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
@@ -284,8 +285,8 @@
   "booking": {
     "eyebrow": "Sürətli Qəbul Sorğusu",
     "title": "Qəbula yazılın",
-    "subtitle": "Uyğun şəhər, ixtisas və tarixi seçib sorğunuzu göndərin.",
-    "cityFormatLabel": "Şəhər və format",
+    "subtitle": "Uyğun şəhər və tarixi seçib sorğunuzu göndərin.",
+    "cityFormatLabel": "Şəhər",
     "onlineOption": "Onlayn",
     "selectDateButton": "Tarix seçin",
     "aiToggleTitle": "Süni intellekt ilə dəri təhlili əlavə et",

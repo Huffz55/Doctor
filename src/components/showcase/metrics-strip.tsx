@@ -51,24 +51,26 @@ export async function MetricsStrip({
         id="authority-metrics"
         data-testid="hero-metrics-bar"
         aria-label={t('label')}
-        className="relative z-10 w-full pb-4 pt-1 text-on-anchor sm:pb-5 lg:pb-6"
+        className="hero-glass-plinth flex h-full w-full overflow-hidden rounded-2xl text-on-anchor"
       >
-        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <dl className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
-            {metrics.map((metric) => (
-              <div
-                key={metric.key}
-                data-testid={`hero-metric-card-${metric.key}`}
-                className="hero-metric-glass flex flex-col gap-1 rounded-xl px-4 py-3 lg:px-5 lg:py-3.5"
-              >
-                <dd className="order-1 font-serif text-[1.35rem] font-medium leading-none tracking-[-0.015em] text-on-anchor sm:text-[1.55rem] xl:text-[1.72rem]">
-                  <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
-                </dd>
-                <dt className="order-2 text-xs leading-snug text-on-anchor/85">{metric.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className="grid h-full w-full grid-cols-2">
+          {metrics.map((metric, index) => (
+            <div
+              key={metric.key}
+              data-testid={`hero-metric-card-${metric.key}`}
+              className={[
+                'hero-metric-glass flex flex-col justify-center gap-1.5 px-4 py-4 sm:px-6 sm:py-5',
+                index % 2 === 1 ? 'border-l border-white/15' : '',
+                index >= 2 ? 'border-t border-white/15' : '',
+              ].join(' ')}
+            >
+              <dd className="order-1 font-serif text-[1.4rem] font-medium leading-none tracking-[-0.02em] text-on-anchor tabular-nums sm:text-[1.7rem] xl:text-[1.9rem]">
+                <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
+              </dd>
+              <dt className="order-2 text-xs leading-snug text-on-anchor/80">{metric.label}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
     );
   }

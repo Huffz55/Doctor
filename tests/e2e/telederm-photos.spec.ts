@@ -216,10 +216,9 @@ test.describe('Teledermatology Quick Photo + 2D Body Map + Clinician Lightbox', 
     await expect(page.getByTestId(`standalone-photo-badge-${intakeId}`)).toContainText('1 foto');
 
     // Expand intake detail panel
-    await standaloneRow.getByRole('button', { name: /Anamnez və AI/i }).click();
+    await page.getByTestId(`expand-standalone-${intakeId}`).click();
 
-    // Verify read-only body map + decrypted thumbnail loaded cleanly
-    await expect(page.getByTestId('body-map-readonly')).toBeVisible();
+    // Verify decrypted thumbnail loaded cleanly on default AI Xülasə tab
     const thumbBtn = page.getByTestId('clinician-photo-thumb-0');
     await expect(thumbBtn).toBeVisible();
 
@@ -227,6 +226,41 @@ test.describe('Teledermatology Quick Photo + 2D Body Map + Clinician Lightbox', 
       return img.complete && img.naturalWidth > 0;
     });
     expect(imgLoaded).toBe(true);
+
+    // Verify ClinicalPhotoInspector external toolbar zooms IN (1x -> 2x -> 3x) AND zooms BACK OUT (2x -> 1x)
+    const zoomLayer = page.getByTestId('inspector-zoom-layer');
+    const getScale = () =>
+      zoomLayer.evaluate((el) => {
+        const transform = window.getComputedStyle(el).transform;
+        if (!transform || transform === 'none') return 1;
+        const match = /^matrix\(([^,]+),/.exec(transform);
+        return match ? Number.parseFloat(match[1]!) : 1;
+      });
+
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '1x');
+    expect(await getScale()).toBeCloseTo(1, 2);
+
+    await page.getByTestId('inspector-zoom-2x').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '2x');
+    await expect.poll(getScale).toBeCloseTo(2, 2);
+
+    await page.getByTestId('inspector-zoom-3x').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '3x');
+    await expect.poll(getScale).toBeCloseTo(3, 2);
+
+    await page.getByTestId('inspector-zoom-out').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '2x');
+    await expect.poll(getScale).toBeCloseTo(2, 2);
+
+    await page.getByTestId('inspector-zoom-1x').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '1x');
+    await expect.poll(getScale).toBeCloseTo(1, 2);
+
+    await page.getByTestId('inspector-zoom-in').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '2x');
+    await page.getByTestId('inspector-zoom-reset').click();
+    await expect(zoomLayer).toHaveAttribute('data-zoom', '1x');
+    await expect.poll(getScale).toBeCloseTo(1, 2);
 
     // Verify visual AI findings card renders cleanly
     const visualCard = page.getByTestId('ai-visual-findings-card');
@@ -246,6 +280,10 @@ test.describe('Teledermatology Quick Photo + 2D Body Map + Clinician Lightbox', 
 
     await page.keyboard.press('Escape');
     await expect(lightbox).toBeHidden();
+
+    // Switch to Ön Anamnez tab and verify read-only body map renders cleanly
+    await page.getByTestId(`standalone-tab-intake-${intakeId}`).click();
+    await expect(page.getByTestId('body-map-readonly')).toBeVisible();
 
     // Verify security headers on authenticated image fetch
     const authImgRes = await page.request.get(`/api/clinician/attachments/${att.id}`);

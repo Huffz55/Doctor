@@ -254,12 +254,14 @@ test.describe('Encrypted Lab PDF Upload + Attendance Confirmation + Follow-Up Re
       'İştirak təsdiqləndi'
     );
 
-    // Verify 1-click WhatsApp tomorrow reminder includes /status link
+    // Verify 1-click WhatsApp tomorrow reminder inside row quick-actions menu includes /status link
+    await page.getByTestId(`row-actions-trigger-${refCode}`).click();
     const reminderHref = await page
       .getByTestId(`whatsapp-tomorrow-reminder-${refCode}`)
       .getAttribute('href');
     expect(reminderHref).toContain('api.whatsapp.com/send');
     expect(decodeURIComponent(reminderHref ?? '')).toContain(`/az/status?ref=${refCode}`);
+    await page.keyboard.press('Escape');
 
     // Expand appointment and schedule Nəzarət çağırışı (1 ay sonra)
     await page.getByTestId(`expand-appointment-${refCode}`).click();
@@ -292,7 +294,7 @@ test.describe('Encrypted Lab PDF Upload + Attendance Confirmation + Follow-Up Re
     await expect(standaloneRow).toBeVisible();
     await expect(page.getByTestId(`standalone-pdf-badge-${intakeId}`)).toContainText('1 PDF');
 
-    await standaloneRow.getByRole('button', { name: /Anamnez və AI/i }).click();
+    await page.getByTestId(`expand-standalone-${intakeId}`).click();
     await expect(page.getByTestId('clinician-documents-section')).toBeVisible();
     await expect(page.getByTestId('clinician-pdf-download-0')).toBeVisible();
     await expect(page.getByTestId('ai-document-findings-card')).toBeVisible();
