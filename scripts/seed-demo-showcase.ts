@@ -17,6 +17,7 @@ import {
   aftercareSheets,
   aiAssessments,
   appointmentRequests,
+  articles,
   beforeAfterCases,
   blockedDates,
   clinicMediaItems,
@@ -1386,6 +1387,15 @@ async function main() {
         DEMO_FLAGSHIP_DEVICES.map((d) => d.slug)
       )
     );
+
+    // 6e. Ensure landscape cover photo for dermatologist selection guide (prevents portrait head cropping)
+    await db
+      .update(articles)
+      .set({
+        coverImageUrl: '/images/dr-parviz/doctor-desk-consult.jpg',
+        updatedAt: now,
+      })
+      .where(eq(articles.slug, 'dermatoloq-secilerken-nelere-diqqet-edilmelidir'));
 
     // 7. Print concise Demo Cheat Sheet
     const preservedList =

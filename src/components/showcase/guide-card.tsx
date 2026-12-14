@@ -32,7 +32,7 @@ export function GuideCard({
             fill
             loading="eager"
             sizes={sizes}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="object-cover object-[50%_15%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-ink-muted">

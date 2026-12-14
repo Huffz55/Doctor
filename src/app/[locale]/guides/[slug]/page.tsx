@@ -81,7 +81,7 @@ export default async function ArticleDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <article className="bg-canvas py-10 md:py-14 lg:py-16">
+      <article className="overflow-x-clip bg-canvas py-10 md:py-14 lg:py-16">
         <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
           <Link
             href="/guides"
@@ -140,7 +140,7 @@ export default async function ArticleDetailPage({
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 800px"
-                      className="object-cover"
+                      className="object-cover object-[50%_15%]"
                     />
                   </div>
                 </EditorialReveal>
