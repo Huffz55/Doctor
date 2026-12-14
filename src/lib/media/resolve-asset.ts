@@ -1,7 +1,5 @@
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import path from 'node:path';
-
-const assetCache = new Map<string, boolean>();
 
 const CASE_MEDIA_API_REGEX =
   /^\/api\/media\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,23 +14,25 @@ export function resolveCaseAssetUrl(url: string | null | undefined): string | nu
 }
 
 /**
- * Checks whether a local /media/... asset file exists under public/ so
- * drop-in clinic photography works with zero code changes while preventing
- * 404 image errors for unpopulated optional media slots.
+ * Checks whether a local /media/... or /images/... asset file exists under public/
+ * and appends a lightweight `?v=<mtime>` cache-buster so replacing a local photo
+ * immediately busts browser caches without a full rebuild.
  */
 export function resolveVerifiedPublicAsset(publicPath: string | null | undefined): string | null {
   if (!publicPath) return null;
   const trimmed = publicPath.trim();
   if (!trimmed.startsWith('/')) return null;
 
-  const cached = assetCache.get(trimmed);
-  if (cached !== undefined) {
-    return cached ? trimmed : null;
-  }
-
-  const normalizedRel = trimmed.replace(/^\/+/, '');
+  const cleanPath = trimmed.split('?')[0] ?? trimmed;
+  const normalizedRel = cleanPath.replace(/^\/+/, '');
   const fullPath = path.join(process.cwd(), 'public', normalizedRel);
-  const exists = existsSync(fullPath);
-  assetCache.set(trimmed, exists);
-  return exists ? trimmed : null;
+
+  try {
+    const stat = statSync(fullPath);
+    if (!stat.isFile()) return null;
+    const version = Math.floor(stat.mtimeMs);
+    return `${cleanPath}?v=${version}`;
+  } catch {
+    return null;
+  }
 }

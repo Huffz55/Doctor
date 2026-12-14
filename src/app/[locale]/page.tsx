@@ -37,8 +37,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getPublishedClinicMedia(),
   ]);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
-  const videoReels = clinicMedia.filter((item) => item.mediaType === 'video_reel');
-  const galleryPhotos = clinicMedia.filter((item) => item.mediaType === 'photo');
+  const versionedMedia = clinicMedia.map((item) => ({
+    ...item,
+    imageUrl:
+      item.imageUrl && !item.imageUrl.startsWith('/api/')
+        ? (resolveVerifiedPublicAsset(item.imageUrl) ?? item.imageUrl)
+        : item.imageUrl,
+  }));
+  const videoReels = versionedMedia.filter((item) => item.mediaType === 'video_reel');
+  const galleryPhotos = versionedMedia.filter((item) => item.mediaType === 'photo');
 
   const bands: BandDescriptor[] = [
     {
