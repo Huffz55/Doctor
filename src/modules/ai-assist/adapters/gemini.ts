@@ -72,6 +72,53 @@ const CLINICAL_BRIEF_RESPONSE_SCHEMA = {
     abcdeAssessment: { type: 'STRING', nullable: true },
     imageQualityNote: { type: 'STRING', nullable: true },
     documentFindings: { type: 'STRING', nullable: true },
+    visualFocusRegions: {
+      type: 'ARRAY',
+      nullable: true,
+      items: {
+        type: 'OBJECT',
+        properties: {
+          x: { type: 'NUMBER' },
+          y: { type: 'NUMBER' },
+          radius: { type: 'NUMBER' },
+          label: { type: 'STRING' },
+          severity: { type: 'STRING', enum: ['low', 'moderate', 'priority'] },
+          photoIndex: { type: 'INTEGER' },
+        },
+        required: ['x', 'y', 'radius', 'label'],
+      },
+    },
+    labMetrics: {
+      type: 'ARRAY',
+      nullable: true,
+      items: {
+        type: 'OBJECT',
+        properties: {
+          name: { type: 'STRING' },
+          value: { type: 'NUMBER' },
+          unit: { type: 'STRING' },
+          refMin: { type: 'NUMBER', nullable: true },
+          refMax: { type: 'NUMBER', nullable: true },
+          refLabel: { type: 'STRING' },
+          status: { type: 'STRING', enum: ['low', 'normal', 'high'] },
+        },
+        required: ['name', 'value', 'unit', 'refLabel', 'status'],
+      },
+    },
+    abcdeMatrix: {
+      type: 'ARRAY',
+      nullable: true,
+      items: {
+        type: 'OBJECT',
+        properties: {
+          letter: { type: 'STRING', enum: ['A', 'B', 'C', 'D', 'E'] },
+          title: { type: 'STRING' },
+          status: { type: 'STRING', enum: ['clear', 'watch', 'elevated', 'unassessed'] },
+          note: { type: 'STRING' },
+        },
+        required: ['letter', 'title', 'status', 'note'],
+      },
+    },
     differentialConsiderations: {
       type: 'ARRAY',
       items: {
@@ -157,7 +204,7 @@ export class GeminiFlashAdapter implements AIProviderAdapter {
         contents: [{ role: 'user', parts: userParts }],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 3072,
           responseMimeType: 'application/json',
           responseSchema: CLINICAL_BRIEF_RESPONSE_SCHEMA,
         },

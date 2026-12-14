@@ -329,6 +329,52 @@
   will-change: transform;
 }
 
+@keyframes clinical-focus-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(1.14);
+  }
+}
+
+.clinical-focus-ring-pulse {
+  animation: clinical-focus-ring-pulse 2.4s var(--ease-clinical) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes clinical-body-glow {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.clinical-body-glow {
+  animation: clinical-body-glow 2.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes clinical-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.clinical-bar-fill {
+  transform-origin: left center;
+  animation: clinical-bar-fill 420ms var(--ease-clinical) both;
+}
+
 .photo-editorial-scrim {
   background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
 }
@@ -368,7 +414,10 @@
   .clinical-hero-enter,
   .clinical-popover-enter,
   .clinical-shimmer,
-  .clinical-scan-sweep {
+  .clinical-scan-sweep,
+  .clinical-focus-ring-pulse,
+  .clinical-body-glow,
+  .clinical-bar-fill {
     animation: none;
   }
 

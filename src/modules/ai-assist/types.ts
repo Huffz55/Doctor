@@ -16,12 +16,47 @@ function optionalClinicalVisualNote(max: number) {
     .optional();
 }
 
+export const VisualFocusRegionSchema = z.object({
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  radius: z.number().min(4).max(45),
+  label: z.string().trim().min(2).max(100),
+  severity: z.enum(['low', 'moderate', 'priority']).optional(),
+  photoIndex: z.number().int().min(0).max(5).optional(),
+});
+
+export type VisualFocusRegion = z.infer<typeof VisualFocusRegionSchema>;
+
+export const LabMetricSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  value: z.number(),
+  unit: z.string().trim().min(1).max(30),
+  refMin: z.number().nullable().optional(),
+  refMax: z.number().nullable().optional(),
+  refLabel: z.string().trim().min(1).max(60),
+  status: z.enum(['low', 'normal', 'high']),
+});
+
+export type LabMetric = z.infer<typeof LabMetricSchema>;
+
+export const AbcdeCriterionSchema = z.object({
+  letter: z.enum(['A', 'B', 'C', 'D', 'E']),
+  title: z.string().trim().min(2).max(60),
+  status: z.enum(['clear', 'watch', 'elevated', 'unassessed']),
+  note: z.string().trim().min(2).max(200),
+});
+
+export type AbcdeCriterion = z.infer<typeof AbcdeCriterionSchema>;
+
 export const ClinicalBriefSchema = z.object({
   clinicalSummary: z.string().trim().min(20).max(1200),
   visualFindings: optionalClinicalVisualNote(800),
   abcdeAssessment: optionalClinicalVisualNote(600),
   imageQualityNote: optionalClinicalVisualNote(400),
   documentFindings: optionalClinicalVisualNote(1000),
+  visualFocusRegions: z.array(VisualFocusRegionSchema).max(6).nullable().optional(),
+  labMetrics: z.array(LabMetricSchema).max(12).nullable().optional(),
+  abcdeMatrix: z.array(AbcdeCriterionSchema).max(5).nullable().optional(),
   differentialConsiderations: z
     .array(
       z.object({

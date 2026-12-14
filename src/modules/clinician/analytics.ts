@@ -9,6 +9,7 @@ import {
   specialties,
 } from '@/lib/db/schema';
 import { resolveLocalized } from '@/lib/i18n/localize';
+import { normalizeWaitlistCity, WAITLIST_CITIES, WAITLIST_CITY_LABELS } from '@/modules/waitlist';
 
 export type AnalyticsRange = '30d' | '90d' | 'all';
 
@@ -58,8 +59,6 @@ function toPercentage(part: number, total: number): number {
   if (total <= 0) return 0;
   return Math.round((part / total) * 100);
 }
-
-const DEFAULT_REGIONAL_CITIES = ['Lənkəran', 'Şəki', 'Gəncə', 'Salyan'] as const;
 
 /**
  * Computes zero-PII operational clinic statistics from PostgreSQL.
@@ -266,24 +265,41 @@ export async function getClinicianAnalytics(
       percentage: toPercentage(item.count, totalRequests),
     }));
 
-  // 4. Regional waitlist demand by city
-  const cityCounts = new Map<string, number>();
-  for (const defaultCity of DEFAULT_REGIONAL_CITIES) {
-    cityCounts.set(defaultCity, 0);
+  // 4. Regional waitlist demand by city (normalized into the 4 canonical Azerbaijani cities)
+  const cityCounts = new Map<string, { label: string; count: number }>();
+  for (const slug of WAITLIST_CITIES) {
+    cityCounts.set(slug, { label: WAITLIST_CITY_LABELS[slug], count: 0 });
   }
+  let normalizedTotalWaitlist = 0;
   for (const entry of waitlistRows) {
-    const city = entry.city.trim();
-    if (!city) continue;
-    cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
+    const rawCity = entry.city.trim();
+    if (!rawCity) continue;
+    normalizedTotalWaitlist += 1;
+    const canonicalSlug = normalizeWaitlistCity(rawCity);
+    if (canonicalSlug) {
+      const bucket = cityCounts.get(canonicalSlug);
+      if (bucket) {
+        bucket.count += 1;
+      } else {
+        cityCounts.set(canonicalSlug, { label: WAITLIST_CITY_LABELS[canonicalSlug], count: 1 });
+      }
+    } else {
+      const fallbackKey = rawCity.toLowerCase();
+      const existing = cityCounts.get(fallbackKey);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        cityCounts.set(fallbackKey, { label: rawCity, count: 1 });
+      }
+    }
   }
-  const totalWaitlist = waitlistRows.length;
   const waitlistByCity: AnalyticsBarItem[] = Array.from(cityCounts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([city, count]) => ({
-      key: city.toLowerCase(),
-      label: city,
-      count,
-      percentage: toPercentage(count, totalWaitlist),
+    .sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label, 'az'))
+    .map(([slug, item]) => ({
+      key: slug,
+      label: item.label,
+      count: item.count,
+      percentage: toPercentage(item.count, normalizedTotalWaitlist),
     }));
 
   // 5. Verified patient reviews summary

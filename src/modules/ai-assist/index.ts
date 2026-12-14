@@ -22,7 +22,6 @@ import {
   type AiErrorCode,
   type AIProviderAdapter,
   type AnonymizedClinicalSnapshot,
-  type ClinicalBrief,
   type ClinicalImageInput,
   type KnownPatientPii,
 } from './types';
@@ -45,12 +44,15 @@ export {
   type TranslatedArticleOutput,
 } from './article-translator';
 export type {
+  AbcdeCriterion,
   AIProviderAdapter,
   AnonymizedClinicalSnapshot,
   ClinicalBrief,
   ClinicalImageInput,
   KnownPatientPii,
-};
+  LabMetric,
+  VisualFocusRegion,
+} from './types';
 
 export interface AiEnvConfig {
   AI_PROVIDER?: string;

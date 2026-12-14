@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { Locale, LocalizedText } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { cn } from '@/lib/utils';
@@ -118,6 +119,7 @@ export function BodyMapPicker({
   error,
   includeWidespread = true,
 }: BodyMapPickerProps) {
+  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const activeSet = expandLegacySelections(selected);
 
   const toggleRegion = (regionValue: string) => {
@@ -131,13 +133,31 @@ export function BodyMapPicker({
 
   const regionStyle = (regionValue: string): React.CSSProperties => {
     const isActive = activeSet.has(regionValue);
+    const isHovered = hoveredRegion === regionValue;
     return {
-      fill: isActive ? 'var(--color-primary)' : 'var(--color-surface-backdrop)',
-      stroke: isActive ? 'var(--color-primary-hover)' : 'var(--color-border-strong)',
-      strokeWidth: isActive ? 1.5 : 1.15,
-      transition: 'fill 150ms ease, stroke 150ms ease',
+      fill: isActive
+        ? 'var(--color-primary)'
+        : isHovered
+          ? 'var(--color-primary-border)'
+          : 'var(--color-surface-subtle)',
+      stroke: isActive
+        ? 'var(--color-primary-hover)'
+        : isHovered
+          ? 'var(--color-primary)'
+          : 'var(--color-border-strong)',
+      strokeWidth: isActive ? 1.5 : 1.05,
+      transition: 'fill 160ms ease, stroke 160ms ease',
     };
   };
+
+  const glowStyle = (regionValue: string): React.CSSProperties => ({
+    fill: 'none',
+    stroke: 'var(--color-primary)',
+    strokeWidth: 4.5,
+    strokeLinejoin: 'round',
+    pointerEvents: 'none',
+    display: activeSet.has(regionValue) ? undefined : 'none',
+  });
 
   const interactiveProps = (regionValue: string, viewPrefix: string) => {
     const label = resolveBodyRegionLabel(regionValue, locale);
@@ -146,6 +166,9 @@ export function BodyMapPicker({
       return {
         'data-region': regionValue,
         'data-selected': isActive ? 'true' : 'false',
+        onMouseEnter: () => setHoveredRegion(regionValue),
+        onMouseLeave: () => setHoveredRegion((cur) => (cur === regionValue ? null : cur)),
+        className: 'cursor-default outline-none',
       };
     }
     return {
@@ -155,6 +178,10 @@ export function BodyMapPicker({
       'aria-label': `${viewPrefix} · ${label}`,
       'data-region': regionValue,
       'data-selected': isActive ? 'true' : 'false',
+      onMouseEnter: () => setHoveredRegion(regionValue),
+      onMouseLeave: () => setHoveredRegion((cur) => (cur === regionValue ? null : cur)),
+      onFocus: () => setHoveredRegion(regionValue),
+      onBlur: () => setHoveredRegion((cur) => (cur === regionValue ? null : cur)),
       onClick: () => toggleRegion(regionValue),
       onKeyDown: (e: React.KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -162,13 +189,21 @@ export function BodyMapPicker({
           toggleRegion(regionValue);
         }
       },
-      className: 'cursor-pointer outline-none hover:opacity-85 focus-visible:opacity-90',
+      className: 'cursor-pointer outline-none',
     };
   };
 
   const visibleRegions = includeWidespread
     ? BODY_MAP_REGIONS
     : BODY_MAP_REGIONS.filter((r) => r.value !== 'widespread');
+
+  const activeTooltipText = hoveredRegion
+    ? `${resolveBodyRegionLabel(hoveredRegion, locale)}${
+        activeSet.has(hoveredRegion) ? ' · Seçilmiş nahiyə' : ''
+      }`
+    : selected.length > 0 && readOnly
+      ? selected.map((r) => resolveBodyRegionLabel(r, locale)).join(', ')
+      : null;
 
   return (
     <div
@@ -191,140 +226,299 @@ export function BodyMapPicker({
           compact ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
         )}
       >
-        {/* Front & Back minimalist Swiss SVG silhouettes */}
+        {/* Front & Back Modern Minimalist Anatomical Clinical Silhouettes */}
         <div
           className={cn(
-            'grid grid-cols-2 gap-3 rounded-[var(--radius-md)] border border-hairline bg-canvas p-3',
-            compact ? 'mx-auto w-full max-w-[240px]' : 'md:col-span-5'
+            'rounded-[var(--radius-md)] border border-hairline bg-surface-elevated p-3',
+            compact ? 'w-full' : 'md:col-span-5'
           )}
         >
-          {/* FRONT SILHOUETTE */}
-          <div className="flex flex-col items-center gap-1.5">
-            <svg
-              viewBox="0 0 120 260"
-              className={cn('w-full', compact ? 'max-h-[145px]' : 'max-h-[215px]')}
-              role="img"
-              aria-label={frontLabel}
-            >
-              {/* Scalp / Crown */}
-              <path
-                d="M44 26 C44 13 51 8 60 8 C69 8 76 13 76 26 C70 22 50 22 44 26 Z"
-                style={regionStyle('scalp')}
-                {...interactiveProps('scalp', frontLabel)}
-              />
-              {/* Face */}
-              <path
-                d="M44 26 C50 22 70 22 76 26 C77 37 72 48 60 49 C48 48 43 37 44 26 Z"
-                style={regionStyle('face')}
-                {...interactiveProps('face', frontLabel)}
-              />
-              {/* Neck */}
-              <path
-                d="M52 49 L68 49 L70 61 L50 61 Z"
-                style={regionStyle('neck')}
-                {...interactiveProps('neck', frontLabel)}
-              />
-              {/* Chest & Abdomen */}
-              <path
-                d="M37 64 Q60 59 83 64 L80 129 Q60 135 40 129 Z"
-                style={regionStyle('chest_abdomen')}
-                {...interactiveProps('chest_abdomen', frontLabel)}
-              />
-              {/* Left Arm & Hand (viewer left) */}
-              <path
-                d="M36 65 L23 73 L14 132 L21 141 L28 134 L34 94 L38 78 Z"
-                style={regionStyle('arms_hands')}
-                {...interactiveProps('arms_hands', frontLabel)}
-              />
-              {/* Right Arm & Hand (viewer right) */}
-              <path
-                d="M84 65 L97 73 L106 132 L99 141 L92 134 L86 94 L82 78 Z"
-                style={regionStyle('arms_hands')}
-                {...interactiveProps('arms_hands', frontLabel)}
-              />
-              {/* Left Leg & Foot */}
-              <path
-                d="M41 132 L58 134 L55 236 L44 247 L37 244 L40 232 Z"
-                style={regionStyle('legs_feet')}
-                {...interactiveProps('legs_feet', frontLabel)}
-              />
-              {/* Right Leg & Foot */}
-              <path
-                d="M79 132 L62 134 L65 236 L76 247 L83 244 L80 232 Z"
-                style={regionStyle('legs_feet')}
-                {...interactiveProps('legs_feet', frontLabel)}
-              />
-              {/* Subtle Nails Indicators on hands */}
-              <circle
-                cx="18"
-                cy="141"
-                r="4"
-                style={regionStyle('nails')}
-                {...interactiveProps('nails', frontLabel)}
-              />
-              <circle
-                cx="102"
-                cy="141"
-                r="4"
-                style={regionStyle('nails')}
-                {...interactiveProps('nails', frontLabel)}
-              />
-            </svg>
-            <span className="text-[11px] font-medium text-ink-muted">{frontLabel}</span>
+          {/* Hover / Active Region Tooltip Strip */}
+          <div className="mb-2 flex min-h-[24px] items-center justify-between gap-2 border-b border-hairline/70 pb-1.5">
+            <span className="text-[11px] font-medium text-ink-muted">Anatomik xəritə</span>
+            {activeTooltipText && (
+              <span
+                data-testid="body-map-hover-tooltip"
+                className="truncate rounded-[var(--radius-sm)] bg-primary-subtle px-2 py-0.5 text-[11px] font-semibold text-primary"
+              >
+                {activeTooltipText}
+              </span>
+            )}
           </div>
 
-          {/* BACK SILHOUETTE */}
-          <div className="flex flex-col items-center gap-1.5">
-            <svg
-              viewBox="0 0 120 260"
-              className={cn('w-full', compact ? 'max-h-[145px]' : 'max-h-[215px]')}
-              role="img"
-              aria-label={backLabel}
-            >
-              {/* Back of Head / Scalp */}
-              <path
-                d="M44 27 C44 13 51 8 60 8 C69 8 76 13 76 27 C76 38 71 47 60 48 C49 47 44 38 44 27 Z"
-                style={regionStyle('scalp')}
-                {...interactiveProps('scalp', backLabel)}
-              />
-              {/* Back of Neck */}
-              <path
-                d="M52 48 L68 48 L70 61 L50 61 Z"
-                style={regionStyle('neck')}
-                {...interactiveProps('neck', backLabel)}
-              />
-              {/* Upper & Lower Back */}
-              <path
-                d="M37 64 Q60 59 83 64 L80 129 Q60 135 40 129 Z"
-                style={regionStyle('back')}
-                {...interactiveProps('back', backLabel)}
-              />
-              {/* Back Left Arm */}
-              <path
-                d="M36 65 L23 73 L14 132 L21 141 L28 134 L34 94 L38 78 Z"
-                style={regionStyle('arms_hands')}
-                {...interactiveProps('arms_hands', backLabel)}
-              />
-              {/* Back Right Arm */}
-              <path
-                d="M84 65 L97 73 L106 132 L99 141 L92 134 L86 94 L82 78 Z"
-                style={regionStyle('arms_hands')}
-                {...interactiveProps('arms_hands', backLabel)}
-              />
-              {/* Back Left Leg */}
-              <path
-                d="M41 132 L58 134 L55 236 L44 247 L37 244 L40 232 Z"
-                style={regionStyle('legs_feet')}
-                {...interactiveProps('legs_feet', backLabel)}
-              />
-              {/* Back Right Leg */}
-              <path
-                d="M79 132 L62 134 L65 236 L76 247 L83 244 L80 232 Z"
-                style={regionStyle('legs_feet')}
-                {...interactiveProps('legs_feet', backLabel)}
-              />
-            </svg>
-            <span className="text-[11px] font-medium text-ink-muted">{backLabel}</span>
+          <div className="grid grid-cols-2 gap-3">
+            {/* FRONT ANATOMICAL SILHOUETTE */}
+            <div className="flex flex-col items-center gap-1.5">
+              <svg
+                viewBox="0 0 140 290"
+                className={cn('w-full', compact ? 'max-h-[168px]' : 'max-h-[228px]')}
+                role="img"
+                aria-label={frontLabel}
+              >
+                {/* Subtle clinical axis guide */}
+                <line
+                  x1="70"
+                  y1="10"
+                  x2="70"
+                  y2="274"
+                  stroke="var(--color-hairline)"
+                  strokeWidth="0.7"
+                  strokeDasharray="2 3"
+                />
+
+                {/* Scalp / Crown (glow + shape) */}
+                <path
+                  d="M53 31 C53 16 60 11 70 11 C80 11 87 16 87 31 C81 25 59 25 53 31 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('scalp')}
+                />
+                <path
+                  d="M53 31 C53 16 60 11 70 11 C80 11 87 16 87 31 C81 25 59 25 53 31 Z"
+                  style={regionStyle('scalp')}
+                  {...interactiveProps('scalp', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('scalp', locale)}</title>
+                </path>
+
+                {/* Face */}
+                <path
+                  d="M53 31 C59 25 81 25 87 31 C88 43 82 55 70 57 C58 55 52 43 53 31 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('face')}
+                />
+                <path
+                  d="M53 31 C59 25 81 25 87 31 C88 43 82 55 70 57 C58 55 52 43 53 31 Z"
+                  style={regionStyle('face')}
+                  {...interactiveProps('face', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('face', locale)}</title>
+                </path>
+
+                {/* Neck */}
+                <path
+                  d="M62 56 C66 58 74 58 78 56 L81 69 C74 72 66 72 59 69 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('neck')}
+                />
+                <path
+                  d="M62 56 C66 58 74 58 78 56 L81 69 C74 72 66 72 59 69 Z"
+                  style={regionStyle('neck')}
+                  {...interactiveProps('neck', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('neck', locale)}</title>
+                </path>
+
+                {/* Chest & Abdomen (anatomical shoulder-to-pelvis contour) */}
+                <path
+                  d="M44 74 C52 69 60 70 70 71 C80 70 88 69 96 74 C94 94 90 108 91 124 C92 135 94 143 92 149 C84 155 76 157 70 157 C64 157 56 155 48 149 C46 143 48 135 49 124 C50 108 46 94 44 74 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('chest_abdomen')}
+                />
+                <path
+                  d="M44 74 C52 69 60 70 70 71 C80 70 88 69 96 74 C94 94 90 108 91 124 C92 135 94 143 92 149 C84 155 76 157 70 157 C64 157 56 155 48 149 C46 143 48 135 49 124 C50 108 46 94 44 74 Z"
+                  style={regionStyle('chest_abdomen')}
+                  {...interactiveProps('chest_abdomen', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('chest_abdomen', locale)}</title>
+                </path>
+
+                {/* Left Arm & Hand (viewer left) */}
+                <path
+                  d="M43 75 C35 79 30 88 28 104 L21 142 C19 150 22 158 27 159 C31 159 34 153 34 144 L40 112 L44 92 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('arms_hands')}
+                />
+                <path
+                  d="M43 75 C35 79 30 88 28 104 L21 142 C19 150 22 158 27 159 C31 159 34 153 34 144 L40 112 L44 92 Z"
+                  style={regionStyle('arms_hands')}
+                  {...interactiveProps('arms_hands', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('arms_hands', locale)}</title>
+                </path>
+
+                {/* Right Arm & Hand (viewer right) */}
+                <path
+                  d="M97 75 C105 79 110 88 112 104 L119 142 C121 150 118 158 113 159 C109 159 106 153 106 144 L100 112 L96 92 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('arms_hands')}
+                />
+                <path
+                  d="M97 75 C105 79 110 88 112 104 L119 142 C121 150 118 158 113 159 C109 159 106 153 106 144 L100 112 L96 92 Z"
+                  style={regionStyle('arms_hands')}
+                  {...interactiveProps('arms_hands', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('arms_hands', locale)}</title>
+                </path>
+
+                {/* Left Leg & Foot */}
+                <path
+                  d="M49 151 C56 156 63 158 68 159 L65 216 C64 238 63 255 62 266 C61 272 52 275 47 271 C44 268 47 261 48 254 L46 212 C45 189 46 168 49 151 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('legs_feet')}
+                />
+                <path
+                  d="M49 151 C56 156 63 158 68 159 L65 216 C64 238 63 255 62 266 C61 272 52 275 47 271 C44 268 47 261 48 254 L46 212 C45 189 46 168 49 151 Z"
+                  style={regionStyle('legs_feet')}
+                  {...interactiveProps('legs_feet', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('legs_feet', locale)}</title>
+                </path>
+
+                {/* Right Leg & Foot */}
+                <path
+                  d="M91 151 C84 156 77 158 72 159 L75 216 C76 238 77 255 78 266 C79 272 88 275 93 271 C96 268 93 261 92 254 L94 212 C95 189 94 168 91 151 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('legs_feet')}
+                />
+                <path
+                  d="M91 151 C84 156 77 158 72 159 L75 216 C76 238 77 255 78 266 C79 272 88 275 93 271 C96 268 93 261 92 254 L94 212 C95 189 94 168 91 151 Z"
+                  style={regionStyle('legs_feet')}
+                  {...interactiveProps('legs_feet', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('legs_feet', locale)}</title>
+                </path>
+
+                {/* Nail indicators */}
+                <circle
+                  cx="26"
+                  cy="161"
+                  r="4"
+                  style={regionStyle('nails')}
+                  {...interactiveProps('nails', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('nails', locale)}</title>
+                </circle>
+                <circle
+                  cx="114"
+                  cy="161"
+                  r="4"
+                  style={regionStyle('nails')}
+                  {...interactiveProps('nails', frontLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('nails', locale)}</title>
+                </circle>
+              </svg>
+              <span className="text-[11px] font-medium text-ink-muted">{frontLabel}</span>
+            </div>
+
+            {/* BACK ANATOMICAL SILHOUETTE */}
+            <div className="flex flex-col items-center gap-1.5">
+              <svg
+                viewBox="0 0 140 290"
+                className={cn('w-full', compact ? 'max-h-[168px]' : 'max-h-[228px]')}
+                role="img"
+                aria-label={backLabel}
+              >
+                <line
+                  x1="70"
+                  y1="10"
+                  x2="70"
+                  y2="274"
+                  stroke="var(--color-hairline)"
+                  strokeWidth="0.7"
+                  strokeDasharray="2 3"
+                />
+
+                {/* Back of Head / Scalp */}
+                <path
+                  d="M53 33 C53 16 60 11 70 11 C80 11 87 16 87 33 C87 45 81 55 70 56 C59 55 53 45 53 33 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('scalp')}
+                />
+                <path
+                  d="M53 33 C53 16 60 11 70 11 C80 11 87 16 87 33 C87 45 81 55 70 56 C59 55 53 45 53 33 Z"
+                  style={regionStyle('scalp')}
+                  {...interactiveProps('scalp', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('scalp', locale)}</title>
+                </path>
+
+                {/* Back of Neck */}
+                <path
+                  d="M62 56 C66 58 74 58 78 56 L81 69 C74 72 66 72 59 69 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('neck')}
+                />
+                <path
+                  d="M62 56 C66 58 74 58 78 56 L81 69 C74 72 66 72 59 69 Z"
+                  style={regionStyle('neck')}
+                  {...interactiveProps('neck', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('neck', locale)}</title>
+                </path>
+
+                {/* Upper & Lower Back */}
+                <path
+                  d="M44 74 C52 69 60 70 70 71 C80 70 88 69 96 74 C94 94 90 108 91 124 C92 135 94 143 92 149 C84 155 76 157 70 157 C64 157 56 155 48 149 C46 143 48 135 49 124 C50 108 46 94 44 74 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('back')}
+                />
+                <path
+                  d="M44 74 C52 69 60 70 70 71 C80 70 88 69 96 74 C94 94 90 108 91 124 C92 135 94 143 92 149 C84 155 76 157 70 157 C64 157 56 155 48 149 C46 143 48 135 49 124 C50 108 46 94 44 74 Z"
+                  style={regionStyle('back')}
+                  {...interactiveProps('back', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('back', locale)}</title>
+                </path>
+
+                {/* Back Left Arm */}
+                <path
+                  d="M43 75 C35 79 30 88 28 104 L21 142 C19 150 22 158 27 159 C31 159 34 153 34 144 L40 112 L44 92 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('arms_hands')}
+                />
+                <path
+                  d="M43 75 C35 79 30 88 28 104 L21 142 C19 150 22 158 27 159 C31 159 34 153 34 144 L40 112 L44 92 Z"
+                  style={regionStyle('arms_hands')}
+                  {...interactiveProps('arms_hands', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('arms_hands', locale)}</title>
+                </path>
+
+                {/* Back Right Arm */}
+                <path
+                  d="M97 75 C105 79 110 88 112 104 L119 142 C121 150 118 158 113 159 C109 159 106 153 106 144 L100 112 L96 92 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('arms_hands')}
+                />
+                <path
+                  d="M97 75 C105 79 110 88 112 104 L119 142 C121 150 118 158 113 159 C109 159 106 153 106 144 L100 112 L96 92 Z"
+                  style={regionStyle('arms_hands')}
+                  {...interactiveProps('arms_hands', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('arms_hands', locale)}</title>
+                </path>
+
+                {/* Back Left Leg */}
+                <path
+                  d="M49 151 C56 156 63 158 68 159 L65 216 C64 238 63 255 62 266 C61 272 52 275 47 271 C44 268 47 261 48 254 L46 212 C45 189 46 168 49 151 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('legs_feet')}
+                />
+                <path
+                  d="M49 151 C56 156 63 158 68 159 L65 216 C64 238 63 255 62 266 C61 272 52 275 47 271 C44 268 47 261 48 254 L46 212 C45 189 46 168 49 151 Z"
+                  style={regionStyle('legs_feet')}
+                  {...interactiveProps('legs_feet', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('legs_feet', locale)}</title>
+                </path>
+
+                {/* Back Right Leg */}
+                <path
+                  d="M91 151 C84 156 77 158 72 159 L75 216 C76 238 77 255 78 266 C79 272 88 275 93 271 C96 268 93 261 92 254 L94 212 C95 189 94 168 91 151 Z"
+                  className="clinical-body-glow"
+                  style={glowStyle('legs_feet')}
+                />
+                <path
+                  d="M91 151 C84 156 77 158 72 159 L75 216 C76 238 77 255 78 266 C79 272 88 275 93 271 C96 268 93 261 92 254 L94 212 C95 189 94 168 91 151 Z"
+                  style={regionStyle('legs_feet')}
+                  {...interactiveProps('legs_feet', backLabel)}
+                >
+                  <title>{resolveBodyRegionLabel('legs_feet', locale)}</title>
+                </path>
+              </svg>
+              <span className="text-[11px] font-medium text-ink-muted">{backLabel}</span>
+            </div>
           </div>
         </div>
 

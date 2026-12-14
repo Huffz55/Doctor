@@ -164,24 +164,26 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   return (
     <div className="min-h-screen bg-surface-subtle">
       {/* Studio Top Bar */}
-      <header className="print:hidden sticky top-0 z-30 border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="print:hidden sticky top-0 z-30 border-b border-hairline bg-surface-elevated">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="font-serif text-lg font-medium text-ink">Dr. Pərviz Dadaşov</span>
+            <span className="font-serif text-lg font-medium tracking-tight text-ink">
+              Dr. Pərviz Dadaşov
+            </span>
             <span
               data-testid="studio-role-badge"
-              className="rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary"
+              className="rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary"
             >
               {isDoctor ? 'Həkim paneli' : 'Koordinator paneli'}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-primary"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-primary"
             >
               <span>Sayta bax</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,12 +202,12 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
           </div>
         </div>
 
-        {/* Clean 4-Tab Navigation */}
+        {/* Clean Single-Row Studio Navigation */}
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <nav
             role="tablist"
             aria-label="Həkim paneli bölmələri"
-            className="flex gap-2 overflow-x-auto border-t border-hairline pt-2"
+            className="flex gap-1.5 overflow-x-auto border-t border-hairline pt-1.5"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -219,8 +221,8 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
                   onClick={() => setActiveTab(tab.id)}
                   className={
                     isActive
-                      ? 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-primary px-3.5 text-sm font-semibold text-primary whitespace-nowrap'
-                      : 'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3.5 text-sm font-medium text-ink-secondary hover:text-ink whitespace-nowrap'
+                      ? 'inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-primary px-3.5 text-sm font-semibold text-primary whitespace-nowrap transition-colors'
+                      : 'inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition-colors hover:text-ink'
                   }
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -237,7 +239,7 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         {activeTab === 'appointments' && (
           <AppointmentsInboxTab
             role={initialData.role}

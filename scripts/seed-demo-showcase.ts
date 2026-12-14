@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { eq, inArray, notInArray, or } from 'drizzle-orm';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { and, eq, inArray, isNull, notInArray, or } from 'drizzle-orm';
 import { AFTERCARE_TEMPLATES } from '@/lib/clinical/aftercare-templates';
 import { buildFieldAad, encryptField } from '@/lib/crypto/aes-gcm';
 import {
@@ -20,6 +22,7 @@ import {
   clinicMediaItems,
   clinicSettings,
   devices,
+  intakeAttachments,
   intakeSubmissions,
   patientReviews,
   practiceLocations,
@@ -27,6 +30,7 @@ import {
   regionalWaitlist,
   specialties,
 } from '@/lib/db/schema';
+import { encryptAttachmentPayload } from '@/lib/media/image-validation';
 import { getBakuIsoDate } from '@/lib/scheduling/clinic-dates';
 import { CLINICAL_PROMPT_VERSION } from '@/modules/ai-assist';
 import { ClinicalBriefSchema, type ClinicalBrief } from '@/modules/ai-assist/types';
@@ -453,6 +457,7 @@ interface DemoAppointmentSpec {
   rescheduleNote?: string;
   attachAftercare?: boolean;
   attachIntakeBrief?: boolean;
+  attachDermPhotoBrief?: boolean;
 }
 
 function addDays(base: Date, days: number): Date {
@@ -560,6 +565,7 @@ const DEMO_APPOINTMENTS: readonly DemoAppointmentSpec[] = [
     offsetDays: 0,
     preferredTimeWindow: 'afternoon',
     status: 'confirmed',
+    attachDermPhotoBrief: true,
   },
   {
     referenceCode: 'PRV-900109',
@@ -678,6 +684,35 @@ function buildDemoClinicalBrief(): ClinicalBrief {
     imageQualityNote: null,
     documentFindings:
       'Laborator PDF hesabatında 25-OH Vitamin D (14.2 ng/mL; norma ≥30 ng/mL) və Ferritin (11.8 ng/mL; saç böyüməsi üçün optimal ≥40–50 ng/mL) göstəriciləri əhəmiyyətli dərəcədə aşağıdır. Hemogramda yüngül mikrositar meyllilik qeyd olunur, TSH (2.1 mIU/L) və sərbəst T4 normal hüdudlardadır.',
+    labMetrics: [
+      {
+        name: '25-OH Vitamin D',
+        value: 14.2,
+        unit: 'ng/mL',
+        refMin: 30,
+        refMax: 80,
+        refLabel: 'norma ≥30 ng/mL',
+        status: 'low',
+      },
+      {
+        name: 'Ferritin',
+        value: 11.8,
+        unit: 'ng/mL',
+        refMin: 40,
+        refMax: 150,
+        refLabel: 'optimal 40–150 ng/mL',
+        status: 'low',
+      },
+      {
+        name: 'TSH',
+        value: 2.1,
+        unit: 'mIU/L',
+        refMin: 0.4,
+        refMax: 4.0,
+        refLabel: 'norma 0.4–4.0 mIU/L',
+        status: 'normal',
+      },
+    ],
     differentialConsiderations: [
       {
         condition: 'Xroniki telogen effluvium (dəmir və Vitamin D defisiti fonunda)',
@@ -714,6 +749,134 @@ function buildDemoClinicalBrief(): ClinicalBrief {
     ],
     mandatoryDisclaimer:
       'Bu xülasə yalnız həkim üçün qərar dəstəyi məqsədi daşıyır və qəti tibbi diaqnoz deyil. Yekun kliniki qiymətləndirmə və müalicə planı trixoskopik müayinə əsasında həkim tərəfindən müəyyən edilir.',
+  });
+}
+
+function buildDemoDermPhotoAnswers(): ClinicalAnswers {
+  return ClinicalAnswersSchema.parse({
+    intakeMode: 'full',
+    ageBand: '30_44',
+    sexAtBirth: 'male',
+    chiefComplaintCategory: 'rash_itching',
+    affectedAreas: ['face'],
+    symptomDuration: '1_4_weeks',
+    symptomSeverity: 7,
+    symptomProgression: 'worsening',
+    warningSigns: ['spreading_swelling'],
+    allergies: ['Yoxdur'],
+    currentMedications: ['Hidrokortizon 1% krem (özbaşına, 5 gün)'],
+    priorTreatments: ['Nəmləndirici krem'],
+    comorbidityFlags: [],
+    clinicalNotes:
+      'Gözətrafı və yanaq nahiyəsində son 3 həftədir halqaşəkilli qızartı və yüngül qabıqlanma genişlənir. Kortikosteroid kremdən sonra kənar sərhədi daha qabarıq olub.',
+  });
+}
+
+function buildDemoDermPhotoBrief(): ClinicalBrief {
+  return ClinicalBriefSchema.parse({
+    clinicalSummary:
+      '30–44 yaşlı kişi pasiyentdə gözətrafı və yanaq nahiyəsində son 3 həftədə genişlənən, mərkəzi nisbətən solğun, kənarları aktiv qabarıq eritematoz-skvamoz ocaq izlənilir. Özbaşına kortikosteroid istifadəsi fonunda maskalanmış tinea faciei (tinea incognito) ilk sırada dəyərləndirilməlidir.',
+    visualFindings:
+      'Gözətrafı sahədə aydın seçilən halqaşəkilli eritematoz sərhəd, periferik incə qabıqlanma və mərkəzi hissədə nisbi açılma görünür. İkinci fotoda yanaq nahiyəsində yayılmış iltihablı papulopustulyar elementlər izlənilir.',
+    abcdeAssessment:
+      'Piqmentli melanositik törəmədən çox iltihabi/mikotik səth ocağı xüsusiyyətləri üstünlük təşkil edir; kənar aktivliyi və son 3 həftədə dinamik genişlənmə səbəbindən dermatoskopiya və KOH qaşıntı testi məsləhətdir.',
+    imageQualityNote:
+      'Gün işığı altında çəkilmiş kadrlar səth konturunu aydın göstərir; dəqiq vaskulyar və follikulyar mənzərə üçün polyarizasiyalı dermatoskopiya tövsiyə olunur.',
+    documentFindings: null,
+    visualFocusRegions: [
+      {
+        x: 52,
+        y: 48,
+        radius: 17,
+        label: 'Aktiv eritematoz halqa sərhədi',
+        severity: 'priority',
+        photoIndex: 0,
+      },
+      {
+        x: 42,
+        y: 62,
+        radius: 11,
+        label: 'Periferik incə qabıqlanma',
+        severity: 'moderate',
+        photoIndex: 0,
+      },
+      {
+        x: 54,
+        y: 52,
+        radius: 18,
+        label: 'İltihablı papulopustulyar ocaq',
+        severity: 'moderate',
+        photoIndex: 1,
+      },
+    ],
+    abcdeMatrix: [
+      {
+        letter: 'A',
+        title: 'Asimmetriya',
+        status: 'watch',
+        note: 'Ocaq qismən qeyri-simmetrik oval kontura malikdir.',
+      },
+      {
+        letter: 'B',
+        title: 'Sərhəd',
+        status: 'elevated',
+        note: 'Periferik aktiv, qabarıq və qabıqlı sərhəd zonası seçilir.',
+      },
+      {
+        letter: 'C',
+        title: 'Rəng',
+        status: 'watch',
+        note: 'Kənarlarda çəhrayı-qırmızı eritema, mərkəzdə nisbi solğunluq var.',
+      },
+      {
+        letter: 'D',
+        title: 'Diametr',
+        status: 'watch',
+        note: 'Təqribən >15 mm sahəni əhatə edir; əyani şkala ilə ölçülməlidir.',
+      },
+      {
+        letter: 'E',
+        title: 'Təkamül',
+        status: 'elevated',
+        note: 'Son 3 həftədə kortikosteroid sonrası periferiyaya genişlənib.',
+      },
+    ],
+    differentialConsiderations: [
+      {
+        condition: 'Tinea faciei / Tinea incognito (dəri göbələyi)',
+        rationale:
+          'Halqaşəkilli aktiv qabıqlı sərhəd və yerli steroid krem istifadəsindən sonra yayılma klassik klinik uyğunluq verir.',
+        likelihoodBand: 'primary_consideration',
+      },
+      {
+        condition: 'Allergik kontakt dermatit və ya seboreyalı dermatit',
+        rationale:
+          'Gözətrafı nazik dəridə eritema və qabıqlanma ilə gedən qeyri-infeksion dermatitlər ayırd edilməlidir.',
+        likelihoodBand: 'secondary_consideration',
+      },
+      {
+        condition: 'Subakut kutan lupus eritematozus (SCLE)',
+        rationale:
+          'Günəşə məruz qalan üz nahiyəsində annulyar eritematoz plakların inkarı üçün fotosensitivlik anamnezi yoxlanmalıdır.',
+        likelihoodBand: 'rule_out',
+      },
+    ],
+    redFlags: [
+      {
+        finding: 'Gözətrafı nahiyədə genişlənən ocaq + yerli steroid istifadəsi',
+        urgency: 'priority_review',
+        reason:
+          'Periorbital sahədə kortikosteroid davam etdirilməsi həm göbələk yayılmasını sürətləndirə, həm də dəri atrofiyası yarada bilər.',
+      },
+    ],
+    suggestedFollowUpQuestions: [
+      'Ev heyvanları (pişik, it) ilə təmas və ya idman zalında ortaq dəsmal istifadəsi olubmu?',
+      'Hidrokortizon kremini dayandırdıqdan sonra qaşınma və qızartı artıbmı?',
+      'Bədənin digər nahiyələrində, ayaq barmaqları arasında və ya dırnaqlarda oxşar dəyişiklik varmı?',
+      'Günəş işığına çıxdıqda qızartı kəskinləşirmi?',
+    ],
+    mandatoryDisclaimer:
+      'Bu xülasə yalnız həkim üçün qərar dəstəyi məqsədi daşıyır və qəti tibbi diaqnoz deyil. Yekun qiymətləndirmə dermatoskopiya və laborator təsdiq əsasında həkim tərəfindən aparılır.',
   });
 }
 
@@ -941,6 +1104,99 @@ async function main() {
           updatedAt: addHours(now, -20),
         });
       }
+
+      // Attach Dermatology Photo Intake + Encrypted Clinical Photos + Visual AI Brief (focus regions + ABCDE)
+      if (spec.attachDermPhotoBrief) {
+        const intakeId = randomUUID();
+        const assessmentId = randomUUID();
+        const answers = buildDemoDermPhotoAnswers();
+        const brief = buildDemoDermPhotoBrief();
+
+        await db.insert(intakeSubmissions).values({
+          id: intakeId,
+          appointmentRequestId: appointmentId,
+          source: 'post_booking',
+          specialtySlug: spec.specialtySlug,
+          schemaVersion: '1.0.0',
+          submissionLocale: 'az',
+          referenceCodeProvided: spec.referenceCode,
+          patientNameEnc: encryptField(
+            spec.patientName,
+            buildFieldAad('intake_submissions', intakeId, 'patient_name_enc')
+          ),
+          patientPhoneEnc: encryptField(
+            normalizedPhone,
+            buildFieldAad('intake_submissions', intakeId, 'patient_phone_enc')
+          ),
+          patientPhoneHmac: phoneHmac,
+          answersEnc: encryptField(
+            JSON.stringify(answers),
+            buildFieldAad('intake_submissions', intakeId, 'answers_enc')
+          ),
+          consentVersion: '2026-01',
+          consentAcceptedAt: addHours(now, -14),
+          consentLocale: 'az',
+          consentIpHmac: computeIpHmac('127.0.0.1'),
+          retentionExpiresAt,
+          createdAt: addHours(now, -14),
+          updatedAt: addHours(now, -14),
+        });
+
+        const photoSpecs: ReadonlyArray<{
+          file: string;
+          angleLabel: 'closeup' | 'overview';
+          offsetMinutes: number;
+        }> = [
+          {
+            file: 'public/images/dr-parviz/case-1-before.jpg',
+            angleLabel: 'closeup',
+            offsetMinutes: -14 * 60,
+          },
+          {
+            file: 'public/images/dr-parviz/case-3-before.jpg',
+            angleLabel: 'overview',
+            offsetMinutes: -14 * 60 + 2,
+          },
+        ];
+
+        for (const photo of photoSpecs) {
+          const filePath = path.resolve(process.cwd(), photo.file);
+          const bytes = await readFile(filePath);
+          const attachmentId = randomUUID();
+          await db.insert(intakeAttachments).values({
+            id: attachmentId,
+            intakeSubmissionId: intakeId,
+            payloadEnc: encryptAttachmentPayload(bytes, attachmentId),
+            mimeType: 'image/jpeg',
+            byteSize: bytes.byteLength,
+            angleLabel: photo.angleLabel,
+            retentionExpiresAt,
+            createdAt: new Date(now.getTime() + photo.offsetMinutes * 60 * 1000),
+          });
+        }
+
+        await db.insert(aiAssessments).values({
+          id: assessmentId,
+          intakeSubmissionId: intakeId,
+          status: 'completed',
+          provider: 'gemini',
+          modelName: 'gemini-2.5-flash',
+          outputLocale: 'az',
+          promptVersion: CLINICAL_PROMPT_VERSION,
+          briefEnc: encryptField(
+            JSON.stringify(brief),
+            buildFieldAad('ai_assessments', assessmentId, 'brief_enc')
+          ),
+          redFlagCount: brief.redFlags.length,
+          errorCode: null,
+          attemptCount: 1,
+          latencyMs: 2140,
+          completedAt: addHours(now, -14),
+          retentionExpiresAt,
+          createdAt: addHours(now, -14),
+          updatedAt: addHours(now, -14),
+        });
+      }
     }
 
     // 3. Regional Waitlist (5 idempotent waiting entries: Lənkəran 2, Gəncə 2, Şəki 1)
@@ -1018,7 +1274,18 @@ async function main() {
       .where(eq(clinicSettings.id, CLINIC_SETTINGS_SINGLETON_ID));
 
     // 6b. Editorial Clinic Photo Gallery (6 photos) & Video Reels (4 vertical reels)
-    await db.delete(clinicMediaItems).where(inArray(clinicMediaItems.id, [...DEMO_MEDIA_IDS]));
+    // Clean both current demo IDs and any stale local-path placeholder rows while preserving clinician uploads
+    await db
+      .delete(clinicMediaItems)
+      .where(
+        or(
+          inArray(clinicMediaItems.id, [...DEMO_MEDIA_IDS]),
+          and(
+            isNull(clinicMediaItems.mediaAssetId),
+            notInArray(clinicMediaItems.id, [...DEMO_MEDIA_IDS])
+          )
+        )
+      );
 
     for (const item of DEMO_CLINIC_MEDIA) {
       await db.insert(clinicMediaItems).values({
