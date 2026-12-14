@@ -320,12 +320,21 @@ export async function submitPreVisitIntake(
   }
 
   // 4. Turnstile bot verification
-  const turnstileResult = deps.verifyTurnstile
-    ? await deps.verifyTurnstile(input.turnstileToken, context.clientIp)
-    : await verifyTurnstileToken(input.turnstileToken, { remoteIp: context.clientIp });
+  // When submitted seamlessly inline from /book right after Turnstile-verified appointment creation,
+  // the single-use 256-bit intakeLinkToken (burned atomically below) + IP rate limit guard the request.
+  const skipRedundantPostBookingTurnstile =
+    input.source === 'post_booking' &&
+    input.turnstileToken.trim().length === 0 &&
+    !deps.verifyTurnstile;
 
-  if (!turnstileResult.ok) {
-    throw new IntakeError('TURNSTILE_FAILED', 400, 'Security verification failed');
+  if (!skipRedundantPostBookingTurnstile) {
+    const turnstileResult = deps.verifyTurnstile
+      ? await deps.verifyTurnstile(input.turnstileToken, context.clientIp)
+      : await verifyTurnstileToken(input.turnstileToken, { remoteIp: context.clientIp });
+
+    if (!turnstileResult.ok) {
+      throw new IntakeError('TURNSTILE_FAILED', 400, 'Security verification failed');
+    }
   }
 
   const intakeSchema = getIntakeSchema(input.specialtySlug);

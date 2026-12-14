@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { Check } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
@@ -15,7 +14,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
   const t = await getTranslations({ locale, namespace: 'home' });
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10" data-testid="device-showcase">
       <div className="max-w-2xl">
         <h2 className="type-h2">{t('devicesTitle')}</h2>
       </div>
@@ -35,7 +34,7 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
                   {verifiedImage ? (
                     <Image
                       src={verifiedImage}
-                      alt={`${device.name} · ${device.category}`}
+                      alt={device.name}
                       fill
                       loading="eager"
                       sizes="(max-width: 768px) 100vw, 33vw"
@@ -52,22 +51,13 @@ export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
                   )}
                 </div>
 
-                <div className="flex flex-1 flex-col space-y-3 p-6">
-                  <p className="text-xs font-medium text-primary">{device.category}</p>
-                  <h3 className="text-lg font-semibold text-ink">{device.name}</h3>
-                  <p className="text-sm leading-relaxed text-ink-secondary">{device.summary}</p>
-                  {device.clinicalBenefits.length > 0 && (
-                    <ul className="mt-auto space-y-2 border-t border-hairline pt-4 text-sm text-ink-secondary">
-                      {device.clinicalBenefits.map((benefit, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span>{benefit}</span>
-                        </li>
-                      ))}
-                    </ul>
+                <div className="flex flex-1 flex-col gap-1.5 p-5">
+                  <p className="text-xs font-medium text-accent-warm-ink">{device.category}</p>
+                  <h3 className="font-serif text-xl font-medium leading-snug text-ink">
+                    {device.name}
+                  </h3>
+                  {device.summary && (
+                    <p className="text-sm leading-snug text-ink-secondary">{device.summary}</p>
                   )}
                 </div>
               </article>

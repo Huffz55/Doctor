@@ -144,17 +144,39 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await expect(page.getByTestId('header-brand-subtitle')).toContainText(
       'Dermatoveneroloq · Trixoloq · Kosmetoloq'
     );
-    await expect(page.getByTestId('hero-section')).not.toContainText(
-      'Dermatoveneroloq · Trixoloq · Kosmetoloq'
-    );
-    await expect(page.getByTestId('hero-section')).not.toContainText('AI Ön Analizini İzlə');
+    const heroSection = page.getByTestId('hero-section');
+    await expect(heroSection).toContainText('Dəriniz üçün dəqiq tibb');
+    await expect(heroSection).not.toContainText('Dr. Pərviz Dadaşov');
+    await expect(heroSection).not.toContainText('Bakıda və 4 regionda');
+    await expect(heroSection).not.toContainText('Dermatoveneroloq · Trixoloq · Kosmetoloq');
+    await expect(heroSection).not.toContainText('AI Ön Analizini İzlə');
     await expect(page.getByTestId('hero-bg-video')).toBeAttached();
     await expect(page.getByTestId('hero-metric-card-experience')).toBeVisible();
     await expect(page.getByTestId('header-search-trigger')).not.toContainText('Ctrl+K');
     await expect(page.locator('main')).toContainText('15+');
     await expect(page.locator('main')).not.toContainText('21K+');
-    await expect(page.locator('main')).toContainText('Süni intellekt ilə dəri təhlili');
+
+    // AI Skin Analysis section has zero filler subtitle, badges, or disclaimer clutter
+    const aiStage = page.getByTestId('ai-showcase-stage');
+    await expect(aiStage).toContainText('Süni intellekt ilə dəri təhlili');
+    await expect(aiStage).not.toContainText('Foto və analiz sənədlərinizi');
+    await expect(aiStage).not.toContainText('Planlı dermatoskopiya');
+    await expect(aiStage).not.toContainText('PRV-2048');
+    await expect(aiStage).not.toContainText('Diaqnoz deyil');
     await expect(page.getByTestId('ai-showcase-toggle')).toHaveCount(0);
+
+    // Specialties desktop list has pure typography + single right arrow (zero left icons)
+    const firstSpecialtyRow = page.getByTestId('specialty-row-0');
+    await expect(firstSpecialtyRow.locator('svg')).toHaveCount(1);
+
+    // Devices section is clean and free of parenthetical jargon
+    const deviceShowcase = page.getByTestId('device-showcase');
+    await expect(deviceShowcase).toContainText('Thulium Lazer');
+    await expect(deviceShowcase).toContainText('Morpheus8');
+    await expect(deviceShowcase).toContainText('Rəqəmsal dermatoskopiya');
+    await expect(deviceShowcase).not.toContainText('(Lutronic Ultra)');
+    await expect(deviceShowcase).not.toContainText('(InMode RF)');
+
     await expect(page.locator('main')).toContainText('Tibbi məqalələr');
     await expect(page.locator('main')).not.toContainText('Seçilmiş tibbi məqalələr');
     await expect(page.locator('main')).toContainText('Pasiyent rəyləri');

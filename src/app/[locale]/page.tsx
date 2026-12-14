@@ -107,12 +107,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       ),
     },
     {
-      id: 'clinic-gallery',
-      enabled: galleryPhotos.length > 0,
-      tone: 'canvas',
-      content: <ClinicPhotoGallery locale={locale} photos={galleryPhotos} />,
-    },
-    {
       id: 'before-after',
       enabled: home.beforeAfter.enabled,
       tone: 'canvas',
@@ -129,6 +123,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       enabled: home.featuredArticles.length > 0,
       tone: 'canvas',
       content: <FeaturedGuides locale={locale} articles={home.featuredArticles} />,
+    },
+    {
+      id: 'clinic-gallery',
+      enabled: galleryPhotos.length > 0,
+      tone: 'canvas',
+      content: <ClinicPhotoGallery locale={locale} photos={galleryPhotos} />,
     },
     {
       id: 'faq',

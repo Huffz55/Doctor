@@ -91,6 +91,21 @@ test.describe('Visual calendar, doctor analytics, vCard, social links hub, and c
     await expect(page.getByTestId('appointments-calendar-view')).toBeVisible();
     await expect(page.getByTestId('calendar-month-heading')).toBeVisible();
     await expect(page.getByTestId('calendar-day-agenda')).toBeVisible();
+    await expect(page.getByTestId('clinician-ics-feed-bar')).toBeVisible();
+
+    // Verify live clinician .ics subscription feed returns valid VCALENDAR
+    const feedUrlRes = await page.context().request.get('/api/clinician/calendar-feed/url');
+    expect(feedUrlRes.status()).toBe(200);
+    const feedUrlJson = (await feedUrlRes.json()) as {
+      ok: boolean;
+      data?: { feedPath: string };
+    };
+    expect(feedUrlJson.ok).toBe(true);
+    expect(feedUrlJson.data?.feedPath).toContain('/api/clinician/calendar-feed?token=');
+    const icsFeedRes = await page.request.get(feedUrlJson.data!.feedPath);
+    expect(icsFeedRes.status()).toBe(200);
+    expect(icsFeedRes.headers()['content-type']).toContain('text/calendar');
+    expect(await icsFeedRes.text()).toContain('BEGIN:VCALENDAR');
 
     // Navigate next month and return to Today
     const initialMonth = await page.getByTestId('calendar-month-heading').textContent();

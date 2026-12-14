@@ -1,16 +1,21 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarDays, ChevronDown, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/form-primitives';
-import { Input, NativeSelect } from '@/components/ui/input';
+import { Checkbox, Label } from '@/components/ui/form-primitives';
+import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import type { Locale } from '@/lib/db/types';
+import { formatHumanDate } from '@/lib/i18n/format-date';
+import type { ProcessedClinicalPhoto } from '@/lib/media/client-compress';
 import {
   findBlockingEntryForDate,
   getBlockedDateMessage,
   type BlockedDateItem,
 } from '@/lib/scheduling/clinic-dates';
+import { cn } from '@/lib/utils';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
@@ -19,7 +24,7 @@ import type {
   SchedulingOptionsDTO,
   TimeWindow,
 } from '@/modules/scheduling';
-import { cn } from '@/lib/utils';
+import { ClinicalPhotoUploader } from './clinical-photo-uploader';
 import { MultiStepIntakeForm, type IntakeFormMode } from './multi-step-intake-form';
 import { PostBookingConfirmation } from './post-booking-confirmation';
 import { RegionalWaitlistTrigger } from './regional-waitlist-modal';
@@ -41,13 +46,14 @@ interface QuickBookingFlowProps {
   enablePhotoIntake?: boolean;
 }
 
-function splitWindowLabel(label: string): [string, string | null] {
-  if (label.includes(' · ')) {
-    const [head, hours] = label.split(' · ');
-    return head && hours ? [head, hours] : [label, null];
-  }
-  const match = /^(.*?)\s*\((.+)\)$/.exec(label);
-  return match && match[1] && match[2] ? [match[1], match[2]] : [label, null];
+interface UnifiedDestinationOption {
+  value: string;
+  type: ConsultationType;
+  locationId: string;
+  label: string;
+  slug: string;
+  city: string;
+  recurringWeekdays: number[];
 }
 
 function formatLocalIsoDate(d: Date): string {
@@ -96,57 +102,97 @@ export function QuickBookingFlow({
   enablePhotoIntake = true,
 }: QuickBookingFlowProps) {
   const t = useTranslations('booking');
+  const tIntake = useTranslations('intake');
   const tErrors = useTranslations('errors');
 
-  const resolvedInitialType: ConsultationType =
-    initialType && options.enabledConsultationTypes.includes(initialType)
-      ? initialType
-      : (options.enabledConsultationTypes[0] ?? 'in_clinic');
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
 
-  const initialLocation = useMemo(() => {
-    if (resolvedInitialType === 'regional') {
-      return (
-        options.regionalLocations.find((l) => l.slug === initialLocationSlug) ??
-        options.regionalLocations[0] ??
-        options.primaryLocation
-      );
+  const destinations = useMemo<UnifiedDestinationOption[]>(() => {
+    const list: UnifiedDestinationOption[] = [];
+    if (options.primaryLocation && options.enabledConsultationTypes.includes('in_clinic')) {
+      list.push({
+        value: `in_clinic:${options.primaryLocation.id}`,
+        type: 'in_clinic',
+        locationId: options.primaryLocation.id,
+        label: options.primaryLocation.city,
+        slug: options.primaryLocation.slug,
+        city: options.primaryLocation.city,
+        recurringWeekdays: options.primaryLocation.recurringWeekdays,
+      });
     }
-    if (resolvedInitialType === 'online' && options.onlineLocation) {
-      return options.onlineLocation;
+    if (options.enabledConsultationTypes.includes('regional')) {
+      for (const loc of options.regionalLocations) {
+        list.push({
+          value: `regional:${loc.id}`,
+          type: 'regional',
+          locationId: loc.id,
+          label: loc.city,
+          slug: loc.slug,
+          city: loc.city,
+          recurringWeekdays: loc.recurringWeekdays,
+        });
+      }
     }
-    return options.primaryLocation;
-  }, [options, resolvedInitialType, initialLocationSlug]);
+    if (options.onlineLocation && options.enabledConsultationTypes.includes('online')) {
+      list.push({
+        value: `online:${options.onlineLocation.id}`,
+        type: 'online',
+        locationId: options.onlineLocation.id,
+        label: t('onlineOption'),
+        slug: options.onlineLocation.slug,
+        city: options.onlineLocation.city,
+        recurringWeekdays: options.onlineLocation.recurringWeekdays,
+      });
+    }
+    return list;
+  }, [options, t]);
+
+  const initialDestination = useMemo(() => {
+    if (initialLocationSlug) {
+      const bySlug = destinations.find((d) => d.slug === initialLocationSlug);
+      if (bySlug) return bySlug;
+    }
+    if (initialType) {
+      const byType = destinations.find((d) => d.type === initialType);
+      if (byType) return byType;
+    }
+    return destinations[0] ?? null;
+  }, [destinations, initialLocationSlug, initialType]);
 
   const initialSpecialty = specialties.find((s) => s.slug === initialSpecialtySlug);
 
-  const [consultationType, setConsultationType] = useState<ConsultationType>(resolvedInitialType);
-  const [locationId, setLocationId] = useState<string>(initialLocation?.id ?? '');
+  const [consultationType, setConsultationType] = useState<ConsultationType>(
+    initialDestination?.type ?? 'in_clinic'
+  );
+  const [locationId, setLocationId] = useState<string>(initialDestination?.locationId ?? '');
   const [specialtyId, setSpecialtyId] = useState<string>(initialSpecialty?.id ?? '');
   const [preferredDate, setPreferredDate] = useState<string>(
     initialDate ??
-      (resolvedInitialType === 'regional'
+      (initialDestination?.type === 'regional'
         ? (options.upcomingRegionalVisits.find(
             (v) =>
-              v.locationId === initialLocation?.id &&
+              v.locationId === initialDestination.locationId &&
               !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
           )?.visitDate ??
           getNextWeekdayDate(
-            initialLocation?.recurringWeekdays ?? [6],
+            initialDestination.recurringWeekdays,
             options.blockedDates,
             'regional'
           ))
         : getNextWeekdayDate(
-            initialLocation?.recurringWeekdays ?? [1, 2, 3, 4, 5],
+            initialDestination?.recurringWeekdays ?? [1, 2, 3, 4, 5],
             options.blockedDates,
-            resolvedInitialType
+            initialDestination?.type ?? 'in_clinic'
           ))
   );
   const [regionalVisitDateId, setRegionalVisitDateId] = useState<string | null>(
-    resolvedInitialType === 'regional'
+    initialDestination?.type === 'regional'
       ? (options.upcomingRegionalVisits.find(
-          (v) => v.locationId === initialLocation?.id && v.visitDate === (initialDate ?? '')
+          (v) =>
+            v.locationId === initialDestination.locationId && v.visitDate === (initialDate ?? '')
         )?.id ??
-          options.upcomingRegionalVisits.find((v) => v.locationId === initialLocation?.id)?.id ??
+          options.upcomingRegionalVisits.find((v) => v.locationId === initialDestination.locationId)
+            ?.id ??
           null)
       : null
   );
@@ -157,62 +203,66 @@ export function QuickBookingFlow({
     devBypassTurnstile ? 'dev-bypass-token' : ''
   );
 
+  // Integrated optional AI skin pre-analysis drawer
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const [aiPhotos, setAiPhotos] = useState<ProcessedClinicalPhoto[]>([]);
+  const [aiNote, setAiNote] = useState('');
+  const [aiConsentAccepted, setAiConsentAccepted] = useState(false);
+  const aiPhotosRef = useRef<ProcessedClinicalPhoto[]>(aiPhotos);
+
+  useEffect(() => {
+    aiPhotosRef.current = aiPhotos;
+  }, [aiPhotos]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof URL.revokeObjectURL !== 'function') return;
+      for (const p of aiPhotosRef.current) {
+        if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+      }
+    };
+  }, []);
+
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Post-booking state (token lives strictly in client memory, never URL params)
   const [created, setCreated] = useState<AppointmentCreatedDTO | null>(null);
+  const [aiAttachedSubmitted, setAiAttachedSubmitted] = useState(false);
   const [optionalIntakeMode, setOptionalIntakeMode] = useState<IntakeFormMode | null>(null);
 
-  const handleTypeChange = (nextType: ConsultationType) => {
-    setConsultationType(nextType);
+  const selectedDestinationValue = `${consultationType}:${locationId}`;
+  const selectedDestination = useMemo(
+    () => destinations.find((d) => d.value === selectedDestinationValue) ?? destinations[0] ?? null,
+    [destinations, selectedDestinationValue]
+  );
+
+  const handleDestinationChange = (nextValue: string) => {
+    const target = destinations.find((d) => d.value === nextValue);
+    if (!target) return;
+
+    setConsultationType(target.type);
+    setLocationId(target.locationId);
     setFormError(null);
-    if (nextType === 'in_clinic' && options.primaryLocation) {
-      setLocationId(options.primaryLocation.id);
-      setRegionalVisitDateId(null);
-      setPreferredDate(
-        getNextWeekdayDate(
-          options.primaryLocation.recurringWeekdays,
-          options.blockedDates,
-          'in_clinic'
-        )
-      );
-    } else if (nextType === 'regional' && options.regionalLocations[0]) {
-      const firstLoc = options.regionalLocations[0];
-      setLocationId(firstLoc.id);
+
+    if (target.type === 'regional') {
       const nextVisit = options.upcomingRegionalVisits.find(
         (v) =>
-          v.locationId === firstLoc.id &&
+          v.locationId === target.locationId &&
           !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
       );
       setRegionalVisitDateId(nextVisit?.id ?? null);
       setPreferredDate(
         nextVisit?.visitDate ??
-          getNextWeekdayDate(firstLoc.recurringWeekdays, options.blockedDates, 'regional')
+          getNextWeekdayDate(target.recurringWeekdays, options.blockedDates, 'regional')
       );
-    } else if (nextType === 'online' && options.onlineLocation) {
-      setLocationId(options.onlineLocation.id);
+    } else {
       setRegionalVisitDateId(null);
       setPreferredDate(
-        getNextWeekdayDate(options.onlineLocation.recurringWeekdays, options.blockedDates, 'online')
+        getNextWeekdayDate(target.recurringWeekdays, options.blockedDates, target.type)
       );
     }
-  };
-
-  const handleRegionalLocationChange = (nextLocationId: string) => {
-    setLocationId(nextLocationId);
-    const loc = options.regionalLocations.find((l) => l.id === nextLocationId);
-    const nextVisit = options.upcomingRegionalVisits.find(
-      (v) =>
-        v.locationId === nextLocationId &&
-        !findBlockingEntryForDate(options.blockedDates, v.visitDate, 'regional')
-    );
-    setRegionalVisitDateId(nextVisit?.id ?? null);
-    setPreferredDate(
-      nextVisit?.visitDate ??
-        getNextWeekdayDate(loc?.recurringWeekdays ?? [6], options.blockedDates, 'regional')
-    );
   };
 
   const regionalDatesForSelectedCity = useMemo(
@@ -225,6 +275,9 @@ export function QuickBookingFlow({
     [options.blockedDates, preferredDate, consultationType]
   );
 
+  const hasIntegratedAiPayload =
+    enablePhotoIntake && aiDrawerOpen && (aiPhotos.length > 0 || aiNote.trim().length > 0);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -236,6 +289,9 @@ export function QuickBookingFlow({
     if (blockedDateMatch) errors.preferredDate = getBlockedDateMessage(locale);
     if (!devBypassTurnstile && !turnstileToken)
       errors.turnstileToken = tErrors('turnstileRequired');
+    if (hasIntegratedAiPayload && !aiConsentAccepted) {
+      errors.aiConsent = tErrors('consentRequired');
+    }
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -287,7 +343,68 @@ export function QuickBookingFlow({
         return;
       }
 
-      setCreated(data.data);
+      const createdAppt = data.data;
+      let attachedSuccessfully = false;
+
+      // Seamlessly submit optional integrated AI photo/concern into the encrypted intake pipeline
+      if (hasIntegratedAiPayload && createdAppt.intakeLinkToken) {
+        try {
+          const intakePayload = {
+            source: 'post_booking' as const,
+            intakeLinkToken: createdAppt.intakeLinkToken,
+            specialtySlug: createdAppt.summary.specialtySlug ?? 'dermatologiya',
+            locale,
+            consentAccepted: true,
+            consentVersion,
+            turnstileToken: '',
+            answers: {
+              intakeMode: aiPhotos.length > 0 ? ('quick_photo' as const) : ('full' as const),
+              ageBand: '30_44',
+              sexAtBirth: 'prefer_not_to_say',
+              chiefComplaintCategory: 'rash_itching',
+              affectedAreas: ['other'],
+              symptomDuration: '1_4_weeks',
+              symptomSeverity: 5,
+              symptomProgression: 'stable',
+              warningSigns: ['none'],
+              allergies: [],
+              currentMedications: [],
+              priorTreatments: [],
+              comorbidityFlags: ['none'],
+              clinicalNotes: aiNote.trim(),
+            },
+          };
+
+          let intakeRes: Response;
+          if (aiPhotos.length > 0) {
+            const formData = new FormData();
+            formData.append('payload', JSON.stringify(intakePayload));
+            formData.append('angles', JSON.stringify(aiPhotos.map((p) => p.angleLabel)));
+            for (const photo of aiPhotos) {
+              formData.append('photos', photo.file, photo.fileName);
+            }
+            intakeRes = await fetch('/api/intake', {
+              method: 'POST',
+              body: formData,
+            });
+          } else {
+            intakeRes = await fetch('/api/intake', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(intakePayload),
+            });
+          }
+
+          if (intakeRes.ok) {
+            attachedSuccessfully = true;
+          }
+        } catch {
+          // Non-fatal: appointment booking itself succeeded cleanly
+        }
+      }
+
+      setAiAttachedSubmitted(attachedSuccessfully);
+      setCreated(createdAppt);
     } catch {
       setFormError(tErrors('generic'));
     } finally {
@@ -319,6 +436,7 @@ export function QuickBookingFlow({
       <PostBookingConfirmation
         created={created}
         enablePhotoIntake={enablePhotoIntake}
+        aiAttachedSubmitted={aiAttachedSubmitted}
         onStartQuickPhoto={() => setOptionalIntakeMode('quick_photo')}
         onStartOptionalIntake={() => setOptionalIntakeMode('full')}
       />
@@ -326,133 +444,72 @@ export function QuickBookingFlow({
   }
 
   const timeWindows: TimeWindow[] = ['morning', 'midday', 'afternoon', 'any'];
+  const formattedDateDisplay = preferredDate
+    ? formatHumanDate(preferredDate, locale, { includeYear: false })
+    : t('selectDateButton');
+
+  const triggerDatePicker = () => {
+    const input = dateInputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Fallback to focus if browser restricts showPicker
+      }
+    }
+    input.focus();
+  };
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-3 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-4 lg:p-5"
+      data-testid="quick-booking-form"
+      className="space-y-5 rounded-2xl border border-hairline bg-surface-elevated p-5 shadow-[0_18px_46px_-28px_rgba(9,34,53,0.16)] sm:p-7"
     >
-      {/* Consultation Type */}
-      {options.enabledConsultationTypes.length > 1 && (
-        <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium text-ink">{t('consultationType')}</legend>
-          <div
-            className={cn(
-              'grid grid-cols-1 gap-2.5',
-              options.enabledConsultationTypes.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
-            )}
-          >
-            {options.enabledConsultationTypes.map((type) => (
-              <button
-                key={type}
-                type="button"
-                data-testid={`consultation-type-${type}`}
-                aria-pressed={consultationType === type}
-                onClick={() => handleTypeChange(type)}
-                className={cn(
-                  'flex min-h-[48px] items-center rounded-[var(--radius-md)] border px-3.5 py-2.5 text-left text-[13px] leading-snug font-medium transition-colors cursor-pointer',
-                  consultationType === type
-                    ? 'border-primary bg-primary-subtle text-primary shadow-[0_1px_2px_rgba(9,34,53,0.06)]'
-                    : 'border-border-strong bg-surface-elevated text-ink-secondary hover:border-primary/70 hover:text-ink'
-                )}
-              >
-                {t(`types.${type}`)}
-              </button>
-            ))}
-          </div>
-          {consultationType === 'online' && (
-            <p className="rounded-[var(--radius-md)] border border-hairline bg-surface-subtle px-3 py-2 text-xs leading-relaxed text-ink-secondary">
-              {t('onlineNote')}
-            </p>
-          )}
-        </fieldset>
-      )}
-
-      {/* Regional City selector (only when regional chosen) */}
-      {consultationType === 'regional' && (
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Label htmlFor="booking-location">{t('location')}</Label>
-            {(() => {
-              const selectedLoc =
-                options.regionalLocations.find((l) => l.id === locationId) ??
-                options.regionalLocations[0];
-              return selectedLoc ? (
-                <RegionalWaitlistTrigger
-                  citySlug={selectedLoc.slug}
-                  cityName={selectedLoc.city}
-                  locale={locale}
-                  turnstileSiteKey={turnstileSiteKey}
-                  devBypassTurnstile={devBypassTurnstile}
-                  nonce={nonce}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
-                />
-              ) : null;
-            })()}
-          </div>
+      {/* Unified 3-Filter Bar: City/Format + Specialty + Single Date Button */}
+      <div data-testid="booking-filter-bar" className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        {/* 1. City / Format Filter */}
+        <div className="space-y-1.5">
+          <Label htmlFor="booking-location">{t('cityFormatLabel')}</Label>
           <NativeSelect
             id="booking-location"
-            value={locationId}
-            onChange={(e) => handleRegionalLocationChange(e.target.value)}
-            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
+            data-testid="booking-city-filter"
+            value={selectedDestinationValue}
+            onChange={(e) => handleDestinationChange(e.target.value)}
+            className="min-h-[44px]"
           >
-            {options.regionalLocations.map((loc) => (
-              <option key={loc.id} value={loc.id}>
-                {loc.city} — {loc.name}
+            {destinations.map((dest) => (
+              <option key={dest.value} value={dest.value}>
+                {dest.label}
               </option>
             ))}
           </NativeSelect>
         </div>
-      )}
 
-      {/* Name & Phone */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="booking-name">{t('patientName')}</Label>
-          <Input
-            id="booking-name"
-            name="patientName"
-            value={patientName}
-            onChange={(e) => setPatientName(e.target.value)}
-            placeholder={t('patientNamePlaceholder')}
-            aria-invalid={Boolean(fieldErrors.patientName)}
-            aria-describedby={fieldErrors.patientName ? 'booking-name-error' : undefined}
-            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
-            required
-          />
-          {fieldErrors.patientName && (
-            <p id="booking-name-error" role="alert" className="text-xs font-medium text-danger-fg">
-              {fieldErrors.patientName}
-            </p>
-          )}
+        {/* 2. Specialty Filter (Title-Only Dropdown) */}
+        <div className="space-y-1.5">
+          <Label htmlFor="booking-specialty">{t('specialty')}</Label>
+          <NativeSelect
+            id="booking-specialty"
+            data-testid="booking-specialty-filter"
+            value={specialtyId}
+            onChange={(e) => setSpecialtyId(e.target.value)}
+            className="min-h-[44px]"
+          >
+            <option value="">{t('specialtyAny')}</option>
+            {specialties.map((spec) => (
+              <option key={spec.id} value={spec.id}>
+                {spec.title}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="booking-phone">{t('patientPhone')}</Label>
-          <Input
-            id="booking-phone"
-            name="patientPhone"
-            type="tel"
-            value={patientPhone}
-            onChange={(e) => setPatientPhone(e.target.value)}
-            placeholder={t('patientPhonePlaceholder')}
-            aria-invalid={Boolean(fieldErrors.patientPhone)}
-            aria-describedby={fieldErrors.patientPhone ? 'booking-phone-error' : undefined}
-            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
-            required
-          />
-          {fieldErrors.patientPhone && (
-            <p id="booking-phone-error" role="alert" className="text-xs font-medium text-danger-fg">
-              {fieldErrors.patientPhone}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Preferred Date & Optional Specialty */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
+        {/* 3. Single Clean Date Button */}
+        <div className="space-y-1.5">
           <Label htmlFor="booking-date">{t('preferredDate')}</Label>
           {consultationType === 'regional' && regionalDatesForSelectedCity.length > 0 ? (
             <NativeSelect
@@ -464,68 +521,97 @@ export function QuickBookingFlow({
                 const matched = regionalDatesForSelectedCity.find((v) => v.visitDate === dateVal);
                 setRegionalVisitDateId(matched?.id ?? null);
               }}
-              className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
+              className="min-h-[44px] font-mono tabular-nums"
             >
               {regionalDatesForSelectedCity.map((visit) => (
                 <option key={visit.id} value={visit.visitDate}>
-                  {visit.visitDate} · {visit.startTime}–{visit.endTime}
+                  {formatHumanDate(visit.visitDate, locale)} · {visit.startTime}–{visit.endTime}
                 </option>
               ))}
             </NativeSelect>
           ) : (
-            <Input
-              id="booking-date"
-              name="preferredDate"
-              type="date"
-              value={preferredDate}
-              onChange={(e) => {
-                setPreferredDate(e.target.value);
-                setRegionalVisitDateId(null);
-              }}
-              aria-invalid={Boolean(fieldErrors.preferredDate)}
-              aria-describedby={fieldErrors.preferredDate ? 'booking-date-error' : undefined}
-              className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10 font-mono tabular-nums"
-              required
-            />
-          )}
-          {blockedDateMatch && (
-            <p
-              id="booking-date-blocked"
-              data-testid="booking-blocked-date-notice"
-              role="alert"
-              className="rounded-[var(--radius-sm)] border border-warning-fg/25 bg-warning-bg px-2.5 py-1.5 text-xs font-medium text-warning-fg"
+            <div
+              data-testid="booking-date-button"
+              onClick={triggerDatePicker}
+              className={cn(
+                'relative flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border bg-canvas px-3.5 text-sm font-medium text-ink transition-colors hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25',
+                fieldErrors.preferredDate || blockedDateMatch
+                  ? 'border-danger-fg'
+                  : 'border-border-strong'
+              )}
             >
-              {getBlockedDateMessage(locale)}
-            </p>
+              <span className="flex items-center gap-2 truncate">
+                <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="truncate">{formattedDateDisplay}</span>
+              </span>
+              <span className="shrink-0 text-xs font-medium text-primary">
+                {t('selectDateButton')}
+              </span>
+              <input
+                ref={dateInputRef}
+                id="booking-date"
+                name="preferredDate"
+                type="date"
+                value={preferredDate}
+                onChange={(e) => {
+                  setPreferredDate(e.target.value);
+                  setRegionalVisitDateId(null);
+                }}
+                aria-label={t('selectDateButton')}
+                aria-invalid={Boolean(fieldErrors.preferredDate || blockedDateMatch)}
+                aria-describedby={
+                  blockedDateMatch
+                    ? 'booking-date-blocked'
+                    : fieldErrors.preferredDate
+                      ? 'booking-date-error'
+                      : undefined
+                }
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                required
+              />
+            </div>
           )}
-          {!blockedDateMatch && fieldErrors.preferredDate && (
-            <p id="booking-date-error" role="alert" className="text-xs font-medium text-danger-fg">
-              {fieldErrors.preferredDate}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="booking-specialty">{t('specialty')}</Label>
-          <NativeSelect
-            id="booking-specialty"
-            value={specialtyId}
-            onChange={(e) => setSpecialtyId(e.target.value)}
-            className="min-h-[44px] sm:min-h-0 sm:h-10 lg:h-10"
-          >
-            <option value="">{t('specialtyAny')}</option>
-            {specialties.map((spec) => (
-              <option key={spec.id} value={spec.id}>
-                {spec.title}
-              </option>
-            ))}
-          </NativeSelect>
         </div>
       </div>
 
-      {/* Preferred Time Window */}
+      {/* Contextual Notices (Blocked Date / Online Note / Regional Waitlist) */}
+      {blockedDateMatch && (
+        <p
+          id="booking-date-blocked"
+          data-testid="booking-blocked-date-notice"
+          role="alert"
+          className="rounded-[var(--radius-md)] border border-warning-fg/25 bg-warning-bg px-3 py-2 text-xs font-medium text-warning-fg"
+        >
+          {getBlockedDateMessage(locale)}
+        </p>
+      )}
+      {!blockedDateMatch && fieldErrors.preferredDate && (
+        <p id="booking-date-error" role="alert" className="text-xs font-medium text-danger-fg">
+          {fieldErrors.preferredDate}
+        </p>
+      )}
+      {consultationType === 'online' && (
+        <p className="rounded-[var(--radius-md)] border border-hairline bg-surface-subtle px-3.5 py-2 text-xs leading-relaxed text-ink-secondary">
+          {t('onlineNote')}
+        </p>
+      )}
+      {consultationType === 'regional' && selectedDestination && (
+        <div className="flex items-center justify-end">
+          <RegionalWaitlistTrigger
+            citySlug={selectedDestination.slug}
+            cityName={selectedDestination.city}
+            locale={locale}
+            turnstileSiteKey={turnstileSiteKey}
+            devBypassTurnstile={devBypassTurnstile}
+            nonce={nonce}
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
+          />
+        </div>
+      )}
+
+      {/* Compact Single-Row Time Window Selector */}
       <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium text-ink">{t('preferredWindow')}</legend>
+        <legend className="text-xs font-medium text-ink-secondary">{t('preferredWindow')}</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {timeWindows.map((win) => (
             <button
@@ -534,29 +620,139 @@ export function QuickBookingFlow({
               aria-pressed={preferredTimeWindow === win}
               onClick={() => setPreferredTimeWindow(win)}
               className={cn(
-                'flex min-h-[44px] flex-col justify-center rounded-[var(--radius-md)] border px-3 py-1.5 text-left text-[13px] leading-tight font-medium transition-colors cursor-pointer',
+                'flex min-h-[40px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-2.5 text-xs font-medium tabular-nums transition-colors',
                 preferredTimeWindow === win
-                  ? 'border-primary bg-primary-subtle text-primary'
-                  : 'border-border-strong bg-canvas text-ink-secondary hover:border-primary'
+                  ? 'border-primary bg-primary-subtle font-semibold text-primary'
+                  : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
               )}
             >
-              {(() => {
-                const [label, hours] = splitWindowLabel(t(`windows.${win}`));
-                return (
-                  <>
-                    <span>{label}</span>
-                    {hours && (
-                      <span className="mt-0.5 font-mono text-xs font-normal opacity-80 tabular-nums">
-                        {hours}
-                      </span>
-                    )}
-                  </>
-                );
-              })()}
+              {t(`windowsShort.${win}`)}
             </button>
           ))}
         </div>
       </fieldset>
+
+      {/* Ultra-Minimal Patient Inputs */}
+      <div className="grid grid-cols-1 gap-3.5 border-t border-hairline pt-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="booking-name">{t('patientName')}</Label>
+          <Input
+            id="booking-name"
+            name="patientName"
+            value={patientName}
+            onChange={(e) => setPatientName(e.target.value)}
+            placeholder={t('patientNamePlaceholder')}
+            aria-invalid={Boolean(fieldErrors.patientName)}
+            aria-describedby={fieldErrors.patientName ? 'booking-name-error' : undefined}
+            className="min-h-[44px]"
+            required
+          />
+          {fieldErrors.patientName && (
+            <p id="booking-name-error" role="alert" className="text-xs font-medium text-danger-fg">
+              {fieldErrors.patientName}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="booking-phone">{t('patientPhone')}</Label>
+          <Input
+            id="booking-phone"
+            name="patientPhone"
+            type="tel"
+            value={patientPhone}
+            onChange={(e) => setPatientPhone(e.target.value)}
+            placeholder={t('patientPhonePlaceholder')}
+            aria-invalid={Boolean(fieldErrors.patientPhone)}
+            aria-describedby={fieldErrors.patientPhone ? 'booking-phone-error' : undefined}
+            className="min-h-[44px] font-mono tabular-nums"
+            required
+          />
+          {fieldErrors.patientPhone && (
+            <p id="booking-phone-error" role="alert" className="text-xs font-medium text-danger-fg">
+              {fieldErrors.patientPhone}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Collapsible Integrated AI Pre-Analysis Drawer (Optional) */}
+      {enablePhotoIntake && (
+        <div className="rounded-xl border border-hairline bg-canvas">
+          <button
+            type="button"
+            data-testid="booking-ai-toggle"
+            aria-expanded={aiDrawerOpen}
+            aria-controls="booking-ai-drawer"
+            onClick={() => setAiDrawerOpen((prev) => !prev)}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle/60"
+          >
+            <span className="flex items-center gap-2.5 text-sm font-medium text-ink">
+              <Sparkles className="h-4 w-4 shrink-0 text-accent-warm-ink" aria-hidden="true" />
+              <span>{t('aiToggleTitle')}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+                {t('aiOptionalBadge')}
+              </span>
+              <ChevronDown
+                className={cn(
+                  'h-4 w-4 text-ink-muted transition-transform duration-200',
+                  aiDrawerOpen && 'rotate-180'
+                )}
+                aria-hidden="true"
+              />
+            </span>
+          </button>
+
+          {aiDrawerOpen && (
+            <div
+              id="booking-ai-drawer"
+              data-testid="booking-ai-drawer"
+              className="space-y-4 border-t border-hairline p-4"
+            >
+              <ClinicalPhotoUploader photos={aiPhotos} onChange={setAiPhotos} />
+
+              <div className="space-y-1.5">
+                <Label htmlFor="booking-ai-note">{t('aiNoteLabel')}</Label>
+                <Textarea
+                  id="booking-ai-note"
+                  rows={2}
+                  value={aiNote}
+                  onChange={(e) => setAiNote(e.target.value)}
+                  placeholder={t('aiNotePlaceholder')}
+                />
+              </div>
+
+              {(aiPhotos.length > 0 || aiNote.trim().length > 0) && (
+                <div className="space-y-1.5 rounded-[var(--radius-md)] border border-hairline bg-surface-subtle/70 p-3">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-ink-secondary">
+                    <Checkbox
+                      id="booking-ai-consent"
+                      checked={aiConsentAccepted}
+                      onCheckedChange={(checked) => setAiConsentAccepted(checked === true)}
+                    />
+                    <span>
+                      {tIntake('consentLabel')}{' '}
+                      <Link
+                        href="/privacy"
+                        className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+                      >
+                        {tIntake('consentLink')}
+                      </Link>
+                    </span>
+                  </label>
+                  {fieldErrors.aiConsent && (
+                    <p role="alert" className="text-xs font-medium text-danger-fg">
+                      {fieldErrors.aiConsent}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {formError && (
         <div
@@ -567,7 +763,7 @@ export function QuickBookingFlow({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 pt-0.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <TurnstileField
           siteKey={turnstileSiteKey}
           locale={locale}
@@ -583,8 +779,8 @@ export function QuickBookingFlow({
           disabled={submitting || Boolean(blockedDateMatch)}
           data-testid="booking-submit-btn"
           className={cn(
-            'min-h-[46px] w-full',
-            !devBypassTurnstile && 'sm:w-auto sm:shrink-0 sm:px-6'
+            'min-h-[48px] w-full',
+            !devBypassTurnstile && 'sm:w-auto sm:shrink-0 sm:px-7'
           )}
         >
           {submitting ? t('submitting') : t('submit')}

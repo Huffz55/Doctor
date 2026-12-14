@@ -31,6 +31,7 @@ interface MultiStepIntakeFormProps {
   intakeLinkToken?: string;
   linkedReferenceCode?: string;
   initialMode?: IntakeFormMode;
+  initialReferenceCode?: string;
   enablePhotoIntake?: boolean;
 }
 
@@ -54,6 +55,7 @@ export function MultiStepIntakeForm({
   intakeLinkToken,
   linkedReferenceCode,
   initialMode = 'full',
+  initialReferenceCode = '',
   enablePhotoIntake = true,
 }: MultiStepIntakeFormProps) {
   const tIntake = useTranslations('intake');
@@ -71,7 +73,7 @@ export function MultiStepIntakeForm({
   // Standalone identity fields (never shown on post_booking)
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
-  const [referenceCodeProvided, setReferenceCodeProvided] = useState('');
+  const [referenceCodeProvided, setReferenceCodeProvided] = useState(initialReferenceCode);
 
   // Structured clinical answers
   const [ageBand, setAgeBand] = useState('30_44');

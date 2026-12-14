@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, QrCode, Save, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CalendarDays, Check, Copy, QrCode, Save, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Label } from '@/components/ui/form-primitives';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
@@ -29,6 +29,45 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [calendarFeedUrl, setCalendarFeedUrl] = useState<string | null>(null);
+  const [googleAutoSyncActive, setGoogleAutoSyncActive] = useState(false);
+  const [copiedCalendarFeed, setCopiedCalendarFeed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/clinician/calendar-feed/url')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          json: {
+            ok?: boolean;
+            data?: { feedPath?: string; googleCalendarConfigured?: boolean };
+          } | null
+        ) => {
+          if (!active || !json?.ok || !json.data?.feedPath) return;
+          const origin = typeof window !== 'undefined' ? window.location.origin : '';
+          setCalendarFeedUrl(`${origin}${json.data.feedPath}`);
+          setGoogleAutoSyncActive(Boolean(json.data.googleCalendarConfigured));
+        }
+      )
+      .catch(() => {
+        // Optional feed fetch
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCopyCalendarFeed = async () => {
+    if (!calendarFeedUrl) return;
+    try {
+      await navigator.clipboard.writeText(calendarFeedUrl);
+      setCopiedCalendarFeed(true);
+      setTimeout(() => setCopiedCalendarFeed(false), 2500);
+    } catch {
+      // Optional clipboard
+    }
+  };
 
   const updateLocalized = (
     field:
@@ -628,6 +667,60 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
               </label>
             </div>
           </section>
+
+          {/* Card 6: Google Təqvim Sinxronizasiyası (.ics Abunə Linki) */}
+          {calendarFeedUrl && (
+            <section
+              data-testid="settings-google-calendar-card"
+              className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <h3 className="font-serif text-lg font-medium text-ink">
+                    Google Təqvim sinxronizasiyası
+                  </h3>
+                </div>
+                <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
+                  {googleAutoSyncActive ? 'Google API aktivdir' : 'Canlı .ics abunəsi aktivdir'}
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Aşağıdakı linki Google Təqvimdə &ldquo;URL ilə əlavə et&rdquo; bölməsinə yapışdırın
+                ki, bütün aktiv qəbullar avtomatik olaraq təqviminizdə görünsün.
+              </p>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Input
+                  readOnly
+                  value={calendarFeedUrl}
+                  data-testid="settings-ics-feed-url"
+                  aria-label="Google Təqvim .ics abunə linki"
+                  className="font-mono text-xs"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => void handleCopyCalendarFeed()}
+                  data-testid="settings-ics-copy-btn"
+                  className="shrink-0"
+                >
+                  {copiedCalendarFeed ? (
+                    <>
+                      <Check className="h-4 w-4 text-success-fg" aria-hidden="true" />
+                      <span>Kopyalandı</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <span>Linki kopyala</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            </section>
+          )}
 
           <div className="flex justify-end">
             <Button type="submit" disabled={saving}>

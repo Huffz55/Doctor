@@ -21,6 +21,7 @@ import { resolveLocalized } from '@/lib/i18n/localize';
 import { getBlockedDateMessage, type BlockedDateItem } from '@/lib/scheduling/clinic-dates';
 import { checkRateLimit, type RateLimitResult } from '@/lib/security/rate-limit';
 import { verifyTurnstileToken, type TurnstileVerifyResult } from '@/lib/security/turnstile';
+import { syncAppointmentToGoogleCalendar } from '@/modules/calendar/google-calendar';
 import { getNotificationAdapter, type NotificationAdapter } from '@/modules/notifications';
 import {
   getResolvedClinicConfig,
@@ -470,6 +471,18 @@ export async function createAppointmentRequest(
   } catch (error) {
     console.error('Notification adapter failed for appointment request:', error);
   }
+
+  // 7b. Fail-safe, non-blocking Google Calendar sync (clean no-op when env vars are unset)
+  void syncAppointmentToGoogleCalendar('create', {
+    referenceCode,
+    preferredDate: input.preferredDate,
+    preferredTimeWindow: input.preferredTimeWindow,
+    consultationType: input.consultationType,
+    locationName: resolveLocalized(location.name, 'az'),
+    city: resolveLocalized(location.city, 'az'),
+    specialtyTitle: specialtySlug,
+    status: 'pending',
+  });
 
   return {
     referenceCode,

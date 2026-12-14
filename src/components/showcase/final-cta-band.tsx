@@ -15,9 +15,8 @@ export async function FinalCtaBand({ locale }: { locale: Locale }) {
       className="scroll-mt-16 border-t border-[var(--border-subtle)] bg-surface-subtle py-14 text-ink lg:py-20"
     >
       <div className="mx-auto flex w-full max-w-[1280px] flex-col justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-        <div className="max-w-2xl space-y-3">
+        <div className="max-w-2xl">
           <h2 className="type-h2">{t('ctaTitle')}</h2>
-          <p className="text-base leading-relaxed text-ink-secondary">{t('ctaBody')}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
           <Button asChild variant="primary" size="lg">

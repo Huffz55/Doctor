@@ -27,6 +27,7 @@ import {
   type FollowUpStatus,
 } from '@/lib/scheduling/clinic-dates';
 import type { ClinicalBrief } from '@/modules/ai-assist';
+import { syncAppointmentToGoogleCalendar } from '@/modules/calendar/google-calendar';
 import { listUpcomingBlockedDates } from '@/modules/scheduling/blocked-dates';
 import { getResolvedClinicConfig, type ClinicSettingsDTO } from '@/modules/site-config';
 import { listClinicianWaitlist, type ClinicianWaitlistEntryDTO } from '@/modules/waitlist';
@@ -705,6 +706,12 @@ export async function updateClinicianAppointmentStatus(
     .where(eq(appointmentRequests.id, id))
     .returning({
       id: appointmentRequests.id,
+      referenceCode: appointmentRequests.referenceCode,
+      consultationType: appointmentRequests.consultationType,
+      locationId: appointmentRequests.locationId,
+      specialtyId: appointmentRequests.specialtyId,
+      preferredDate: appointmentRequests.preferredDate,
+      preferredTimeWindow: appointmentRequests.preferredTimeWindow,
       status: appointmentRequests.status,
       followUpDate: appointmentRequests.followUpDate,
       followUpReason: appointmentRequests.followUpReason,
@@ -713,6 +720,42 @@ export async function updateClinicianAppointmentStatus(
 
   if (!updated) {
     throw new ClinicianOperationError('NOT_FOUND', 404, 'Qəbul müraciəti tapılmadı');
+  }
+
+  // Fail-safe, non-blocking server-side Google Calendar sync when status changes
+  if (parsed.data.status !== undefined) {
+    void (async () => {
+      try {
+        const [loc] = await db
+          .select({ name: practiceLocations.name, city: practiceLocations.city })
+          .from(practiceLocations)
+          .where(eq(practiceLocations.id, updated.locationId))
+          .limit(1);
+        const [spec] = updated.specialtyId
+          ? await db
+              .select({ title: specialties.title })
+              .from(specialties)
+              .where(eq(specialties.id, updated.specialtyId))
+              .limit(1)
+          : [];
+
+        await syncAppointmentToGoogleCalendar(
+          updated.status === 'cancelled' ? 'cancel' : 'update',
+          {
+            referenceCode: updated.referenceCode,
+            preferredDate: updated.preferredDate,
+            preferredTimeWindow: updated.preferredTimeWindow,
+            consultationType: updated.consultationType,
+            locationName: loc ? resolveLocalized(loc.name, 'az') : 'Klinika',
+            city: loc ? resolveLocalized(loc.city, 'az') : 'Bakı',
+            specialtyTitle: spec ? resolveLocalized(spec.title, 'az') : null,
+            status: updated.status,
+          }
+        );
+      } catch (err) {
+        console.error('Google Calendar status sync warning (non-blocking):', err);
+      }
+    })();
   }
 
   return {

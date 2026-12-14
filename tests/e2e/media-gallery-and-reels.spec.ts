@@ -34,22 +34,14 @@ test.describe('Video Reels Showcase, Editorial Photo Gallery & Clinician Media M
     await page.keyboard.press('Escape');
     await expect(reelModal).toHaveCount(0);
 
-    // 2. Editorial Photo Gallery filter + Lightbox
+    // 2. Compact 4-Photo Editorial Gallery (Zero subtitle, Zero filter buttons) + Lightbox
     const gallerySection = page.getByTestId('clinic-photo-gallery');
     await expect(gallerySection).toBeVisible();
+    await expect(gallerySection).not.toContainText('Məlhəm Beynəlxalq Hospitalda müayinə otaqları');
+    await expect(gallerySection.locator('[data-testid^="gallery-filter-"]')).toHaveCount(0);
     const allPhotos = gallerySection.getByTestId('clinic-gallery-photo');
     const totalCount = await allPhotos.count();
-    expect(totalCount).toBeGreaterThanOrEqual(6);
-
-    // Filter by Həkim
-    await gallerySection.getByTestId('gallery-filter-doctor').click();
-    const doctorCount = await allPhotos.count();
-    expect(doctorCount).toBeGreaterThan(0);
-    expect(doctorCount).toBeLessThan(totalCount);
-
-    // Reset filter to Hamısı
-    await gallerySection.getByTestId('gallery-filter-all').click();
-    await expect(allPhotos).toHaveCount(totalCount);
+    expect(totalCount).toBe(4);
 
     // Open Photo Lightbox, navigate next, and close with Escape
     await allPhotos.first().click();

@@ -62,6 +62,14 @@ test.describe('Booking -> Optional Intake -> Encrypted DB & CLI Roundtrip (Produ
 
     await page.goto('/book', { waitUntil: 'load' });
 
+    // Clean distraction-free /book: zero right-hand clinic address sidebar, unified filter bar + AI toggle
+    await expect(page.locator('main aside')).toHaveCount(0);
+    await expect(page.getByTestId('booking-filter-bar')).toBeVisible();
+    await expect(page.getByTestId('booking-city-filter')).toBeVisible();
+    await expect(page.getByTestId('booking-specialty-filter')).toBeVisible();
+    await expect(page.getByTestId('booking-date-button')).toBeVisible();
+    await expect(page.getByTestId('booking-ai-toggle')).toBeVisible();
+
     // Step 1 must NOT require a consent checkbox or medical questionnaire
     await expect(page.getByRole('checkbox')).toHaveCount(0);
 
@@ -88,9 +96,17 @@ test.describe('Booking -> Optional Intake -> Encrypted DB & CLI Roundtrip (Produ
     const referenceCode = bookingJson.data.referenceCode;
     createdReferenceCodes.push(referenceCode);
 
-    // Confirmation screen shows reference code + strictly optional Step 2 intake CTA
+    // Confirmation screen shows reference code, clickable Anamnez anketi link, and 1-click Google Calendar link
     const refLocator = page.getByTestId('appointment-reference-code');
     await expect(refLocator).toHaveText(referenceCode);
+
+    const anamnezLink = page.getByTestId('confirmation-anamnez-link');
+    await expect(anamnezLink).toBeVisible();
+    await expect(anamnezLink).toHaveAttribute('href', new RegExp(`/intake\\?ref=${referenceCode}`));
+
+    const gcalLink = page.getByTestId('add-to-google-calendar-link');
+    await expect(gcalLink).toBeVisible();
+    await expect(gcalLink).toHaveAttribute('href', /calendar\.google\.com\/calendar\/render/);
 
     // Click optional Step 2 intake CTA
     const startIntakeBtn = page.getByRole('button', { name: /Ön anamnez anketini doldur/i });

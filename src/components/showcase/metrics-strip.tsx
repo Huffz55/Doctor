@@ -59,9 +59,9 @@ export async function MetricsStrip({
               <div
                 key={metric.key}
                 data-testid={`hero-metric-card-${metric.key}`}
-                className="flex flex-col gap-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md shadow-[0_12px_32px_-16px_rgba(4,16,26,0.45)] transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/15 lg:px-5 lg:py-3.5"
+                className="hero-metric-glass flex flex-col gap-1 rounded-xl px-4 py-3 lg:px-5 lg:py-3.5"
               >
-                <dd className="order-1 font-serif text-[1.35rem] font-medium leading-none tracking-[-0.015em] text-on-anchor sm:text-[1.55rem] xl:text-[1.7rem]">
+                <dd className="order-1 font-serif text-[1.35rem] font-medium leading-none tracking-[-0.015em] text-on-anchor sm:text-[1.55rem] xl:text-[1.72rem]">
                   <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
                 </dd>
                 <dt className="order-2 text-xs leading-snug text-on-anchor/85">{metric.label}</dt>

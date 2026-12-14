@@ -291,7 +291,7 @@ export function BeforeAfterCard({
         )}
       </div>
 
-      <div className="space-y-2 border-t border-hairline pt-4">
+      <div className="space-y-1.5 border-t border-hairline pt-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-accent-warm-ink">
           <span>{item.specialtyTitle}</span>
           {labels.sessionsLabel && (
@@ -302,7 +302,9 @@ export function BeforeAfterCard({
           )}
         </div>
         <h3 className="font-serif text-xl font-medium leading-snug text-ink">{item.title}</h3>
-        <p className="text-sm leading-relaxed text-ink-secondary">{item.clinicalContext}</p>
+        {item.clinicalContext && (
+          <p className="text-sm leading-snug text-ink-secondary">{item.clinicalContext}</p>
+        )}
       </div>
     </article>
   );

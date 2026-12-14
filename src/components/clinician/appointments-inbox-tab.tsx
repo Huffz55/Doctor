@@ -43,6 +43,7 @@ import {
   type FollowUpStatus,
 } from '@/lib/scheduling/clinic-dates';
 import { cn } from '@/lib/utils';
+import { buildGoogleCalendarTemplateUrl } from '@/modules/calendar/google-calendar-url';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
   InspectedAiAssessment,
@@ -897,6 +898,32 @@ export function AppointmentsInboxTab({
                           <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>WhatsApp təsdiq</span>
                         </a>
+
+                        {appt.status === 'confirmed' && (
+                          <a
+                            href={buildGoogleCalendarTemplateUrl({
+                              referenceCode: appt.referenceCode,
+                              preferredDate: appt.preferredDate,
+                              preferredTimeWindow: appt.preferredTimeWindow as
+                                'morning' | 'midday' | 'afternoon' | 'any',
+                              consultationType: appt.consultationType as
+                                'in_clinic' | 'regional' | 'online',
+                              locationName: appt.locationName,
+                              city: appt.city,
+                              specialtyTitle: appt.specialtyTitle,
+                              patientName: appt.patientName,
+                              locale: 'az',
+                            })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-testid={`google-calendar-btn-${appt.referenceCode}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-border-strong bg-surface-elevated px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
+                          >
+                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Google Təqvimə əlavə et</span>
+                          </a>
+                        )}
 
                         {(appt.status === 'confirmed' || appt.status === 'completed') && (
                           <button

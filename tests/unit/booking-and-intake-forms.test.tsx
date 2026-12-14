@@ -129,6 +129,8 @@ describe('QuickBookingFlow (20-second booking + optional Step 2 intake)', () => 
 
     // Step 1 must NOT require consent checkbox or medical history
     expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getByTestId('booking-filter-bar')).toBeTruthy();
+    expect(screen.getByTestId('booking-ai-toggle')).toBeTruthy();
 
     await user.type(screen.getByLabelText(azMessages.booking.patientName), 'Aysel Məmmədova');
     await user.type(screen.getByLabelText(azMessages.booking.patientPhone), '077 712 22 71');
@@ -138,7 +140,14 @@ describe('QuickBookingFlow (20-second booking + optional Step 2 intake)', () => 
       expect(screen.getByText('PRV-482910')).toBeTruthy();
     });
 
-    // Confirmation offers BOTH optional intake CTA and clear exit/skip link
+    // Confirmation offers clickable Anamnez anketi, Google Calendar 1-click button, and optional intake CTA
+    const anamnezLink = screen.getByTestId('confirmation-anamnez-link');
+    expect(anamnezLink.getAttribute('href')).toContain('/intake?ref=PRV-482910');
+
+    const gcalLink = screen.getByTestId('add-to-google-calendar-link');
+    expect(gcalLink.getAttribute('href')).toContain('https://calendar.google.com/calendar/render');
+    expect(gcalLink.getAttribute('href')).toContain('PRV-482910');
+
     expect(
       screen.getByRole('button', { name: azMessages.booking.startOptionalIntake })
     ).toBeTruthy();

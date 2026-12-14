@@ -32,9 +32,8 @@ export async function RegionalScheduleSummary({
   return (
     <div className="space-y-10">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="max-w-2xl space-y-3">
+        <div className="max-w-2xl">
           <h2 className="type-h2">{t('scheduleTitle')}</h2>
-          <p className="text-base leading-relaxed text-ink-secondary">{t('scheduleSubtitle')}</p>
         </div>
         <Link
           href="/contact"

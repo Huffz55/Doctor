@@ -17,7 +17,7 @@ export default async function StandaloneIntakePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ specialty?: string; mode?: string }>;
+  searchParams: Promise<{ specialty?: string; mode?: string; ref?: string }>;
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -63,6 +63,7 @@ export default async function StandaloneIntakePage({
               nonce={nonce}
               devBypassTurnstile={devBypassTurnstile}
               initialMode={initialMode}
+              initialReferenceCode={query.ref?.trim() || undefined}
               enablePhotoIntake={enablePhotoIntake}
             />
           </EditorialReveal>

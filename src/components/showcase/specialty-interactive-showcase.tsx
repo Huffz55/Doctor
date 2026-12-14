@@ -2,30 +2,12 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import {
-  ArrowRight,
-  HeartHandshake,
-  Microscope,
-  Scissors,
-  ShieldCheck,
-  Sparkles,
-  Stethoscope,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { resolveSpecialtyPhotoBySlug } from '@/lib/media/specialty-photos';
 import { cn } from '@/lib/utils';
 import type { SpecialtySummaryDTO } from '@/modules/clinical-cms';
-
-const SPECIALTY_ICONS: Record<string, LucideIcon> = {
-  stethoscope: Stethoscope,
-  microscope: Microscope,
-  'shield-check': ShieldCheck,
-  scissors: Scissors,
-  sparkles: Sparkles,
-  'heart-handshake': HeartHandshake,
-};
 
 function resolveSpecialtyPhoto(
   item: SpecialtySummaryDTO,
@@ -51,7 +33,6 @@ export function SpecialtyInteractiveShowcase({
   if (specialties.length === 0) return null;
 
   const activeSpecialty = specialties[activeIndex] ?? specialties[0]!;
-  const ActiveIcon = SPECIALTY_ICONS[activeSpecialty.iconKey] ?? Stethoscope;
 
   return (
     <>
@@ -60,12 +41,11 @@ export function SpecialtyInteractiveShowcase({
         className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-12"
         data-testid="specialties-interactive-showcase"
       >
-        {/* Left: Clean Heading-Only Editorial Serif List */}
+        {/* Left: Pure Editorial Serif Typography List — Zero Left Icons */}
         <EditorialReveal direction="fromLeft" className="lg:col-span-6">
           <ol className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {specialties.map((item, index) => {
               const isActive = index === activeIndex;
-              const Icon = SPECIALTY_ICONS[item.iconKey] ?? Stethoscope;
               return (
                 <li key={item.id}>
                   <Link
@@ -80,28 +60,14 @@ export function SpecialtyInteractiveShowcase({
                       isActive ? 'text-primary' : 'text-ink hover:text-primary'
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-4">
-                      <span
-                        className={cn(
-                          'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
-                          isActive
-                            ? 'border-accent-warm/70 bg-accent-warm-subtle text-primary'
-                            : 'border-[var(--border-subtle)] bg-surface-elevated text-ink-muted group-hover:border-accent-warm-border group-hover:text-primary'
-                        )}
-                        aria-hidden="true"
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
-
-                      <h3
-                        className={cn(
-                          'truncate font-serif text-[1.55rem] font-medium leading-[1.2] tracking-[-0.015em] transition-colors xl:text-[1.75rem]',
-                          isActive ? 'text-primary' : 'text-ink group-hover:text-primary'
-                        )}
-                      >
-                        {item.title}
-                      </h3>
-                    </div>
+                    <h3
+                      className={cn(
+                        'min-w-0 truncate font-serif text-[1.55rem] font-medium leading-[1.2] tracking-[-0.015em] transition-colors xl:text-[1.75rem]',
+                        isActive ? 'text-primary' : 'text-ink group-hover:text-primary'
+                      )}
+                    >
+                      {item.title}
+                    </h3>
 
                     <span
                       className={cn(
@@ -159,19 +125,11 @@ export function SpecialtyInteractiveShowcase({
 
               <div className="specialty-photo-scrim absolute inset-0 z-20" aria-hidden="true" />
 
-              {/* Bottom Minimal Title + Action Overlay */}
+              {/* Bottom Pure Title + Action Overlay (Zero Icon) */}
               <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 p-6 text-on-anchor xl:p-7">
-                <div className="flex items-center gap-3">
-                  <span
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-on-anchor/25 bg-cinema/75 text-accent-warm backdrop-blur-md"
-                    aria-hidden="true"
-                  >
-                    <ActiveIcon className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="font-serif text-2xl font-medium leading-tight text-on-anchor">
-                    {activeSpecialty.title}
-                  </h3>
-                </div>
+                <h3 className="font-serif text-2xl font-medium leading-tight text-on-anchor">
+                  {activeSpecialty.title}
+                </h3>
                 <Link
                   href={`/specialties/${activeSpecialty.slug}`}
                   className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-accent-warm-border/75 bg-canvas px-4 py-2 text-sm font-medium text-cinema transition-colors hover:bg-accent-warm-subtle"
@@ -185,10 +143,9 @@ export function SpecialtyInteractiveShowcase({
         </EditorialReveal>
       </div>
 
-      {/* Mobile & Tablet: Heading-Only Photo Cards */}
+      {/* Mobile & Tablet: Heading-Only Photo Cards (Zero Icons) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
         {specialties.map((item, index) => {
-          const Icon = SPECIALTY_ICONS[item.iconKey] ?? Stethoscope;
           const photoSrc = resolveSpecialtyPhoto(item, index, resolvedPhotos);
           return (
             <Link
@@ -209,12 +166,6 @@ export function SpecialtyInteractiveShowcase({
                   )}
                 />
                 <div className="photo-editorial-scrim absolute inset-0" aria-hidden="true" />
-                <span
-                  className="absolute bottom-3 left-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-on-anchor/25 bg-cinema/82 text-accent-warm backdrop-blur-sm"
-                  aria-hidden="true"
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
               </div>
 
               <div className="flex items-center justify-between gap-3 px-5 py-4">

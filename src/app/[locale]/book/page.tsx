@@ -2,7 +2,6 @@ import { headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { BookingReassurancePanel } from '@/components/forms/booking-reassurance-panel';
 import { QuickBookingFlow } from '@/components/forms/quick-booking-form';
 import { EditorialPageHero } from '@/components/layout/editorial-page-hero';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
@@ -49,49 +48,29 @@ export default async function BookPage({
     <>
       <EditorialPageHero
         variant="compact"
-        eyebrow={tBooking('eyebrow')}
         title={tBooking('title')}
-        subtitle={tBooking('subtitle')}
+        contentClassName="max-w-[800px]"
       />
 
       <section className="bg-canvas py-6 lg:py-8">
-        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-            <EditorialReveal
-              direction="fromBottom"
-              immediate
-              duration={0.5}
-              distance={16}
-              className="space-y-5 lg:col-span-7"
-            >
-              <QuickBookingFlow
-                locale={locale}
-                options={options}
-                specialties={specialties}
-                intakeSchema={getIntakeSchema(query.specialty)}
-                consentVersion={config.consent.currentVersion}
-                turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                nonce={nonce}
-                devBypassTurnstile={devBypassTurnstile}
-                initialType={initialType}
-                initialLocationSlug={query.location}
-                initialSpecialtySlug={query.specialty}
-                initialDate={query.date}
-                enablePhotoIntake={config.features.enablePhotoIntake}
-              />
-            </EditorialReveal>
-
-            <EditorialReveal
-              direction="fromRight"
-              immediate
-              delay={0.08}
-              duration={0.55}
-              distance={18}
-              className="lg:col-span-5"
-            >
-              <BookingReassurancePanel locale={locale} config={config} />
-            </EditorialReveal>
-          </div>
+        <div className="mx-auto w-full max-w-[800px] px-4 sm:px-6 lg:px-8">
+          <EditorialReveal direction="fromBottom" immediate duration={0.45} distance={14}>
+            <QuickBookingFlow
+              locale={locale}
+              options={options}
+              specialties={specialties}
+              intakeSchema={getIntakeSchema(query.specialty)}
+              consentVersion={config.consent.currentVersion}
+              turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+              nonce={nonce}
+              devBypassTurnstile={devBypassTurnstile}
+              initialType={initialType}
+              initialLocationSlug={query.location}
+              initialSpecialtySlug={query.specialty}
+              initialDate={query.date}
+              enablePhotoIntake={config.features.enablePhotoIntake}
+            />
+          </EditorialReveal>
         </div>
       </section>
     </>

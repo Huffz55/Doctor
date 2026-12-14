@@ -79,6 +79,12 @@ const ServerEnvSchema = z
       .transform((v) => (v === undefined || v === '' ? true : v === 'true' || v === '1')),
     CLINICIAN_ADMIN_PASSWORD: z.string().optional().default(''),
     COORDINATOR_PASSWORD: z.string().optional().default(''),
+    GOOGLE_CALENDAR_ID: z.string().optional().default(''),
+    GOOGLE_SERVICE_ACCOUNT_EMAIL: z.string().optional().default(''),
+    GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: z.string().optional().default(''),
+    WHATSAPP_CLOUD_ACCESS_TOKEN: z.string().optional().default(''),
+    WHATSAPP_CLOUD_PHONE_NUMBER_ID: z.string().optional().default(''),
+    WHATSAPP_CLOUD_API_VERSION: z.string().optional().default('v21.0'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.TURNSTILE_BYPASS_DEV) {
