@@ -131,7 +131,7 @@ export function SiteHeader({
         {t('skipToContent')}
       </a>
 
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-1.5 px-3.5 sm:gap-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="group flex min-w-0 flex-col rounded-[var(--radius-sm)] py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -141,7 +141,7 @@ export function SiteHeader({
           </span>
           <span
             data-testid="header-brand-subtitle"
-            className="truncate text-[10px] font-normal leading-tight tracking-[0.02em] text-ink-muted sm:text-[11px]"
+            className="truncate text-[9.5px] font-normal leading-tight tracking-normal text-ink-muted min-[410px]:text-[10.5px] sm:text-[11px] sm:tracking-[0.02em]"
           >
             {t('brandSubtitle')}
           </span>
@@ -266,7 +266,7 @@ export function SiteHeader({
           </Button>
         </div>
 
-        <div className="flex items-center gap-1.5 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}

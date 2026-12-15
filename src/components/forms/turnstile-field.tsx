@@ -32,6 +32,11 @@ interface TurnstileFieldProps {
 }
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const CLOUDFLARE_ALWAYS_PASS_TEST_SITE_KEY = '1x00000000000000000000AA';
+
+export function isTurnstileTestOrBypass(siteKey: string, devBypass: boolean): boolean {
+  return devBypass || siteKey.trim() === CLOUDFLARE_ALWAYS_PASS_TEST_SITE_KEY;
+}
 
 export function TurnstileField({
   siteKey,
@@ -48,9 +53,12 @@ export function TurnstileField({
     onTokenRef.current = onToken;
   }, [onToken]);
 
+  const hideWidget = isTurnstileTestOrBypass(siteKey, devBypass);
+  const bypassToken = devBypass ? 'dev-bypass-token' : 'XXXX.DUMMY.TOKEN.XXXX';
+
   useEffect(() => {
-    if (devBypass) {
-      onTokenRef.current('dev-bypass-token');
+    if (hideWidget) {
+      onTokenRef.current(bypassToken);
       return;
     }
 
@@ -103,10 +111,10 @@ export function TurnstileField({
         window.turnstile.remove(widgetId);
       }
     };
-  }, [siteKey, locale, nonce, devBypass]);
+  }, [siteKey, locale, nonce, bypassToken, hideWidget]);
 
-  if (devBypass) {
-    return null;
+  if (hideWidget) {
+    return <input type="hidden" name="cf-turnstile-response" value={bypassToken} />;
   }
 
   return (

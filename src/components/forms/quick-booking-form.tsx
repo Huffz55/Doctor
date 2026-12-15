@@ -29,7 +29,7 @@ import { ClinicalPhotoUploader } from './clinical-photo-uploader';
 import { MultiStepIntakeForm, type IntakeFormMode } from './multi-step-intake-form';
 import { PostBookingConfirmation } from './post-booking-confirmation';
 import { RegionalWaitlistTrigger } from './regional-waitlist-modal';
-import { TurnstileField } from './turnstile-field';
+import { isTurnstileTestOrBypass, TurnstileField } from './turnstile-field';
 
 interface QuickBookingFlowProps {
   locale: Locale;
@@ -717,7 +717,8 @@ export function QuickBookingFlow({
           data-testid="booking-submit-btn"
           className={cn(
             'min-h-[48px] w-full',
-            !devBypassTurnstile && 'sm:w-auto sm:shrink-0 sm:px-7'
+            !isTurnstileTestOrBypass(turnstileSiteKey, devBypassTurnstile) &&
+              'sm:w-auto sm:shrink-0 sm:px-7'
           )}
         >
           {submitting ? t('submitting') : t('submit')}

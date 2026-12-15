@@ -57,7 +57,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
                   className="object-cover object-top"
                 />
               </div>
-              <p className="min-w-0 text-[13px] font-medium leading-snug tracking-[0.01em] text-on-anchor/90 sm:text-sm">
+              <p className="min-w-0 text-[12.5px] font-medium leading-snug tracking-[0.005em] text-on-anchor/90 text-balance sm:text-sm sm:tracking-[0.01em]">
                 {t('signatureLine')}
               </p>
             </div>
@@ -110,7 +110,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           preload="metadata"
           poster={heroPosterSrc}
           aria-hidden="true"
-          className="h-full w-full object-cover object-center motion-reduce:hidden"
+          className="h-full w-full object-cover object-[68%_center] md:object-center motion-reduce:hidden"
         >
           <source src={heroVideoSrc} type="video/mp4" />
         </video>
@@ -118,10 +118,8 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
           src="/images/showcase/hero-backdrop.jpg"
           alt={t('backdropAlt')}
           fill
-          priority
-          loading="eager"
           sizes="100vw"
-          className="hidden h-full w-full object-cover object-center motion-reduce:block"
+          className="hidden h-full w-full object-cover object-[68%_center] md:object-center motion-reduce:block"
         />
         <div className="hero-editorial-scrim absolute inset-0" aria-hidden="true" />
       </div>

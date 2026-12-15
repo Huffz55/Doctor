@@ -172,9 +172,16 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     expect(statusPatchRes.status()).toBe(200);
     await expect(apptRow).toContainText('Təsdiqlənmiş');
 
-    // Dedicated single-patient full-page focus mode (Tam səhifədə aç -> ← Qəbullara qayıt)
-    await apptRow.getByTestId(`expand-appointment-${refCode}`).click();
-    await page.getByTestId(`open-full-dossier-${refCode}`).click();
+    // ChevronDown expands inline summary without navigating away
+    const expandBtn = apptRow.getByTestId(`expand-appointment-${refCode}`);
+    await expandBtn.click();
+    await expect(expandBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId(`patient-dossier-${refCode}`)).toBeVisible();
+    await expandBtn.click();
+    await expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Clicking the row opens dedicated single-patient full-page focus mode (-> ← Qəbullara qayıt)
+    await apptRow.getByTestId(`appointment-row-trigger-${refCode}`).click();
     await page.waitForURL(/\/clinician\/appointments\/.+/);
     await expect(page.getByTestId('patient-focus-dossier')).toBeVisible();
     await expect(page.getByTestId('patient-focus-dossier')).toContainText('E2E Clinician Patient');

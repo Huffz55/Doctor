@@ -158,7 +158,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <EditorialReveal direction="fromLeft" className="space-y-2.5 lg:col-span-4">
             <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.09em] text-accent-warm-border uppercase">
               <span className="h-px w-7 bg-accent-warm" aria-hidden="true" />
-              <span>{tAbout('eyebrow')}</span>
+              <span>{tAbout('missionEyebrow')}</span>
             </div>
             <h2
               id="about-mission-heading"

@@ -51,7 +51,7 @@ export function ClinicianLoginForm() {
       <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-8">
         <div className="space-y-2 border-b border-hairline pb-6">
           <p className="type-eyebrow text-primary">MƏLHƏM BEYNƏLXALQ HOSPİTAL</p>
-          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">
+          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink text-balance">
             Dr. Pərviz Dadaşov — Həkim Paneli
           </h1>
           <p className="text-sm leading-relaxed text-ink-secondary">

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BellRing,
@@ -11,6 +12,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   Copy,
@@ -170,6 +172,7 @@ export function AppointmentsInboxTab({
   onFollowUpUpdated,
   onAssessmentUpdated,
 }: AppointmentsInboxTabProps) {
+  const router = useRouter();
   const isDoctor = role === 'doctor';
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [lensFilter, setLensFilter] = useState<InboxLens>('all');
@@ -794,23 +797,28 @@ export function AppointmentsInboxTab({
                       isLastRow && 'rounded-b-[var(--radius-lg)]'
                     )}
                   >
-                    {/* Clean 2-Line Left + 3-Control Right Row */}
+                    {/* Clean 2-Line Left (row-click -> full dossier) + 3-Control Right Row */}
                     <div
-                      onClick={() => handleToggleExpand(appt)}
+                      data-testid={`appointment-row-trigger-${appt.referenceCode}`}
+                      onClick={() => router.push(`/clinician/appointments/${appt.id}`)}
                       className={cn(
-                        'flex cursor-pointer flex-col justify-between gap-4 px-5 py-4 transition-colors sm:px-6 lg:flex-row lg:items-center',
+                        'group flex cursor-pointer flex-col justify-between gap-4 px-5 py-4 transition-colors sm:px-6 lg:flex-row lg:items-center',
                         isFirstRow && 'rounded-t-[var(--radius-lg)]',
                         isLastRow && !isExpanded && 'rounded-b-[var(--radius-lg)]',
-                        isExpanded ? 'bg-canvas' : 'hover:bg-canvas/70'
+                        isExpanded ? 'bg-canvas' : 'hover:bg-primary-subtle/35'
                       )}
                     >
                       {/* Left: Calm 2-Line Hierarchy */}
                       <div className="min-w-0 flex-1 space-y-1.5">
                         {/* Line 1: Patient Name + Reference Badge + Status Pill (+ critical alerts only) */}
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[15px] font-semibold text-ink">
+                          <Link
+                            href={`/clinician/appointments/${appt.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[15px] font-semibold text-ink transition-colors group-hover:text-primary"
+                          >
                             {appt.patientName}
-                          </span>
+                          </Link>
                           <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary">
                             {appt.referenceCode}
                           </span>
@@ -921,7 +929,7 @@ export function AppointmentsInboxTab({
                         )}
                       </div>
 
-                      {/* Right: ONLY 3 Clean Controls — Status Select + Bax Button + ⋯ Quick-Actions Menu */}
+                      {/* Right: 3 Clean Controls — Status Select + ⋯ Quick-Actions Menu + ChevronDown Inline Expand */}
                       <div
                         className="flex shrink-0 items-center gap-2"
                         onClick={(e) => e.stopPropagation()}
@@ -940,21 +948,6 @@ export function AppointmentsInboxTab({
                             <option value="cancelled">Ləğv edilib</option>
                           </NativeSelect>
                         </div>
-
-                        <button
-                          type="button"
-                          data-testid={`expand-appointment-${appt.referenceCode}`}
-                          onClick={() => handleToggleExpand(appt)}
-                          aria-expanded={isExpanded}
-                          className={cn(
-                            'inline-flex min-h-[38px] min-w-[74px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-3.5 text-xs font-semibold transition-colors',
-                            isExpanded
-                              ? 'border-primary bg-primary text-on-primary'
-                              : 'border-primary/40 bg-primary-subtle text-primary hover:border-primary hover:bg-primary-border/40'
-                          )}
-                        >
-                          {isExpanded ? 'Bağla' : 'Bax'}
-                        </button>
 
                         {/* Compact ⋯ Quick-Actions Popover Menu */}
                         <div ref={isMenuOpen ? openMenuRef : undefined} className="relative">
@@ -983,17 +976,6 @@ export function AppointmentsInboxTab({
                               data-testid={`row-actions-menu-${appt.referenceCode}`}
                               className="clinical-popover-enter absolute right-0 top-full z-30 mt-1.5 min-w-[220px] rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-1.5 shadow-[0_18px_42px_-16px_rgba(9,34,53,0.22)]"
                             >
-                              <Link
-                                role="menuitem"
-                                href={`/clinician/appointments/${appt.id}`}
-                                data-testid={`menu-open-full-dossier-${appt.referenceCode}`}
-                                onClick={() => setOpenMenuApptId(null)}
-                                className="flex min-h-[38px] items-center justify-between gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-subtle"
-                              >
-                                <span>Tam səhifədə aç</span>
-                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Link>
-
                               <a
                                 role="menuitem"
                                 href={buildWhatsappConfirmationUrl(appt)}
@@ -1067,6 +1049,30 @@ export function AppointmentsInboxTab({
                             </div>
                           )}
                         </div>
+
+                        {/* Far-Right ChevronDown Inline Summary Toggle */}
+                        <button
+                          type="button"
+                          data-testid={`expand-appointment-${appt.referenceCode}`}
+                          aria-label={isExpanded ? 'Xülasəni bağla' : 'Xülasəni aç'}
+                          title={isExpanded ? 'Xülasəni bağla' : 'Xülasəni aç'}
+                          aria-expanded={isExpanded}
+                          onClick={() => handleToggleExpand(appt)}
+                          className={cn(
+                            'inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors',
+                            isExpanded
+                              ? 'border-primary bg-primary-subtle text-primary'
+                              : 'border-hairline bg-surface-elevated text-ink-secondary hover:border-primary/40 hover:bg-primary-subtle/50 hover:text-primary'
+                          )}
+                        >
+                          <ChevronDown
+                            className={cn(
+                              'h-4 w-4 transition-transform duration-200 ease-out',
+                              isExpanded && 'rotate-180'
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
                     </div>
 
@@ -1166,25 +1172,14 @@ export function AppointmentsInboxTab({
                               )}
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            <Link
-                              href={`/clinician/appointments/${appt.id}`}
-                              data-testid={`open-full-dossier-${appt.referenceCode}`}
-                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary-border/50"
-                            >
-                              <span>Tam səhifədə aç</span>
-                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Link>
-
-                            <button
-                              type="button"
-                              aria-label="Dosyeni bağla"
-                              onClick={() => setExpandedId(null)}
-                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
-                            >
-                              <X className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            aria-label="Dosyeni bağla"
+                            onClick={() => setExpandedId(null)}
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
+                          >
+                            <X className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </div>
 
                         {/* Spacious Dossier Body */}
