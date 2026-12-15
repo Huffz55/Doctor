@@ -156,10 +156,11 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await expect(page.locator('main')).toContainText('15+');
     await expect(page.locator('main')).not.toContainText('21K+');
 
-    // AI Skin Analysis section has zero filler subtitle, badges, or disclaimer clutter
+    // AI Skin Analysis section has zero filler subtitle, badges, scan status pill, or disclaimer clutter
     const aiStage = page.getByTestId('ai-showcase-stage');
     await expect(aiStage).toContainText('Süni intellekt ilə dəri təhlili');
     await expect(aiStage).not.toContainText('Foto və analiz sənədlərinizi');
+    await expect(aiStage).not.toContainText('Klinik tarama aktivdir');
     await expect(aiStage).not.toContainText('Planlı dermatoskopiya');
     await expect(aiStage).not.toContainText('PRV-2048');
     await expect(aiStage).not.toContainText('Diaqnoz deyil');

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isPigmentedLesionBrief,
   resolveAbcdeMatrix,
   resolveIntakeEnumLabelAz,
   resolveLabMetrics,
+  resolveMorphologyReadout,
   resolveSpecialtyLabelAz,
 } from '@/lib/clinical/intake-labels';
 import { ClinicalBriefSchema } from '@/modules/ai-assist';
@@ -97,6 +99,55 @@ describe('Clinician Visual Cockpit: AI Schema, Human Labels & Lab/ABCDE Parsers'
     expect(metrics[0]?.status).toBe('low');
     expect(metrics[1]?.status).toBe('low');
     expect(metrics[2]?.status).toBe('normal');
+  });
+
+  it('suppresses melanoma ABCDE tiles on non-mole acne briefs and provides a 3-item clinical morphology readout instead', () => {
+    const acneBrief = ClinicalBriefSchema.parse({
+      clinicalSummary:
+        'Alın və yanaq nahiyəsində papulopustulyar akne elementləri və yüngül eritema izlənilir.',
+      visualFindings: 'Yanaqda çoxsaylı iltihabi papula və komedonlar görünür.',
+      abcdeAssessment: null,
+      abcdeMatrix: null,
+      visualFocusRegions: [
+        {
+          x: 42,
+          y: 45,
+          radius: 14,
+          label: 'Sağ yanaq papulaları',
+          severity: 'moderate',
+          photoIndex: 0,
+        },
+      ],
+      differentialConsiderations: [
+        {
+          condition: 'Akne vulgaris (papulopustulyar forma)',
+          rationale: 'Komedon və iltihabi papulaların yanaq nahiyəsində toplanması.',
+          likelihoodBand: 'primary_consideration',
+        },
+      ],
+      redFlags: [],
+      suggestedFollowUpQuestions: [
+        'Əvvəllər yerli retinoid və ya antibiotik istifadə olunubmu?',
+        'Dəri qulluq rejiminiz necədir?',
+      ],
+      mandatoryDisclaimer: 'Yalnız həkim üçün qərar dəstəyidir; tibbi diaqnoz deyil.',
+    });
+
+    const acneContext = {
+      chiefComplaintCategory: 'acne',
+      specialtySlug: 'dermatologiya',
+      affectedAreas: ['face'],
+      clinicalNotes: 'Yanaqda sızanaqlar',
+    };
+
+    expect(isPigmentedLesionBrief(acneBrief, acneContext)).toBe(false);
+    expect(resolveAbcdeMatrix(acneBrief, acneContext)).toEqual([]);
+    const readout = resolveMorphologyReadout(acneBrief, acneContext);
+    expect(readout.map((item) => item.label)).toEqual([
+      'Lokalizasiya',
+      'Əsas elementlər',
+      'İltihab / yayılma',
+    ]);
   });
 
   it('normalizes and merges mixed regional waitlist city slugs into exactly 4 Azerbaijani cities', async () => {

@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/db/types';
 import type { AnonymizedClinicalSnapshot } from './types';
 
-export const CLINICAL_PROMPT_VERSION = 'clinical-brief-v3';
+export const CLINICAL_PROMPT_VERSION = 'clinical-brief-v4';
 
 const LOCALE_LANGUAGE_NAMES: Record<Locale, string> = {
   az: 'Azerbaijani (Azərbaycan dili, using proper Ə/ə orthography)',
@@ -23,14 +23,16 @@ export function buildClinicalBriefPrompts(
     'You are a clinical decision-support assistant preparing a concise pre-visit review brief strictly for a licensed specialist dermatologist.',
     'This output is NEVER shown to the patient and is NOT a medical diagnosis.',
     `Write all prose fields strictly in ${targetLanguage}.`,
+    'CRITICAL GROUNDING RULE: NEVER guess, assume, fabricate, or mention patient age group, sex, symptom duration, symptom severity, or disease progression when those fields are "not_specified", "unspecified", null, or absent.',
+    'Analyze STRICTLY what the patient actually wrote in "clinicalNotesScrubbed" and what is objectively visible in the attached photograph(s) or medical PDF report(s).',
     ...(hasImages
       ? [
           'Anonymized patient clinical photographs are attached alongside this intake summary.',
           'Examine the visible dermatological morphology carefully without claiming a definitive diagnosis:',
           '- Populate "visualFindings" with concise dermatological morphology observations (lesion appearance, color uniformity, border regularity, scaling, erythema, distribution).',
           '- Populate "visualFocusRegions" with 1 to 3 normalized percentage coordinates ({ x: 0-100, y: 0-100, radius: 6-30, label, severity: "low"|"moderate"|"priority", photoIndex: 0 }) pinpointing the exact visible lesion, erythema, scaling, or hair-thinning focus on the attached photograph(s).',
-          '- Populate "abcdeAssessment" with a concise ABCDE screening note ONLY if a pigmented lesion or mole is visible; otherwise set it to null.',
-          '- Populate "abcdeMatrix" with up to 5 structured A/B/C/D/E criteria ({ letter, title, status: "clear"|"watch"|"elevated"|"unassessed", note }) when a dermatological lesion is visible; otherwise set it to null.',
+          '- Populate "abcdeAssessment" and "abcdeMatrix" ONLY when a pigmented lesion, mole, nevus, or melanoma-suspect spot is actually visible or queried. For non-mole inflammatory conditions (acne, rosacea, rash, dermatitis, eczema, psoriasis, hair loss), ALWAYS set BOTH "abcdeAssessment" and "abcdeMatrix" to null.',
+          '- When a pigmented lesion or mole IS present, populate "abcdeMatrix" with up to 5 structured A/B/C/D/E criteria ({ letter, title, status: "clear"|"watch"|"elevated"|"unassessed", note }).',
           '- Populate "imageQualityNote" with a calm note ONLY if lighting, focus, or framing limits visual assessment and in-person dermoscopy is needed; otherwise set it to null.',
           '- Evaluate visual red flags (marked asymmetry, irregular borders, multicolored pigmentation, ulceration/bleeding, rapid spreading edema/erythema) together with any reported symptoms to assign accurate urgency levels, even for photo-only quick submissions.',
         ]

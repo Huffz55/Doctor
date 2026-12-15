@@ -948,3 +948,48 @@ export async function getClinicianDashboardData(
     waitlist,
   };
 }
+
+export interface ClinicianAppointmentDetailDTO {
+  role: ClinicianRole;
+  clinicianDisclaimer: string;
+  appointment: InspectedAppointment;
+  relatedVisits: InspectedAppointment[];
+}
+
+export async function getClinicianAppointmentDetail(
+  idOrRef: string,
+  role: ClinicianRole = 'doctor',
+  db: DrizzleDb = getDb()
+): Promise<ClinicianAppointmentDetailDTO | null> {
+  const trimmed = idOrRef.trim();
+  if (!trimmed) return null;
+
+  const config = await getResolvedClinicConfig({ db });
+  const report = await inspectClinicRecords({
+    db,
+    config,
+    limit: 200,
+    includeClinicalDetails: role === 'doctor',
+  });
+
+  const appointment = report.appointments.find(
+    (item) => item.id === trimmed || item.referenceCode.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (!appointment) return null;
+
+  const relatedVisits = appointment.phoneHash
+    ? report.appointments
+        .filter((item) => item.phoneHash === appointment.phoneHash)
+        .sort((a, b) => {
+          const dateCmp = b.preferredDate.localeCompare(a.preferredDate);
+          return dateCmp !== 0 ? dateCmp : b.createdAt.localeCompare(a.createdAt);
+        })
+    : [appointment];
+
+  return {
+    role,
+    clinicianDisclaimer: report.clinicianDisclaimer,
+    appointment,
+    relatedVisits,
+  };
+}

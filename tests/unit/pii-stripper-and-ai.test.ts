@@ -10,6 +10,7 @@ import {
   type AIProviderAdapter,
   type AnonymizedClinicalSnapshot,
 } from '@/modules/ai-assist';
+import { buildClinicalBriefPrompts } from '@/modules/ai-assist/prompts';
 import { GeminiFlashAdapter } from '@/modules/ai-assist/adapters/gemini';
 import { GroqAdapter } from '@/modules/ai-assist/adapters/groq';
 import { OllamaAdapter } from '@/modules/ai-assist/adapters/ollama';
@@ -113,6 +114,27 @@ describe('Mandatory PII Stripping Layer & Pre-Egress Guard', () => {
         patientName: 'Kamran Əliyev',
       })
     ).toThrow(PiiGuardError);
+  });
+
+  it('preserves not_specified demographics without fabricating 30_44, 1_4_weeks, stable, or severity 5 and instructs AI never to guess them', () => {
+    const snapshot = stripPiiForClinicalAnalysis({
+      specialtySlug: 'dermatologiya',
+      intakeMode: 'quick_photo',
+      photoCount: 1,
+      clinicalNotes: 'Yanaqda sızanaqlar var.',
+    });
+
+    expect(snapshot.ageBand).toBe('not_specified');
+    expect(snapshot.symptomDuration).toBe('not_specified');
+    expect(snapshot.symptomProgression).toBe('not_specified');
+    expect(snapshot.symptomSeverity).toBeNull();
+    expect(JSON.stringify(snapshot)).not.toMatch(/30_44|1_4_weeks|stable/);
+
+    const { systemPrompt } = buildClinicalBriefPrompts(snapshot, 'az', 'Tibbi diaqnoz deyil.', {
+      hasImages: true,
+    });
+    expect(systemPrompt).toContain('not_specified');
+    expect(systemPrompt).toMatch(/NEVER guess, assume, fabricate/i);
   });
 });
 

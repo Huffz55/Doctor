@@ -18,9 +18,11 @@ import { BodyMapPicker, resolveBodyRegionLabel } from '@/components/forms/body-m
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  isPigmentedLesionBrief,
   resolveAbcdeMatrix,
   resolveIntakeEnumLabelAz,
   resolveLabMetrics,
+  resolveMorphologyReadout,
   resolveSpecialtyLabelAz,
 } from '@/lib/clinical/intake-labels';
 import { cn } from '@/lib/utils';
@@ -39,25 +41,16 @@ interface IntakeDetailPanelProps {
   onAppendToClinicianNote?: (snippet: string) => void;
 }
 
-const LIKELIHOOD_META: Record<
-  string,
-  { label: string; variant: 'primary' | 'warning' | 'neutral'; weightPct: number; barClass: string }
-> = {
+const LIKELIHOOD_BARS: Record<string, { weightPct: number; barClass: string }> = {
   primary_consideration: {
-    label: 'Əsas ehtimal',
-    variant: 'primary',
     weightPct: 84,
     barClass: 'bg-primary',
   },
   secondary_consideration: {
-    label: 'İkinci dərəcəli',
-    variant: 'warning',
     weightPct: 52,
     barClass: 'bg-accent-warm',
   },
   rule_out: {
-    label: 'İnkar edilməli',
-    variant: 'neutral',
     weightPct: 26,
     barClass: 'bg-ink-muted/60',
   },
@@ -115,34 +108,45 @@ const ABCDE_STATUS_META: Record<
   },
 };
 
+const OMITTED_ANSWER_TOKENS = new Set([
+  '',
+  'unspecified',
+  'not_specified',
+  'quick_photo_submission',
+  'prefer_not_to_say',
+  'none',
+]);
+
 function formatAnswerValue(
   field: IntakeSchemaDefinition['steps'][number]['fields'][number],
   rawValue: unknown
 ): string {
-  if (
-    rawValue === undefined ||
-    rawValue === null ||
-    rawValue === '' ||
-    rawValue === 'unspecified' ||
-    rawValue === 'quick_photo_submission'
-  ) {
+  if (rawValue === undefined || rawValue === null) {
+    return '—';
+  }
+  if (typeof rawValue === 'string' && OMITTED_ANSWER_TOKENS.has(rawValue.trim().toLowerCase())) {
     return '—';
   }
   const optionLabelByValue = new Map((field.options ?? []).map((opt) => [opt.value, opt.label.az]));
 
   if (Array.isArray(rawValue)) {
-    if (rawValue.length === 0) return 'Qeyd edilməyib';
+    const cleaned = rawValue.filter(
+      (item) => !OMITTED_ANSWER_TOKENS.has(String(item).trim().toLowerCase())
+    );
+    if (cleaned.length === 0) return '—';
     if (field.name === 'affectedAreas') {
-      return rawValue.map((item) => resolveBodyRegionLabel(String(item), 'az')).join(', ');
+      return cleaned.map((item) => resolveBodyRegionLabel(String(item), 'az')).join(', ');
     }
-    const resolved = rawValue
+    const resolved = cleaned
       .map((item) => resolveIntakeEnumLabelAz(String(item), optionLabelByValue))
       .filter((label) => label !== 'Qeyd edilməyib' && label !== '—');
-    return resolved.length > 0 ? resolved.join(', ') : 'Qeyd edilməyib';
+    return resolved.length > 0 ? resolved.join(', ') : '—';
   }
 
   if (field.type === 'scale') {
-    return `${String(rawValue)} / 10`;
+    const num = Number(rawValue);
+    if (!Number.isFinite(num) || num < 1) return '—';
+    return `${String(num)} / 10`;
   }
 
   return resolveIntakeEnumLabelAz(String(rawValue), optionLabelByValue);
@@ -230,16 +234,49 @@ export function IntakeDetailPanel({
     : { label: 'Yoxdur', variant: 'neutral' as const };
 
   const answersRecord = intake.answers as unknown as Record<string, unknown>;
-  const isQuickPhoto = intake.answers.intakeMode === 'quick_photo';
+  const isQuickPhoto =
+    intake.answers.intakeMode === 'quick_photo' || intake.answers.intakeMode === 'quick_note';
   const attachments = intake.attachments ?? [];
   const imageAttachments = attachments.filter((att) => att.mimeType !== 'application/pdf');
   const documentAttachments = attachments.filter((att) => att.mimeType === 'application/pdf');
-  const affectedAreas = Array.isArray(intake.answers.affectedAreas)
-    ? intake.answers.affectedAreas
-    : [];
+  const affectedAreas = useMemo(
+    () =>
+      Array.isArray(intake.answers.affectedAreas)
+        ? intake.answers.affectedAreas.filter(
+            (area) => !OMITTED_ANSWER_TOKENS.has(area.trim().toLowerCase()) && area !== 'other'
+          )
+        : [],
+    [intake.answers.affectedAreas]
+  );
+
+  const assessmentContext = useMemo(
+    () => ({
+      chiefComplaintCategory: intake.answers.chiefComplaintCategory,
+      specialtySlug: intake.specialtySlug,
+      affectedAreas,
+      clinicalNotes: intake.answers.clinicalNotes,
+    }),
+    [
+      intake.answers.chiefComplaintCategory,
+      intake.specialtySlug,
+      affectedAreas,
+      intake.answers.clinicalNotes,
+    ]
+  );
 
   const labMetrics = useMemo(() => (brief ? resolveLabMetrics(brief) : []), [brief]);
-  const abcdeTiles = useMemo(() => (brief ? resolveAbcdeMatrix(brief) : []), [brief]);
+  const showAbcde = useMemo(
+    () => (brief ? isPigmentedLesionBrief(brief, assessmentContext) : false),
+    [brief, assessmentContext]
+  );
+  const abcdeTiles = useMemo(
+    () => (brief && showAbcde ? resolveAbcdeMatrix(brief, assessmentContext) : []),
+    [brief, showAbcde, assessmentContext]
+  );
+  const morphologyReadout = useMemo(
+    () => (brief && !showAbcde ? resolveMorphologyReadout(brief, assessmentContext) : []),
+    [brief, showAbcde, assessmentContext]
+  );
 
   const activeAbcdeCriterion = useMemo(() => {
     if (abcdeTiles.length === 0) return null;
@@ -447,7 +484,6 @@ export function IntakeDetailPanel({
   if (view === 'intake') {
     return (
       <div data-testid="intake-anamnez-sheet" className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Calm 2-Column Key-Value Clinical Sheet */}
         <div className="space-y-6 lg:col-span-7">
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline pb-4">
             <div>
@@ -456,12 +492,7 @@ export function IntakeDetailPanel({
                 İxtisas: <span className="font-medium text-ink">{specialtyLabel}</span>
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {isQuickPhoto && <Badge variant="primary">Sürətli foto</Badge>}
-              <Badge variant="neutral">
-                {intake.source === 'post_booking' ? 'Qəbula bağlı' : 'Müstəqil'}
-              </Badge>
-            </div>
+            {isQuickPhoto && <Badge variant="primary">Sürətli müraciət</Badge>}
           </div>
 
           {formattedFields.length > 0 ? (
@@ -504,14 +535,13 @@ export function IntakeDetailPanel({
             </dl>
           ) : (
             <p className="text-sm text-ink-secondary">
-              Əlavə yazılı anamnez qeydi daxil edilməyib.
+              Əlavə yazılı anamnez məlumatı daxil edilməyib.
             </p>
           )}
 
           {renderDocumentsList()}
         </div>
 
-        {/* Right: Clean Anatomical Body Map */}
         <div className="space-y-4 lg:col-span-5">
           <div className="border-b border-hairline pb-3">
             <h5 className="text-sm font-semibold text-ink">Təsirlənən nahiyələr</h5>
@@ -544,17 +574,25 @@ export function IntakeDetailPanel({
   }
 
   /* --------------------------------------------------------------------------
-   * VIEW 1: AI Xülasə — Spacious 2-Column Executive Clinical Brief
+   * VIEW 1: AI Xülasə — Calm, 3-Second Scannable Clinical Brief
    * -------------------------------------------------------------------------- */
   const hasPhotos = imageAttachments.length > 0;
   const hasLabOrDocs =
     labMetrics.length > 0 || documentAttachments.length > 0 || Boolean(brief?.documentFindings);
   const showLeftColumn = hasPhotos || hasLabOrDocs || affectedAreas.length > 0;
   const topDifferentials = brief?.differentialConsiderations.slice(0, 3) ?? [];
+  const hasVisualSection = Boolean(
+    brief &&
+    (brief.visualFindings ||
+      brief.abcdeAssessment ||
+      brief.imageQualityNote ||
+      abcdeTiles.length > 0 ||
+      (hasPhotos && morphologyReadout.length > 0))
+  );
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      {/* LEFT COLUMN: Photo Inspector OR Lab Biomarkers + PDFs OR Body Map */}
+      {/* LEFT COLUMN: Clean Photo Inspector OR Lab Biomarkers + PDFs OR Body Map */}
       {showLeftColumn && (
         <div className="space-y-6 lg:col-span-5">
           {hasPhotos && (
@@ -607,7 +645,7 @@ export function IntakeDetailPanel({
         </div>
       )}
 
-      {/* RIGHT COLUMN: Calm, Scannable Executive AI Clinical Brief */}
+      {/* RIGHT COLUMN: Ultra-Calm, Scannable Clinical Brief */}
       <section
         className={cn(
           'relative flex flex-col space-y-6',
@@ -621,20 +659,16 @@ export function IntakeDetailPanel({
           />
         )}
 
-        {/* Executive Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+        {/* Quiet Header — Zero Badge Clutter */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h4 className="font-serif text-xl font-medium text-ink">AI Klinik Xülasə</h4>
-            <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-            {brief && (
-              <Badge
-                variant={hasUrgentRedFlag ? 'danger' : hasPriorityRedFlag ? 'warning' : 'neutral'}
-              >
-                {hasUrgentRedFlag
-                  ? 'Təcili diqqət'
-                  : hasPriorityRedFlag
-                    ? 'Prioritet baxış'
-                    : 'Standart'}
+            <h4 className="font-serif text-xl font-medium text-ink">Xülasə</h4>
+            {assessment && assessment.status !== 'completed' && (
+              <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+            )}
+            {brief && (hasUrgentRedFlag || hasPriorityRedFlag) && (
+              <Badge variant={hasUrgentRedFlag ? 'danger' : 'warning'}>
+                {hasUrgentRedFlag ? 'Təcili diqqət' : 'Prioritet baxış'}
               </Badge>
             )}
           </div>
@@ -686,97 +720,139 @@ export function IntakeDetailPanel({
 
         {brief ? (
           <div className={cn('space-y-6', retrying && 'opacity-65 transition-opacity')}>
-            {/* 1. Short Executive Clinical Summary */}
-            <p className="text-sm leading-relaxed text-ink">{brief.clinicalSummary}</p>
+            {/* 1. Clean 2-3 Line Executive Summary */}
+            <div className="space-y-3.5">
+              <p className="text-[15px] leading-relaxed text-ink">{brief.clinicalSummary}</p>
 
-            {/* 2. Single Highlight Alert (only when red flags exist) */}
-            {primaryRedFlag && (
-              <div
-                className={cn(
-                  'flex items-start justify-between gap-3 rounded-[var(--radius-md)] border px-4 py-3.5',
-                  primaryRedFlag.urgency === 'urgent_same_day'
-                    ? 'border-danger-fg/30 bg-danger-bg text-danger-fg'
-                    : 'border-warning-fg/25 bg-warning-bg text-warning-fg'
-                )}
-              >
-                <div className="flex items-start gap-2.5">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold">{primaryRedFlag.finding}</p>
-                    <p className="text-xs leading-relaxed opacity-90">{primaryRedFlag.reason}</p>
-                  </div>
-                </div>
-                <Badge
-                  variant={primaryRedFlag.urgency === 'urgent_same_day' ? 'danger' : 'warning'}
+              {/* Single Highlight Alert ONLY when red flags exist */}
+              {primaryRedFlag && (
+                <div
+                  className={cn(
+                    'flex items-start justify-between gap-3 rounded-[var(--radius-md)] border px-4 py-3',
+                    primaryRedFlag.urgency === 'urgent_same_day'
+                      ? 'border-danger-fg/30 bg-danger-bg text-danger-fg'
+                      : 'border-warning-fg/25 bg-warning-bg text-warning-fg'
+                  )}
                 >
-                  {URGENCY_LABELS[primaryRedFlag.urgency] ?? primaryRedFlag.urgency}
-                </Badge>
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-semibold">{primaryRedFlag.finding}</p>
+                      <p className="text-xs leading-relaxed opacity-90">{primaryRedFlag.reason}</p>
+                    </div>
+                  </div>
+                  <Badge
+                    variant={primaryRedFlag.urgency === 'urgent_same_day' ? 'danger' : 'warning'}
+                  >
+                    {URGENCY_LABELS[primaryRedFlag.urgency] ?? primaryRedFlag.urgency}
+                  </Badge>
+                </div>
+              )}
+            </div>
+
+            {/* 2. Top 3 Ranked Differential Bars (Clean Name + Subtle Bar + 1 Short Line) */}
+            {topDifferentials.length > 0 && (
+              <div className="space-y-3 border-t border-hairline pt-5">
+                <h5 className="text-sm font-semibold text-ink">Diferensial mülahizələr</h5>
+                <ul className="divide-y divide-hairline">
+                  {topDifferentials.map((diff, idx) => {
+                    const bar = LIKELIHOOD_BARS[diff.likelihoodBand] ?? {
+                      weightPct: 40,
+                      barClass: 'bg-ink-muted',
+                    };
+                    return (
+                      <li key={idx} className="space-y-1.5 py-2.5 first:pt-0 last:pb-0">
+                        <p className="text-sm font-medium text-ink">{diff.condition}</p>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className={cn('clinical-bar-fill h-full rounded-full', bar.barClass)}
+                            style={{ width: `${bar.weightPct}%` }}
+                          />
+                        </div>
+                        <p className="text-xs leading-relaxed text-ink-secondary">
+                          {diff.rationale}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
 
-            {/* 3. Compact 5-Letter ABCDE Bar & Visual Observations */}
-            {(brief.visualFindings ||
-              brief.abcdeAssessment ||
-              brief.imageQualityNote ||
-              abcdeTiles.length > 0) && (
+            {/* 3. Context-Aware İlkin qiymətləndirmə (ABCDE ONLY for pigmented lesions; Morphology Readout for inflammatory cases) */}
+            {hasVisualSection && (
               <div
                 data-testid="ai-visual-findings-card"
                 className="space-y-3.5 border-t border-hairline pt-5"
               >
-                <div className="flex items-baseline justify-between gap-2">
-                  <h5 className="text-xs font-semibold tracking-wide text-ink uppercase">
-                    ABCDE ilkin qiymətləndirmə
-                  </h5>
-                  {abcdeTiles.length > 0 && (
-                    <span className="text-xs text-ink-muted">Detal üçün seçin</span>
-                  )}
-                </div>
+                <h5 className="text-sm font-semibold text-ink">İlkin qiymətləndirmə</h5>
 
-                {abcdeTiles.length > 0 && (
-                  <div data-testid="abcde-visual-matrix" className="grid grid-cols-5 gap-2">
-                    {abcdeTiles.map((item) => {
-                      const meta = ABCDE_STATUS_META[item.status];
-                      const isSelected = activeAbcdeCriterion?.letter === item.letter;
-                      return (
-                        <button
-                          key={item.letter}
-                          type="button"
-                          data-testid={`abcde-tile-${item.letter}`}
-                          aria-pressed={isSelected}
-                          onClick={() => setSelectedAbcdeLetter(item.letter)}
-                          className={cn(
-                            'flex cursor-pointer flex-col items-center rounded-[var(--radius-md)] border px-2 py-2.5 text-center transition-colors',
-                            meta.tileClass,
-                            isSelected
-                              ? 'border-primary ring-1 ring-primary/30'
-                              : 'hover:border-border-strong'
-                          )}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-serif text-base font-semibold text-ink">
-                              {item.letter}
+                {showAbcde && abcdeTiles.length > 0 ? (
+                  <>
+                    <div data-testid="abcde-visual-matrix" className="grid grid-cols-5 gap-2">
+                      {abcdeTiles.map((item) => {
+                        const meta = ABCDE_STATUS_META[item.status];
+                        const isSelected = activeAbcdeCriterion?.letter === item.letter;
+                        return (
+                          <button
+                            key={item.letter}
+                            type="button"
+                            data-testid={`abcde-tile-${item.letter}`}
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedAbcdeLetter(item.letter)}
+                            className={cn(
+                              'flex cursor-pointer flex-col items-center rounded-[var(--radius-md)] border px-2 py-2.5 text-center transition-colors',
+                              meta.tileClass,
+                              isSelected
+                                ? 'border-primary ring-1 ring-primary/30'
+                                : 'hover:border-border-strong'
+                            )}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif text-base font-semibold text-ink">
+                                {item.letter}
+                              </span>
+                              <span
+                                className={cn('h-2 w-2 rounded-full', meta.dotClass)}
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <span className="mt-0.5 line-clamp-1 text-[11px] text-ink-secondary">
+                              {item.title}
                             </span>
-                            <span
-                              className={cn('h-2 w-2 rounded-full', meta.dotClass)}
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <span className="mt-0.5 line-clamp-1 text-[11px] text-ink-secondary">
-                            {item.title}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                {activeAbcdeCriterion && (
-                  <p className="text-sm leading-relaxed text-ink-secondary">
-                    <span className="font-semibold text-ink">
-                      {activeAbcdeCriterion.letter} · {activeAbcdeCriterion.title}:
-                    </span>{' '}
-                    {activeAbcdeCriterion.note}
-                  </p>
+                    {activeAbcdeCriterion && (
+                      <p className="text-sm leading-relaxed text-ink-secondary">
+                        <span className="font-semibold text-ink">
+                          {activeAbcdeCriterion.letter} · {activeAbcdeCriterion.title}:
+                        </span>{' '}
+                        {activeAbcdeCriterion.note}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  morphologyReadout.length > 0 && (
+                    <dl
+                      data-testid="clinical-morphology-readout"
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                    >
+                      {morphologyReadout.map((item) => (
+                        <div
+                          key={item.label}
+                          className="rounded-[var(--radius-md)] border border-hairline bg-canvas px-3.5 py-2.5"
+                        >
+                          <dt className="text-xs font-medium text-ink-muted">{item.label}</dt>
+                          <dd className="mt-1 text-xs leading-relaxed font-medium text-ink">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )
                 )}
 
                 {brief.visualFindings && (
@@ -794,15 +870,15 @@ export function IntakeDetailPanel({
               </div>
             )}
 
-            {/* 4. Lab Summary & Biomarkers (when present) */}
+            {/* Lab Summary & Biomarkers (when present) */}
             {(labMetrics.length > 0 || brief.documentFindings) && (
               <div
                 data-testid="ai-document-findings-card"
                 className="space-y-3 border-t border-hairline pt-5"
               >
-                <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-ink uppercase">
-                  <FlaskConical className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>Laborator hesabat xülasəsi</span>
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <FlaskConical className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Laborator göstəricilər</span>
                 </p>
 
                 {hasPhotos && labMetrics.length > 0 && renderLabBars()}
@@ -815,43 +891,7 @@ export function IntakeDetailPanel({
               </div>
             )}
 
-            {/* 5. Top 3 Differential Lines (Clean Borderless Rows) */}
-            {topDifferentials.length > 0 && (
-              <div className="space-y-3 border-t border-hairline pt-5">
-                <h5 className="text-xs font-semibold tracking-wide text-ink uppercase">
-                  Diferensial mülahizələr
-                </h5>
-                <ul className="divide-y divide-hairline">
-                  {topDifferentials.map((diff, idx) => {
-                    const meta = LIKELIHOOD_META[diff.likelihoodBand] ?? {
-                      label: diff.likelihoodBand,
-                      variant: 'neutral' as const,
-                      weightPct: 40,
-                      barClass: 'bg-ink-muted',
-                    };
-                    return (
-                      <li key={idx} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-medium text-ink">{diff.condition}</span>
-                          <Badge variant={meta.variant}>{meta.label}</Badge>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                          <div
-                            className={cn('clinical-bar-fill h-full rounded-full', meta.barClass)}
-                            style={{ width: `${meta.weightPct}%` }}
-                          />
-                        </div>
-                        <p className="text-sm leading-relaxed text-ink-secondary">
-                          {diff.rationale}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-
-            {/* 6. Calm Collapsible Suggested Questions + 1-Click Copy to Note */}
+            {/* 4. Collapsible Suggested Questions + 1-Click Copy to Note */}
             {brief.suggestedFollowUpQuestions.length > 0 && (
               <div className="border-t border-hairline pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

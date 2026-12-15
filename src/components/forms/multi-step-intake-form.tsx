@@ -204,12 +204,12 @@ export function MultiStepIntakeForm({
         mode === 'quick_photo'
           ? {
               intakeMode: 'quick_photo' as const,
-              ageBand: 'unspecified' as const,
-              chiefComplaintCategory: 'quick_photo_submission',
+              ageBand: 'not_specified' as const,
+              chiefComplaintCategory: 'not_specified',
               affectedAreas,
-              symptomDuration: 'unspecified' as const,
-              symptomSeverity: 5,
-              symptomProgression: 'unspecified' as const,
+              symptomDuration: 'not_specified' as const,
+              symptomSeverity: null,
+              symptomProgression: 'not_specified' as const,
               warningSigns: [],
               allergies: [],
               currentMedications: [],

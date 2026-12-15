@@ -455,30 +455,24 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </div>
         }
         rightSlot={
-          <div className="mx-auto w-full max-w-[298px] px-2 pb-2 lg:ml-auto lg:mr-0 lg:max-w-[308px]">
-            <div className="group relative">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 rounded-t-[124px] rounded-b-xl border border-accent-warm/45 transition-[transform,border-color] duration-700 ease-out group-hover:translate-x-2.5 group-hover:translate-y-2.5 group-hover:border-accent-warm/80"
-              />
-              <div className="relative overflow-hidden rounded-t-[120px] rounded-b-xl border border-[var(--border-subtle)] bg-surface-subtle p-1.5 shadow-[0_18px_40px_-24px_rgba(9,34,53,0.28)] transition-colors duration-500 group-hover:border-accent-warm/60">
-                <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-t-[114px] rounded-b-lg bg-surface-muted">
-                  {portraitSrc ? (
-                    <Image
-                      src={portraitSrc}
-                      alt={doctorName}
-                      fill
-                      priority
-                      loading="eager"
-                      sizes="(max-width: 1024px) 290px, 300px"
-                      className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center p-8">
-                      <span className="font-serif text-xl text-ink-muted">{doctorName}</span>
-                    </div>
-                  )}
-                </div>
+          <div className="mx-auto w-full max-w-[310px] lg:ml-auto lg:mr-0 lg:max-w-[330px]">
+            <div className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-surface-elevated p-2 ring-1 ring-ink/5 shadow-[0_24px_56px_-26px_rgba(9,34,53,0.24)] transition-[border-color,box-shadow] duration-500 hover:border-primary-border">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-muted">
+                {portraitSrc ? (
+                  <Image
+                    src={portraitSrc}
+                    alt={doctorName}
+                    fill
+                    priority
+                    loading="eager"
+                    sizes="(max-width: 1024px) 300px, 320px"
+                    className="clinical-media-settle object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-8">
+                    <span className="font-serif text-xl text-ink-muted">{doctorName}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

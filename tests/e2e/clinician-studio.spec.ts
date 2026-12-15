@@ -172,6 +172,15 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
     expect(statusPatchRes.status()).toBe(200);
     await expect(apptRow).toContainText('Təsdiqlənmiş');
 
+    // Dedicated single-patient full-page focus mode (Tam səhifədə aç -> ← Qəbullara qayıt)
+    await apptRow.getByTestId(`expand-appointment-${refCode}`).click();
+    await page.getByTestId(`open-full-dossier-${refCode}`).click();
+    await page.waitForURL(/\/clinician\/appointments\/.+/);
+    await expect(page.getByTestId('patient-focus-dossier')).toBeVisible();
+    await expect(page.getByTestId('patient-focus-dossier')).toContainText('E2E Clinician Patient');
+    await page.getByTestId('back-to-appointments-link').click();
+    await page.waitForURL(/\/clinician$/);
+
     // Tab 2: publish temporary article, verify live on /guides, then delete cleanly
     await page.getByRole('tab', { name: /Məzmun/i }).click();
     await page.getByRole('button', { name: /Yeni məqalə/i }).click();

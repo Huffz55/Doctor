@@ -153,6 +153,113 @@ describe('QuickBookingFlow (20-second booking + optional Step 2 intake)', () => 
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: azMessages.booking.skipOptionalIntake })).toBeTruthy();
   });
+
+  it('uses Saat aralığı dropdown and sends not_specified defaults (never fabricated 30_44/1_4_weeks) for inline AI drawer, without encryption banner', async () => {
+    const user = userEvent.setup();
+    const intakeBodies: unknown[] = [];
+    const appointmentBodies: unknown[] = [];
+
+    const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/appointments')) {
+        appointmentBodies.push(JSON.parse(String(init?.body ?? '{}')));
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            data: {
+              referenceCode: 'PRV-519204',
+              intakeLinkToken: 'secure-single-use-token-9876543210',
+              intakeLinkExpiresAt: '2026-12-02T17:00:00Z',
+              summary: {
+                consultationType: 'in_clinic',
+                locationName: 'Məlhəm Beynəlxalq Hospital',
+                city: 'Bakı',
+                preferredDate: '2026-12-07',
+                preferredTimeWindow: 'afternoon',
+                specialtySlug: 'dermatologiya',
+              },
+            },
+          }),
+          { status: 201 }
+        );
+      }
+      if (url.includes('/api/intake')) {
+        intakeBodies.push(JSON.parse(String(init?.body ?? '{}')));
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            data: { intakeId: '66666666-6666-4666-8666-666666666666', status: 'received' },
+          }),
+          { status: 201 }
+        );
+      }
+      return new Response('{}', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <NextIntlClientProvider locale="az" messages={azMessages}>
+        <QuickBookingFlow
+          locale="az"
+          options={MOCK_OPTIONS}
+          specialties={[
+            {
+              id: '44444444-4444-4444-8444-444444444444',
+              slug: 'dermatologiya',
+              title: 'Dermatologiya',
+              shortSummary: 'Summary',
+              heroImageUrl: null,
+              iconKey: 'stethoscope',
+              intakeSchemaSlug: 'dermatology-v1',
+            },
+          ]}
+          intakeSchema={getIntakeSchema('dermatologiya')}
+          consentVersion="2026-12-v1"
+          turnstileSiteKey=""
+          devBypassTurnstile
+        />
+      </NextIntlClientProvider>
+    );
+
+    // Unified 3-column filter row includes Saat aralığı dropdown
+    const timeSelect = screen.getByTestId('booking-time-filter') as HTMLSelectElement;
+    await user.selectOptions(timeSelect, 'afternoon');
+    expect(timeSelect.value).toBe('afternoon');
+
+    await user.type(screen.getByLabelText(azMessages.booking.patientName), 'Ləman Quliyeva');
+    await user.type(screen.getByLabelText(azMessages.booking.patientPhone), '050 611 22 33');
+
+    // Open inline AI drawer, enter only a brief note (no age/duration/progression)
+    await user.click(screen.getByTestId('booking-ai-toggle'));
+    await user.type(
+      screen.getByLabelText(azMessages.booking.aiNoteLabel),
+      'Alın nahiyəsində sızanaqlar yaranıb'
+    );
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: azMessages.booking.submit }));
+
+    await waitFor(() => {
+      expect(screen.getByText('PRV-519204')).toBeTruthy();
+    });
+
+    expect(appointmentBodies).toHaveLength(1);
+    expect((appointmentBodies[0] as { preferredTimeWindow: string }).preferredTimeWindow).toBe(
+      'afternoon'
+    );
+
+    expect(intakeBodies).toHaveLength(1);
+    const sentAnswers = (intakeBodies[0] as { answers: Record<string, unknown> }).answers;
+    expect(sentAnswers.ageBand).toBe('not_specified');
+    expect(sentAnswers.symptomDuration).toBe('not_specified');
+    expect(sentAnswers.symptomProgression).toBe('not_specified');
+    expect(sentAnswers.symptomSeverity).toBeNull();
+    expect(JSON.stringify(sentAnswers)).not.toContain('30_44');
+    expect(JSON.stringify(sentAnswers)).not.toContain('1_4_weeks');
+
+    // Green technical encryption/AI confirmation box must NOT appear after booking
+    expect(screen.queryByTestId('booking-ai-attached-banner')).toBeNull();
+    expect(document.body.textContent).not.toContain('şifrələnərək həkimə göndərildi');
+  });
 });
 
 describe('MultiStepIntakeForm (versioned consent & zero AI output exposure)', () => {

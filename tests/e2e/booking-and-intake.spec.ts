@@ -62,10 +62,11 @@ test.describe('Booking -> Optional Intake -> Encrypted DB & CLI Roundtrip (Produ
 
     await page.goto('/book', { waitUntil: 'load' });
 
-    // Clean distraction-free /book: zero sidebar, 2-column City + Custom Calendar bar, no specialty dropdown, no sparkle icon
+    // Clean distraction-free /book: zero sidebar, unified 3-column City + Custom Calendar + Time Window bar
     await expect(page.locator('main aside')).toHaveCount(0);
     await expect(page.getByTestId('booking-filter-bar')).toBeVisible();
     await expect(page.getByTestId('booking-city-filter')).toBeVisible();
+    await expect(page.getByTestId('booking-time-filter')).toBeVisible();
     await expect(page.locator('label[for="booking-location"]')).toHaveText('Şəhər');
     await expect(page.getByTestId('booking-specialty-filter')).toHaveCount(0);
     await expect(page.getByTestId('booking-date-button')).toBeVisible();

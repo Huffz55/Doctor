@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ClipboardList,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -92,16 +91,6 @@ export function PostBookingConfirmation({
             </dd>
           </div>
         </dl>
-
-        {aiAttachedSubmitted && (
-          <div
-            data-testid="booking-ai-attached-banner"
-            className="flex items-center gap-2.5 rounded-xl border border-success-fg/25 bg-success-bg px-4 py-3 text-sm font-medium text-success-fg"
-          >
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{t('aiAttachedConfirmed')}</span>
-          </div>
-        )}
 
         {/* Primary 1-Click Actions: Add to Google Calendar + Status Check */}
         <div className="flex flex-wrap items-center gap-3 pt-1">

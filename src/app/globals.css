@@ -434,6 +434,52 @@
   transform: scale(1.03);
 }
 
+/* Restrained GPU-only entrance reveal & silky card/media hover polish */
+@keyframes clinical-soft-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.clinical-soft-reveal {
+  animation: clinical-soft-reveal 480ms var(--ease-clinical) both;
+}
+
+.clinical-soft-reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.clinical-soft-reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+.clinical-card-hover {
+  transition:
+    transform 300ms var(--ease-clinical),
+    border-color 300ms var(--ease-clinical),
+    box-shadow 340ms var(--ease-clinical);
+}
+
+.clinical-card-hover:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--color-primary-border);
+  box-shadow: 0 18px 40px -26px rgba(9, 34, 53, 0.22);
+}
+
+.clinical-media-settle {
+  transition: transform 680ms var(--ease-clinical);
+  will-change: transform;
+}
+
+.group:hover .clinical-media-settle {
+  transform: scale(1.025);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -443,6 +489,7 @@
 @media (prefers-reduced-motion: reduce) {
   .clinical-hero-enter,
   .clinical-popover-enter,
+  .clinical-soft-reveal,
   .clinical-shimmer,
   .clinical-scan-sweep,
   .clinical-focus-ring-pulse,

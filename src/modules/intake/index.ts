@@ -296,12 +296,21 @@ export async function submitPreVisitIntake(
     throw err;
   }
 
-  // Mode-specific requirements: quick_photo needs >=1 photo; full intake needs >=1 affected area
+  // Mode-specific requirements: quick_photo needs >=1 photo; quick_note needs note or photo; full intake needs >=1 affected area
   if (input.answers.intakeMode === 'quick_photo') {
     if (validatedAttachments.length === 0) {
       throw new IntakeError('VALIDATION_FAILED', 400, 'At least one photo is required', {
         photos: 'photo_required',
       });
+    }
+  } else if (input.answers.intakeMode === 'quick_note') {
+    if (validatedAttachments.length === 0 && input.answers.clinicalNotes.trim().length === 0) {
+      throw new IntakeError(
+        'VALIDATION_FAILED',
+        400,
+        'At least a brief clinical note or photo is required',
+        { 'answers.clinicalNotes': 'note_required' }
+      );
     }
   } else if (input.answers.affectedAreas.length === 0) {
     throw new IntakeError('VALIDATION_FAILED', 400, 'At least one affected area is required', {

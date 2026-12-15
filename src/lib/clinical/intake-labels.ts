@@ -66,6 +66,8 @@ const INTAKE_ENUM_LABELS_AZ: Record<string, string> = {
   blood_thinners: 'Qan durulaşdırıcı istifadəsi',
   keloid_history: 'Keloid çapıq meyli',
   none: 'Qeyd edilməyib',
+  not_specified: 'Qeyd edilməyib',
+  unspecified: 'Qeyd edilməyib',
 };
 
 export function resolveSpecialtyLabelAz(rawSlug: string | null | undefined): string {
@@ -209,11 +211,120 @@ const DEFAULT_ABCDE_TITLES: Record<AbcdeCriterion['letter'], string> = {
   E: 'Təkamül',
 };
 
+const PIGMENTED_LESION_RE =
+  /\b(?:xal|xallar|nevus|melanom|melanosit|mole|lentigo|keratoz|bazalioma|piqmentli törəmə|piqmentli ocaq|atipik törəmə|abcde)\b/i;
+
+const INFLAMMATORY_OR_HAIR_RE =
+  /\b(?:akne|acne|sızanaq|komedon|pustul|papulopustul|rozasea|rosacea|saç tökülmə|alopesiy|telogen|trixolog|ekzema|dermatit|psoriaz|sədəf|ürtiker|səpgi|qızartı|tinea|göbələk)\b/i;
+
+export interface ClinicalAssessmentContext {
+  chiefComplaintCategory?: string | null;
+  specialtySlug?: string | null;
+  affectedAreas?: string[] | null;
+  clinicalNotes?: string | null;
+}
+
+export interface MorphologyReadoutItem {
+  label: string;
+  value: string;
+}
+
 /**
- * Returns structured 5-tile ABCDE matrix if present on the brief,
- * or derives a clean 5-tile matrix when dermatological photo findings exist.
+ * Determines whether a clinical brief represents a pigmented lesion / mole check
+ * where international ABCDE melanoma screening criteria are clinically appropriate.
  */
-export function resolveAbcdeMatrix(brief: ClinicalBrief): AbcdeCriterion[] {
+export function isPigmentedLesionBrief(
+  brief: ClinicalBrief,
+  context?: ClinicalAssessmentContext
+): boolean {
+  const complaint = (context?.chiefComplaintCategory ?? '').toLowerCase();
+  if (complaint === 'mole_check' || complaint === 'mole_lesion') {
+    return true;
+  }
+
+  const differentialsText = brief.differentialConsiderations
+    .map((d) => `${d.condition} ${d.rationale}`)
+    .join(' ');
+  const combined = [
+    brief.clinicalSummary,
+    brief.visualFindings ?? '',
+    brief.abcdeAssessment ?? '',
+    differentialsText,
+    context?.clinicalNotes ?? '',
+  ].join(' ');
+
+  const hasPigmentedSignal = PIGMENTED_LESION_RE.test(combined);
+  if (hasPigmentedSignal) return true;
+
+  if (INFLAMMATORY_OR_HAIR_RE.test(combined)) {
+    return false;
+  }
+
+  return false;
+}
+
+/**
+ * Extracts a calm 3-item clinical morphology readout for non-mole inflammatory / hair cases
+ * (Localization, Primary elements, Inflammation / spread) instead of forcing melanoma ABCDE.
+ */
+export function resolveMorphologyReadout(
+  brief: ClinicalBrief,
+  context?: ClinicalAssessmentContext
+): MorphologyReadoutItem[] {
+  const focusLabels = (brief.visualFocusRegions ?? []).map((r) => r.label.trim()).filter(Boolean);
+
+  const localization =
+    focusLabels.length > 0
+      ? focusLabels.slice(0, 2).join(', ')
+      : context?.affectedAreas && context.affectedAreas.length > 0
+        ? context.affectedAreas
+            .filter((a) => a !== 'other' && a !== 'not_specified')
+            .map((a) => resolveIntakeEnumLabelAz(a))
+            .join(', ') || 'Əyani müayinədə dəqiqləşdiriləcək'
+        : 'Görüntü üzrə lokal ocaq';
+
+  const findingsSentence = brief.visualFindings?.trim() || '';
+  const firstClause = findingsSentence
+    .split(/[.;]\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean)[0];
+
+  const primaryElements =
+    firstClause && firstClause.length <= 140
+      ? firstClause
+      : brief.differentialConsiderations[0]?.condition || 'Əyani baxışda qiymətləndiriləcək';
+
+  const hasPriorityRegion = (brief.visualFocusRegions ?? []).some((r) => r.severity === 'priority');
+  const hasModerateRegion = (brief.visualFocusRegions ?? []).some((r) => r.severity === 'moderate');
+  const hasRedFlag = brief.redFlags.length > 0;
+  const lowerFindings = `${findingsSentence} ${brief.clinicalSummary}`.toLowerCase();
+
+  let spreadValue = 'Lokal / stabil gediş';
+  if (hasRedFlag || hasPriorityRegion || /kəskin|yayıl|şişkin|pustul|iltihab/.test(lowerFindings)) {
+    spreadValue = 'Aktiv iltihabi əlamətlər — əyani baxış vacibdir';
+  } else if (hasModerateRegion || /qızartı|eritem|qabıq|komedon|papul/.test(lowerFindings)) {
+    spreadValue = 'Orta səviyyəli səthi əlamətlər';
+  }
+
+  return [
+    { label: 'Lokalizasiya', value: localization },
+    { label: 'Əsas elementlər', value: primaryElements },
+    { label: 'İltihab / yayılma', value: spreadValue },
+  ];
+}
+
+/**
+ * Returns structured 5-tile ABCDE matrix ONLY when appropriate for pigmented lesion / mole evaluation
+ * (or when explicitly present in brief without a conflicting non-mole context).
+ */
+export function resolveAbcdeMatrix(
+  brief: ClinicalBrief,
+  context?: ClinicalAssessmentContext
+): AbcdeCriterion[] {
+  if (context && !isPigmentedLesionBrief(brief, context)) {
+    return [];
+  }
+
   if (Array.isArray(brief.abcdeMatrix) && brief.abcdeMatrix.length > 0) {
     const byLetter = new Map(brief.abcdeMatrix.map((c) => [c.letter, c]));
     return (['A', 'B', 'C', 'D', 'E'] as const).map(
@@ -225,6 +336,10 @@ export function resolveAbcdeMatrix(brief: ClinicalBrief): AbcdeCriterion[] {
           note: 'Əyani dermatoskopiya zamanı dəqiqləşdiriləcək.',
         }
     );
+  }
+
+  if (!isPigmentedLesionBrief(brief, context)) {
+    return [];
   }
 
   const combined = `${brief.abcdeAssessment ?? ''} ${brief.visualFindings ?? ''}`.trim();

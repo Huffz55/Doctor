@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowRight, ScanLine } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -57,23 +57,12 @@ export function AiScanShowcase() {
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-16 left-5 h-7 w-7 border-b-2 border-l-2 border-accent-warm/90"
+              className="pointer-events-none absolute bottom-5 left-5 h-7 w-7 border-b-2 border-l-2 border-accent-warm/90"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-16 right-5 h-7 w-7 border-b-2 border-r-2 border-accent-warm/90"
+              className="pointer-events-none absolute bottom-5 right-5 h-7 w-7 border-b-2 border-r-2 border-accent-warm/90"
             />
-
-            {/* Minimal Bottom Status Strip */}
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/20 bg-cinema/80 px-3.5 py-2.5 text-xs text-on-anchor backdrop-blur-md">
-              <span className="flex items-center gap-2 font-medium">
-                <ScanLine className="h-3.5 w-3.5 text-accent-warm" aria-hidden="true" />
-                <span>{t('step2ScanStatus')}</span>
-              </span>
-              <span className="font-mono text-[11px] text-accent-warm-border tabular-nums">
-                ABCDE
-              </span>
-            </div>
           </div>
         </div>
 

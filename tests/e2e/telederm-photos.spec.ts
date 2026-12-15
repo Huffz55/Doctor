@@ -262,12 +262,13 @@ test.describe('Teledermatology Quick Photo + 2D Body Map + Clinician Lightbox', 
     await expect(zoomLayer).toHaveAttribute('data-zoom', '1x');
     await expect.poll(getScale).toBeCloseTo(1, 2);
 
-    // Verify visual AI findings card renders cleanly
+    // Verify visual AI findings card renders cleanly with context-aware İlkin qiymətləndirmə
     const visualCard = page.getByTestId('ai-visual-findings-card');
     await expect(visualCard).toBeVisible();
     if (seededVisualBrief) {
       await expect(visualCard).toContainText('Vizual müşahidələr');
-      await expect(visualCard).toContainText('ABCDE ilkin qiymətləndirmə');
+      await expect(visualCard).toContainText('İlkin qiymətləndirmə');
+      await expect(page.getByTestId('abcde-visual-matrix')).toBeVisible();
     }
 
     // Open Lightbox -> zoom 2x -> close via Escape

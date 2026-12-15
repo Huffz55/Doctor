@@ -35,20 +35,30 @@ export type IntakeSchemaDefinition = z.infer<typeof IntakeSchemaDefinitionSchema
 const DERMATOLOGY_V1_SCHEMA = IntakeSchemaDefinitionSchema.parse(dermatologyV1Raw);
 
 export const ClinicalAnswersSchema = z.object({
-  intakeMode: z.enum(['full', 'quick_photo']).default('full'),
+  intakeMode: z.enum(['full', 'quick_photo', 'quick_note']).default('full'),
   ageBand: z
-    .enum(['under_18', '18_29', '30_44', '45_59', '60_plus', 'unspecified'])
-    .default('unspecified'),
-  sexAtBirth: z.enum(['female', 'male', 'prefer_not_to_say']).optional(),
-  chiefComplaintCategory: z.string().trim().min(1).max(64).default('quick_photo_submission'),
+    .enum(['under_18', '18_29', '30_44', '45_59', '60_plus', 'unspecified', 'not_specified'])
+    .optional()
+    .default('not_specified'),
+  sexAtBirth: z.enum(['female', 'male', 'prefer_not_to_say', 'not_specified']).optional(),
+  chiefComplaintCategory: z.string().trim().min(1).max(64).optional().default('not_specified'),
   affectedAreas: z.array(z.string().trim().min(1).max(64)).max(10).default([]),
   symptomDuration: z
-    .enum(['under_1_week', '1_4_weeks', '1_6_months', 'over_6_months', 'unspecified'])
-    .default('unspecified'),
-  symptomSeverity: z.coerce.number().int().min(1).max(10).default(5),
+    .enum([
+      'under_1_week',
+      '1_4_weeks',
+      '1_6_months',
+      'over_6_months',
+      'unspecified',
+      'not_specified',
+    ])
+    .optional()
+    .default('not_specified'),
+  symptomSeverity: z.coerce.number().int().min(1).max(10).nullable().optional(),
   symptomProgression: z
-    .enum(['improving', 'stable', 'worsening', 'recurring_flares', 'unspecified'])
-    .default('unspecified'),
+    .enum(['improving', 'stable', 'worsening', 'recurring_flares', 'unspecified', 'not_specified'])
+    .optional()
+    .default('not_specified'),
   warningSigns: z.array(z.string().trim().min(1).max(64)).max(10).default([]),
   allergies: z.array(z.string().trim().min(1).max(160)).max(12).default([]),
   currentMedications: z.array(z.string().trim().min(1).max(160)).max(12).default([]),

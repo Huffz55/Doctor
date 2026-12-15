@@ -81,6 +81,20 @@ function sanitizeSafeToken(raw: unknown, fallback: string): string {
   return trimmed || fallback;
 }
 
+function sanitizeOptionalDemographicToken(raw: unknown): string {
+  if (typeof raw !== 'string') return 'not_specified';
+  const trimmed = raw.trim().slice(0, 64);
+  if (
+    !trimmed ||
+    trimmed === 'unspecified' ||
+    trimmed === 'not_specified' ||
+    trimmed === 'quick_photo_submission'
+  ) {
+    return 'not_specified';
+  }
+  return trimmed;
+}
+
 /**
  * Mandatory structural PII stripping layer:
  * Constructs a brand-new allowlisted AnonymizedClinicalSnapshot containing ONLY
@@ -91,34 +105,44 @@ export function stripPiiForClinicalAnalysis(
   rawAnswers: Record<string, unknown>,
   knownPii?: KnownPatientPii
 ): AnonymizedClinicalSnapshot {
-  const rawSeverity = Number(rawAnswers.symptomSeverity);
+  const hasSeverityValue =
+    rawAnswers.symptomSeverity !== null &&
+    rawAnswers.symptomSeverity !== undefined &&
+    rawAnswers.symptomSeverity !== '';
+  const rawSeverity = hasSeverityValue ? Number(rawAnswers.symptomSeverity) : Number.NaN;
   const symptomSeverity =
     Number.isFinite(rawSeverity) && rawSeverity >= 1 && rawSeverity <= 10
       ? Math.round(rawSeverity)
-      : 5;
+      : null;
 
   const rawNotes = typeof rawAnswers.clinicalNotes === 'string' ? rawAnswers.clinicalNotes : '';
-  const intakeMode = rawAnswers.intakeMode === 'quick_photo' ? 'quick_photo' : 'full';
+  const intakeMode =
+    rawAnswers.intakeMode === 'quick_photo' || rawAnswers.intakeMode === 'quick_note'
+      ? rawAnswers.intakeMode
+      : 'full';
   const rawPhotoCount = Number(rawAnswers.photoCount);
   const photoCount =
     Number.isFinite(rawPhotoCount) && rawPhotoCount > 0
       ? Math.min(3, Math.round(rawPhotoCount))
       : undefined;
 
+  const rawSex = typeof rawAnswers.sexAtBirth === 'string' ? rawAnswers.sexAtBirth.trim() : '';
+  const sexAtBirth =
+    rawSex && rawSex !== 'not_specified' && rawSex !== 'prefer_not_to_say'
+      ? rawSex.slice(0, 32)
+      : undefined;
+
   return {
     specialtySlug: sanitizeSafeToken(rawAnswers.specialtySlug, 'dermatologiya'),
-    ...(intakeMode === 'quick_photo' ? { intakeMode } : {}),
+    ...(intakeMode !== 'full' ? { intakeMode } : {}),
     ...(photoCount !== undefined ? { photoCount } : {}),
-    ageBand: sanitizeSafeToken(rawAnswers.ageBand, 'unspecified'),
-    sexAtBirth:
-      typeof rawAnswers.sexAtBirth === 'string' && rawAnswers.sexAtBirth.trim()
-        ? rawAnswers.sexAtBirth.trim().slice(0, 32)
-        : undefined,
-    chiefComplaintCategory: sanitizeSafeToken(rawAnswers.chiefComplaintCategory, 'general'),
+    ageBand: sanitizeOptionalDemographicToken(rawAnswers.ageBand),
+    ...(sexAtBirth ? { sexAtBirth } : {}),
+    chiefComplaintCategory: sanitizeOptionalDemographicToken(rawAnswers.chiefComplaintCategory),
     affectedAreas: sanitizeStringArray(rawAnswers.affectedAreas, knownPii, 10),
-    symptomDuration: sanitizeSafeToken(rawAnswers.symptomDuration, 'unspecified'),
+    symptomDuration: sanitizeOptionalDemographicToken(rawAnswers.symptomDuration),
     symptomSeverity,
-    symptomProgression: sanitizeSafeToken(rawAnswers.symptomProgression, 'stable'),
+    symptomProgression: sanitizeOptionalDemographicToken(rawAnswers.symptomProgression),
     warningSigns: sanitizeStringArray(rawAnswers.warningSigns, knownPii, 10),
     allergies: sanitizeStringArray(rawAnswers.allergies, knownPii, 12),
     currentMedications: sanitizeStringArray(rawAnswers.currentMedications, knownPii, 12),

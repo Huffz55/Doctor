@@ -90,14 +90,14 @@ export interface ClinicalImageInput {
 
 export interface AnonymizedClinicalSnapshot {
   specialtySlug: string;
-  intakeMode?: 'full' | 'quick_photo';
+  intakeMode?: 'full' | 'quick_photo' | 'quick_note';
   photoCount?: number;
   ageBand: string;
   sexAtBirth?: string;
   chiefComplaintCategory: string;
   affectedAreas: string[];
   symptomDuration: string;
-  symptomSeverity: number;
+  symptomSeverity?: number | null;
   symptomProgression: string;
   warningSigns: string[];
   allergies: string[];

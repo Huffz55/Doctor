@@ -359,19 +359,18 @@ export function QuickBookingFlow({
             consentVersion,
             turnstileToken: '',
             answers: {
-              intakeMode: aiPhotos.length > 0 ? ('quick_photo' as const) : ('full' as const),
-              ageBand: '30_44',
-              sexAtBirth: 'prefer_not_to_say',
-              chiefComplaintCategory: 'rash_itching',
-              affectedAreas: ['other'],
-              symptomDuration: '1_4_weeks',
-              symptomSeverity: 5,
-              symptomProgression: 'stable',
-              warningSigns: ['none'],
+              intakeMode: aiPhotos.length > 0 ? ('quick_photo' as const) : ('quick_note' as const),
+              ageBand: 'not_specified' as const,
+              chiefComplaintCategory: 'not_specified',
+              affectedAreas: [],
+              symptomDuration: 'not_specified' as const,
+              symptomSeverity: null,
+              symptomProgression: 'not_specified' as const,
+              warningSigns: [],
               allergies: [],
               currentMedications: [],
               priorTreatments: [],
-              comorbidityFlags: ['none'],
+              comorbidityFlags: [],
               clinicalNotes: aiNote.trim(),
             },
           };
@@ -453,8 +452,8 @@ export function QuickBookingFlow({
       data-testid="quick-booking-form"
       className="space-y-5 rounded-2xl border border-hairline bg-surface-elevated p-5 shadow-[0_18px_46px_-28px_rgba(9,34,53,0.16)] sm:p-7"
     >
-      {/* Clean 2-Column Filter Bar: City + Custom Theme-Matched Date Picker */}
-      <div data-testid="booking-filter-bar" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {/* Unified 3-Column Filter Row: Şəhər · Tarix · Saat aralığı */}
+      <div data-testid="booking-filter-bar" className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
         {/* 1. City Filter */}
         <div className="space-y-1.5">
           <Label htmlFor="booking-location">{t('cityFormatLabel')}</Label>
@@ -518,6 +517,24 @@ export function QuickBookingFlow({
             />
           )}
         </div>
+
+        {/* 3. Time Window Dropdown */}
+        <div className="space-y-1.5">
+          <Label htmlFor="booking-time-window">{t('preferredWindow')}</Label>
+          <NativeSelect
+            id="booking-time-window"
+            data-testid="booking-time-filter"
+            value={preferredTimeWindow}
+            onChange={(e) => setPreferredTimeWindow(e.target.value as TimeWindow)}
+            className="min-h-[44px]"
+          >
+            {timeWindows.map((win) => (
+              <option key={win} value={win}>
+                {t(`windows.${win}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
       </div>
 
       {/* Contextual Notices (Blocked Date / Online Note / Regional Waitlist) */}
@@ -554,29 +571,6 @@ export function QuickBookingFlow({
           />
         </div>
       )}
-
-      {/* Compact Single-Row Time Window Selector */}
-      <fieldset className="space-y-1.5">
-        <legend className="text-xs font-medium text-ink-secondary">{t('preferredWindow')}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {timeWindows.map((win) => (
-            <button
-              key={win}
-              type="button"
-              aria-pressed={preferredTimeWindow === win}
-              onClick={() => setPreferredTimeWindow(win)}
-              className={cn(
-                'flex min-h-[40px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-2.5 text-xs font-medium tabular-nums transition-colors',
-                preferredTimeWindow === win
-                  ? 'border-primary bg-primary-subtle font-semibold text-primary'
-                  : 'border-hairline bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink'
-              )}
-            >
-              {t(`windowsShort.${win}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
 
       {/* Ultra-Minimal Patient Inputs */}
       <div className="grid grid-cols-1 gap-3.5 border-t border-hairline pt-4 sm:grid-cols-2">

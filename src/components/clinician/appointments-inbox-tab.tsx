@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowRight,
   BellRing,
@@ -982,6 +983,17 @@ export function AppointmentsInboxTab({
                               data-testid={`row-actions-menu-${appt.referenceCode}`}
                               className="clinical-popover-enter absolute right-0 top-full z-30 mt-1.5 min-w-[220px] rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-1.5 shadow-[0_18px_42px_-16px_rgba(9,34,53,0.22)]"
                             >
+                              <Link
+                                role="menuitem"
+                                href={`/clinician/appointments/${appt.id}`}
+                                data-testid={`menu-open-full-dossier-${appt.referenceCode}`}
+                                onClick={() => setOpenMenuApptId(null)}
+                                className="flex min-h-[38px] items-center justify-between gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-subtle"
+                              >
+                                <span>Tam səhifədə aç</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Link>
+
                               <a
                                 role="menuitem"
                                 href={buildWhatsappConfirmationUrl(appt)}
@@ -1154,14 +1166,25 @@ export function AppointmentsInboxTab({
                               )}
                           </div>
 
-                          <button
-                            type="button"
-                            aria-label="Dosyeni bağla"
-                            onClick={() => setExpandedId(null)}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
-                          >
-                            <X className="h-4 w-4" aria-hidden="true" />
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={`/clinician/appointments/${appt.id}`}
+                              data-testid={`open-full-dossier-${appt.referenceCode}`}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-md)] border border-primary/35 bg-primary-subtle px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary-border/50"
+                            >
+                              <span>Tam səhifədə aç</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+
+                            <button
+                              type="button"
+                              aria-label="Dosyeni bağla"
+                              onClick={() => setExpandedId(null)}
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
                         </div>
 
                         {/* Spacious Dossier Body */}
