@@ -448,12 +448,7 @@
     "backToTop": "Back to top",
     "rights": "© {year} {doctorName}. All rights reserved.",
     "checkStatus": "Check appointment",
-    "clinicianLogin": "Clinician login",
-    "channelsLabel": "Direct digital channels",
-    "channelWhatsappSub": "Direct booking",
-    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
-    "channelTiktokSub": "Clinic reels",
-    "channelYoutubeSub": "Educational videos"
+    "clinicianLogin": "Clinician login"
   },
   "statusTracker": {
     "title": "Check appointment",

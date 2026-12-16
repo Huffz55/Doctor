@@ -448,12 +448,7 @@
     "backToTop": "Yuxarı qayıt",
     "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur.",
     "checkStatus": "Müraciəti yoxla",
-    "clinicianLogin": "Həkim girişi",
-    "channelsLabel": "Birbaşa rəqəmsal kanallar",
-    "channelWhatsappSub": "Birbaşa qəbul",
-    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
-    "channelTiktokSub": "Klinik videolar",
-    "channelYoutubeSub": "Maarifləndirici buraxılışlar"
+    "clinicianLogin": "Həkim girişi"
   },
   "statusTracker": {
     "title": "Müraciəti yoxla",

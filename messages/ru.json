@@ -448,12 +448,7 @@
     "backToTop": "Наверх",
     "rights": "© {year} {doctorName}. Все права защищены.",
     "checkStatus": "Проверить заявку",
-    "clinicianLogin": "Вход для врача",
-    "channelsLabel": "Прямые каналы связи",
-    "channelWhatsappSub": "Прямая запись",
-    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
-    "channelTiktokSub": "Клинические видео",
-    "channelYoutubeSub": "Обучающие выпуски"
+    "clinicianLogin": "Вход для врача"
   },
   "statusTracker": {
     "title": "Проверить заявку",
