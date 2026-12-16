@@ -146,8 +146,21 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     );
     const heroSection = page.getByTestId('hero-section');
     await expect(heroSection).toContainText('Dəriniz üçün dəqiq tibb');
-    await expect(heroSection).toContainText('Dr. Pərviz Dadaşov · Məlhəm Beynəlxalq Hospital');
+    await expect(heroSection).toContainText('Dr. Pərviz Dadaşov');
+    await expect(heroSection).not.toContainText('Məlhəm Beynəlxalq Hospital');
+    await expect(page.getByTestId('clinical-trust-marquee')).toHaveCount(0);
     await expect(heroSection).not.toContainText('Bakıda və 4 regionda');
+
+    // Unified Haqqımda mega-menu opens smoothly and switches cleanly to İxtisaslar
+    const aboutTrigger = page.getByRole('button', { name: /Haqqımda/i });
+    await aboutTrigger.click();
+    const aboutMegaMenu = page.getByTestId('mega-menu-about');
+    await expect(aboutMegaMenu).toHaveAttribute('data-state', 'open');
+    await expect(aboutMegaMenu).toContainText('Tərcümeyi-hal');
+    await expect(aboutMegaMenu).toContainText('Missiyamız');
+    await expect(aboutMegaMenu).toContainText('Üzvlüklər və sertifikatlar');
+    await page.keyboard.press('Escape');
+    await expect(aboutMegaMenu).toHaveAttribute('data-state', 'closed');
     await expect(heroSection).not.toContainText('Dermatoveneroloq · Trixoloq · Kosmetoloq');
     await expect(heroSection).not.toContainText('AI Ön Analizini İzlə');
     await expect(page.getByTestId('hero-bg-video')).toBeAttached();

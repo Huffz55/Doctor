@@ -20,6 +20,7 @@
     "closeMenu": "Menyunu bağla",
     "openSubmenu": "Alt menyunu aç",
     "brandSubtitle": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
+    "aboutMenuDesc": "Təhsil yolu, klinik missiya və beynəlxalq sertifikatlar.",
     "specialtiesMenuDesc": "Dəri, saç və lazer müalicəsi üzrə tibbi istiqamətlər.",
     "guidesMenuDesc": "Pasiyent məqalələri, media çıxışları və öz-yoxlama bələdçisi."
   },
@@ -44,7 +45,7 @@
   },
   "hero": {
     "headline": "Dəriniz üçün dəqiq tibb",
-    "signatureLine": "Dr. Pərviz Dadaşov · Məlhəm Beynəlxalq Hospital",
+    "signatureLine": "Dr. Pərviz Dadaşov",
     "portraitAlt": "Klinik dermatoloq portreti",
     "eyebrow": "Məlhəm Beynəlxalq Hospital · Bakı",
     "roleLine": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
@@ -65,8 +66,7 @@
     "dermoscopyCardAlt": "Rəqəmsal dermatoskopiya müayinə otağı",
     "clinicCardAlt": "Məlhəm Beynəlxalq Hospital klinika zalı",
     "pauseAmbientVideo": "Arxa plan videosunu dayandır",
-    "playAmbientVideo": "Arxa plan videosunu oynat",
-    "trustStripLabel": "Klinik standartlar və texnologiyalar"
+    "playAmbientVideo": "Arxa plan videosunu oynat"
   },
   "aiShowcase": {
     "title": "Süni intellekt ilə dəri təhlili",

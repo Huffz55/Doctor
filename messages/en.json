@@ -20,6 +20,7 @@
     "closeMenu": "Close navigation menu",
     "openSubmenu": "Open submenu",
     "brandSubtitle": "Dermatovenerologist · Trichologist · Cosmetologist",
+    "aboutMenuDesc": "Education timeline, clinical mission, and international credentials.",
     "specialtiesMenuDesc": "Clinical dermatology, trichology, and laser care.",
     "guidesMenuDesc": "Patient articles, media interviews, and self-check tools."
   },
@@ -44,7 +45,7 @@
   },
   "hero": {
     "headline": "Precision skin medicine",
-    "signatureLine": "Dr. Parviz Dadashov · Məlhəm International Hospital",
+    "signatureLine": "Dr. Parviz Dadashov",
     "portraitAlt": "Clinical dermatologist portrait",
     "eyebrow": "Məlhəm International Hospital · Baku",
     "roleLine": "Dermatovenerologist · Trichologist · Cosmetologist",
@@ -65,8 +66,7 @@
     "dermoscopyCardAlt": "Digital dermoscopy examination suite",
     "clinicCardAlt": "Private dermatology clinic interior",
     "pauseAmbientVideo": "Pause background video",
-    "playAmbientVideo": "Play background video",
-    "trustStripLabel": "Clinical standards and technologies"
+    "playAmbientVideo": "Play background video"
   },
   "aiShowcase": {
     "title": "AI Skin Analysis",
