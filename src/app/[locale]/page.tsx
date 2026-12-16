@@ -1,10 +1,11 @@
 import { hasLocale } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
 import { AiScanShowcase } from '@/components/showcase/ai-scan-showcase';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
 import { ClinicPhotoGallery } from '@/components/showcase/clinic-photo-gallery';
+import { ClinicalTrustMarquee } from '@/components/showcase/clinical-trust-marquee';
 import { DeviceShowcase } from '@/components/showcase/device-showcase';
 import { DoctorStoryBand } from '@/components/showcase/doctor-story-band';
 import { FinalCtaBand } from '@/components/showcase/final-cta-band';
@@ -32,10 +33,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }
   setRequestLocale(locale);
 
-  const [config, home, clinicMedia] = await Promise.all([
+  const [config, home, clinicMedia, tHero] = await Promise.all([
     getResolvedClinicConfig(),
     getHomeShowcaseData(locale),
     getPublishedClinicMedia(),
+    getTranslations({ locale, namespace: 'hero' }),
   ]);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
   const versionedMedia = clinicMedia.map((item) => ({
@@ -141,7 +143,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-      <SurfaceBandStack bands={bands} startTone="petrol" />
+      <ClinicalTrustMarquee ariaLabel={tHero('trustStripLabel')} />
+      <SurfaceBandStack bands={bands} startTone="canvas" />
       <FinalCtaBand locale={locale} />
     </>
   );

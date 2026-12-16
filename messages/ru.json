@@ -19,7 +19,9 @@
     "openMenu": "Открыть меню",
     "closeMenu": "Закрыть меню",
     "openSubmenu": "Открыть подменю",
-    "brandSubtitle": "Дерматовенеролог · Трихолог · Косметолог"
+    "brandSubtitle": "Дерматовенеролог · Трихолог · Косметолог",
+    "specialtiesMenuDesc": "Клинические направления дерматологии, трихологии и лазерного лечения.",
+    "guidesMenuDesc": "Статьи для пациентов, видеоинтервью и гид самопроверки."
   },
   "search": {
     "buttonLabel": "Поиск",
@@ -61,7 +63,10 @@
     "checklist4": "Предварительный ИИ-анализ",
     "stampText": "Баку · 4 региона по выходным · ",
     "dermoscopyCardAlt": "Кабинет цифровой дерматоскопии",
-    "clinicCardAlt": "Интерьер клиники Məlhəm"
+    "clinicCardAlt": "Интерьер клиники Məlhəm",
+    "pauseAmbientVideo": "Приостановить фоновое видео",
+    "playAmbientVideo": "Воспроизвести фоновое видео",
+    "trustStripLabel": "Клинические стандарты и технологии"
   },
   "aiShowcase": {
     "title": "ИИ-анализ кожи",
@@ -443,7 +448,12 @@
     "backToTop": "Наверх",
     "rights": "© {year} {doctorName}. Все права защищены.",
     "checkStatus": "Проверить заявку",
-    "clinicianLogin": "Вход для врача"
+    "clinicianLogin": "Вход для врача",
+    "channelsLabel": "Прямые каналы связи",
+    "channelWhatsappSub": "Прямая запись",
+    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
+    "channelTiktokSub": "Клинические видео",
+    "channelYoutubeSub": "Обучающие выпуски"
   },
   "statusTracker": {
     "title": "Проверить заявку",

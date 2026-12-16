@@ -8,6 +8,7 @@ import type { Locale } from '@/lib/db/types';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { SiteConfig } from '@/modules/site-config';
 import { MetricsStrip } from './metrics-strip';
+import { HeroAmbientVideo } from './hero-ambient-video';
 
 interface HeroSectionProps {
   locale: Locale;
@@ -33,7 +34,7 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
       className="relative isolate flex min-h-[calc(100svh-4rem)] w-full flex-col justify-end overflow-hidden bg-cinema text-on-anchor"
     >
       {/* Balanced 2-Anchor Bottom Composition (z-10) — Circular doctor avatar is first <img> in <main> */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-4 px-4 pb-24 pt-10 sm:gap-5 sm:px-6 md:pb-8 md:pt-24 lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-8 lg:pb-9 lg:pt-36">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-4 px-4 pb-24 pt-16 sm:gap-5 sm:px-6 md:pb-8 md:pt-24 lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-8 lg:pb-9 lg:pt-36">
         {/* Bottom-Left Anchor — Tight Sculpted Editorial Frosted-Glass Card */}
         <EditorialReveal
           direction="fromBottom"
@@ -99,30 +100,13 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
         </EditorialReveal>
       </div>
 
-      {/* Full-Bleed Ambient Clinic Video Background + Balanced Light Editorial Petrol Scrim (z-0) */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <video
-          data-testid="hero-bg-video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={heroPosterSrc}
-          aria-hidden="true"
-          className="h-full w-full object-cover object-[68%_center] md:object-center motion-reduce:hidden"
-        >
-          <source src={heroVideoSrc} type="video/mp4" />
-        </video>
-        <Image
-          src="/images/showcase/hero-backdrop.jpg"
-          alt={t('backdropAlt')}
-          fill
-          sizes="100vw"
-          className="hidden h-full w-full object-cover object-[68%_center] md:object-center motion-reduce:block"
-        />
-        <div className="hero-editorial-scrim absolute inset-0" aria-hidden="true" />
-      </div>
+      <HeroAmbientVideo
+        videoSrc={heroVideoSrc}
+        posterSrc={heroPosterSrc}
+        backdropAlt={t('backdropAlt')}
+        pauseLabel={t('pauseAmbientVideo')}
+        playLabel={t('playAmbientVideo')}
+      />
     </section>
   );
 }

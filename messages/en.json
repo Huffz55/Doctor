@@ -19,7 +19,9 @@
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
     "openSubmenu": "Open submenu",
-    "brandSubtitle": "Dermatovenerologist · Trichologist · Cosmetologist"
+    "brandSubtitle": "Dermatovenerologist · Trichologist · Cosmetologist",
+    "specialtiesMenuDesc": "Clinical dermatology, trichology, and laser care.",
+    "guidesMenuDesc": "Patient articles, media interviews, and self-check tools."
   },
   "search": {
     "buttonLabel": "Search",
@@ -61,7 +63,10 @@
     "checklist4": "AI Pre-Visit Analysis",
     "stampText": "Baku · 4 weekend regional clinics · ",
     "dermoscopyCardAlt": "Digital dermoscopy examination suite",
-    "clinicCardAlt": "Private dermatology clinic interior"
+    "clinicCardAlt": "Private dermatology clinic interior",
+    "pauseAmbientVideo": "Pause background video",
+    "playAmbientVideo": "Play background video",
+    "trustStripLabel": "Clinical standards and technologies"
   },
   "aiShowcase": {
     "title": "AI Skin Analysis",
@@ -443,7 +448,12 @@
     "backToTop": "Back to top",
     "rights": "© {year} {doctorName}. All rights reserved.",
     "checkStatus": "Check appointment",
-    "clinicianLogin": "Clinician login"
+    "clinicianLogin": "Clinician login",
+    "channelsLabel": "Direct digital channels",
+    "channelWhatsappSub": "Direct booking",
+    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
+    "channelTiktokSub": "Clinic reels",
+    "channelYoutubeSub": "Educational videos"
   },
   "statusTracker": {
     "title": "Check appointment",

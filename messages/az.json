@@ -19,7 +19,9 @@
     "openMenu": "Menyunu aç",
     "closeMenu": "Menyunu bağla",
     "openSubmenu": "Alt menyunu aç",
-    "brandSubtitle": "Dermatoveneroloq · Trixoloq · Kosmetoloq"
+    "brandSubtitle": "Dermatoveneroloq · Trixoloq · Kosmetoloq",
+    "specialtiesMenuDesc": "Dəri, saç və lazer müalicəsi üzrə tibbi istiqamətlər.",
+    "guidesMenuDesc": "Pasiyent məqalələri, media çıxışları və öz-yoxlama bələdçisi."
   },
   "search": {
     "buttonLabel": "Axtarış",
@@ -61,7 +63,10 @@
     "checklist4": "Süni İntellekt Ön Analizi",
     "stampText": "Bakı · Həftəsonu 4 regionda qəbul · ",
     "dermoscopyCardAlt": "Rəqəmsal dermatoskopiya müayinə otağı",
-    "clinicCardAlt": "Məlhəm Beynəlxalq Hospital klinika zalı"
+    "clinicCardAlt": "Məlhəm Beynəlxalq Hospital klinika zalı",
+    "pauseAmbientVideo": "Arxa plan videosunu dayandır",
+    "playAmbientVideo": "Arxa plan videosunu oynat",
+    "trustStripLabel": "Klinik standartlar və texnologiyalar"
   },
   "aiShowcase": {
     "title": "Süni intellekt ilə dəri təhlili",
@@ -443,7 +448,12 @@
     "backToTop": "Yuxarı qayıt",
     "rights": "© {year} {doctorName}. Bütün hüquqlar qorunur.",
     "checkStatus": "Müraciəti yoxla",
-    "clinicianLogin": "Həkim girişi"
+    "clinicianLogin": "Həkim girişi",
+    "channelsLabel": "Birbaşa rəqəmsal kanallar",
+    "channelWhatsappSub": "Birbaşa qəbul",
+    "channelInstagramSub": "@dermatoloq_dr.parvizdadashov",
+    "channelTiktokSub": "Klinik videolar",
+    "channelYoutubeSub": "Maarifləndirici buraxılışlar"
   },
   "statusTracker": {
     "title": "Müraciəti yoxla",

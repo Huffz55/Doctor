@@ -2,7 +2,11 @@ import { ArrowRight, Calendar } from 'lucide-react';
 import { RegionalWaitlistTrigger } from '@/components/forms/regional-waitlist-modal';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/lib/db/types';
-import { formatHumanDate, getRegionalWeekdayLabel } from '@/lib/i18n/format-date';
+import {
+  formatHumanDate,
+  getCalendarBadgeParts,
+  getRegionalWeekdayLabel,
+} from '@/lib/i18n/format-date';
 import type { RegionalVisitSummaryDTO } from '@/modules/clinical-cms';
 
 interface RegionalCityMeta {
@@ -71,6 +75,7 @@ export function RegionalCityCards({
         const secondVisit = cityVisits[1] ?? null;
         const cityName = firstVisit?.city ?? meta.fallbackCity[locale];
         const weekdayLabel = getRegionalWeekdayLabel(meta.weekday, locale);
+        const badgeParts = firstVisit ? getCalendarBadgeParts(firstVisit.visitDate, locale) : null;
         const bookHref = firstVisit
           ? `/book?type=regional&location=${meta.slug}&date=${firstVisit.visitDate}`
           : `/book?type=regional&location=${meta.slug}`;
@@ -84,26 +89,50 @@ export function RegionalCityCards({
             ].join(' ')}
           >
             <div className="space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-serif text-2xl font-medium text-ink">{cityName}</h3>
-                <span className="font-mono text-xs font-medium tracking-wide text-accent-warm-ink">
-                  {weekdayLabel}
-                </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-2xl font-medium leading-tight text-ink">
+                    {cityName}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs font-medium tracking-wide text-accent-warm-ink">
+                    {weekdayLabel}
+                  </p>
+                </div>
+
+                {badgeParts ? (
+                  <div
+                    data-testid={`regional-date-badge-${meta.slug}`}
+                    aria-hidden="true"
+                    className="flex w-[56px] shrink-0 flex-col items-center justify-center rounded-lg border border-primary-border bg-surface-elevated px-2 py-2 text-center shadow-[0_6px_16px_-12px_rgba(9,34,53,0.22)]"
+                  >
+                    <span className="font-serif text-[22px] font-semibold leading-none tracking-tight text-cinema tabular-nums">
+                      {badgeParts.day}
+                    </span>
+                    <span className="mt-1.5 w-full border-t border-hairline pt-1 text-[10px] font-semibold leading-none tracking-[0.12em] text-primary uppercase">
+                      {badgeParts.monthShort}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    data-testid={`regional-date-badge-${meta.slug}`}
+                    aria-hidden="true"
+                    className="flex h-[54px] w-[56px] shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface-subtle text-ink-muted"
+                  >
+                    <Calendar className="h-4 w-4" />
+                  </div>
+                )}
               </div>
 
               {firstVisit ? (
                 <div className="space-y-1.5">
-                  <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                    <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="tabular-nums">
-                      {formatHumanDate(firstVisit.visitDate, locale)} ·{' '}
-                      <span className="font-mono text-xs sm:text-sm">
-                        {firstVisit.startTime}–{firstVisit.endTime}
-                      </span>
+                  <p className="text-sm font-medium text-ink tabular-nums">
+                    {formatHumanDate(firstVisit.visitDate, locale)} ·{' '}
+                    <span className="font-mono text-xs text-ink-secondary sm:text-sm">
+                      {firstVisit.startTime}–{firstVisit.endTime}
                     </span>
                   </p>
                   {secondVisit && (
-                    <p className="pl-6 text-xs text-ink-muted tabular-nums">
+                    <p className="text-xs text-ink-muted tabular-nums">
                       {followingLabel}: {formatHumanDate(secondVisit.visitDate, locale)} ·{' '}
                       <span className="font-mono">
                         {secondVisit.startTime}–{secondVisit.endTime}

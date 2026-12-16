@@ -19,6 +19,8 @@ interface NavItemConfig {
   key: string;
   href: string;
   label: string;
+  megaMenu?: boolean;
+  megaDescription?: string;
   children?: NavSubItem[];
 }
 
@@ -47,6 +49,7 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const navRef = useRef<HTMLElement | null>(null);
+  const openedByHoverRef = useRef<string | null>(null);
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -95,6 +98,8 @@ export function SiteHeader({
       key: 'specialties',
       href: '/specialties',
       label: t('specialties'),
+      megaMenu: true,
+      megaDescription: t('specialtiesMenuDesc'),
       children: [
         ...specialties.map((s) => ({
           href: `/specialties/${s.slug}`,
@@ -107,6 +112,8 @@ export function SiteHeader({
       key: 'guides',
       href: '/guides',
       label: t('guides'),
+      megaMenu: true,
+      megaDescription: t('guidesMenuDesc'),
       children: [
         { href: '/guides#articles', label: t('guidesArticles') },
         { href: '/guides#media', label: t('guidesMedia') },
@@ -178,9 +185,19 @@ export function SiteHeader({
             return (
               <div
                 key={item.key}
-                className="relative flex h-full items-stretch"
-                onMouseEnter={() => setOpenDropdown(item.key)}
-                onMouseLeave={() => setOpenDropdown((prev) => (prev === item.key ? null : prev))}
+                className={cn('flex h-full items-stretch', item.megaMenu ? 'static' : 'relative')}
+                onMouseEnter={() => {
+                  if (openDropdown !== item.key) {
+                    openedByHoverRef.current = item.key;
+                    setOpenDropdown(item.key);
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (openedByHoverRef.current === item.key) {
+                    openedByHoverRef.current = null;
+                  }
+                  setOpenDropdown((prev) => (prev === item.key ? null : prev));
+                }}
               >
                 <div
                   className={cn(
@@ -203,7 +220,14 @@ export function SiteHeader({
                     aria-expanded={isOpen}
                     aria-haspopup="menu"
                     aria-label={`${item.label} — ${t('openSubmenu')}`}
-                    onClick={() => setOpenDropdown((prev) => (prev === item.key ? null : item.key))}
+                    onClick={() => {
+                      if (openDropdown === item.key && openedByHoverRef.current === item.key) {
+                        openedByHoverRef.current = null;
+                        return;
+                      }
+                      openedByHoverRef.current = null;
+                      setOpenDropdown((prev) => (prev === item.key ? null : item.key));
+                    }}
                     className="inline-flex h-7 w-6 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:text-primary"
                   >
                     <ChevronDown
@@ -216,7 +240,48 @@ export function SiteHeader({
                   </button>
                 </div>
 
-                {isOpen && item.children && (
+                {isOpen && item.children && item.megaMenu && (
+                  <div
+                    role="menu"
+                    aria-label={item.label}
+                    data-testid={`mega-menu-${item.key}`}
+                    className="clinical-popover-enter absolute inset-x-0 top-full z-40 border-b border-hairline bg-surface-elevated shadow-[0_24px_48px_-24px_rgba(9,34,53,0.16)] before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']"
+                  >
+                    <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(220px,28%)_1fr] items-start gap-10 px-6 py-8 lg:px-8">
+                      <div className="border-r border-hairline pr-8">
+                        <p className="font-serif text-xl font-medium tracking-tight text-cinema">
+                          {item.label}
+                        </p>
+                        {item.megaDescription && (
+                          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                            {item.megaDescription}
+                          </p>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 xl:grid-cols-3">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            role="menuitem"
+                            onClick={() => setOpenDropdown(null)}
+                            className="group flex min-h-[44px] items-center justify-between gap-3 rounded-[var(--radius-lg)] px-3.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                          >
+                            <span className="text-[15px] font-medium text-ink transition-colors group-hover:text-primary">
+                              {child.label}
+                            </span>
+                            <ChevronRight
+                              className="h-4 w-4 shrink-0 text-ink-muted/60 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:text-primary"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {isOpen && item.children && !item.megaMenu && (
                   <div
                     role="menu"
                     aria-label={item.label}
