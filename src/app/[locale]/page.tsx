@@ -110,7 +110,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'before-after',
       enabled: home.beforeAfter.enabled,
       tone: 'canvas',
-      content: <BeforeAfterShowcase locale={locale} cases={home.beforeAfter.items} />,
+      content: (
+        <BeforeAfterShowcase locale={locale} cases={home.beforeAfter.items} showFilters={false} />
+      ),
     },
     {
       id: 'reviews',

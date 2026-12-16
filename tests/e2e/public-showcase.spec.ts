@@ -208,6 +208,10 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     await page.keyboard.press('Escape');
     await expect(searchModal).toBeHidden();
 
+    // Home before/after section shows cards cleanly without filter pills; footer uses compact social icons
+    await expect(page.locator('#before-after [role="group"]')).toHaveCount(0);
+    await expect(page.getByTestId('footer-channel-cards')).toHaveCount(0);
+
     // Footer renders disclaimer & all 5 verified social URLs
     const footer = page.locator('footer');
     await expect(footer).toContainText(/maarifləndirmə məqsədi/i);

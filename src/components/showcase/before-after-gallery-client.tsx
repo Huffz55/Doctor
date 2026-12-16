@@ -16,11 +16,13 @@ export interface ResolvedCaseItem {
 interface BeforeAfterGalleryClientProps {
   items: ResolvedCaseItem[];
   allCategoriesLabel: string;
+  showFilters?: boolean;
 }
 
 export function BeforeAfterGalleryClient({
   items,
   allCategoriesLabel,
+  showFilters = true,
 }: BeforeAfterGalleryClientProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
 
@@ -41,7 +43,7 @@ export function BeforeAfterGalleryClient({
 
   return (
     <div className="space-y-6">
-      {categories.length >= 2 && (
+      {showFilters && categories.length >= 2 && (
         <div
           role="group"
           aria-label={allCategoriesLabel}

@@ -11,6 +11,7 @@ interface BeforeAfterShowcaseProps {
   cases: BeforeAfterCaseDTO[];
   showAllLink?: boolean;
   showHeading?: boolean;
+  showFilters?: boolean;
 }
 
 export async function BeforeAfterShowcase({
@@ -18,6 +19,7 @@ export async function BeforeAfterShowcase({
   cases,
   showAllLink = true,
   showHeading = true,
+  showFilters = true,
 }: BeforeAfterShowcaseProps) {
   const t = await getTranslations({ locale, namespace: 'cases' });
   const tHome = await getTranslations({ locale, namespace: 'home' });
@@ -56,7 +58,11 @@ export async function BeforeAfterShowcase({
         </div>
       )}
 
-      <BeforeAfterGalleryClient items={resolvedItems} allCategoriesLabel={t('allCategories')} />
+      <BeforeAfterGalleryClient
+        items={resolvedItems}
+        allCategoriesLabel={t('allCategories')}
+        showFilters={showFilters}
+      />
     </div>
   );
 }
