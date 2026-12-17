@@ -156,12 +156,16 @@
     "firstVisitEyebrow": "Patient Journey",
     "firstVisitTitle": "How does your first visit work?",
     "firstVisitSteps": {
+      "step1Tab": "Intake",
       "step1Title": "Clinical history",
       "step1Body": "Unhurried review of symptoms, prior care, and routines.",
+      "step2Tab": "Exam",
       "step2Title": "Exam & dermoscopy",
       "step2Body": "Painless digital dermoscopy or trichoscopy when indicated.",
+      "step3Tab": "Care Plan",
       "step3Title": "Written care plan",
       "step3Body": "Clear written protocol for prescriptions, skincare, and recovery.",
+      "step4Tab": "Follow-up",
       "step4Title": "Planned follow-up",
       "step4Body": "Progress review and treatment adjustment when needed."
     },

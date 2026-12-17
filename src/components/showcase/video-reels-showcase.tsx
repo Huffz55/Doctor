@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ExternalLink, Play, X } from 'lucide-react';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
@@ -12,6 +12,7 @@ import {
   extractYouTubeVideoId,
   isLocalMp4VideoUrl,
 } from '@/lib/media/video-url';
+import { cn } from '@/lib/utils';
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -143,6 +144,27 @@ function resolveReelCategoryTag(item: PublishedClinicMediaItem, locale: Locale):
   return t.categories[item.category];
 }
 
+const REEL_STAGGER_CLASSES = [
+  'reel-stagger-0',
+  'reel-stagger-1',
+  'reel-stagger-2',
+  'reel-stagger-3',
+] as const;
+
+const REEL_FRAME_CLASSES = [
+  'reel-frame-0',
+  'reel-frame-1',
+  'reel-frame-2',
+  'reel-frame-3',
+] as const;
+
+const REEL_REVEAL_DELAY_CLASSES = [
+  'reel-reveal-delay-0',
+  'reel-reveal-delay-1',
+  'reel-reveal-delay-2',
+  'reel-reveal-delay-3',
+] as const;
+
 export function VideoReelsShowcase({
   locale,
   reels,
@@ -150,6 +172,35 @@ export function VideoReelsShowcase({
 }: VideoReelsShowcaseProps) {
   const t = COPY[locale];
   const [selectedReel, setSelectedReel] = useState<PublishedClinicMediaItem | null>(null);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = galleryRef.current;
+    if (!node) return;
+
+    if (
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const raf = window.requestAnimationFrame(() => setIsRevealed(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!selectedReel) return;
@@ -194,76 +245,77 @@ export function VideoReelsShowcase({
         </EditorialReveal>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {reels.map((reel, index) => {
-          const title = getLocalizedTitle(reel, locale);
-          const tag = resolveReelCategoryTag(reel, locale);
-          const imageSrc = reel.imageUrl ?? '/images/dr-parviz/doctor-desk-consult.jpg';
-          const direction = index < 2 ? 'fromLeft' : 'fromRight';
+      <div
+        ref={galleryRef}
+        data-revealed={isRevealed ? 'true' : 'false'}
+        className="overflow-x-clip py-1"
+      >
+        <div className="reel-mobile-strip reel-asymmetric-grid flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:items-start md:gap-6 md:overflow-visible md:pb-0 lg:gap-7">
+          {reels.map((reel, index) => {
+            const title = getLocalizedTitle(reel, locale);
+            const imageSrc = reel.imageUrl ?? '/images/dr-parviz/doctor-desk-consult.jpg';
+            const slot = index % 4;
 
-          return (
-            <EditorialReveal
-              key={reel.id}
-              direction={direction}
-              delay={index * 0.07}
-              className="h-full"
-            >
-              <button
-                type="button"
-                data-testid="video-reel-card"
-                onClick={() => setSelectedReel(reel)}
-                aria-label={`${t.playVideo}: ${title}`}
-                className="group relative flex aspect-[9/16] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-tl-[1.75rem] rounded-br-[1.75rem] rounded-tr-lg rounded-bl-lg border border-on-anchor/18 bg-primary-active text-left transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-accent-warm/80 hover:shadow-[0_24px_48px_-18px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-warm"
+            return (
+              <div
+                key={reel.id}
+                className={cn(
+                  'reel-reveal-item w-[78vw] max-w-[290px] shrink-0 snap-center md:w-auto md:max-w-none',
+                  REEL_REVEAL_DELAY_CLASSES[slot],
+                  REEL_STAGGER_CLASSES[slot]
+                )}
               >
-                <Image
-                  src={imageSrc}
-                  alt={title}
-                  fill
-                  loading="eager"
-                  unoptimized={imageSrc.startsWith('/api/')}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className={
-                    reel.category === 'doctor'
-                      ? 'object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]'
-                      : 'object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]'
-                  }
-                />
-
-                {/* Subtle bottom contrast scrim */}
-                <div
-                  className="reel-card-scrim pointer-events-none absolute inset-0"
-                  aria-hidden="true"
-                />
-
-                {/* Top row: Category Tag & Duration Badge */}
-                <div className="relative z-10 flex items-start justify-between gap-2 p-4">
-                  <span className="rounded-full bg-surface-elevated/92 px-3 py-1 text-xs font-medium text-ink shadow-xs">
-                    {tag}
-                  </span>
-                  {reel.durationLabel && (
-                    <span className="rounded-full border border-on-anchor/20 bg-cinema/80 px-2.5 py-1 font-mono text-xs font-medium text-on-anchor tabular-nums backdrop-blur-xs">
-                      {reel.durationLabel}
-                    </span>
+                <button
+                  type="button"
+                  data-testid="video-reel-card"
+                  onClick={() => setSelectedReel(reel)}
+                  aria-label={`${t.playVideo}: ${title}`}
+                  className={cn(
+                    'reel-editorial-card group relative flex aspect-[9/14] w-full cursor-pointer flex-col justify-end overflow-hidden rounded-3xl bg-primary-active text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-warm lg:aspect-auto',
+                    REEL_FRAME_CLASSES[slot]
                   )}
-                </div>
+                >
+                  <Image
+                    src={imageSrc}
+                    alt={title}
+                    fill
+                    loading="eager"
+                    unoptimized={imageSrc.startsWith('/api/')}
+                    sizes="(max-width: 768px) 78vw, (max-width: 1024px) 48vw, 26vw"
+                    className={
+                      reel.category === 'doctor'
+                        ? 'object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]'
+                        : 'object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]'
+                    }
+                  />
 
-                {/* Center Frosted Play Button */}
-                <div className="relative z-10 flex items-center justify-center">
-                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-on-anchor/60 bg-canvas/92 text-cinema shadow-md backdrop-blur-xs transition-transform duration-200 group-hover:scale-105">
-                    <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
-                  </span>
-                </div>
+                  {/* Subtle bottom contrast scrim for AA legibility */}
+                  <div
+                    className="reel-card-scrim pointer-events-none absolute inset-0"
+                    aria-hidden="true"
+                  />
 
-                {/* Bottom Title */}
-                <div className="relative z-10 space-y-1.5 p-4 pt-6">
-                  <h3 className="line-clamp-2 font-serif text-lg font-medium leading-snug text-on-anchor">
-                    {title}
-                  </h3>
-                </div>
-              </button>
-            </EditorialReveal>
-          );
-        })}
+                  {/* Whisper-minimal centered frosted-glass play button */}
+                  <div
+                    className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    <span className="reel-play-glass inline-flex h-11 w-11 items-center justify-center rounded-full text-on-anchor">
+                      <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  {/* Clean minimal bottom-left title */}
+                  <div className="relative z-10 p-5 pt-10">
+                    <h3 className="line-clamp-2 font-serif text-base font-medium leading-snug text-on-anchor lg:text-[1.0625rem]">
+                      {title}
+                    </h3>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Video Preview Modal */}

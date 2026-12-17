@@ -16,6 +16,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
+import { ScrollRevealEditorial, ScrollRevealMedia } from '@/components/motion/scroll-reveal-media';
 import { MarkdownProse } from '@/components/showcase/markdown-prose';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -171,7 +172,7 @@ export default async function SpecialtyDetailPage({
           </nav>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="clinical-soft-reveal space-y-5 lg:col-span-6">
+            <ScrollRevealEditorial className="space-y-5 lg:col-span-6">
               <div className="space-y-3.5">
                 <h1 className="font-serif text-3xl font-medium leading-[1.1] tracking-[-0.02em] text-cinema sm:text-4xl lg:text-[2.75rem]">
                   {detail.title}
@@ -195,11 +196,11 @@ export default async function SpecialtyDetailPage({
                   </Link>
                 </Button>
               </div>
-            </div>
+            </ScrollRevealEditorial>
 
             {/* Soft Sculpted Documentary Photo Frame */}
-            <div className="clinical-soft-reveal clinical-soft-reveal-delay-1 lg:col-span-6">
-              <div className="group relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-surface-elevated p-2 ring-1 ring-ink/5 shadow-[0_28px_64px_-28px_rgba(9,34,53,0.28)] transition-[border-color,box-shadow] duration-500 hover:border-primary-border">
+            <ScrollRevealMedia testId="specialty-hero-media" className="lg:col-span-6">
+              <div className="scroll-reveal-media-frame group relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-surface-elevated p-2 ring-1 ring-ink/5 transition-[border-color,box-shadow] duration-500 hover:border-primary-border">
                 <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[1.15rem] bg-surface-muted">
                   <Image
                     src={heroPhotoSrc}
@@ -212,7 +213,7 @@ export default async function SpecialtyDetailPage({
                   />
                 </div>
               </div>
-            </div>
+            </ScrollRevealMedia>
           </div>
         </div>
 

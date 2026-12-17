@@ -187,6 +187,7 @@ test.describe('Public Clinical Showcase (AZ / RU / EN) & Strict Production CSP',
     const deviceShowcase = page.getByTestId('device-showcase');
     await expect(deviceShowcase).toContainText('Thulium Lazer');
     await expect(deviceShowcase).toContainText('Morpheus8');
+    await deviceShowcase.getByRole('tab', { name: /Dermatoskopiya/i }).click();
     await expect(deviceShowcase).toContainText('Rəqəmsal dermatoskopiya');
     await expect(deviceShowcase).not.toContainText('(Lutronic Ultra)');
     await expect(deviceShowcase).not.toContainText('(InMode RF)');

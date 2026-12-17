@@ -372,10 +372,325 @@
 .reel-card-scrim {
   background-image: linear-gradient(
     180deg,
-    rgba(9, 34, 53, 0.24) 0%,
-    rgba(9, 34, 53, 0.14) 42%,
-    rgba(9, 34, 53, 0.88) 100%
+    rgba(9, 34, 53, 0.04) 0%,
+    rgba(9, 34, 53, 0.06) 52%,
+    rgba(9, 34, 53, 0.78) 100%
   );
+}
+
+/* Neko-Inspired Asymmetric Editorial Video Gallery */
+.reel-mobile-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.reel-mobile-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.reel-editorial-card {
+  box-shadow: 0 22px 48px -26px rgba(4, 14, 24, 0.62);
+  transition:
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reel-editorial-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 30px 60px -24px rgba(4, 14, 24, 0.78);
+}
+
+.reel-play-glass {
+  background-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px -12px rgba(4, 14, 24, 0.52);
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .reel-play-glass {
+  transform: scale(1.08);
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.reel-reveal-item {
+  opacity: 0;
+  transform: translate3d(-24px, 18px, 0);
+  transition:
+    opacity 750ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.reel-reveal-delay-0 {
+  transition-delay: 0ms;
+}
+
+.reel-reveal-delay-1 {
+  transition-delay: 110ms;
+}
+
+.reel-reveal-delay-2 {
+  transition-delay: 220ms;
+}
+
+.reel-reveal-delay-3 {
+  transition-delay: 330ms;
+}
+
+[data-revealed='true'] .reel-reveal-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .reel-stagger-0 {
+    margin-top: 1.5rem;
+  }
+
+  .reel-stagger-1 {
+    margin-top: 0;
+  }
+
+  .reel-stagger-2 {
+    margin-top: 1.25rem;
+  }
+
+  .reel-stagger-3 {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reel-asymmetric-grid {
+    grid-template-columns: 1fr 0.94fr 1.14fr 0.92fr;
+  }
+
+  .reel-stagger-0 {
+    margin-top: 3.75rem;
+  }
+
+  .reel-stagger-1 {
+    margin-top: 0.25rem;
+  }
+
+  .reel-stagger-2 {
+    margin-top: 1.75rem;
+  }
+
+  .reel-stagger-3 {
+    margin-top: 5.5rem;
+  }
+
+  .reel-frame-0 {
+    height: 460px;
+  }
+
+  .reel-frame-1 {
+    height: 392px;
+  }
+
+  .reel-frame-2 {
+    height: 512px;
+  }
+
+  .reel-frame-3 {
+    height: 376px;
+  }
+}
+
+/* Neko /technology-Style Peeking Horizontal Device Stage */
+.device-stage-viewport {
+  --device-slide-w: 84%;
+  --device-gap: 12px;
+  overflow-x: clip;
+}
+
+@media (min-width: 640px) {
+  .device-stage-viewport {
+    --device-slide-w: 74%;
+    --device-gap: 18px;
+  }
+}
+
+@media (min-width: 768px) {
+  .device-stage-viewport {
+    --device-slide-w: 66%;
+    --device-gap: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .device-stage-viewport {
+    --device-slide-w: 60%;
+    --device-gap: 28px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .device-stage-viewport {
+    --device-slide-w: min(58%, 840px);
+    --device-gap: 32px;
+  }
+}
+
+.device-stage-track {
+  --active-index: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--device-gap);
+  transform: translate3d(
+    calc(
+      50% - var(--device-slide-w) / 2 - var(--active-index) *
+        (var(--device-slide-w) + var(--device-gap))
+    ),
+    0,
+    0
+  );
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.device-stage-track[data-active-index='0'] {
+  --active-index: 0;
+}
+
+.device-stage-track[data-active-index='1'] {
+  --active-index: 1;
+}
+
+.device-stage-track[data-active-index='2'] {
+  --active-index: 2;
+}
+
+.device-stage-track[data-active-index='3'] {
+  --active-index: 3;
+}
+
+.device-stage-track[data-active-index='4'] {
+  --active-index: 4;
+}
+
+.device-stage-slide {
+  flex: 0 0 var(--device-slide-w);
+  width: var(--device-slide-w);
+}
+
+.device-card-frame {
+  opacity: 0.45;
+  transform: scale(0.94);
+  box-shadow: 0 18px 40px -26px rgba(9, 34, 53, 0.22);
+  transition:
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.device-card-frame[data-active='false']:hover {
+  opacity: 0.72;
+  transform: scale(0.96);
+}
+
+.device-card-frame[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 32px 68px -32px rgba(9, 34, 53, 0.36);
+}
+
+.device-pill-shell {
+  background-color: rgba(9, 34, 53, 0.92);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(15, 61, 94, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 36px -18px rgba(9, 34, 53, 0.42);
+}
+
+.device-pill-track {
+  --pill-count: 3;
+  --active-index: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--pill-count), minmax(0, 1fr));
+}
+
+.device-pill-track[data-pill-count='1'] {
+  --pill-count: 1;
+}
+
+.device-pill-track[data-pill-count='2'] {
+  --pill-count: 2;
+}
+
+.device-pill-track[data-pill-count='3'] {
+  --pill-count: 3;
+}
+
+.device-pill-track[data-pill-count='4'] {
+  --pill-count: 4;
+}
+
+.device-pill-track[data-pill-count='5'] {
+  --pill-count: 5;
+}
+
+.device-pill-track[data-active-index='0'] {
+  --active-index: 0;
+}
+
+.device-pill-track[data-active-index='1'] {
+  --active-index: 1;
+}
+
+.device-pill-track[data-active-index='2'] {
+  --active-index: 2;
+}
+
+.device-pill-track[data-active-index='3'] {
+  --active-index: 3;
+}
+
+.device-pill-track[data-active-index='4'] {
+  --active-index: 4;
+}
+
+.device-pill-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--pill-count));
+  border-radius: 9999px;
+  background-color: var(--color-surface-elevated);
+  box-shadow: 0 4px 14px -4px rgba(4, 14, 24, 0.34);
+  transform: translate3d(calc(var(--active-index) * 100%), 0, 0);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+@keyframes device-caption-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.device-caption-fade {
+  animation: device-caption-fade 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .specialty-photo-scrim {
@@ -728,6 +1043,147 @@
   transform: scale(1.025);
 }
 
+/* Neko "Care that continues" Sticky Split Scrollytelling */
+.journey-stage-media {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.journey-stage-media[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.journey-tab-btn {
+  color: var(--color-ink-muted);
+  transition: color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.journey-tab-btn:hover {
+  color: var(--color-ink);
+}
+
+.journey-tab-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.journey-tab-btn[data-active='true'] {
+  color: var(--color-primary);
+}
+
+.journey-tab-btn[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+.journey-step-panel {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  pointer-events: none;
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.journey-step-panel[data-active='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.journey-progress-bar {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0.25);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.journey-progress-bar[data-active-step='0'] {
+  transform: scaleX(0.25);
+}
+
+.journey-progress-bar[data-active-step='1'] {
+  transform: scaleX(0.5);
+}
+
+.journey-progress-bar[data-active-step='2'] {
+  transform: scaleX(0.75);
+}
+
+.journey-progress-bar[data-active-step='3'] {
+  transform: scaleX(1);
+}
+
+/* Inner-Page Neko /health-scan Breathing Media & Staggered Editorial Text */
+.scroll-reveal-media-frame {
+  transition:
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 800ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 400ms var(--ease-clinical);
+  will-change: transform;
+}
+
+.scroll-reveal-media[data-stage='0'] .scroll-reveal-media-frame {
+  transform: scale(0.96);
+  border-radius: 1.75rem;
+  box-shadow: 0 14px 32px -24px rgba(9, 34, 53, 0.16);
+}
+
+.scroll-reveal-media[data-stage='1'] .scroll-reveal-media-frame {
+  transform: scale(0.985);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 46px -26px rgba(9, 34, 53, 0.22);
+}
+
+.scroll-reveal-media[data-stage='2'] .scroll-reveal-media-frame {
+  transform: scale(1);
+  border-radius: 1.5rem;
+  box-shadow: 0 28px 64px -28px rgba(9, 34, 53, 0.28);
+}
+
+.scroll-reveal-editorial > * {
+  opacity: 0.92;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal-editorial > :nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.scroll-reveal-editorial > :nth-child(2) {
+  transition-delay: 90ms;
+}
+
+.scroll-reveal-editorial > :nth-child(3) {
+  transition-delay: 180ms;
+}
+
+.scroll-reveal-editorial[data-revealed='true'] > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lenis) {
     scroll-behavior: smooth;
@@ -745,8 +1201,39 @@
   .clinical-bar-fill,
   .ai-optical-beam-rig,
   .ai-scan-reticle-node,
-  .ai-scan-reticle-halo {
+  .ai-scan-reticle-halo,
+  .device-caption-fade {
     animation: none;
+  }
+
+  .reel-reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .device-stage-track,
+  .device-card-frame,
+  .device-pill-indicator,
+  .journey-stage-media,
+  .journey-tab-btn,
+  .journey-tab-btn::after,
+  .journey-step-panel,
+  .journey-progress-bar,
+  .scroll-reveal-media-frame,
+  .scroll-reveal-editorial > * {
+    transition: none;
+  }
+
+  .journey-stage-media[data-active='true'],
+  .journey-step-panel[data-active='true'],
+  .scroll-reveal-media .scroll-reveal-media-frame,
+  .scroll-reveal-editorial > * {
+    transform: none;
+  }
+
+  .scroll-reveal-editorial > * {
+    opacity: 1;
   }
 
   .ai-optical-beam-rig,

@@ -90,6 +90,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       id: 'devices',
       enabled: home.devices.enabled,
       tone: 'canvas',
+      fullBleed: true,
       content: <DeviceShowcase locale={locale} devices={home.devices.items} />,
     },
     {

@@ -1,6 +1,9 @@
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
+import {
+  DeviceShowcaseStage,
+  type ResolvedDeviceItem,
+} from '@/components/showcase/device-showcase-stage';
 import type { Locale } from '@/lib/db/types';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { DeviceDTO } from '@/modules/clinical-cms';
@@ -10,61 +13,48 @@ interface DeviceShowcaseProps {
   devices: DeviceDTO[];
 }
 
+function toShortDeviceLabel(name: string): string {
+  const trimmed = name.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('dermatoskopiya')) return 'Dermatoskopiya';
+  if (lower.includes('дерматоскопия')) return 'Дерматоскопия';
+  if (lower.includes('dermoscopy')) return 'Dermoscopy';
+  return trimmed;
+}
+
 export async function DeviceShowcase({ locale, devices }: DeviceShowcaseProps) {
   const t = await getTranslations({ locale, namespace: 'home' });
 
+  const resolvedDevices: ResolvedDeviceItem[] = devices.map((device) => ({
+    id: device.id,
+    name: device.name,
+    shortLabel: toShortDeviceLabel(device.name),
+    category: device.category,
+    summary: device.summary ?? '',
+    imageSrc: resolveVerifiedPublicAsset(device.imageUrl),
+  }));
+
+  if (resolvedDevices.length === 0) return null;
+
   return (
-    <div className="space-y-10" data-testid="device-showcase">
-      <div className="max-w-2xl">
-        <h2 className="type-h2">{t('devicesTitle')}</h2>
+    <div
+      className="space-y-8 overflow-x-clip py-10 md:space-y-10 md:py-14 lg:py-16"
+      data-testid="device-showcase"
+    >
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <EditorialReveal
+          direction="fromBottom"
+          className="mx-auto max-w-2xl space-y-2.5 text-center"
+        >
+          <p className="type-eyebrow text-accent-warm-ink">{t('devicesEyebrow')}</p>
+          <h2 className="type-h2">{t('devicesTitle')}</h2>
+          <p className="mx-auto max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+            {t('devicesSubtitle')}
+          </p>
+        </EditorialReveal>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {devices.map((device, index) => {
-          const verifiedImage = resolveVerifiedPublicAsset(device.imageUrl);
-          return (
-            <EditorialReveal
-              key={device.id}
-              direction={index === 0 ? 'fromLeft' : index === 2 ? 'fromRight' : 'fromBottom'}
-              delay={index * 0.08}
-              className="h-full"
-            >
-              <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-warm-border hover:shadow-[0_14px_32px_-16px_rgba(8,34,54,0.14)]">
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-surface-subtle">
-                  {verifiedImage ? (
-                    <Image
-                      src={verifiedImage}
-                      alt={device.name}
-                      fill
-                      loading="eager"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className={
-                        verifiedImage.includes('/dr-parviz/')
-                          ? 'object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]'
-                          : 'object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]'
-                      }
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center p-6 text-center">
-                      <span className="font-serif text-lg text-ink-muted">{device.name}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-1 flex-col gap-1.5 p-5">
-                  <p className="text-xs font-medium text-accent-warm-ink">{device.category}</p>
-                  <h3 className="font-serif text-xl font-medium leading-snug text-ink">
-                    {device.name}
-                  </h3>
-                  {device.summary && (
-                    <p className="text-sm leading-snug text-ink-secondary">{device.summary}</p>
-                  )}
-                </div>
-              </article>
-            </EditorialReveal>
-          );
-        })}
-      </div>
+      <DeviceShowcaseStage devices={resolvedDevices} tablistLabel={t('devicesTitle')} />
     </div>
   );
 }

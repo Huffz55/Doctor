@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { EditorialPageHero } from '@/components/layout/editorial-page-hero';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
+import { ScrollRevealMedia } from '@/components/motion/scroll-reveal-media';
 import { ClinicalScopeTabs } from '@/components/showcase/clinical-scope-tabs';
 import { CredentialLightbox } from '@/components/showcase/credential-lightbox';
 import { Button } from '@/components/ui/button';
@@ -413,6 +414,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     <>
       <EditorialPageHero
         variant="editorial"
+        cinematicReveal
         eyebrow={tAbout('eyebrow')}
         title={doctorName}
         lead={doctorTitle}
@@ -455,9 +457,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </div>
         }
         rightSlot={
-          <div className="mx-auto w-full max-w-[310px] lg:ml-auto lg:mr-0 lg:max-w-[330px]">
-            <div className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-surface-elevated p-2 ring-1 ring-ink/5 shadow-[0_24px_56px_-26px_rgba(9,34,53,0.24)] transition-[border-color,box-shadow] duration-500 hover:border-primary-border">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-muted">
+          <ScrollRevealMedia
+            testId="about-hero-media"
+            className="mx-auto w-full max-w-[310px] lg:ml-auto lg:mr-0 lg:max-w-[330px]"
+          >
+            <div className="scroll-reveal-media-frame group overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-surface-elevated p-2 ring-1 ring-ink/5 transition-[border-color,box-shadow] duration-500 hover:border-primary-border">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.15rem] bg-surface-muted">
                 {portraitSrc ? (
                   <Image
                     src={portraitSrc}
@@ -475,7 +480,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 )}
               </div>
             </div>
-          </div>
+          </ScrollRevealMedia>
         }
       />
 

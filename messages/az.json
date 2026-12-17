@@ -156,12 +156,16 @@
     "firstVisitEyebrow": "Pasiyent Yolu",
     "firstVisitTitle": "İlk müayinə necə keçir?",
     "firstVisitSteps": {
+      "step1Tab": "Qəbul",
       "step1Title": "Qəbul və ətraflı söhbət",
       "step1Body": "Şikayət tarixçəsi və əvvəlki müalicələr sakit mühitdə dəyərləndirilir.",
+      "step2Tab": "Baxış",
       "step2Title": "Dermatoskopiya və baxış",
       "step2Body": "Ağrısız rəqəmsal dermatoskopiya və ya trixoskopiya aparılır.",
+      "step3Tab": "Plan",
       "step3Title": "Yazılı fərdi müalicə planı",
       "step3Body": "Dərmanlar, qulluq addımları və bərpa müddəti yazılı təqdim olunur.",
+      "step4Tab": "İzləmə",
       "step4Title": "Müalicədən sonrakı izləmə",
       "step4Body": "Nəzarət tarixi təyin edilir və sağalma gedişi izlənilir."
     },
