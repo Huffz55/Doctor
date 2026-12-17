@@ -347,12 +347,13 @@ export function SiteHeader({
           aria-label={displayMegaItem.label}
           aria-hidden={!isMegaOpen}
           inert={!isMegaOpen}
+          data-lenis-prevent
           data-testid={`mega-menu-${displayMegaItem.key}`}
           data-state={isMegaOpen ? 'open' : 'closed'}
           onMouseEnter={cancelCloseTimer}
           onMouseLeave={scheduleClose}
           className={cn(
-            'absolute inset-x-0 top-full z-40 hidden border-b border-hairline bg-surface-elevated shadow-[0_24px_48px_-24px_rgba(9,34,53,0.16)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block',
+            'absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-hairline bg-surface-elevated shadow-[0_24px_48px_-24px_rgba(9,34,53,0.16)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block',
             isMegaOpen
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -395,7 +396,8 @@ export function SiteHeader({
         {mobileOpen && (
           <div
             id="mobile-nav-drawer"
-            className="border-t border-hairline bg-canvas px-4 pb-6 pt-3 lg:hidden"
+            data-lenis-prevent
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-hairline bg-canvas px-4 pb-6 pt-3 lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {navItems.map((item) => {

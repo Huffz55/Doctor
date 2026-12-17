@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
 
 :root {
   /* Layer 1: Primitives */
@@ -82,6 +83,17 @@
   --sticky-bar-bg: rgba(250, 248, 244, 0.96);
   --sticky-bar-border: var(--color-hairline);
 
+  /* Quiet-Luxury Scrollbar & Optical Scan Tokens */
+  --scrollbar-thumb: rgba(15, 61, 94, 0.2);
+  --scrollbar-thumb-hover: rgba(15, 61, 94, 0.42);
+  --scrollbar-thumb-active: rgba(11, 46, 71, 0.62);
+  --scan-beam-core: rgba(247, 252, 255, 0.94);
+  --scan-beam-edge: rgba(198, 232, 244, 0.72);
+  --scan-beam-sheen: rgba(226, 244, 252, 0.17);
+  --scan-reticle-stroke: rgba(248, 252, 255, 0.72);
+  --scan-reticle-active: rgba(255, 252, 245, 0.98);
+  --scan-reticle-halo: rgba(214, 240, 250, 0.55);
+
   /* Radii & Motion */
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -134,6 +146,46 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+    transition: background-color 200ms var(--ease-clinical);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 
   body {
@@ -428,6 +480,179 @@
   animation: clinical-bar-fill 420ms var(--ease-clinical) both;
 }
 
+/* Neko-Inspired Clinical Optical Skin Scan Beam & Synchronized Reticles */
+@keyframes ai-optical-beam-glide {
+  0% {
+    transform: translate3d(0, -4%, 0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  96% {
+    transform: translate3d(0, 104%, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 104%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ai-reticle-illuminate {
+  0% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  4% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  10% {
+    opacity: 0.96;
+    transform: scale(1.03);
+  }
+  22%,
+  100% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+}
+
+@keyframes ai-reticle-halo-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  4% {
+    opacity: 0.68;
+    transform: scale(1.1);
+  }
+  16% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.ai-optical-beam-rig {
+  animation: ai-optical-beam-glide 5.2s linear infinite;
+  will-change: transform, opacity;
+}
+
+.ai-optical-beam-core {
+  height: 1.5px;
+  background-image: linear-gradient(
+    90deg,
+    rgba(198, 232, 244, 0) 0%,
+    var(--scan-beam-edge) 16%,
+    var(--scan-beam-core) 50%,
+    var(--scan-beam-edge) 84%,
+    rgba(198, 232, 244, 0) 100%
+  );
+  box-shadow:
+    0 0 10px 1px rgba(214, 240, 250, 0.42),
+    0 0 26px 3px rgba(182, 224, 240, 0.18);
+}
+
+.ai-optical-beam-trail {
+  height: 64px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(226, 244, 252, 0) 0%,
+    rgba(226, 244, 252, 0.04) 55%,
+    var(--scan-beam-sheen) 100%
+  );
+}
+
+.ai-scan-reticle-pos-1 {
+  top: 33%;
+  left: 44%;
+}
+
+.ai-scan-reticle-pos-2 {
+  top: 56%;
+  left: 65%;
+}
+
+.ai-scan-reticle-pos-3 {
+  top: 76%;
+  left: 61%;
+}
+
+.ai-scan-reticle-node {
+  animation: ai-reticle-illuminate 5.2s linear infinite;
+  will-change: transform, opacity;
+}
+
+.ai-scan-reticle-halo {
+  border-color: var(--scan-reticle-halo);
+  animation: ai-reticle-halo-pulse 5.2s linear infinite;
+  will-change: transform, opacity;
+}
+
+.ai-scan-reticle-sync-1 {
+  animation-delay: -3.7s;
+}
+
+.ai-scan-reticle-sync-2 {
+  animation-delay: -2.64s;
+}
+
+.ai-scan-reticle-sync-3 {
+  animation-delay: -1.71s;
+}
+
+.ai-scan-reticle-ring {
+  border-color: var(--scan-reticle-stroke);
+  box-shadow:
+    0 0 0 1px rgba(9, 34, 53, 0.22),
+    inset 0 0 0 1px rgba(9, 34, 53, 0.12);
+  transition:
+    border-color 220ms var(--ease-clinical),
+    background-color 220ms var(--ease-clinical),
+    box-shadow 220ms var(--ease-clinical),
+    transform 220ms var(--ease-clinical);
+}
+
+.ai-scan-reticle-trigger:hover .ai-scan-reticle-node,
+.ai-scan-reticle-trigger:focus-visible .ai-scan-reticle-node,
+.ai-scan-reticle-trigger[data-active='true'] .ai-scan-reticle-node {
+  opacity: 1;
+  animation-play-state: paused;
+}
+
+.ai-scan-reticle-trigger:hover .ai-scan-reticle-ring,
+.ai-scan-reticle-trigger:focus-visible .ai-scan-reticle-ring,
+.ai-scan-reticle-trigger[data-active='true'] .ai-scan-reticle-ring {
+  border-color: var(--scan-reticle-active);
+  background-color: rgba(248, 252, 255, 0.14);
+  box-shadow:
+    0 0 14px 1px rgba(214, 240, 250, 0.45),
+    0 0 0 1px rgba(9, 34, 53, 0.28);
+  transform: scale(1.1);
+}
+
+.ai-scan-reticle-label {
+  color: rgba(250, 252, 255, 0.88);
+  text-shadow:
+    0 1px 4px rgba(9, 34, 53, 0.72),
+    0 0 10px rgba(9, 34, 53, 0.42);
+  transition: color 220ms var(--ease-clinical);
+}
+
+.ai-scan-reticle-trigger:hover .ai-scan-reticle-label,
+.ai-scan-reticle-trigger:focus-visible .ai-scan-reticle-label,
+.ai-scan-reticle-trigger[data-active='true'] .ai-scan-reticle-label {
+  color: var(--scan-reticle-active);
+}
+
 .photo-editorial-scrim {
   background-image: linear-gradient(180deg, rgba(8, 34, 54, 0) 40%, rgba(8, 34, 54, 0.62) 100%);
 }
@@ -504,7 +729,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(.lenis) {
     scroll-behavior: smooth;
   }
 }
@@ -517,8 +742,21 @@
   .clinical-scan-sweep,
   .clinical-focus-ring-pulse,
   .clinical-body-glow,
-  .clinical-bar-fill {
+  .clinical-bar-fill,
+  .ai-optical-beam-rig,
+  .ai-scan-reticle-node,
+  .ai-scan-reticle-halo {
     animation: none;
+  }
+
+  .ai-optical-beam-rig,
+  .ai-scan-reticle-halo {
+    display: none;
+  }
+
+  .ai-scan-reticle-node {
+    opacity: 0.78;
+    transform: none;
   }
 
   *,

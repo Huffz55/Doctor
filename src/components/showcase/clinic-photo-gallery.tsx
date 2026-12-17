@@ -164,6 +164,7 @@ export function ClinicPhotoGallery({ locale, photos }: ClinicPhotoGalleryProps) 
           role="dialog"
           aria-modal="true"
           aria-label={getLocalizedTitle(activePhoto, locale)}
+          data-lenis-prevent
           data-testid="clinic-photo-lightbox"
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-4 backdrop-blur-xs"
           onClick={() => setLightboxIndex(null)}

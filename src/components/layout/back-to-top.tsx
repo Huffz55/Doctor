@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Lenis from 'lenis';
 import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -20,10 +21,20 @@ export function BackToTop() {
 
   if (!visible) return null;
 
+  const handleBackToTop = () => {
+    const lenis = Lenis.get(document.documentElement);
+    if (lenis) {
+      lenis.scrollTo(0);
+      return;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={handleBackToTop}
       aria-label={t('backToTop')}
       title={t('backToTop')}
       className={cn(

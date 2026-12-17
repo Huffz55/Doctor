@@ -101,7 +101,7 @@ export function HeaderSearchModal({ open, onOpenChange, searchIndex }: HeaderSea
           />
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto p-4 sm:p-5">
+        <div data-lenis-prevent className="max-h-[65vh] overflow-y-auto p-4 sm:p-5">
           {!normalizedQuery && <p className="mb-4 text-xs text-ink-muted">{t('emptyHint')}</p>}
 
           {totalCount === 0 ? (

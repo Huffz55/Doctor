@@ -119,6 +119,7 @@ export function RegionalWaitlistModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="waitlist-modal-title"
+      data-lenis-prevent
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}

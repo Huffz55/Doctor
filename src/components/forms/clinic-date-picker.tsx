@@ -328,6 +328,7 @@ export function ClinicDatePicker({
           id={`${id}-popover`}
           role="dialog"
           aria-label={copy.dialogLabel}
+          data-lenis-prevent
           data-testid="clinic-date-picker-popover"
           className="clinical-popover-enter absolute left-0 top-full z-40 mt-2 w-[308px] max-w-[calc(100vw-2rem)] rounded-xl border border-hairline bg-canvas p-4 shadow-[0_22px_54px_-22px_rgba(9,34,53,0.24)] sm:left-auto sm:right-0"
         >

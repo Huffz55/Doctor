@@ -272,6 +272,7 @@ export function VideoReelsShowcase({
           role="dialog"
           aria-modal="true"
           aria-label={getLocalizedTitle(selectedReel, locale)}
+          data-lenis-prevent
           data-testid="video-reel-modal"
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75 p-4 backdrop-blur-xs"
           onClick={() => setSelectedReel(null)}
@@ -302,7 +303,7 @@ export function VideoReelsShowcase({
               </button>
             </div>
 
-            <div className="overflow-y-auto p-5">
+            <div data-lenis-prevent className="overflow-y-auto p-5">
               {activeYoutubeId ? (
                 <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-hairline bg-ink">
                   <iframe

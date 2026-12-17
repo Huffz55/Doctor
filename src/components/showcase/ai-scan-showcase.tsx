@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -7,8 +8,27 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+const OPTICAL_RETICLES = [
+  {
+    code: 'N°01',
+    posClass: 'ai-scan-reticle-pos-1',
+    syncClass: 'ai-scan-reticle-sync-1',
+  },
+  {
+    code: 'N°02',
+    posClass: 'ai-scan-reticle-pos-2',
+    syncClass: 'ai-scan-reticle-sync-2',
+  },
+  {
+    code: 'N°03',
+    posClass: 'ai-scan-reticle-pos-3',
+    syncClass: 'ai-scan-reticle-sync-3',
+  },
+] as const;
+
 export function AiScanShowcase() {
   const t = useTranslations('aiShowcase');
+  const [activeReticle, setActiveReticle] = useState<string | null>(null);
 
   const abcdeItems = [
     { code: 'A', label: t('reportAbcdeA'), ok: true },
@@ -45,6 +65,74 @@ export function AiScanShowcase() {
               sizes="(max-width: 1024px) 380px, 460px"
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
+
+            {/* Continuous Top-to-Bottom Clinical Optical Scan Beam */}
+            <div
+              aria-hidden="true"
+              data-testid="ai-scan-optical-beam"
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <div className="ai-optical-beam-rig absolute inset-0">
+                <div className="ai-optical-beam-trail absolute inset-x-0 bottom-full" />
+                <div className="ai-optical-beam-core absolute inset-x-0 top-0" />
+              </div>
+            </div>
+
+            {/* Subtle Neko-Style Synchronized Skin Index Reticles (N°01, N°02, N°03) */}
+            {OPTICAL_RETICLES.map((marker) => {
+              const isActive = activeReticle === marker.code;
+              return (
+                <button
+                  key={marker.code}
+                  type="button"
+                  data-testid={`ai-scan-reticle-${marker.code.replace(/\D/g, '')}`}
+                  data-active={isActive ? 'true' : 'false'}
+                  aria-pressed={isActive}
+                  aria-label={`${t('title')} — ${marker.code}`}
+                  onMouseEnter={() => setActiveReticle(marker.code)}
+                  onMouseLeave={() =>
+                    setActiveReticle((prev) => (prev === marker.code ? null : prev))
+                  }
+                  onFocus={() => setActiveReticle(marker.code)}
+                  onBlur={() => setActiveReticle((prev) => (prev === marker.code ? null : prev))}
+                  onClick={() =>
+                    setActiveReticle((prev) => (prev === marker.code ? null : marker.code))
+                  }
+                  className={cn(
+                    'ai-scan-reticle-trigger absolute z-10 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-anchor',
+                    marker.posClass
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'ai-scan-reticle-node relative flex items-center justify-center',
+                      marker.syncClass
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'ai-scan-reticle-halo pointer-events-none absolute h-5 w-5 rounded-[5px] border',
+                        marker.syncClass
+                      )}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="ai-scan-reticle-ring relative flex h-[18px] w-[18px] items-center justify-center rounded-[4px] border"
+                    >
+                      <span className="h-[2.5px] w-[2.5px] rounded-full bg-on-anchor/90" />
+                      <span className="absolute -top-[3px] left-1/2 h-[3px] w-px -translate-x-1/2 bg-on-anchor/65" />
+                      <span className="absolute -bottom-[3px] left-1/2 h-[3px] w-px -translate-x-1/2 bg-on-anchor/65" />
+                      <span className="absolute top-1/2 -left-[3px] h-px w-[3px] -translate-y-1/2 bg-on-anchor/65" />
+                      <span className="absolute top-1/2 -right-[3px] h-px w-[3px] -translate-y-1/2 bg-on-anchor/65" />
+                    </span>
+                    <span className="ai-scan-reticle-label pointer-events-none absolute left-[24px] whitespace-nowrap font-mono text-[10px] font-medium leading-none tracking-[0.04em] tabular-nums">
+                      {marker.code}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
 
             {/* Subtle Champagne Corner Scan Focus Frame */}
             <span

@@ -10,6 +10,7 @@ import { MobileStickyBar } from '@/components/layout/mobile-sticky-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { StickyBookTab } from '@/components/layout/sticky-book-tab';
+import { SmoothScrollProvider } from '@/components/motion/smooth-scroll-provider';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
@@ -96,6 +97,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <SmoothScrollProvider />
       <script
         type="application/ld+json"
         nonce={nonce}
