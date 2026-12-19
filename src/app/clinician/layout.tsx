@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function ClinicianLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-surface-subtle text-ink">{children}</div>;
+  return <div className="studio-shell min-h-screen">{children}</div>;
 }

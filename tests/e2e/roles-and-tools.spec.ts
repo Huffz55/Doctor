@@ -88,15 +88,18 @@ test.describe('Doctor vs. Coordinator roles, returning patient timeline, notes, 
 
     await expect(page.getByTestId('studio-role-badge')).toHaveText('Koordinator paneli');
 
-    // Coordinator sees only Qəbullar and Qəbul cədvəli tabs
-    const tabList = page.locator('header nav[role="tablist"]');
+    // Coordinator sees only Qəbullar and Qəbul cədvəli tabs in the left sidebar
+    const tabList = page.getByTestId('studio-sidebar-nav');
     await expect(tabList).toContainText('Qəbullar');
     await expect(tabList).toContainText('Qəbul cədvəli');
     await expect(tabList).not.toContainText('Məzmun');
     await expect(tabList).not.toContainText('Klinika ayarları');
 
-    // Medical filters and private notes are hidden
+    // Medical filters (even inside unified filter popover) and private notes are hidden
+    await page.getByTestId('inbox-filter-trigger').click();
+    await expect(page.getByTestId('inbox-filter-menu')).toBeVisible();
     await expect(page.getByTestId('inbox-filter-urgent')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId(`clinician-note-panel-${refA}`)).toHaveCount(0);
 
     // Coordinator API gets stripped appointment payload (no intake/clinicianNote)
@@ -163,10 +166,14 @@ test.describe('Doctor vs. Coordinator roles, returning patient timeline, notes, 
     await page.click('button[type="submit"]');
     await page.waitForURL('**/clinician', { timeout: 10000 });
 
-    await expect(page.getByTestId('studio-role-badge')).toHaveText('Həkim paneli');
-    await expect(page.getByTestId(`returning-patient-badge-${refA}`)).toBeVisible();
+    await expect(page.getByTestId('studio-role-badge')).toHaveCount(0);
 
-    await page.getByTestId(`expand-appointment-${refA}`).click();
+    // Default view is Təqvim; switch to Siyahı and open patient slide-over drawer
+    await expect(page.getByTestId('appointments-calendar-view')).toBeVisible();
+    await page.getByTestId('appointments-view-list').click();
+    await page.getByTestId(`appointment-row-trigger-${refA}`).click();
+
+    await expect(page.getByTestId(`returning-patient-badge-${refA}`)).toBeVisible();
     const timeline = page.getByTestId(`visit-history-${refA}`);
     await expect(timeline).toBeVisible();
     await expect(timeline).toContainText(refA);
@@ -181,7 +188,8 @@ test.describe('Doctor vs. Coordinator roles, returning patient timeline, notes, 
 
     // Reload and verify encrypted note persisted cleanly
     await page.reload({ waitUntil: 'load' });
-    await page.getByTestId(`expand-appointment-${refA}`).click();
+    await page.getByTestId('appointments-view-list').click();
+    await page.getByTestId(`appointment-row-trigger-${refA}`).click();
     await expect(page.getByTestId(`clinician-note-input-${refA}`)).toHaveValue(noteText);
 
     await collectCspViolations(page, telemetry);

@@ -42,7 +42,6 @@ interface RegionalCityCardsProps {
   locale: Locale;
   visits: RegionalVisitSummaryDTO[];
   ctaLabel: string;
-  followingLabel: string;
   noDateLabel: string;
   turnstileSiteKey?: string;
   devBypassTurnstile?: boolean;
@@ -52,7 +51,6 @@ export function RegionalCityCards({
   locale,
   visits,
   ctaLabel,
-  followingLabel,
   noDateLabel,
   turnstileSiteKey = '',
   devBypassTurnstile = false,
@@ -72,7 +70,6 @@ export function RegionalCityCards({
       {REGIONAL_CITIES.map((meta, index) => {
         const cityVisits = visitsBySlug.get(meta.slug) ?? [];
         const firstVisit = cityVisits[0] ?? null;
-        const secondVisit = cityVisits[1] ?? null;
         const cityName = firstVisit?.city ?? meta.fallbackCity[locale];
         const weekdayLabel = getRegionalWeekdayLabel(meta.weekday, locale);
         const badgeParts = firstVisit ? getCalendarBadgeParts(firstVisit.visitDate, locale) : null;
@@ -124,22 +121,12 @@ export function RegionalCityCards({
               </div>
 
               {firstVisit ? (
-                <div className="space-y-1.5">
-                  <p className="text-sm font-medium text-ink tabular-nums">
-                    {formatHumanDate(firstVisit.visitDate, locale)} ·{' '}
-                    <span className="font-mono text-xs text-ink-secondary sm:text-sm">
-                      {firstVisit.startTime}–{firstVisit.endTime}
-                    </span>
-                  </p>
-                  {secondVisit && (
-                    <p className="text-xs text-ink-muted tabular-nums">
-                      {followingLabel}: {formatHumanDate(secondVisit.visitDate, locale)} ·{' '}
-                      <span className="font-mono">
-                        {secondVisit.startTime}–{secondVisit.endTime}
-                      </span>
-                    </p>
-                  )}
-                </div>
+                <p className="text-sm font-medium text-ink tabular-nums">
+                  {formatHumanDate(firstVisit.visitDate, locale)} ·{' '}
+                  <span className="font-mono text-xs text-ink-secondary sm:text-sm">
+                    {firstVisit.startTime}–{firstVisit.endTime}
+                  </span>
+                </p>
               ) : (
                 <p className="text-sm text-ink-secondary">{noDateLabel}</p>
               )}

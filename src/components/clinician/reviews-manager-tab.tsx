@@ -217,10 +217,7 @@ export function ReviewsManagerTab({
       )}
 
       {pendingPatientReviews.length > 0 && (
-        <div
-          data-testid="pending-reviews-queue"
-          className="overflow-hidden rounded-[var(--radius-lg)] border border-primary/40 bg-primary-subtle/50"
-        >
+        <div data-testid="pending-reviews-queue" className="studio-surface overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-border bg-primary-subtle px-5 py-3.5">
             <div className="flex items-center gap-2">
               <h3 className="font-serif text-lg font-medium text-ink">Təsdiq gözləyən rəylər</h3>
@@ -295,7 +292,7 @@ export function ReviewsManagerTab({
         <form
           onSubmit={handleSave}
           data-testid="review-editor-form"
-          className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
+          className="studio-surface space-y-4 p-5 sm:p-6"
         >
           <div className="flex items-center justify-between border-b border-hairline pb-3">
             <h3 className="font-serif text-xl font-medium text-ink">
@@ -429,7 +426,7 @@ export function ReviewsManagerTab({
         </form>
       )}
 
-      <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+      <div className="studio-surface divide-y divide-hairline overflow-hidden">
         {regularReviews.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">
             Hələ pasiyent rəyi əlavə edilməyib.

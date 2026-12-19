@@ -31,10 +31,16 @@ export async function HeroSection({ locale, config, portraitSrc }: HeroSectionPr
   return (
     <section
       data-testid="hero-section"
-      className="relative isolate flex min-h-[calc(100svh-4rem)] w-full flex-col justify-end overflow-hidden bg-cinema text-on-anchor"
+      className="hero-top-bleed relative isolate z-0 flex min-h-[calc(100svh+4px)] w-full flex-col justify-end overflow-hidden bg-cinema text-on-anchor md:sticky motion-reduce:static"
     >
+      {/* Top contrast veil behind transparent Home header */}
+      <div
+        className="hero-header-top-scrim pointer-events-none absolute inset-x-0 top-0 z-10 h-36"
+        aria-hidden="true"
+      />
+
       {/* Balanced 2-Anchor Bottom Composition (z-10) — Circular doctor avatar is first <img> in <main> */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-4 px-4 pb-24 pt-16 sm:gap-5 sm:px-6 md:pb-8 md:pt-24 lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-8 lg:pb-9 lg:pt-36">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-4 px-4 pb-24 pt-24 sm:gap-5 sm:px-6 md:pb-14 md:pt-28 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-16 lg:pt-36">
         {/* Bottom-Left Anchor — Tight Sculpted Editorial Frosted-Glass Card */}
         <EditorialReveal
           direction="fromBottom"

@@ -3,12 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import { Button } from '@/components/ui/button';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/overlays';
+import { FaqAccordion } from './faq-accordion';
 import type { Locale } from '@/lib/db/types';
 import type { FaqDTO } from '@/modules/clinical-cms';
 import type { SiteConfig } from '@/modules/site-config';
@@ -32,24 +27,7 @@ export async function PrepFaqSection({ locale, faqs, config }: PrepFaqSectionPro
           <h2 className="type-h2">{tHome('faqTitle')}</h2>
         </div>
 
-        <Accordion type="single" collapsible className="border-t border-hairline">
-          {faqs.map((faq, index) => {
-            const num = String(index + 1).padStart(2, '0');
-            return (
-              <AccordionItem key={index} value={`faq-${index}`}>
-                <AccordionTrigger>
-                  <span className="flex items-baseline gap-3.5 text-left">
-                    <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                      {num}
-                    </span>
-                    <span>{faq.question}</span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="pl-8">{faq.answer}</AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
+        <FaqAccordion items={faqs} />
       </EditorialReveal>
 
       <EditorialReveal direction="fromRight" delay={0.1} className="lg:col-span-4">

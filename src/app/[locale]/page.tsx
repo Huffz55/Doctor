@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { SurfaceBandStack, type BandDescriptor } from '@/components/layout/surface-band';
 import { AiScanShowcase } from '@/components/showcase/ai-scan-showcase';
 import { BeforeAfterShowcase } from '@/components/showcase/before-after-showcase';
-import { ClinicPhotoGallery } from '@/components/showcase/clinic-photo-gallery';
 import { DeviceShowcase } from '@/components/showcase/device-showcase';
 import { DoctorStoryBand } from '@/components/showcase/doctor-story-band';
 import { FinalCtaBand } from '@/components/showcase/final-cta-band';
@@ -46,7 +45,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         : item.imageUrl,
   }));
   const videoReels = versionedMedia.filter((item) => item.mediaType === 'video_reel');
-  const galleryPhotos = versionedMedia.filter((item) => item.mediaType === 'photo');
 
   const bands: BandDescriptor[] = [
     {
@@ -55,12 +53,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       tone: 'petrol',
       topCurve: false,
       bottomCurve: 'arch',
+      className:
+        'hero-curtain-surface relative z-10 md:rounded-t-[36px] motion-reduce:rounded-t-none',
       content: <AiScanShowcase />,
     },
     {
       id: 'specialties',
       enabled: home.specialties.length > 0,
-      tone: 'canvas',
+      tone: 'surface-subtle',
       content: (
         <div className="space-y-10">
           <SymptomQuickNav locale={locale} />
@@ -96,16 +96,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     {
       id: 'video-reels',
       enabled: videoReels.length > 0,
-      tone: 'petrol',
-      topCurve: 'wave',
-      bottomCurve: 'slant-soft',
-      content: (
-        <VideoReelsShowcase
-          locale={locale}
-          reels={videoReels}
-          instagramProfileUrl={config.socials.instagram}
-        />
-      ),
+      tone: 'surface-subtle',
+      content: <VideoReelsShowcase locale={locale} reels={videoReels} />,
     },
     {
       id: 'before-after',
@@ -128,24 +120,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       content: <FeaturedGuides locale={locale} articles={home.featuredArticles} />,
     },
     {
-      id: 'clinic-gallery',
-      enabled: galleryPhotos.length > 0,
-      tone: 'canvas',
-      content: <ClinicPhotoGallery locale={locale} photos={galleryPhotos} />,
-    },
-    {
       id: 'faq',
       enabled: home.faqs.length > 0,
-      tone: 'canvas',
+      tone: 'surface-subtle',
       content: <PrepFaqSection locale={locale} faqs={home.faqs} config={config} />,
     },
   ];
 
   return (
-    <>
+    <div className="relative">
       <HeroSection locale={locale} config={config} portraitSrc={portraitSrc} />
-      <SurfaceBandStack bands={bands} startTone="canvas" />
-      <FinalCtaBand locale={locale} />
-    </>
+      <div className="relative z-10">
+        <SurfaceBandStack bands={bands} startTone="canvas" />
+        <FinalCtaBand locale={locale} />
+      </div>
+    </div>
   );
 }

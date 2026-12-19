@@ -32,10 +32,7 @@ function BarBreakdownCard({
   const maxCount = items.reduce((max, item) => Math.max(max, item.count), 0);
 
   return (
-    <section
-      data-testid={testId}
-      className="flex flex-col rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
-    >
+    <section data-testid={testId} className="studio-surface flex flex-col p-5 sm:p-6">
       <div className="border-b border-hairline pb-3">
         <h3 className="font-serif text-lg font-medium text-ink">{title}</h3>
         <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
@@ -147,11 +144,7 @@ export function AnalyticsTab() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="tablist"
-            aria-label="Tarix aralığı"
-            className="inline-flex rounded-[var(--radius-md)] border border-hairline bg-canvas p-0.5"
-          >
+          <div role="tablist" aria-label="Tarix aralığı" className="studio-segmented inline-flex">
             {RANGE_OPTIONS.map((opt) => {
               const isSelected = range === opt.key;
               return (
@@ -164,8 +157,8 @@ export function AnalyticsTab() {
                   onClick={() => handleSelectRange(opt.key)}
                   className={
                     isSelected
-                      ? 'min-h-[38px] cursor-pointer rounded-[var(--radius-sm)] bg-primary-subtle px-3 text-xs font-semibold text-primary'
-                      : 'min-h-[38px] cursor-pointer px-3 text-xs font-medium text-ink-secondary hover:text-ink'
+                      ? 'studio-segmented-btn min-h-[36px] cursor-pointer px-3 text-xs font-semibold'
+                      : 'studio-segmented-btn min-h-[36px] cursor-pointer px-3 text-xs font-medium'
                   }
                 >
                   {opt.label}
@@ -179,7 +172,7 @@ export function AnalyticsTab() {
             onClick={handleRefresh}
             disabled={loading}
             aria-label="Məlumatları yenilə"
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink disabled:opacity-60"
+            className="studio-control inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border bg-surface-elevated px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -215,7 +208,7 @@ export function AnalyticsTab() {
             data-testid="analytics-summary-grid"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
           >
-            <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <div className="studio-surface p-5">
               <p className="text-xs font-medium text-ink-muted">Ümumi müraciət</p>
               <p
                 data-testid="analytics-total-requests"
@@ -226,7 +219,7 @@ export function AnalyticsTab() {
               <p className="mt-1 text-xs text-ink-secondary">Seçilmiş dövr üzrə</p>
             </div>
 
-            <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <div className="studio-surface p-5">
               <p className="text-xs font-medium text-ink-muted">Təsdiq və tamamlanma</p>
               <p className="mt-2 font-serif text-3xl font-medium text-primary tabular-nums">
                 {data.summary.confirmedOrCompletedRate}%
@@ -236,15 +229,15 @@ export function AnalyticsTab() {
               </p>
             </div>
 
-            <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <div className="studio-surface p-5">
               <p className="text-xs font-medium text-ink-muted">İştirak təsdiqi</p>
-              <p className="mt-2 font-serif text-3xl font-medium text-success-fg tabular-nums">
+              <p className="mt-2 font-serif text-3xl font-medium text-ink tabular-nums">
                 {data.summary.attendanceConfirmedCount}
               </p>
               <p className="mt-1 text-xs text-ink-secondary">Gələcəyini təsdiqləyən</p>
             </div>
 
-            <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <div className="studio-surface p-5">
               <p className="text-xs font-medium text-ink-muted">Təkrar pasiyent</p>
               <p className="mt-2 font-serif text-3xl font-medium text-ink tabular-nums">
                 {data.summary.returningPatientCount}
@@ -252,7 +245,7 @@ export function AnalyticsTab() {
               <p className="mt-1 text-xs text-ink-secondary">İki və daha çox müraciət</p>
             </div>
 
-            <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+            <div className="studio-surface p-5">
               <p className="text-xs font-medium text-ink-muted">Ön foto və hesabat</p>
               <p className="mt-2 font-serif text-3xl font-medium text-primary tabular-nums">
                 {data.summary.attachmentUploadRate}%
@@ -301,10 +294,7 @@ export function AnalyticsTab() {
           </div>
 
           {/* Reviews Summary Card */}
-          <section
-            data-testid="analytics-reviews-card"
-            className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
-          >
+          <section data-testid="analytics-reviews-card" className="studio-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="font-serif text-lg font-medium text-ink">

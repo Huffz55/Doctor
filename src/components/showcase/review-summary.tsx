@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
@@ -14,32 +13,10 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-      {/* Left Sticky Editorial Score Column — directly on warm porcelain canvas */}
-      <EditorialReveal direction="fromLeft" className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
+      {/* Left Sticky Editorial Heading Column — directly on warm porcelain canvas */}
+      <EditorialReveal direction="fromLeft" className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
         <h2 className="type-h2">{t('reviewsTitle')}</h2>
-
-        <div className="space-y-4 border-t border-accent-warm/50 pt-6">
-          <div className="flex items-baseline gap-2.5">
-            <p className="font-serif text-6xl font-medium leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-7xl">
-              {reviews.summary.score.toFixed(1)}
-            </p>
-            <span className="font-mono text-sm text-ink-muted">/ 5.0</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-accent-warm" aria-hidden="true">
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <Star key={idx} className="h-4.5 w-4.5 fill-accent-warm" />
-            ))}
-          </div>
-
-          <p className="text-sm leading-relaxed text-ink-secondary tabular-nums">
-            {t('reviewsSummary', {
-              score: reviews.summary.score.toFixed(1),
-              count: reviews.summary.reviewCount,
-              source: reviews.summary.sourceLabel,
-            })}
-          </p>
-        </div>
+        <span className="block h-px w-12 bg-accent-warm/70" aria-hidden="true" />
       </EditorialReveal>
 
       {/* Right Borderless Editorial Quotes separated strictly by hairline horizontal rules */}
@@ -58,21 +35,8 @@ export async function ReviewSummary({ locale, reviews }: ReviewSummaryProps) {
                   <blockquote className="font-serif text-lg leading-relaxed text-ink sm:text-[1.2rem]">
                     {review.quote}
                   </blockquote>
-                  <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold tracking-wide text-ink">
-                        {review.authorDisplayName}
-                      </span>
-                      {review.specialtyTitle && (
-                        <span className="text-accent-warm-ink">· {review.specialtyTitle}</span>
-                      )}
-                    </div>
-                    <time
-                      dateTime={review.reviewedAt}
-                      className="font-mono text-ink-muted tabular-nums"
-                    >
-                      {review.reviewedAt}
-                    </time>
+                  <figcaption className="text-xs font-semibold tracking-wide text-ink">
+                    {review.authorDisplayName}
                   </figcaption>
                 </div>
               </div>

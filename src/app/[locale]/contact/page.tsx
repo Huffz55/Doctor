@@ -199,7 +199,6 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 locale={locale}
                 visits={options.upcomingRegionalVisits}
                 ctaLabel={tNav('book')}
-                followingLabel={tHome('scheduleFollowingDate')}
                 noDateLabel={tHome('scheduleNoDate')}
                 turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
                 devBypassTurnstile={devBypassTurnstile}

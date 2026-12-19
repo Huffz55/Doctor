@@ -2,13 +2,13 @@
 
 import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { ChevronsLeftRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { ChevronsLeftRight, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { BeforeAfterCaseDTO } from '@/modules/clinical-cms';
 
 export interface BeforeAfterCardLabels {
-  sensitivityNotice: string;
+  sensitivityNotice?: string;
   revealButton: string;
   hideButton: string;
   beforeLabel: string;
@@ -258,22 +258,16 @@ export function BeforeAfterCard({
         {/* Sleek Dark-Petrol Editorial Privacy Veil / Hide Control */}
         {!revealed ? (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-cinema/62 p-5 backdrop-blur-xs">
-            <div className="flex max-w-xs flex-col items-center gap-3.5 text-center text-on-anchor">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-on-anchor/20 bg-cinema/75 px-3 py-1 text-xs font-medium text-on-anchor/90">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-warm" aria-hidden="true" />
-                <span>{labels.sensitivityNotice}</span>
-              </div>
-              <Button
-                type="button"
-                variant="inverse"
-                size="sm"
-                onClick={() => setRevealed(true)}
-                className="border border-accent-warm-border/75 bg-canvas text-cinema hover:bg-accent-warm-subtle"
-              >
-                <Eye className="h-4 w-4" aria-hidden="true" />
-                {labels.revealButton}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="inverse"
+              size="sm"
+              onClick={() => setRevealed(true)}
+              className="border border-accent-warm-border/75 bg-canvas text-cinema hover:bg-accent-warm-subtle"
+            >
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              {labels.revealButton}
+            </Button>
           </div>
         ) : (
           <div className="absolute bottom-3 right-3 z-30">
@@ -292,15 +286,6 @@ export function BeforeAfterCard({
       </div>
 
       <div className="space-y-1.5 border-t border-hairline pt-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-accent-warm-ink">
-          <span>{item.specialtyTitle}</span>
-          {labels.sessionsLabel && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-ink-muted tabular-nums">{labels.sessionsLabel}</span>
-            </>
-          )}
-        </div>
         <h3 className="font-serif text-xl font-medium leading-snug text-ink">{item.title}</h3>
         {item.clinicalContext && (
           <p className="text-sm leading-snug text-ink-secondary">{item.clinicalContext}</p>

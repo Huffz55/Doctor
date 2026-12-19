@@ -78,20 +78,28 @@ test.describe('Visual calendar, doctor analytics, vCard, social links hub, and c
     await page.click('button[type="submit"]');
     await page.waitForURL('**/clinician', { timeout: 10000 });
 
-    // All 5 doctor tabs visible on one row
-    const tabList = page.locator('header nav[role="tablist"]');
+    // All 5 doctor tabs visible in the left sidebar
+    const tabList = page.getByTestId('studio-sidebar-nav');
     await expect(tabList).toContainText('Qəbullar');
     await expect(tabList).toContainText('Məzmun');
     await expect(tabList).toContainText('Qəbul cədvəli');
     await expect(tabList).toContainText('Statistika');
     await expect(tabList).toContainText('Klinika ayarları');
 
-    // Switch to Calendar view inside Qəbullar
-    await page.getByTestId('appointments-view-calendar').click();
+    // Calendar view is active by default inside Qəbullar (no empty day agenda, no .ics bar, no privacy mode)
+    await expect(page.getByTestId('privacy-mode-toggle')).toHaveCount(0);
     await expect(page.getByTestId('appointments-calendar-view')).toBeVisible();
     await expect(page.getByTestId('calendar-month-heading')).toBeVisible();
-    await expect(page.getByTestId('calendar-day-agenda')).toBeVisible();
-    await expect(page.getByTestId('clinician-ics-feed-bar')).toBeVisible();
+    await expect(page.getByTestId('calendar-day-agenda')).toHaveCount(0);
+    await expect(page.getByTestId('clinician-ics-feed-bar')).toHaveCount(0);
+
+    // Collapsible left sidebar toggles cleanly between expanded and icon-only rail
+    const sidebar = page.getByTestId('studio-sidebar');
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'false');
+    await page.getByTestId('studio-sidebar-toggle').click();
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
+    await page.getByTestId('studio-sidebar-toggle').click();
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'false');
 
     // Verify live clinician .ics subscription feed returns valid VCALENDAR
     const feedUrlRes = await page.context().request.get('/api/clinician/calendar-feed/url');
@@ -127,8 +135,12 @@ test.describe('Visual calendar, doctor analytics, vCard, social links hub, and c
     await page.getByTestId('analytics-range-all').click();
     await expect(page.getByTestId('analytics-total-requests')).toBeVisible();
 
-    // Open Klinika ayarları -> Klinika QR kartları and verify 3 rendered local SVGs
+    // Open Klinika ayarları -> verify relocated Google Calendar .ics card, then Klinika QR kartları
     await tabList.getByRole('tab', { name: 'Klinika ayarları' }).click();
+    await expect(page.getByTestId('settings-google-calendar-card')).toBeVisible();
+    await expect(page.getByTestId('settings-ics-feed-url')).toBeVisible();
+    await expect(page.getByTestId('settings-ics-copy-btn')).toBeVisible();
+
     await page.getByTestId('settings-subtab-qr').click();
     await expect(page.getByTestId('clinic-qr-kit')).toBeVisible();
 
@@ -156,11 +168,10 @@ test.describe('Visual calendar, doctor analytics, vCard, social links hub, and c
     await page.click('button[type="submit"]');
     await page.waitForURL('**/clinician', { timeout: 10000 });
 
-    const tabList = page.locator('header nav[role="tablist"]');
+    const tabList = page.getByTestId('studio-sidebar-nav');
     await expect(tabList).not.toContainText('Statistika');
 
-    // Coordinator can still use calendar view in Qəbullar
-    await page.getByTestId('appointments-view-calendar').click();
+    // Coordinator sees calendar view by default in Qəbullar
     await expect(page.getByTestId('appointments-calendar-view')).toBeVisible();
 
     // Direct analytics API call returns 403 Forbidden

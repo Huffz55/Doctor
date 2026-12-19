@@ -61,7 +61,8 @@ export function ClinicalImageLightbox({
       aria-modal="true"
       aria-label="Pasiyent klinik görüntüsü"
       data-testid="clinical-image-lightbox"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4 backdrop-blur-[2px]"
+      data-nested-modal="true"
+      className="studio-nested-modal fixed inset-0 flex items-center justify-center bg-ink/80 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div

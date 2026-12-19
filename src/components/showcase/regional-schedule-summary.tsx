@@ -83,7 +83,6 @@ export async function RegionalScheduleSummary({
             locale={locale}
             visits={schedule.upcomingRegionalVisits}
             ctaLabel={t('ctaPrimary')}
-            followingLabel={t('scheduleFollowingDate')}
             noDateLabel={t('scheduleNoDate')}
             turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
             devBypassTurnstile={devBypassTurnstile}

@@ -222,10 +222,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
       )}
 
       {formOpen && (
-        <form
-          onSubmit={handleSave}
-          className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
-        >
+        <form onSubmit={handleSave} className="studio-surface space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             <h3 className="font-serif text-xl font-medium text-ink">
               {form.id ? 'Sualı redaktə et' : 'Yeni sual və cavab'}
@@ -323,7 +320,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
         </form>
       )}
 
-      <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+      <div className="studio-surface divide-y divide-hairline overflow-hidden">
         {faqs.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">
             Hələ sual əlavə edilməyib.
@@ -334,7 +331,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
               key={item.id}
               className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center"
             >
-              <div className="max-w-3xl space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     {String(idx + 1).padStart(2, '0')}
@@ -347,7 +344,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                 <p className="text-sm leading-relaxed text-ink-secondary">{item.answerAz}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
                 <Button
                   type="button"
                   variant="secondary"
@@ -355,6 +352,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                   onClick={() => handleMove(idx, -1)}
                   disabled={idx === 0 || busyId === item.id}
                   aria-label="Yuxarı qaldır"
+                  className="shrink-0 rounded-xl px-2.5"
                 >
                   <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
@@ -366,6 +364,7 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                   onClick={() => handleMove(idx, 1)}
                   disabled={idx === faqs.length - 1 || busyId === item.id}
                   aria-label="Aşağı endir"
+                  className="shrink-0 rounded-xl px-2.5"
                 >
                   <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
@@ -376,8 +375,9 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                   size="sm"
                   onClick={() => openEdit(item)}
                   disabled={busyId === item.id}
+                  className="shrink-0 whitespace-nowrap rounded-xl"
                 >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Redaktə et</span>
                 </Button>
 
@@ -387,15 +387,16 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                   size="sm"
                   onClick={() => handleTogglePublish(item)}
                   disabled={busyId === item.id}
+                  className="shrink-0 whitespace-nowrap rounded-xl"
                 >
                   {item.isPublished ? (
                     <>
-                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Gizlət</span>
                     </>
                   ) : (
                     <>
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Göstər</span>
                     </>
                   )}
@@ -407,9 +408,9 @@ export function FaqsManagerTab({ faqs, onFaqsChanged }: FaqsManagerTabProps) {
                   size="sm"
                   onClick={() => handleDelete(item)}
                   disabled={busyId === item.id}
-                  className="text-danger-fg hover:border-danger-fg hover:bg-danger-bg"
+                  className="studio-tone-cancelled shrink-0 whitespace-nowrap rounded-xl"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Sil</span>
                 </Button>
               </div>

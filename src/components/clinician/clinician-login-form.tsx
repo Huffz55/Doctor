@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/form-primitives';
 import { Input } from '@/components/ui/input';
@@ -11,6 +10,7 @@ import { Input } from '@/components/ui/input';
 export function ClinicianLoginForm() {
   const router = useRouter();
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -47,59 +47,61 @@ export function ClinicianLoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-6">
-      <div className="rounded-[var(--radius-lg)] border border-hairline bg-canvas p-8">
-        <div className="space-y-2 border-b border-hairline pb-6">
-          <p className="type-eyebrow text-primary">MƏLHƏM BEYNƏLXALQ HOSPİTAL</p>
-          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink text-balance">
-            Dr. Pərviz Dadaşov — Həkim Paneli
-          </h1>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            Qəbul sorğuları, şifrələnmiş ön anamnez qeydləri və klinik məzmun idarəetməsi.
-          </p>
-        </div>
+    <div className="w-full space-y-8">
+      <div className="space-y-2.5">
+        <span className="block h-px w-10 bg-accent-warm/80" aria-hidden="true" />
+        <h2 className="font-serif text-[clamp(1.75rem,2.4vw,2.15rem)] font-medium leading-tight tracking-[-0.02em] text-cinema">
+          Xoş gəlmisiniz
+        </h2>
+        <p className="text-sm text-ink-muted">Həkim portalına giriş üçün şifrənizi daxil edin.</p>
+      </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="clinician-password">Həkim giriş şifrəsi</Label>
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="clinician-password">Həkim giriş şifrəsi</Label>
+          <div className="relative">
             <Input
               id="clinician-password"
               name="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Şifrəni daxil edin"
               aria-invalid={Boolean(error)}
               required
+              className="h-12 border-hairline bg-surface-elevated pr-12 text-base hover:border-border-strong focus-visible:border-primary"
             />
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg px-3.5 py-2.5 text-sm font-medium text-danger-fg"
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 inline-flex min-w-[44px] cursor-pointer items-center justify-center rounded-r-[var(--radius-md)] text-ink-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
             >
-              {error}
-            </div>
-          )}
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
 
-          <Button type="submit" disabled={submitting} className="w-full">
-            <Lock className="h-4 w-4" aria-hidden="true" />
-            <span>{submitting ? 'Yoxlanılır...' : 'Daxil ol'}</span>
-          </Button>
-        </form>
-      </div>
+        {error && (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg px-3.5 py-2.5 text-sm font-medium text-danger-fg"
+          >
+            {error}
+          </div>
+        )}
 
-      <div className="text-center">
-        <NextLink
-          href="/"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink-secondary transition-colors hover:text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>İctimai sayta qayıt</span>
-        </NextLink>
-      </div>
+        <Button type="submit" size="lg" disabled={submitting} className="w-full">
+          <Lock className="h-4 w-4" aria-hidden="true" />
+          <span>{submitting ? 'Yoxlanılır...' : 'Daxil ol'}</span>
+        </Button>
+      </form>
     </div>
   );
 }

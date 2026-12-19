@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type FocusEvent, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -20,7 +20,6 @@ interface NavItemConfig {
   href: string;
   label: string;
   megaMenu?: boolean;
-  megaDescription?: string;
   children?: NavSubItem[];
 }
 
@@ -48,15 +47,36 @@ export function SiteHeader({
   const [lastMegaKey, setLastMegaKey] = useState<string>('about');
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [solidMode, setSolidMode] = useState(() => pathname !== '/' && pathname !== '');
+  const [hiddenByScroll, setHiddenByScroll] = useState(false);
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const headerRef = useRef<HTMLElement | null>(null);
   const openedByHoverRef = useRef<string | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollYRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+  const accumulatedDeltaRef = useRef(0);
+  const scrollDirRef = useRef<'up' | 'down' | null>(null);
+  const heroThresholdRef = useRef(0);
+  const scrolledRef = useRef(false);
+  const pastHeroRef = useRef(false);
+  const solidModeRef = useRef(pathname !== '/' && pathname !== '');
+  const hiddenByScrollRef = useRef(false);
+  const scrollRafIdRef = useRef<number | null>(null);
+  const resizeRafIdRef = useRef<number | null>(null);
+
+  const isHomeRoute = pathname === '/' || pathname === '';
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
     setOpenDropdown(null);
     setMobileOpen(false);
+    setHiddenByScroll(false);
+    setHasKeyboardFocus(false);
+    setPastHero(false);
+    setSolidMode(!isHomeRoute);
   }
 
   const cancelCloseTimer = () => {
@@ -85,10 +105,45 @@ export function SiteHeader({
       openedByHoverRef.current = null;
       setOpenDropdown(null);
       closeTimerRef.current = null;
-    }, 90);
+    }, 220);
   };
 
   useEffect(() => {
+    const computeHeroThreshold = () => {
+      if (!isHomeRoute) return 0;
+      const heroEl = document.querySelector<HTMLElement>('[data-testid="hero-section"]');
+      const heroHeight = heroEl ? heroEl.offsetHeight : window.innerHeight;
+      return Math.max(Math.round(heroHeight * 0.78), 320);
+    };
+
+    const setScrolledIfChanged = (next: boolean) => {
+      if (scrolledRef.current !== next) {
+        scrolledRef.current = next;
+        setScrolled(next);
+      }
+    };
+
+    const setPastHeroIfChanged = (next: boolean) => {
+      if (pastHeroRef.current !== next) {
+        pastHeroRef.current = next;
+        setPastHero(next);
+      }
+    };
+
+    const setSolidModeIfChanged = (next: boolean) => {
+      if (solidModeRef.current !== next) {
+        solidModeRef.current = next;
+        setSolidMode(next);
+      }
+    };
+
+    const setHiddenByScrollIfChanged = (next: boolean) => {
+      if (hiddenByScrollRef.current !== next) {
+        hiddenByScrollRef.current = next;
+        setHiddenByScroll(next);
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
@@ -100,9 +155,97 @@ export function SiteHeader({
         setOpenDropdown(null);
       }
     };
-    const onScroll = () => {
-      setScrolled(window.scrollY > 36);
+
+    const syncInitialScroll = () => {
+      heroThresholdRef.current = computeHeroThreshold();
+      const currentY = Math.max(window.scrollY, 0);
+      scrollYRef.current = currentY;
+      const isScrolled = currentY > 36;
+      const isPast = !isHomeRoute || currentY >= heroThresholdRef.current;
+      scrolledRef.current = isScrolled;
+      pastHeroRef.current = isPast;
+      solidModeRef.current = isPast;
+      hiddenByScrollRef.current = false;
+      setScrolled(isScrolled);
+      setPastHero(isPast);
+      setSolidMode(isPast);
+      setHiddenByScroll(false);
+      lastScrollYRef.current = currentY;
+      accumulatedDeltaRef.current = 0;
+      scrollDirRef.current = null;
     };
+
+    const processScrollFrame = () => {
+      scrollRafIdRef.current = null;
+      const currentY = Math.max(window.scrollY, 0);
+      scrollYRef.current = currentY;
+      const heroThreshold = heroThresholdRef.current;
+      const isPast = !isHomeRoute || currentY >= heroThreshold;
+
+      setScrolledIfChanged(currentY > 36);
+      setPastHeroIfChanged(isPast);
+
+      if (currentY <= 20) {
+        setHiddenByScrollIfChanged(false);
+        setSolidModeIfChanged(!isHomeRoute);
+        lastScrollYRef.current = currentY;
+        accumulatedDeltaRef.current = 0;
+        scrollDirRef.current = null;
+        return;
+      }
+
+      // If scrolling back up into Hero while header is visible, smoothly restore transparent mode
+      if (isHomeRoute && !isPast && !hiddenByScrollRef.current) {
+        setSolidModeIfChanged(false);
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      lastScrollYRef.current = currentY;
+      if (Math.abs(delta) < 0.5) return;
+
+      const dir: 'up' | 'down' = delta > 0 ? 'down' : 'up';
+      if (dir !== scrollDirRef.current) {
+        scrollDirRef.current = dir;
+        accumulatedDeltaRef.current = Math.abs(delta);
+      } else {
+        accumulatedDeltaRef.current += Math.abs(delta);
+      }
+
+      if (dir === 'down') {
+        const downThreshold = isHomeRoute && !isPast ? 36 : 32;
+        if (currentY > 40 && accumulatedDeltaRef.current >= downThreshold) {
+          setHiddenByScrollIfChanged(true);
+          accumulatedDeltaRef.current = 0;
+        }
+      } else if (accumulatedDeltaRef.current >= 40) {
+        setHiddenByScrollIfChanged(false);
+        setSolidModeIfChanged(isPast);
+        accumulatedDeltaRef.current = 0;
+      }
+    };
+
+    const onScroll = () => {
+      if (scrollRafIdRef.current !== null) return;
+      scrollRafIdRef.current = window.requestAnimationFrame(processScrollFrame);
+    };
+
+    const processResizeFrame = () => {
+      resizeRafIdRef.current = null;
+      heroThresholdRef.current = computeHeroThreshold();
+      const currentY = Math.max(window.scrollY, 0);
+      scrollYRef.current = currentY;
+      const isPast = !isHomeRoute || currentY >= heroThresholdRef.current;
+      setPastHeroIfChanged(isPast);
+      if (!hiddenByScrollRef.current) {
+        setSolidModeIfChanged(isPast);
+      }
+    };
+
+    const onResize = () => {
+      if (resizeRafIdRef.current !== null) return;
+      resizeRafIdRef.current = window.requestAnimationFrame(processResizeFrame);
+    };
+
     const onPointerDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         if (closeTimerRef.current) {
@@ -113,20 +256,31 @@ export function SiteHeader({
         setOpenDropdown(null);
       }
     };
-    onScroll();
+
+    syncInitialScroll();
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('mousedown', onPointerDown);
     return () => {
       if (closeTimerRef.current) {
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
+      if (scrollRafIdRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafIdRef.current);
+        scrollRafIdRef.current = null;
+      }
+      if (resizeRafIdRef.current !== null) {
+        window.cancelAnimationFrame(resizeRafIdRef.current);
+        resizeRafIdRef.current = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('mousedown', onPointerDown);
     };
-  }, []);
+  }, [isHomeRoute, pathname]);
 
   const navItems: NavItemConfig[] = [
     {
@@ -134,7 +288,6 @@ export function SiteHeader({
       href: '/about',
       label: t('about'),
       megaMenu: true,
-      megaDescription: t('aboutMenuDesc'),
       children: [
         { href: '/about#timeline', label: t('aboutTimeline') },
         { href: '/about#mission', label: t('aboutMission') },
@@ -146,7 +299,6 @@ export function SiteHeader({
       href: '/specialties',
       label: t('specialties'),
       megaMenu: true,
-      megaDescription: t('specialtiesMenuDesc'),
       children: [
         ...specialties.map((s) => ({
           href: `/specialties/${s.slug}`,
@@ -160,7 +312,6 @@ export function SiteHeader({
       href: '/guides',
       label: t('guides'),
       megaMenu: true,
-      megaDescription: t('guidesMenuDesc'),
       children: [
         { href: '/guides#articles', label: t('guidesArticles') },
         { href: '/guides#media', label: t('guidesMedia') },
@@ -170,32 +321,54 @@ export function SiteHeader({
     { key: 'contact', href: '/contact', label: t('contact') },
   ];
 
-  const activeMegaItem =
-    navItems.find((item) => item.megaMenu && item.key === openDropdown) ?? null;
+  const megaItems = navItems.filter(
+    (item) => item.megaMenu && item.children && item.children.length > 0
+  );
+  const activeMegaItem = megaItems.find((item) => item.key === openDropdown) ?? null;
   const displayMegaItem =
-    activeMegaItem ??
-    navItems.find((item) => item.megaMenu && item.key === lastMegaKey) ??
-    navItems[0]!;
+    activeMegaItem ?? megaItems.find((item) => item.key === lastMegaKey) ?? megaItems[0]!;
   const isMegaOpen = Boolean(activeMegaItem);
+  const isOverlayOpen = isMegaOpen || mobileOpen || searchOpen;
+  const isOverHero = isHomeRoute && !solidMode && !isOverlayOpen && !(hasKeyboardFocus && pastHero);
+  const isHeaderHidden = hiddenByScroll && !isOverlayOpen && !hasKeyboardFocus;
+
+  const handleHeaderFocusCapture = (e: FocusEvent<HTMLElement>) => {
+    let isKeyboard = false;
+    try {
+      isKeyboard = e.target instanceof Element && e.target.matches(':focus-visible');
+    } catch {
+      isKeyboard = true;
+    }
+    if (isKeyboard) {
+      setHasKeyboardFocus(true);
+      hiddenByScrollRef.current = false;
+      setHiddenByScroll(false);
+    }
+  };
+
+  const handleHeaderBlurCapture = (e: FocusEvent<HTMLElement>) => {
+    if (!headerRef.current?.contains(e.relatedTarget as Node | null)) {
+      setHasKeyboardFocus(false);
+    }
+  };
 
   return (
     <>
       <div
         aria-hidden="true"
+        data-state={isMegaOpen ? 'open' : 'closed'}
         onClick={closeDropdown}
-        className={cn(
-          'fixed inset-x-0 top-16 bottom-0 z-20 hidden bg-black/15 transition-opacity duration-200 motion-reduce:transition-none lg:block',
-          isMegaOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        )}
+        className="site-mega-backdrop fixed inset-x-0 top-16 bottom-0 z-20 hidden bg-black/15 motion-reduce:transition-none lg:block"
       />
 
       <header
         ref={headerRef}
-        data-header-tone="solid"
-        className={cn(
-          'sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-canvas)]/95 text-ink backdrop-blur-md transition-shadow duration-300',
-          scrolled && 'shadow-[0_6px_24px_-14px_rgba(9,34,53,0.12)]'
-        )}
+        data-header-tone={isOverHero ? 'transparent' : 'solid'}
+        data-header-hidden={isHeaderHidden ? 'true' : 'false'}
+        data-header-scrolled={scrolled ? 'true' : 'false'}
+        onFocusCapture={handleHeaderFocusCapture}
+        onBlurCapture={handleHeaderBlurCapture}
+        className="site-header-shell"
       >
         <a
           href="#main-content"
@@ -207,20 +380,33 @@ export function SiteHeader({
         <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-1.5 px-3.5 sm:gap-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="group flex min-w-0 flex-col rounded-[var(--radius-sm)] py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className={cn(
+              'group flex min-w-0 flex-col rounded-[var(--radius-sm)] py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2',
+              isOverHero ? 'focus-visible:outline-on-anchor' : 'focus-visible:outline-primary'
+            )}
           >
-            <span className="truncate font-serif text-base font-medium leading-tight tracking-tight text-cinema transition-colors group-hover:text-primary min-[375px]:text-lg sm:text-xl">
+            <span
+              className={cn(
+                'truncate font-serif text-base font-medium leading-tight tracking-tight transition-colors duration-300 min-[375px]:text-lg sm:text-xl',
+                isOverHero
+                  ? 'text-on-anchor group-hover:text-accent-warm-border'
+                  : 'text-cinema group-hover:text-primary'
+              )}
+            >
               {doctorName}
             </span>
             <span
               data-testid="header-brand-subtitle"
-              className="truncate text-[9.5px] font-normal leading-tight tracking-normal text-ink-muted min-[410px]:text-[10.5px] sm:text-[11px] sm:tracking-[0.02em]"
+              className={cn(
+                'truncate text-[9.5px] font-normal leading-tight tracking-normal transition-colors duration-300 min-[410px]:text-[10.5px] sm:text-[11px] sm:tracking-[0.02em]',
+                isOverHero ? 'text-on-anchor/80' : 'text-ink-muted'
+              )}
             >
               {t('brandSubtitle')}
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden h-full items-stretch gap-7 lg:flex">
+          <nav aria-label="Main navigation" className="hidden h-full items-stretch lg:flex">
             {navItems.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               const hasChildren = Boolean(item.children && item.children.length > 0);
@@ -228,43 +414,59 @@ export function SiteHeader({
 
               if (!hasChildren) {
                 return (
-                  <Link
+                  <div
                     key={item.key}
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    onMouseEnter={closeDropdown}
-                    className={cn(
-                      'inline-flex items-center border-b-2 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-primary',
-                      active
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
-                    )}
+                    className="flex h-full items-stretch px-3.5"
+                    onMouseEnter={scheduleClose}
                   >
-                    {item.label}
-                  </Link>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={closeDropdown}
+                      className={cn(
+                        'inline-flex items-center whitespace-nowrap border-b-2 text-sm font-medium tracking-normal outline-none transition-colors duration-300 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px]',
+                        isOverHero
+                          ? 'border-transparent text-on-anchor/90 hover:border-on-anchor/65 hover:text-on-anchor focus-visible:outline-on-anchor'
+                          : active
+                            ? 'border-primary text-primary focus-visible:outline-primary'
+                            : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink focus-visible:outline-primary'
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </div>
                 );
               }
 
               return (
                 <div
                   key={item.key}
-                  className="flex h-full items-stretch"
+                  className="flex h-full items-stretch px-3.5"
                   onMouseEnter={() => openMenu(item.key, true)}
                   onMouseLeave={scheduleClose}
                 >
                   <div
                     className={cn(
-                      'inline-flex items-center gap-1 border-b-2 transition-colors',
-                      active || isOpen
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
+                      'inline-flex items-center gap-1 border-b-2 transition-colors duration-300',
+                      isOverHero
+                        ? isOpen
+                          ? 'border-on-anchor text-on-anchor'
+                          : 'border-transparent text-on-anchor/90 hover:border-on-anchor/65 hover:text-on-anchor'
+                        : active || isOpen
+                          ? 'border-primary text-primary'
+                          : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink'
                     )}
                   >
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       onClick={closeDropdown}
-                      className="inline-flex h-full items-center text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-primary"
+                      className={cn(
+                        'inline-flex h-full items-center whitespace-nowrap text-sm font-medium tracking-normal outline-none focus-visible:outline-2 focus-visible:outline-offset-[-6px]',
+                        isOverHero
+                          ? 'focus-visible:outline-on-anchor'
+                          : 'focus-visible:outline-primary'
+                      )}
                     >
                       {item.label}
                     </Link>
@@ -284,12 +486,18 @@ export function SiteHeader({
                           openMenu(item.key, false);
                         }
                       }}
-                      className="inline-flex h-7 w-6 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:text-primary"
+                      className={cn(
+                        'inline-flex h-7 w-6 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-300',
+                        isOverHero
+                          ? 'text-on-anchor/75 hover:text-on-anchor focus-visible:outline-on-anchor'
+                          : 'text-ink-muted hover:text-primary'
+                      )}
                     >
                       <ChevronDown
                         className={cn(
-                          'h-3.5 w-3.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
-                          isOpen && 'rotate-180 text-primary'
+                          'h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                          isOpen &&
+                            (isOverHero ? 'rotate-180 text-on-anchor' : 'rotate-180 text-primary')
                         )}
                         aria-hidden="true"
                       />
@@ -307,13 +515,28 @@ export function SiteHeader({
               aria-label={tSearch('buttonLabel')}
               title={tSearch('buttonLabel')}
               data-testid="header-search-trigger"
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary/40 hover:bg-surface-subtle hover:text-primary"
+              className={cn(
+                'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border px-3 text-xs font-medium transition-colors duration-300',
+                isOverHero
+                  ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:border-accent-warm/65 hover:bg-on-anchor/18 focus-visible:outline-on-anchor'
+                  : 'border-hairline bg-canvas text-ink-secondary hover:border-primary/40 hover:bg-surface-subtle hover:text-primary'
+              )}
             >
               <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden xl:inline">{tSearch('buttonLabel')}</span>
             </button>
-            <LocaleSwitcher />
-            <Button asChild size="sm" variant="primary">
+            <LocaleSwitcher inverse={isOverHero} />
+            <Button
+              asChild
+              size="sm"
+              variant={isOverHero ? 'inverse' : 'primary'}
+              className={cn(
+                'border transition-colors duration-300',
+                isOverHero
+                  ? 'border-accent-warm-border/75 bg-canvas text-cinema hover:border-accent-warm hover:bg-accent-warm-subtle'
+                  : 'border-transparent'
+              )}
+            >
               <Link href="/book">{t('book')}</Link>
             </Button>
           </div>
@@ -323,18 +546,28 @@ export function SiteHeader({
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={tSearch('buttonLabel')}
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-canvas text-ink transition-colors hover:bg-surface-subtle"
+              className={cn(
+                'inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors duration-300',
+                isOverHero
+                  ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:border-accent-warm/65 hover:bg-on-anchor/18 focus-visible:outline-on-anchor'
+                  : 'border-hairline bg-canvas text-ink hover:bg-surface-subtle'
+              )}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
-            <LocaleSwitcher />
+            <LocaleSwitcher inverse={isOverHero} />
             <button
               type="button"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? t('closeMenu') : t('openMenu')}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-hairline bg-canvas text-ink transition-colors hover:bg-surface-subtle"
+              className={cn(
+                'inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors duration-300',
+                isOverHero
+                  ? 'border-on-anchor/25 bg-on-anchor/10 text-on-anchor backdrop-blur-md hover:border-accent-warm/65 hover:bg-on-anchor/18 focus-visible:outline-on-anchor'
+                  : 'border-hairline bg-canvas text-ink hover:bg-surface-subtle'
+              )}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -352,44 +585,58 @@ export function SiteHeader({
           data-state={isMegaOpen ? 'open' : 'closed'}
           onMouseEnter={cancelCloseTimer}
           onMouseLeave={scheduleClose}
-          className={cn(
-            'absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-hairline bg-surface-elevated shadow-[0_24px_48px_-24px_rgba(9,34,53,0.16)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block',
-            isMegaOpen
-              ? 'opacity-100 translate-y-0 pointer-events-auto'
-              : 'opacity-0 -translate-y-2 pointer-events-none'
-          )}
+          className="site-mega-drawer absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-hairline bg-surface-elevated shadow-[0_24px_48px_-24px_rgba(9,34,53,0.16)] motion-reduce:transition-none lg:block"
         >
-          <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(220px,28%)_1fr] items-start gap-10 px-6 py-8 lg:px-8">
-            <div className="border-r border-hairline pr-8">
-              <p className="font-serif text-xl font-medium tracking-tight text-cinema">
-                {displayMegaItem.label}
-              </p>
-              {displayMegaItem.megaDescription && (
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  {displayMegaItem.megaDescription}
-                </p>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 xl:grid-cols-3">
-              {displayMegaItem.children?.map((child) => (
-                <Link
-                  key={child.href}
-                  href={child.href}
-                  role="menuitem"
-                  tabIndex={isMegaOpen ? undefined : -1}
-                  onClick={closeDropdown}
-                  className="group flex min-h-[44px] items-center justify-between gap-3 rounded-[var(--radius-lg)] px-3.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+          <div className="mx-auto grid w-full max-w-[1280px] px-6 py-5 lg:px-8">
+            {megaItems.map((megaItem) => {
+              const isPanelVisible = isMegaOpen
+                ? openDropdown === megaItem.key
+                : lastMegaKey === megaItem.key;
+              const isPanelInteractive = isMegaOpen && openDropdown === megaItem.key;
+              const isFourColGrid = (megaItem.children?.length ?? 0) > 3;
+
+              return (
+                <div
+                  key={megaItem.key}
+                  data-testid={`mega-menu-panel-${megaItem.key}`}
+                  data-visible={isPanelVisible ? 'true' : 'false'}
+                  aria-hidden={!isPanelInteractive}
+                  inert={!isPanelInteractive}
+                  className="site-mega-panel col-start-1 row-start-1 grid items-center gap-8 lg:grid-cols-[240px_minmax(0,1fr)] motion-reduce:transition-none"
                 >
-                  <span className="text-[15px] font-medium text-ink transition-colors group-hover:text-primary">
-                    {child.label}
-                  </span>
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-ink-muted/60 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))}
-            </div>
+                  <div className="border-r border-hairline pr-6">
+                    <p className="font-serif text-[18px] font-medium leading-snug tracking-tight text-cinema">
+                      {megaItem.label}
+                    </p>
+                  </div>
+                  <div
+                    className={cn(
+                      'grid items-center gap-x-4 gap-y-1.5',
+                      isFourColGrid ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+                    )}
+                  >
+                    {megaItem.children?.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        role="menuitem"
+                        tabIndex={isPanelInteractive ? undefined : -1}
+                        onClick={closeDropdown}
+                        className="group flex min-w-0 items-center justify-between gap-2 rounded-[var(--radius-lg)] px-3 py-2 text-[14px] leading-snug transition-colors duration-150 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                      >
+                        <span className="font-medium text-ink transition-colors group-hover:text-primary">
+                          {child.label}
+                        </span>
+                        <ChevronRight
+                          className="h-3.5 w-3.5 shrink-0 text-ink-muted/60 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -475,13 +722,9 @@ export function SiteHeader({
             </nav>
           </div>
         )}
-
-        <HeaderSearchModal
-          open={searchOpen}
-          onOpenChange={setSearchOpen}
-          searchIndex={searchIndex}
-        />
       </header>
+
+      <HeaderSearchModal open={searchOpen} onOpenChange={setSearchOpen} searchIndex={searchIndex} />
     </>
   );
 }

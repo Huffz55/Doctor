@@ -26,9 +26,9 @@ export const PILOT_CLINIC_CONFIG: SiteConfig = {
       en: 'Clinical dermatology, digital dermoscopy, trichology, and medical laser care in Baku.',
     },
     mission: {
-      az: 'Beynəlxalq standartlarda xidmət və keyfiyyət anlayışına əsaslanaraq, mütəxəssis heyətimiz və istifadə etdiyimiz müasir texnologiyalarla hər pasiyentə ən yüksək keyfiyyətli tibbi xidməti göstərmək və sağlamlıqla rifaha davamlı töhfə vermək.',
-      ru: 'Руководствуясь международными стандартами сервиса и качества, с опорой на профессиональную команду и современные медицинские технологии обеспечивать каждому пациенту высочайший уровень помощи и вносить устойчивый вклад в здоровье и благополучие.',
-      en: 'Guided by international standards of care and quality, combining clinical expertise with modern medical technologies to deliver the highest standard of dermatologic care to every patient and contribute lasting value to health and well-being.',
+      az: 'Hər pasiyent üçün sübuta əsaslanan dermatoloji diaqnostika, rəqəmsal dermatoskopiya və fərdi müalicə planı — artıq təyinatlarsız, sakit və şəffaf klinik yanaşma.',
+      ru: 'Доказательная дерматологическая диагностика, цифровая дерматоскопия и индивидуальный план лечения для каждого пациента — без лишних назначений, в спокойной и понятной клинической обстановке.',
+      en: 'Evidence-based dermatologic diagnosis, digital dermoscopy, and an individualized treatment plan for every patient — calm, transparent care without unnecessary prescriptions.',
     },
     experienceYears: 15,
     portraitUrl: '/media/pilot/doctor-portrait.jpg',

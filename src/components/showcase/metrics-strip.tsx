@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 import { AnchorBand } from '@/components/layout/surface-band';
-import { AnimatedMetricValue } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
 
 interface MetricsStripProps {
@@ -21,27 +20,19 @@ export async function MetricsStrip({
   const metrics = [
     {
       key: 'experience',
-      target: experienceYears,
-      suffix: t('experienceSuffix'),
-      label: t('experienceLabel'),
+      text: t('experience', { years: experienceYears }),
     },
     {
       key: 'specialties',
-      target: specialtyCount,
-      suffix: t('specialtiesSuffix'),
-      label: t('specialtiesLabel'),
+      text: t('specialties', { count: specialtyCount }),
     },
     {
       key: 'locations',
-      target: 4,
-      suffix: t('regionsSuffix'),
-      label: t('locationsLabel'),
+      text: t('locations'),
     },
     {
-      key: 'privacy',
-      target: 100,
-      suffix: t('privacySuffix'),
-      label: t('membershipLabel'),
+      key: 'clinics',
+      text: t('clinics'),
     },
   ];
 
@@ -50,27 +41,27 @@ export async function MetricsStrip({
       <div
         id="authority-metrics"
         data-testid="hero-metrics-bar"
+        role="region"
         aria-label={t('label')}
-        className="hero-glass-plinth flex h-full w-full overflow-hidden rounded-2xl text-on-anchor"
+        className="hero-glass-plinth w-full overflow-hidden rounded-2xl text-on-anchor"
       >
-        <dl className="grid h-full w-full grid-cols-2">
+        <ul className="grid w-full grid-cols-2">
           {metrics.map((metric, index) => (
-            <div
+            <li
               key={metric.key}
               data-testid={`hero-metric-card-${metric.key}`}
               className={[
-                'hero-metric-glass flex flex-col justify-center gap-1.5 px-4 py-4 sm:px-6 sm:py-5',
-                index % 2 === 1 ? 'border-l border-white/15' : '',
-                index >= 2 ? 'border-t border-white/15' : '',
+                'hero-metric-glass flex min-w-0 items-center px-4 py-3.5 sm:px-5 sm:py-4.5 lg:px-5 lg:py-4.5 xl:px-6 xl:py-5',
+                index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
+                index >= 2 ? 'border-t border-on-anchor/15' : '',
               ].join(' ')}
             >
-              <dd className="order-1 font-serif text-[1.4rem] font-medium leading-none tracking-[-0.02em] text-on-anchor tabular-nums sm:text-[1.7rem] xl:text-[1.9rem]">
-                <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
-              </dd>
-              <dt className="order-2 text-xs leading-snug text-on-anchor/80">{metric.label}</dt>
-            </div>
+              <span className="min-w-0 text-[0.9375rem] font-medium leading-snug tracking-tight text-on-anchor tabular-nums sm:text-[1.0625rem] lg:text-[1rem] xl:text-[1.125rem]">
+                {metric.text}
+              </span>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     );
   }
@@ -82,26 +73,23 @@ export async function MetricsStrip({
       className="border-t border-accent-warm/30 py-4 lg:py-4.5 xl:py-5"
       aria-label={t('label')}
     >
-      <dl className="grid grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 lg:grid-cols-4">
         {metrics.map((metric, index) => (
-          <div
+          <li
             key={metric.key}
             className={[
-              'flex flex-col gap-0.5 px-3 py-2.5 lg:px-7 lg:py-0.5',
+              'flex min-w-0 items-center px-3 py-2.5 lg:px-7 lg:py-1',
               index % 2 === 1 ? 'border-l border-on-anchor/15' : '',
               index >= 2 ? 'border-t border-on-anchor/15 lg:border-t-0' : '',
               index > 0 ? 'lg:border-l lg:border-on-anchor/15' : 'lg:pl-0',
             ].join(' ')}
           >
-            <dd className="order-1 font-serif text-[1.45rem] font-medium leading-none tracking-[-0.01em] text-on-anchor sm:text-[1.65rem] xl:text-[1.8rem]">
-              <AnimatedMetricValue target={metric.target} suffix={metric.suffix} />
-            </dd>
-            <dt className="order-2 text-[11px] leading-snug text-on-anchor-muted sm:text-xs">
-              {metric.label}
-            </dt>
-          </div>
+            <span className="min-w-0 text-base font-medium leading-snug tracking-tight text-on-anchor tabular-nums sm:text-lg">
+              {metric.text}
+            </span>
+          </li>
         ))}
-      </dl>
+      </ul>
     </AnchorBand>
   );
 }

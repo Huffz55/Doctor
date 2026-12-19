@@ -37,6 +37,8 @@ interface IntakeDetailPanelProps {
   schema: IntakeSchemaDefinition;
   clinicianDisclaimer: string;
   view?: 'ai' | 'intake';
+  compact?: boolean;
+  hidePhotos?: boolean;
   onAssessmentUpdated: (intakeId: string, nextAssessment: InspectedAiAssessment) => void;
   onAppendToClinicianNote?: (snippet: string) => void;
 }
@@ -185,6 +187,8 @@ export function IntakeDetailPanel({
   schema,
   clinicianDisclaimer,
   view = 'ai',
+  compact = false,
+  hidePhotos = false,
   onAssessmentUpdated,
   onAppendToClinicianNote,
 }: IntakeDetailPanelProps) {
@@ -483,8 +487,11 @@ export function IntakeDetailPanel({
    * -------------------------------------------------------------------------- */
   if (view === 'intake') {
     return (
-      <div data-testid="intake-anamnez-sheet" className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
+      <div
+        data-testid="intake-anamnez-sheet"
+        className={cn('grid grid-cols-1 gap-6', !compact && 'lg:grid-cols-12 lg:gap-8')}
+      >
+        <div className={cn('space-y-6', !compact && 'lg:col-span-7')}>
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline pb-4">
             <div>
               <h4 className="font-serif text-xl font-medium text-ink">Ön Müayinə Məlumatları</h4>
@@ -542,7 +549,7 @@ export function IntakeDetailPanel({
           {renderDocumentsList()}
         </div>
 
-        <div className="space-y-4 lg:col-span-5">
+        <div className={cn('space-y-4', !compact && 'lg:col-span-5')}>
           <div className="border-b border-hairline pb-3">
             <h5 className="text-sm font-semibold text-ink">Təsirlənən nahiyələr</h5>
           </div>
@@ -577,9 +584,10 @@ export function IntakeDetailPanel({
    * VIEW 1: AI Xülasə — Calm, 3-Second Scannable Clinical Brief
    * -------------------------------------------------------------------------- */
   const hasPhotos = imageAttachments.length > 0;
+  const showPhotosInPanel = hasPhotos && !hidePhotos;
   const hasLabOrDocs =
     labMetrics.length > 0 || documentAttachments.length > 0 || Boolean(brief?.documentFindings);
-  const showLeftColumn = hasPhotos || hasLabOrDocs || affectedAreas.length > 0;
+  const showLeftColumn = showPhotosInPanel || hasLabOrDocs || affectedAreas.length > 0;
   const topDifferentials = brief?.differentialConsiderations.slice(0, 3) ?? [];
   const hasVisualSection = Boolean(
     brief &&
@@ -591,11 +599,11 @@ export function IntakeDetailPanel({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+    <div className={cn('grid grid-cols-1 gap-6', !compact && 'lg:grid-cols-12 lg:gap-8')}>
       {/* LEFT COLUMN: Clean Photo Inspector OR Lab Biomarkers + PDFs OR Body Map */}
       {showLeftColumn && (
-        <div className="space-y-6 lg:col-span-5">
-          {hasPhotos && (
+        <div className={cn('space-y-6', !compact && 'lg:col-span-5')}>
+          {showPhotosInPanel && (
             <ClinicalPhotoInspector
               attachments={imageAttachments}
               focusRegions={brief?.visualFocusRegions}
@@ -603,7 +611,7 @@ export function IntakeDetailPanel({
             />
           )}
 
-          {!hasPhotos && labMetrics.length > 0 && (
+          {!showPhotosInPanel && labMetrics.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2.5">
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -620,7 +628,7 @@ export function IntakeDetailPanel({
 
           {renderDocumentsList()}
 
-          {!hasPhotos && !hasLabOrDocs && affectedAreas.length > 0 && (
+          {!showPhotosInPanel && !hasLabOrDocs && affectedAreas.length > 0 && (
             <div className="space-y-3">
               <p className="border-b border-hairline pb-2.5 text-sm font-semibold text-ink">
                 Təsirlənən nahiyələr
@@ -649,7 +657,7 @@ export function IntakeDetailPanel({
       <section
         className={cn(
           'relative flex flex-col space-y-6',
-          showLeftColumn ? 'lg:col-span-7' : 'lg:col-span-12'
+          !compact && (showLeftColumn ? 'lg:col-span-7' : 'lg:col-span-12')
         )}
       >
         {retrying && (
@@ -881,7 +889,7 @@ export function IntakeDetailPanel({
                   <span>Laborator göstəricilər</span>
                 </p>
 
-                {hasPhotos && labMetrics.length > 0 && renderLabBars()}
+                {showPhotosInPanel && labMetrics.length > 0 && renderLabBars()}
 
                 {brief.documentFindings && (
                   <p className="text-sm leading-relaxed text-ink-secondary">

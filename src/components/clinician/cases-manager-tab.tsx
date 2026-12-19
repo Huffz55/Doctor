@@ -283,10 +283,7 @@ export function CasesManagerTab({ cases, specialties, onCasesChanged }: CasesMan
       )}
 
       {formOpen && (
-        <form
-          onSubmit={handleSave}
-          className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
-        >
+        <form onSubmit={handleSave} className="studio-surface space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             <h3 className="font-serif text-xl font-medium text-ink">
               {form.id ? 'Müalicə nəticəsini redaktə et' : 'Yeni müalicə nəticəsi'}
@@ -483,7 +480,7 @@ export function CasesManagerTab({ cases, specialties, onCasesChanged }: CasesMan
         </form>
       )}
 
-      <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+      <div className="studio-surface divide-y divide-hairline overflow-hidden">
         {cases.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">
             Hələ müalicə nəticəsi əlavə edilməyib.

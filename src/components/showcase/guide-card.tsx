@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowRight, BookOpen, Clock } from 'lucide-react';
+import { BookOpen, Clock } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { ArticleSummaryDTO } from '@/modules/clinical-cms';
@@ -7,14 +7,13 @@ import type { ArticleSummaryDTO } from '@/modules/clinical-cms';
 interface GuideCardProps {
   article: ArticleSummaryDTO;
   readingTimeLabel: string;
-  ctaLabel: string;
+  ctaLabel?: string;
   sizes?: string;
 }
 
 export function GuideCard({
   article,
   readingTimeLabel,
-  ctaLabel,
   sizes = '(max-width: 768px) 100vw, 33vw',
 }: GuideCardProps) {
   const coverSrc = resolveVerifiedPublicAsset(article.coverImageUrl);
@@ -22,7 +21,7 @@ export function GuideCard({
   return (
     <Link
       href={`/guides/${article.slug}`}
-      className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="group flex h-full flex-col rounded-sm transition-all duration-300 ease-out hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-surface-backdrop">
         {coverSrc ? (
@@ -41,7 +40,7 @@ export function GuideCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between pt-5">
+      <div className="flex flex-1 flex-col pt-5">
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
             <span className="font-medium tracking-wide text-accent-warm-ink uppercase">
@@ -52,20 +51,13 @@ export function GuideCard({
               {readingTimeLabel}
             </span>
           </div>
-          <h3 className="font-serif text-xl font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+          <h3 className="font-serif text-xl font-medium leading-snug text-ink transition-colors duration-200 group-hover:text-primary">
             {article.title}
           </h3>
           <p className="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
             {article.excerpt}
           </p>
         </div>
-        <span className="mt-4 inline-flex items-center gap-1.5 border-t border-hairline pt-3.5 text-sm font-medium text-primary">
-          <span>{ctaLabel}</span>
-          <ArrowRight
-            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </span>
       </div>
     </Link>
   );

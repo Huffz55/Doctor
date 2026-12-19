@@ -358,7 +358,7 @@ export function MediaManagerTab({ mediaItems, onMediaChanged }: MediaManagerTabP
         <form
           onSubmit={handleSave}
           data-testid="media-manager-form"
-          className="space-y-5 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-6"
+          className="studio-surface space-y-5 p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
             <h3 className="text-base font-semibold text-ink">
@@ -605,7 +605,7 @@ export function MediaManagerTab({ mediaItems, onMediaChanged }: MediaManagerTabP
             <article
               key={item.id}
               data-testid={`clinician-media-card-${item.id}`}
-              className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas"
+              className="studio-surface flex flex-col overflow-hidden"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-hairline bg-surface-subtle">
                 {item.imageUrl ? (

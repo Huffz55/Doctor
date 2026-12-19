@@ -17,6 +17,7 @@ export interface BandDescriptor {
   fullBleed?: boolean;
   topCurve?: OrganicDividerVariant | false;
   bottomCurve?: OrganicDividerVariant | false;
+  className?: string;
 }
 
 export interface ActiveBandPlanItem {
@@ -27,6 +28,7 @@ export interface ActiveBandPlanItem {
   fullBleed?: boolean;
   topCurve?: OrganicDividerVariant | false;
   bottomCurve?: OrganicDividerVariant | false;
+  className?: string;
 }
 
 /**
@@ -48,6 +50,7 @@ export function buildActiveBandPlan(
       fullBleed: band.fullBleed,
       topCurve: band.topCurve,
       bottomCurve: band.bottomCurve,
+      className: band.className,
     }));
 }
 
@@ -170,6 +173,8 @@ export function SurfaceBandStack({
               : false;
 
         const suppressTopBorder = currSurface !== 'petrol' && prevSurface === 'petrol' && index > 0;
+        const followsPetrol = currSurface !== 'petrol' && prevSurface === 'petrol' && index > 0;
+        const precedesPetrol = currSurface !== 'petrol' && nextSurface === 'petrol';
 
         return (
           <Fragment key={item.id}>
@@ -186,7 +191,12 @@ export function SurfaceBandStack({
               tone={item.tone}
               compact={item.compact}
               fullBleed={item.fullBleed}
-              className={suppressTopBorder ? 'border-t-0' : undefined}
+              className={cn(
+                suppressTopBorder && 'border-t-0',
+                followsPetrol && 'band-after-petrol',
+                precedesPetrol && 'band-before-petrol',
+                item.className
+              )}
             >
               {item.content}
             </SurfaceBand>

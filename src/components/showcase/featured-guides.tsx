@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { EditorialReveal } from '@/components/motion/editorial-reveal';
 import type { Locale } from '@/lib/db/types';
+import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import type { ArticleSummaryDTO } from '@/modules/clinical-cms';
-import { GuideCard } from './guide-card';
+import { FeaturedGuidesSplit } from './featured-guides-split';
 
 interface FeaturedGuidesProps {
   locale: Locale;
@@ -12,10 +12,15 @@ interface FeaturedGuidesProps {
 }
 
 export async function FeaturedGuides({ locale, articles }: FeaturedGuidesProps) {
-  const [t, tGuides] = await Promise.all([
-    getTranslations({ locale, namespace: 'home' }),
-    getTranslations({ locale, namespace: 'guides' }),
-  ]);
+  const t = await getTranslations({ locale, namespace: 'home' });
+
+  const items = articles.slice(0, 3).map((article) => ({
+    id: article.id,
+    slug: article.slug,
+    title: article.title,
+    excerpt: article.excerpt,
+    coverSrc: resolveVerifiedPublicAsset(article.coverImageUrl),
+  }));
 
   return (
     <div className="space-y-10">
@@ -30,22 +35,7 @@ export async function FeaturedGuides({ locale, articles }: FeaturedGuidesProps) 
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {articles.map((article, index) => (
-          <EditorialReveal
-            key={article.id}
-            direction={index === 0 ? 'fromLeft' : index === 2 ? 'fromRight' : 'fromBottom'}
-            delay={index * 0.08}
-            className="h-full"
-          >
-            <GuideCard
-              article={article}
-              readingTimeLabel={t('readingTime', { minutes: article.readingTimeMinutes })}
-              ctaLabel={tGuides('readArticle')}
-            />
-          </EditorialReveal>
-        ))}
-      </div>
+      <FeaturedGuidesSplit items={items} />
     </div>
   );
 }

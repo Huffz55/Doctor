@@ -22,6 +22,12 @@ const LANG_TABS: Array<{ key: LangKey; label: string }> = [
   { key: 'en', label: 'English' },
 ];
 
+function maskCalendarFeedUrl(url: string): string {
+  const tokenIdx = url.indexOf('token=');
+  if (tokenIdx === -1) return url;
+  return `${url.slice(0, tokenIdx + 6)}••••••••••••`;
+}
+
 export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSettingsTabProps) {
   const [section, setSection] = useState<SettingsSection>('general');
   const [form, setForm] = useState<ClinicSettingsDTO>(initialSettings);
@@ -30,7 +36,6 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const [calendarFeedUrl, setCalendarFeedUrl] = useState<string | null>(null);
-  const [googleAutoSyncActive, setGoogleAutoSyncActive] = useState(false);
   const [copiedCalendarFeed, setCopiedCalendarFeed] = useState(false);
 
   useEffect(() => {
@@ -41,13 +46,12 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
         (
           json: {
             ok?: boolean;
-            data?: { feedPath?: string; googleCalendarConfigured?: boolean };
+            data?: { feedPath?: string };
           } | null
         ) => {
           if (!active || !json?.ok || !json.data?.feedPath) return;
           const origin = typeof window !== 'undefined' ? window.location.origin : '';
           setCalendarFeedUrl(`${origin}${json.data.feedPath}`);
-          setGoogleAutoSyncActive(Boolean(json.data.googleCalendarConfigured));
         }
       )
       .catch(() => {
@@ -231,7 +235,7 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           )}
 
           {/* Card 1: İş saatları və ünvan */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+          <section className="studio-surface space-y-4 p-5 sm:p-6">
             <div className="border-b border-hairline pb-3">
               <h3 className="font-serif text-lg font-medium text-ink">İş saatları və ünvan</h3>
               <p className="text-xs text-ink-muted">
@@ -332,7 +336,7 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           </section>
 
           {/* Card 2: Əlaqə və sosial şəbəkələr */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+          <section className="studio-surface space-y-4 p-5 sm:p-6">
             <div className="border-b border-hairline pb-3">
               <h3 className="font-serif text-lg font-medium text-ink">Əlaqə və sosial şəbəkələr</h3>
               <p className="text-xs text-ink-muted">
@@ -470,7 +474,7 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           </section>
 
           {/* Card 3: Həkim profili və missiya */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+          <section className="studio-surface space-y-4 p-5 sm:p-6">
             <div className="border-b border-hairline pb-3">
               <h3 className="font-serif text-lg font-medium text-ink">Həkim profili və missiya</h3>
               <p className="text-xs text-ink-muted">
@@ -523,7 +527,7 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           </section>
 
           {/* Card 4: Elan və məzuniyyət bildirişi */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+          <section className="studio-surface space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
               <div>
                 <h3 className="font-serif text-lg font-medium text-ink">
@@ -580,7 +584,7 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           </section>
 
           {/* Card 5: Bölmə görünürlüyü */}
-          <section className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5">
+          <section className="studio-surface space-y-4 p-5 sm:p-6">
             <div className="border-b border-hairline pb-3">
               <h3 className="font-serif text-lg font-medium text-ink">Bölmə görünürlüyü</h3>
               <p className="text-xs text-ink-muted">
@@ -672,33 +676,28 @@ export function ClinicSettingsTab({ initialSettings, onSettingsSaved }: ClinicSe
           {calendarFeedUrl && (
             <section
               data-testid="settings-google-calendar-card"
-              className="space-y-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5"
+              className="studio-surface space-y-3 p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-                <div className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <h3 className="font-serif text-lg font-medium text-ink">
-                    Google Təqvim sinxronizasiyası
-                  </h3>
-                </div>
-                <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
-                  {googleAutoSyncActive ? 'Google API aktivdir' : 'Canlı .ics abunəsi aktivdir'}
-                </span>
+              <div className="flex items-center gap-2 border-b border-hairline pb-3">
+                <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h3 className="font-serif text-lg font-medium text-ink">
+                  Google Təqvim sinxronizasiyası
+                </h3>
               </div>
 
               <p className="text-xs leading-relaxed text-ink-secondary">
-                Aşağıdakı linki Google Təqvimdə &ldquo;URL ilə əlavə et&rdquo; bölməsinə yapışdırın
-                ki, bütün aktiv qəbullar avtomatik olaraq təqviminizdə görünsün.
+                Bu linki Google Təqvimə bir dəfə əlavə etdikdə yeni qəbullar avtomatik görünür.
+                Canlı domenə keçdikdən sonra aktivləşir.
               </p>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Input
-                  readOnly
-                  value={calendarFeedUrl}
+                <div
                   data-testid="settings-ics-feed-url"
                   aria-label="Google Təqvim .ics abunə linki"
-                  className="font-mono text-xs"
-                />
+                  className="studio-control flex min-h-[40px] min-w-0 flex-1 items-center border bg-canvas px-3 font-mono text-xs text-ink-muted"
+                >
+                  <span className="truncate">{maskCalendarFeedUrl(calendarFeedUrl)}</span>
+                </div>
                 <Button
                   type="button"
                   variant="secondary"

@@ -356,7 +356,7 @@ export function ArticlesManagerTab({
       {formOpen && (
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-[var(--radius-lg)] border border-primary/30 bg-canvas p-5"
+          className="studio-surface space-y-4 p-5 sm:p-6"
           data-testid="article-editor-form"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
@@ -611,7 +611,7 @@ export function ArticlesManagerTab({
       )}
 
       {/* Articles List */}
-      <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+      <div className="studio-surface divide-y divide-hairline overflow-hidden">
         {articles.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">Hələ məqalə yoxdur.</div>
         ) : (

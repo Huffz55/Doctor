@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -9,10 +9,14 @@ import {
   FileEdit,
   Inbox,
   LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
+  X,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { BlockedDateItem } from '@/lib/scheduling/clinic-dates';
+import { cn } from '@/lib/utils';
 import type {
   ClinicianArticleDTO,
   ClinicianCaseDTO,
@@ -44,11 +48,56 @@ interface ClinicianStudioProps {
 type StudioTab = 'appointments' | 'content' | 'schedule' | 'analytics' | 'settings';
 type ContentSubTab = 'articles' | 'reviews' | 'faqs' | 'cases' | 'media';
 
+const VIEW_TITLES: Record<StudioTab, string> = {
+  appointments: 'Qəbullar',
+  content: 'Məzmun',
+  schedule: 'Qəbul cədvəli',
+  analytics: 'Statistika',
+  settings: 'Klinika ayarları',
+};
+
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'clinician-sidebar-collapsed';
+const SIDEBAR_STORAGE_EVENT = 'clinician-sidebar-change';
+let sidebarCollapsedFallback = false;
+
+function subscribeSidebarCollapsed(callback: () => void): () => void {
+  const onChange = () => callback();
+  window.addEventListener('storage', onChange);
+  window.addEventListener(SIDEBAR_STORAGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener(SIDEBAR_STORAGE_EVENT, onChange);
+  };
+}
+
+function getSidebarCollapsedSnapshot(): boolean {
+  try {
+    const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+    if (saved === 'true' || saved === 'false') {
+      return saved === 'true';
+    }
+  } catch {
+    // Fallback to in-memory state when storage is unavailable
+  }
+  return sidebarCollapsedFallback;
+}
+
+function getSidebarCollapsedServerSnapshot(): boolean {
+  return false;
+}
+
 export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioProps) {
   const router = useRouter();
   const isDoctor = initialData.role === 'doctor';
   const [activeTab, setActiveTab] = useState<StudioTab>('appointments');
   const [contentTab, setContentTab] = useState<ContentSubTab>('articles');
+  const sidebarCollapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    getSidebarCollapsedSnapshot,
+    getSidebarCollapsedServerSnapshot
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const [appointments, setAppointments] = useState(initialData.appointments);
   const [standaloneIntakes, setStandaloneIntakes] = useState(initialData.standaloneIntakes);
   const [articles, setArticles] = useState<ClinicianArticleDTO[]>(initialData.articles);
@@ -63,6 +112,26 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
   const [blockedDates, setBlockedDates] = useState<BlockedDateItem[]>(initialData.blockedDates);
   const [waitlist, setWaitlist] = useState<ClinicianWaitlistEntryDTO[]>(initialData.waitlist);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleToggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    sidebarCollapsedFallback = next;
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(next));
+    } catch {
+      // Ignore storage write errors in restricted environments
+    }
+    window.dispatchEvent(new Event(SIDEBAR_STORAGE_EVENT));
+  };
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleStatusUpdated = (appointmentId: string, nextStatus: string) => {
     setAppointments((prev) =>
@@ -161,180 +230,363 @@ export function ClinicianStudio({ initialData, intakeSchema }: ClinicianStudioPr
     { id: 'media', label: 'Media və videolar', count: mediaItems.length },
   ];
 
-  return (
-    <div className="min-h-screen bg-surface-subtle">
-      {/* Studio Top Bar */}
-      <header className="print:hidden sticky top-0 z-30 border-b border-hairline bg-surface-elevated">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <span className="font-serif text-lg font-medium tracking-tight text-ink">
-              Dr. Pərviz Dadaşov
-            </span>
+  const handleSelectTab = (tabId: StudioTab) => {
+    setActiveTab(tabId);
+    setMobileMenuOpen(false);
+  };
+
+  const renderSidebarBody = (isMobileDrawer = false) => {
+    const isCollapsed = !isMobileDrawer && sidebarCollapsed;
+
+    return (
+      <div className="flex h-full flex-col overflow-hidden">
+        {/* Top: Monogram + Doctor Name + Quiet Clinic Subtitle + Collapse Toggle */}
+        <div
+          className={cn(
+            'flex shrink-0 items-center pb-4 pt-4',
+            isCollapsed ? 'flex-col gap-2.5 px-2' : 'justify-between gap-2 px-4'
+          )}
+        >
+          <div
+            className={cn('flex min-w-0 items-center', isCollapsed ? 'justify-center' : 'gap-2.5')}
+          >
+            <div
+              aria-hidden="true"
+              title="Dr. Pərviz Dadaşov — Məlhəm Beynəlxalq Hospital"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-primary-border bg-primary font-serif text-xs font-medium tracking-wide text-on-primary"
+            >
+              PD
+            </div>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="truncate font-serif text-[14.5px] font-medium leading-tight text-ink">
+                  Dr. Pərviz Dadaşov
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                  Məlhəm Beynəlxalq Hospital
+                </p>
+              </div>
+            )}
+          </div>
+
+          {isMobileDrawer ? (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Menyunu bağla"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleToggleSidebar}
+              data-testid="studio-sidebar-toggle"
+              aria-expanded={!isCollapsed}
+              aria-label={isCollapsed ? 'Yan menyunu genişləndir' : 'Yan menyunu yığ'}
+              title={isCollapsed ? 'Yan menyunu genişləndir' : 'Yan menyunu yığ'}
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink"
+            >
+              {isCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+
+        {!isDoctor && (
+          <div className={cn('pb-3', isCollapsed ? 'flex justify-center px-2' : 'px-4')}>
             <span
               data-testid="studio-role-badge"
-              className="rounded-[var(--radius-sm)] border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary"
+              title="Koordinator paneli"
+              className={cn(
+                'inline-flex items-center justify-center rounded-xl border border-primary-border bg-primary-subtle text-[11px] font-semibold text-primary',
+                isCollapsed ? 'h-7 w-7' : 'px-2.5 py-1'
+              )}
             >
-              {isDoctor ? 'Həkim paneli' : 'Koordinator paneli'}
+              {isCollapsed ? (
+                <>
+                  <span aria-hidden="true">K</span>
+                  <span className="sr-only">Koordinator paneli</span>
+                </>
+              ) : (
+                'Koordinator paneli'
+              )}
             </span>
           </div>
+        )}
 
-          <div className="flex items-center gap-2.5">
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-primary"
-            >
-              <span>Sayta bax</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleLogout}
-              disabled={loggingOut}
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{loggingOut ? 'Çıxılır...' : 'Çıxış'}</span>
-            </Button>
-          </div>
-        </div>
-
-        {/* Clean Single-Row Studio Navigation */}
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <nav
-            role="tablist"
-            aria-label="Həkim paneli bölmələri"
-            className="flex gap-1.5 overflow-x-auto border-t border-hairline pt-1.5"
-          >
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={
-                    isActive
-                      ? 'inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-primary px-3.5 text-sm font-semibold text-primary whitespace-nowrap transition-colors'
-                      : 'inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition-colors hover:text-ink'
-                  }
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && (
-                    <span className="rounded-[var(--radius-sm)] bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-ink-muted tabular-nums">
-                      {tab.count}
-                    </span>
+        {/* Primary Sidebar Navigation */}
+        <nav
+          role="tablist"
+          aria-label="Həkim paneli bölmələri"
+          data-testid={isMobileDrawer ? 'studio-mobile-nav' : 'studio-sidebar-nav'}
+          className={cn('flex-1 space-y-1 overflow-y-auto py-1', isCollapsed ? 'px-2' : 'px-2.5')}
+        >
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-active={isActive ? 'true' : 'false'}
+                title={isCollapsed ? tab.label : undefined}
+                onClick={() => handleSelectTab(tab.id)}
+                className={cn(
+                  'studio-nav-item relative flex min-h-[40px] w-full cursor-pointer items-center border border-transparent text-sm',
+                  isCollapsed ? 'justify-center px-0' : 'justify-between gap-2 px-3'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex min-w-0 items-center',
+                    isCollapsed ? 'justify-center' : 'gap-2.5'
                   )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
-        {activeTab === 'appointments' && (
-          <AppointmentsInboxTab
-            role={initialData.role}
-            appointments={appointments}
-            standaloneIntakes={isDoctor ? standaloneIntakes : []}
-            regionalSchedules={regionalSchedules}
-            blockedDates={blockedDates}
-            intakeSchema={intakeSchema}
-            clinicianDisclaimer={initialData.clinicianDisclaimer}
-            onStatusUpdated={handleStatusUpdated}
-            onClinicianNoteUpdated={handleClinicianNoteUpdated}
-            onFollowUpUpdated={handleFollowUpUpdated}
-            onAssessmentUpdated={handleAssessmentUpdated}
-          />
-        )}
-
-        {isDoctor && activeTab === 'content' && (
-          <div className="space-y-6">
-            <div
-              role="tablist"
-              aria-label="Məzmun bölmələri"
-              className="inline-flex max-w-full flex-wrap gap-1 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-1"
-            >
-              {contentSubTabs.map((sub) => {
-                const isSelected = contentTab === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setContentTab(sub.id)}
-                    className={
-                      isSelected
-                        ? 'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] bg-primary-subtle px-3.5 text-sm font-semibold text-primary'
-                        : 'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] px-3.5 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink'
-                    }
+                >
+                  <Icon
+                    className={cn(
+                      'h-4 w-4 shrink-0 transition-colors',
+                      isActive ? 'text-primary' : 'text-ink-muted'
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={cn(
+                      isCollapsed ? 'sr-only' : 'truncate',
+                      isActive ? 'font-semibold' : 'font-medium'
+                    )}
                   >
-                    <span>{sub.label}</span>
-                    <span className="font-mono text-xs opacity-80 tabular-nums">{sub.count}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    {tab.label}
+                  </span>
+                </span>
 
-            {contentTab === 'articles' && (
-              <ArticlesManagerTab
-                articles={articles}
-                specialties={initialData.specialties}
-                onArticlesChanged={setArticles}
+                {!isCollapsed && tab.count !== undefined && (
+                  <span
+                    className={cn(
+                      'rounded-lg px-2 py-0.5 font-mono text-[11px] tabular-nums',
+                      isActive ? 'bg-primary-subtle font-semibold text-primary' : 'text-ink-muted'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom Pinned: Public Site + Logout */}
+        <div
+          className={cn(
+            'mt-auto space-y-1 border-t border-hairline py-3',
+            isCollapsed ? 'px-2' : 'px-2.5'
+          )}
+        >
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={isCollapsed ? 'İctimai sayta bax' : undefined}
+            className={cn(
+              'studio-nav-item relative flex min-h-[38px] w-full items-center text-xs font-medium',
+              isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
+            )}
+          >
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+            <span className={isCollapsed ? 'sr-only' : 'truncate'}>İctimai sayta bax</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            title={isCollapsed ? 'Çıxış' : undefined}
+            className={cn(
+              'studio-nav-item relative flex min-h-[38px] w-full cursor-pointer items-center text-xs font-medium disabled:opacity-50',
+              isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
+            )}
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+            <span className={isCollapsed ? 'sr-only' : 'truncate'}>
+              {loggingOut ? 'Çıxılır...' : 'Çıxış'}
+            </span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="studio-shell flex min-h-screen w-full overflow-x-clip">
+      {/* Collapsible Fixed Desktop Warm Porcelain Left Sidebar */}
+      <aside
+        aria-label="Həkim paneli yan menyu"
+        data-testid="studio-sidebar"
+        data-collapsed={sidebarCollapsed ? 'true' : 'false'}
+        className="studio-sidebar studio-sidebar-shell print:hidden hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col lg:border-r"
+      >
+        {renderSidebarBody(false)}
+      </aside>
+
+      {/* Mobile Slide-In Navigation Drawer (< lg) */}
+      {mobileMenuOpen && (
+        <div
+          className="print:hidden fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Həkim paneli menyusu"
+        >
+          <div
+            className="studio-backdrop-enter fixed inset-0"
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="studio-mobile-nav-panel relative z-10 flex h-full w-[264px] max-w-[84vw] flex-col">
+            {renderSidebarBody(true)}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Workspace Column */}
+      <div
+        data-sidebar-collapsed={sidebarCollapsed ? 'true' : 'false'}
+        className="studio-workspace-shell flex min-w-0 flex-1 flex-col"
+      >
+        {/* Slim Mobile-Only Top Bar (< lg) — Removed on Desktop to Reclaim Vertical Space */}
+        <header className="studio-topbar print:hidden sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b px-3.5 sm:px-5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Menyunu aç"
+              data-testid="studio-mobile-menu-trigger"
+              className="studio-control inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border bg-surface-elevated text-ink-secondary transition-colors hover:text-ink"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <h1 className="truncate font-serif text-lg font-medium tracking-tight text-ink">
+              {VIEW_TITLES[activeTab]}
+            </h1>
+          </div>
+        </header>
+
+        {/* Full-Width Breathable Main Workspace Canvas */}
+        <main
+          className={cn(
+            'w-full min-w-0 flex-1',
+            activeTab === 'appointments'
+              ? 'px-3 pb-4 pt-3 sm:px-5 lg:px-6'
+              : 'px-4 py-5 sm:px-6 lg:px-8 lg:py-6'
+          )}
+        >
+          <div key={activeTab} className="studio-view-enter">
+            {activeTab === 'appointments' && (
+              <AppointmentsInboxTab
+                role={initialData.role}
+                appointments={appointments}
+                standaloneIntakes={isDoctor ? standaloneIntakes : []}
+                regionalSchedules={regionalSchedules}
+                blockedDates={blockedDates}
+                intakeSchema={intakeSchema}
+                clinicianDisclaimer={initialData.clinicianDisclaimer}
+                onStatusUpdated={handleStatusUpdated}
+                onClinicianNoteUpdated={handleClinicianNoteUpdated}
+                onFollowUpUpdated={handleFollowUpUpdated}
+                onAssessmentUpdated={handleAssessmentUpdated}
               />
             )}
 
-            {contentTab === 'reviews' && (
-              <ReviewsManagerTab
-                reviews={reviews}
-                specialties={initialData.specialties}
-                onReviewsChanged={setReviews}
+            {isDoctor && activeTab === 'content' && (
+              <div className="space-y-6">
+                <div
+                  role="tablist"
+                  aria-label="Məzmun bölmələri"
+                  className="studio-segmented inline-flex max-w-full flex-wrap gap-0.5"
+                >
+                  {contentSubTabs.map((sub) => {
+                    const isSelected = contentTab === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setContentTab(sub.id)}
+                        className={cn(
+                          'studio-segmented-btn inline-flex min-h-[38px] cursor-pointer items-center gap-2 px-3.5 text-xs whitespace-nowrap',
+                          isSelected ? 'font-semibold' : 'font-medium'
+                        )}
+                      >
+                        <span>{sub.label}</span>
+                        <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                          {sub.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div key={contentTab} className="studio-view-enter">
+                  {contentTab === 'articles' && (
+                    <ArticlesManagerTab
+                      articles={articles}
+                      specialties={initialData.specialties}
+                      onArticlesChanged={setArticles}
+                    />
+                  )}
+
+                  {contentTab === 'reviews' && (
+                    <ReviewsManagerTab
+                      reviews={reviews}
+                      specialties={initialData.specialties}
+                      onReviewsChanged={setReviews}
+                    />
+                  )}
+
+                  {contentTab === 'faqs' && <FaqsManagerTab faqs={faqs} onFaqsChanged={setFaqs} />}
+
+                  {contentTab === 'cases' && (
+                    <CasesManagerTab
+                      cases={cases}
+                      specialties={initialData.specialties}
+                      onCasesChanged={setCases}
+                    />
+                  )}
+
+                  {contentTab === 'media' && (
+                    <MediaManagerTab mediaItems={mediaItems} onMediaChanged={setMediaItems} />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'schedule' && (
+              <RegionalSchedulesTab
+                schedules={regionalSchedules}
+                locations={initialData.regionalLocations}
+                blockedDates={blockedDates}
+                waitlist={waitlist}
+                onSchedulesChanged={setRegionalSchedules}
+                onBlockedDatesChanged={setBlockedDates}
+                onWaitlistChanged={setWaitlist}
               />
             )}
 
-            {contentTab === 'faqs' && <FaqsManagerTab faqs={faqs} onFaqsChanged={setFaqs} />}
+            {isDoctor && activeTab === 'analytics' && <AnalyticsTab />}
 
-            {contentTab === 'cases' && (
-              <CasesManagerTab
-                cases={cases}
-                specialties={initialData.specialties}
-                onCasesChanged={setCases}
-              />
-            )}
-
-            {contentTab === 'media' && (
-              <MediaManagerTab mediaItems={mediaItems} onMediaChanged={setMediaItems} />
+            {isDoctor && activeTab === 'settings' && settings && (
+              <ClinicSettingsTab initialSettings={settings} onSettingsSaved={setSettings} />
             )}
           </div>
-        )}
-
-        {activeTab === 'schedule' && (
-          <RegionalSchedulesTab
-            schedules={regionalSchedules}
-            locations={initialData.regionalLocations}
-            blockedDates={blockedDates}
-            waitlist={waitlist}
-            onSchedulesChanged={setRegionalSchedules}
-            onBlockedDatesChanged={setBlockedDates}
-            onWaitlistChanged={setWaitlist}
-          />
-        )}
-
-        {isDoctor && activeTab === 'analytics' && <AnalyticsTab />}
-
-        {isDoctor && activeTab === 'settings' && settings && (
-          <ClinicSettingsTab initialSettings={settings} onSettingsSaved={setSettings} />
-        )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

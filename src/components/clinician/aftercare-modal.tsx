@@ -124,7 +124,8 @@ export function AftercareModal({
       aria-modal="true"
       aria-labelledby="aftercare-modal-title"
       data-testid="aftercare-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      data-nested-modal="true"
+      className="studio-nested-modal fixed inset-0 flex items-center justify-center bg-ink/40 p-4"
       onClick={onClose}
     >
       <div

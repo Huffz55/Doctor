@@ -174,8 +174,8 @@ export function DeviceShowcaseStage({ devices, tablistLabel }: DeviceShowcaseSta
                   onClick={() => selectIndex(index)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={cn(
-                    'relative z-10 flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-2 text-center text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-warm sm:min-h-[44px] sm:px-4 sm:text-sm',
-                    isActive ? 'text-cinema' : 'text-on-anchor/80 hover:text-on-anchor'
+                    'relative z-10 flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-2 text-center text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-[44px] sm:px-4 sm:text-sm',
+                    isActive ? 'text-cinema' : 'text-ink-muted hover:text-ink'
                   )}
                 >
                   <span className="truncate">{device.shortLabel}</span>

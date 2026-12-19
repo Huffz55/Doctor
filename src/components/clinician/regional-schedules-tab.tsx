@@ -297,7 +297,7 @@ export function RegionalSchedulesTab({
       {/* Inline Add Schedule Form */}
       <form
         onSubmit={handleAdd}
-        className="grid grid-cols-1 items-end gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 md:grid-cols-2 xl:flex xl:items-end"
+        className="studio-surface grid grid-cols-1 items-end gap-4 p-5 sm:p-6 md:grid-cols-2 xl:flex xl:items-end"
       >
         <div className="space-y-1.5 xl:w-[204px] xl:shrink-0">
           <Label htmlFor="regional-city">Şəhər</Label>
@@ -370,7 +370,7 @@ export function RegionalSchedulesTab({
       </form>
 
       {/* Upcoming Regional Dates List */}
-      <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+      <div className="studio-surface divide-y divide-hairline overflow-hidden">
         {schedules.length === 0 ? (
           <div className="p-8 text-center text-sm text-ink-secondary">
             Yaxınlaşan regional qəbul tarixi əlavə edilməyib.
@@ -435,7 +435,7 @@ export function RegionalSchedulesTab({
         <form
           onSubmit={handleAddBlockedDates}
           data-testid="blocked-dates-form"
-          className="grid grid-cols-1 items-end gap-4 rounded-[var(--radius-lg)] border border-hairline bg-canvas p-5 md:grid-cols-2 xl:flex xl:items-end"
+          className="studio-surface grid grid-cols-1 items-end gap-4 p-5 sm:p-6 md:grid-cols-2 xl:flex xl:items-end"
         >
           <div className="space-y-1.5 xl:w-[168px] xl:shrink-0">
             <Label htmlFor="blocked-start-date">Başlanğıc tarixi</Label>
@@ -502,7 +502,7 @@ export function RegionalSchedulesTab({
           </div>
         </form>
 
-        <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-canvas">
+        <div className="studio-surface divide-y divide-hairline overflow-hidden">
           {blockedDates.length === 0 ? (
             <div className="p-6 text-center text-sm text-ink-secondary">
               Qəbul aparılmayan gün əlavə edilməyib.

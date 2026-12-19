@@ -246,25 +246,29 @@ test.describe('Encrypted Lab PDF Upload + Attendance Confirmation + Follow-Up Re
       page.locator('form button[type="submit"]').click(),
     ]);
 
-    // Filter by Sabahkı qəbullar
+    // Switch to Siyahı and filter by Sabah via unified filter popover
+    await page.getByTestId('appointments-view-list').click();
+    await page.getByTestId('inbox-filter-trigger').click();
     await page.getByTestId('inbox-filter-tomorrow').click();
     const apptRow = page.getByTestId(`appointment-row-${refCode}`);
     await expect(apptRow).toBeVisible();
+
+    // Open full-screen patient dossier to verify attendance badge, WhatsApp tomorrow reminder, and recall scheduling
+    await page.getByTestId(`appointment-row-trigger-${refCode}`).click();
+    const drawer = page.getByTestId(`patient-dossier-${refCode}`);
+    await expect(drawer).toBeVisible();
     await expect(page.getByTestId(`attendance-confirmed-badge-${refCode}`)).toContainText(
       'İştirak təsdiqləndi'
     );
 
-    // Verify 1-click WhatsApp tomorrow reminder inside row quick-actions menu includes /status link
-    await page.getByTestId(`row-actions-trigger-${refCode}`).click();
     const reminderHref = await page
       .getByTestId(`whatsapp-tomorrow-reminder-${refCode}`)
       .getAttribute('href');
     expect(reminderHref).toContain('api.whatsapp.com/send');
     expect(decodeURIComponent(reminderHref ?? '')).toContain(`/az/status?ref=${refCode}`);
-    await page.keyboard.press('Escape');
 
-    // Expand appointment and schedule Nəzarət çağırışı (1 ay sonra)
-    await page.getByTestId(`expand-appointment-${refCode}`).click();
+    // Schedule Nəzarət çağırışı (1 ay sonra) inside the drawer's Qeyd və nəzarət tab
+    await page.getByTestId(`dossier-tab-notes-${refCode}`).click();
     await expect(page.getByTestId(`recall-panel-${refCode}`)).toBeVisible();
     await page.getByTestId(`recall-preset-1m-${refCode}`).click();
     await page
@@ -283,12 +287,15 @@ test.describe('Encrypted Lab PDF Upload + Attendance Confirmation + Follow-Up Re
     await expect(page.getByTestId(`recall-panel-${refCode}`)).toContainText(
       'Nəzarət çağırışı yadda saxlanıldı.'
     );
+    await page.getByTestId('patient-drawer-close').click();
 
-    // Switch to Nəzarət çağırışı filter and verify appointment is listed
+    // Switch to Nəzarət filter via unified filter popover and verify appointment is listed
+    await page.getByTestId('inbox-filter-trigger').click();
     await page.getByTestId('inbox-filter-recall').click();
     await expect(page.getByTestId(`appointment-row-${refCode}`)).toBeVisible();
 
-    // Switch back to All and verify standalone PDF intake + download card + sandbox headers
+    // Switch back to All via unified filter popover and verify standalone PDF intake + download card + sandbox headers
+    await page.getByTestId('inbox-filter-trigger').click();
     await page.getByTestId('inbox-filter-all').click();
     const standaloneRow = page.getByTestId(`standalone-intake-row-${intakeId}`);
     await expect(standaloneRow).toBeVisible();

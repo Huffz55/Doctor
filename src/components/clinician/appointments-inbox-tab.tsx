@@ -1,50 +1,37 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
-  ArrowRight,
   BellRing,
-  CalendarClock,
   CalendarDays,
   CalendarPlus,
   Camera,
   Check,
-  CheckCircle2,
   ChevronDown,
-  ClipboardList,
-  Clock,
-  Copy,
-  FileCheck2,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   History,
-  Inbox,
   List,
-  Lock,
-  MessageCircle,
-  MoreHorizontal,
+  Search,
   ShieldAlert,
-  Star,
+  SlidersHorizontal,
+  Sparkles,
   Video,
-  X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import type { ClinicianRole } from '@/lib/auth/clinician-session';
 import { resolveSpecialtyLabelAz } from '@/lib/clinical/intake-labels';
 import { formatHumanDate } from '@/lib/i18n/format-date';
 import {
-  computeFollowUpPresetDate,
+  AZ_MONTH_NAMES,
   FOLLOW_UP_REASONS,
+  getBakuIsoDate,
   isTomorrowInBaku,
   type BlockedDateItem,
   type CalendarRegionalVisitRef,
   type FollowUpStatus,
 } from '@/lib/scheduling/clinic-dates';
 import { cn } from '@/lib/utils';
-import { buildGoogleCalendarTemplateUrl } from '@/modules/calendar/google-calendar-url';
 import type { IntakeSchemaDefinition } from '@/modules/intake/schema-loader';
 import type {
   InspectedAiAssessment,
@@ -53,7 +40,13 @@ import type {
 } from '../../../scripts/lib/clinic-ops';
 import { AftercareModal } from './aftercare-modal';
 import { AppointmentsCalendarView } from './appointments-calendar-view';
-import { IntakeDetailPanel } from './intake-detail-panel';
+import {
+  PatientDossierDrawer,
+  StandaloneIntakeDrawer,
+  type DossierTab,
+  type RecallDraft,
+  type StandaloneTab,
+} from './patient-dossier-drawer';
 
 interface AppointmentsInboxTabProps {
   role: ClinicianRole;
@@ -76,16 +69,13 @@ interface AppointmentsInboxTabProps {
   onAssessmentUpdated: (intakeId: string, nextAssessment: InspectedAiAssessment) => void;
 }
 
-const STATUS_META: Record<
-  string,
-  { label: string; variant: 'warning' | 'success' | 'primary' | 'danger' | 'neutral' }
-> = {
-  pending: { label: 'Gözləmədə', variant: 'warning' },
-  confirmed: { label: 'Təsdiqlənmiş', variant: 'primary' },
-  completed: { label: 'Tamamlanmış', variant: 'success' },
-  cancelled: { label: 'Ləğv edilib', variant: 'danger' },
-  rescheduled: { label: 'Dəyişdirilib', variant: 'neutral' },
-  no_show: { label: 'Gəlməyib', variant: 'neutral' },
+const STATUS_DOT_AND_LABEL: Record<string, { label: string; dotClass: string }> = {
+  pending: { label: 'Gözləmədə', dotClass: 'studio-dot-pending' },
+  confirmed: { label: 'Təsdiqlənmiş', dotClass: 'studio-dot-confirmed' },
+  completed: { label: 'Tamamlanmış', dotClass: 'studio-dot-completed' },
+  cancelled: { label: 'Ləğv edilib', dotClass: 'studio-dot-cancelled' },
+  rescheduled: { label: 'Dəyişdirilib', dotClass: 'studio-dot-neutral' },
+  no_show: { label: 'Gəlməyib', dotClass: 'studio-dot-neutral' },
 };
 
 const TIME_WINDOW_SHORT: Record<string, string> = {
@@ -95,20 +85,43 @@ const TIME_WINDOW_SHORT: Record<string, string> = {
   any: 'İstənilən saat',
 };
 
-const FOLLOW_UP_STATUS_META: Record<
-  FollowUpStatus,
-  { label: string; variant: 'warning' | 'primary' | 'success' }
-> = {
-  pending: { label: 'Gözləyir', variant: 'warning' },
-  contacted: { label: 'Xəbər verildi', variant: 'primary' },
-  booked: { label: 'Qəbula yazıldı', variant: 'success' },
-};
-
 function getPublicOrigin(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin;
   }
   return 'https://drparviz.az';
+}
+
+function parseYearMonth(isoDate: string): { year: number; month: number } {
+  const parts = isoDate.split('-');
+  return {
+    year: Number(parts[0]) || 2026,
+    month: Number(parts[1]) || 1,
+  };
+}
+
+function resolveInitialFocusDate(
+  appointments: readonly InspectedAppointment[],
+  todayIso: string
+): string {
+  const currentYm = todayIso.slice(0, 7);
+  const hasInCurrentMonth = appointments.some((a) => a.preferredDate.slice(0, 7) === currentYm);
+  if (hasInCurrentMonth) {
+    return todayIso;
+  }
+
+  const upcoming = appointments
+    .map((a) => a.preferredDate.slice(0, 10))
+    .filter((d) => d >= todayIso)
+    .sort((a, b) => a.localeCompare(b));
+  if (upcoming[0]) {
+    return upcoming[0];
+  }
+
+  const latest = appointments
+    .map((a) => a.preferredDate.slice(0, 10))
+    .sort((a, b) => b.localeCompare(a));
+  return latest[0] ?? todayIso;
 }
 
 function buildWhatsappConfirmationUrl(appt: InspectedAppointment): string {
@@ -149,15 +162,8 @@ function buildWhatsappRecallUrl(
   return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
 }
 
-interface RecallDraft {
-  followUpDate: string;
-  followUpReason: string;
-  followUpStatus: FollowUpStatus;
-}
-
+type StatusTab = 'all' | 'pending' | 'confirmed' | 'completed';
 type InboxLens = 'all' | 'urgent' | 'tomorrow' | 'recall';
-type DossierTab = 'ai' | 'intake' | 'notes';
-type StandaloneTab = 'ai' | 'intake';
 
 export function AppointmentsInboxTab({
   role,
@@ -172,16 +178,29 @@ export function AppointmentsInboxTab({
   onFollowUpUpdated,
   onAssessmentUpdated,
 }: AppointmentsInboxTabProps) {
-  const router = useRouter();
   const isDoctor = role === 'doctor';
-  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const todayIso = useMemo(() => getBakuIsoDate(), []);
+  const initialYm = useMemo(
+    () => parseYearMonth(resolveInitialFocusDate(appointments, todayIso)),
+    // Initialize once on first dataset load so manual month navigation is preserved
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [todayIso]
+  );
+
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
+  const [viewYear, setViewYear] = useState(initialYm.year);
+  const [viewMonth, setViewMonth] = useState(initialYm.month);
+  const [statusFilter, setStatusFilter] = useState<StatusTab>('all');
   const [lensFilter, setLensFilter] = useState<InboxLens>('all');
-  const [statusDropdown, setStatusDropdown] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [openMenuApptId, setOpenMenuApptId] = useState<string | null>(null);
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const [activeAppointmentId, setActiveAppointmentId] = useState<string | null>(null);
+  const [activeStandaloneId, setActiveStandaloneId] = useState<string | null>(null);
   const [dossierTabById, setDossierTabById] = useState<Record<string, DossierTab>>({});
   const [standaloneTabById, setStandaloneTabById] = useState<Record<string, StandaloneTab>>({});
+
   const [noteTransferredNoticeId, setNoteTransferredNoticeId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
@@ -198,29 +217,25 @@ export function AppointmentsInboxTab({
   const [aftercareTarget, setAftercareTarget] = useState<InspectedAppointment | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  const openMenuRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
-    if (!openMenuApptId) return;
-
-    const handleOutside = (e: MouseEvent) => {
-      if (openMenuRef.current && !openMenuRef.current.contains(e.target as Node)) {
-        setOpenMenuApptId(null);
+    if (!filterMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(e.target as Node)) {
+        setFilterMenuOpen(false);
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpenMenuApptId(null);
+        setFilterMenuOpen(false);
       }
     };
-
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [openMenuApptId]);
+  }, [filterMenuOpen]);
 
   const visitsByPhoneHash = useMemo(() => {
     const map = new Map<string, InspectedAppointment[]>();
@@ -243,17 +258,24 @@ export function AppointmentsInboxTab({
     const total = appointments.length;
     const pending = appointments.filter((a) => a.status === 'pending').length;
     const confirmed = appointments.filter((a) => a.status === 'confirmed').length;
+    const completed = appointments.filter((a) => a.status === 'completed').length;
     const tomorrowCount = appointments.filter(
       (a) =>
         (a.status === 'pending' || a.status === 'confirmed') && isTomorrowInBaku(a.preferredDate)
     ).length;
     const recallCount = appointments.filter((a) => a.followUpStatus === 'pending').length;
-    const withIntake =
-      appointments.filter((a) => a.intake !== null).length + standaloneIntakes.length;
     const urgentCount =
       appointments.filter((a) => (a.intake?.aiAssessment?.redFlagCount ?? 0) > 0).length +
       standaloneIntakes.filter((i) => (i.aiAssessment?.redFlagCount ?? 0) > 0).length;
-    return { total, pending, confirmed, tomorrowCount, recallCount, withIntake, urgentCount };
+    return {
+      total,
+      pending,
+      confirmed,
+      completed,
+      tomorrowCount,
+      recallCount,
+      urgentCount,
+    };
   }, [appointments, standaloneIntakes]);
 
   const filteredAppointments = useMemo(() => {
@@ -271,7 +293,7 @@ export function AppointmentsInboxTab({
       } else if (lensFilter === 'recall') {
         if (appt.followUpStatus !== 'pending') return false;
       }
-      if (statusDropdown !== 'all' && appt.status !== statusDropdown) {
+      if (statusFilter !== 'all' && appt.status !== statusFilter) {
         return false;
       }
       if (!q) return true;
@@ -291,7 +313,7 @@ export function AppointmentsInboxTab({
       });
     }
     return list;
-  }, [appointments, lensFilter, statusDropdown, searchQuery]);
+  }, [appointments, lensFilter, statusFilter, searchQuery]);
 
   const filteredStandaloneIntakes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -310,25 +332,92 @@ export function AppointmentsInboxTab({
     });
   }, [standaloneIntakes, lensFilter, searchQuery]);
 
-  const handleSelectLens = (nextLens: InboxLens) => {
-    setLensFilter(nextLens);
-    if (nextLens === 'all') {
-      setStatusDropdown('all');
+  const monthLabel = `${AZ_MONTH_NAMES[viewMonth - 1]} ${viewYear}`;
+  const visibleYmPrefix = `${String(viewYear).padStart(4, '0')}-${String(viewMonth).padStart(2, '0')}`;
+  const monthAppointmentCount = useMemo(
+    () =>
+      filteredAppointments.filter((a) => a.preferredDate.slice(0, 7) === visibleYmPrefix).length,
+    [filteredAppointments, visibleYmPrefix]
+  );
+
+  const handlePrevMonth = () => {
+    if (viewMonth === 1) {
+      setViewYear((y) => y - 1);
+      setViewMonth(12);
+    } else {
+      setViewMonth((m) => m - 1);
     }
   };
 
-  const handleToggleExpand = (appt: InspectedAppointment) => {
-    setOpenMenuApptId(null);
-    const isCurrentlyExpanded = expandedId === appt.id;
-    if (isCurrentlyExpanded) {
-      setExpandedId(null);
-      return;
+  const handleNextMonth = () => {
+    if (viewMonth === 12) {
+      setViewYear((y) => y + 1);
+      setViewMonth(1);
+    } else {
+      setViewMonth((m) => m + 1);
     }
-    setExpandedId(appt.id);
+  };
+
+  const handleGoToday = () => {
+    const ym = parseYearMonth(todayIso);
+    setViewYear(ym.year);
+    setViewMonth(ym.month);
+  };
+
+  const activeFilterLabel = useMemo(() => {
+    if (lensFilter === 'urgent') return 'Təcili';
+    if (lensFilter === 'tomorrow') return 'Sabah';
+    if (lensFilter === 'recall') return 'Nəzarət';
+    if (statusFilter === 'pending') return 'Gözləmədə';
+    if (statusFilter === 'confirmed') return 'Təsdiqlənmiş';
+    if (statusFilter === 'completed') return 'Tamamlanmış';
+    return 'Hamısı';
+  }, [lensFilter, statusFilter]);
+
+  const isFiltered = statusFilter !== 'all' || lensFilter !== 'all';
+
+  const handleSelectStatusFilter = (nextStatus: StatusTab) => {
+    setStatusFilter(nextStatus);
+    setLensFilter('all');
+    setFilterMenuOpen(false);
+  };
+
+  const handleSelectLensFilter = (nextLens: InboxLens) => {
+    setStatusFilter('all');
+    setLensFilter((cur) => (cur === nextLens ? 'all' : nextLens));
+    setFilterMenuOpen(false);
+  };
+
+  const activeAppointment = useMemo(
+    () =>
+      activeAppointmentId ? (appointments.find((a) => a.id === activeAppointmentId) ?? null) : null,
+    [activeAppointmentId, appointments]
+  );
+
+  const activeStandaloneIntake = useMemo(
+    () =>
+      activeStandaloneId
+        ? (standaloneIntakes.find((i) => i.id === activeStandaloneId) ?? null)
+        : null,
+    [activeStandaloneId, standaloneIntakes]
+  );
+
+  const handleOpenAppointmentDrawer = (appt: InspectedAppointment) => {
+    setActiveStandaloneId(null);
+    setActiveAppointmentId(appt.id);
     const hasIntake = isDoctor && Boolean(appt.intake);
     setDossierTabById((prev) => ({
       ...prev,
       [appt.id]: prev[appt.id] ?? (hasIntake ? 'ai' : 'notes'),
+    }));
+  };
+
+  const handleOpenStandaloneDrawer = (intake: InspectedIntake) => {
+    setActiveAppointmentId(null);
+    setActiveStandaloneId(intake.id);
+    setStandaloneTabById((prev) => ({
+      ...prev,
+      [intake.id]: prev[intake.id] ?? 'ai',
     }));
   };
 
@@ -461,7 +550,6 @@ export function AppointmentsInboxTab({
   };
 
   const handleGenerateReviewInvite = async (appt: InspectedAppointment) => {
-    setOpenMenuApptId(null);
     setReviewInviteLoadingId(appt.id);
     setErrorBanner(null);
     try {
@@ -478,17 +566,12 @@ export function AppointmentsInboxTab({
         return;
       }
       setReviewInvitesByAppt((prev) => ({ ...prev, [appt.id]: json.data! }));
-      setExpandedId(appt.id);
-      setDossierTabById((prev) => ({
-        ...prev,
-        [appt.id]: prev[appt.id] ?? (isDoctor && appt.intake ? 'ai' : 'notes'),
-      }));
       try {
         await navigator.clipboard.writeText(json.data.publicUrl);
         setCopiedInviteId(appt.id);
         setTimeout(() => setCopiedInviteId((cur) => (cur === appt.id ? null : cur)), 2500);
       } catch {
-        // Clipboard optional
+        // Optional clipboard
       }
     } catch {
       setErrorBanner('Şəbəkə xətası baş verdi.');
@@ -497,213 +580,311 @@ export function AppointmentsInboxTab({
     }
   };
 
-  const kpiCards = [
-    {
-      label: 'Ümumi sorğular',
-      value: kpis.total,
-      meta: 'Aktiv qəbul növbəsi',
-      valueClass: 'text-ink',
-      icon: Inbox,
-      iconTone: 'bg-surface-muted text-ink-secondary',
-    },
-    {
-      label: 'Gözləmədə',
-      value: kpis.pending,
-      meta: 'Təsdiq gözləyir',
-      valueClass: 'text-warning-fg',
-      icon: Clock,
-      iconTone: 'bg-warning-bg text-warning-fg',
-    },
-    {
-      label: 'Təsdiqlənmiş',
-      value: kpis.confirmed,
-      meta: 'Cədvəldə təsdiqli',
-      valueClass: 'text-primary',
-      icon: CheckCircle2,
-      iconTone: 'bg-primary-subtle text-primary',
-    },
-    ...(isDoctor
-      ? [
-          {
-            label: 'Ön anamnezli',
-            value: kpis.withIntake,
-            meta: 'AI xülasəyə hazır',
-            valueClass: 'text-success-fg',
-            icon: FileCheck2,
-            iconTone: 'bg-success-bg text-success-fg',
-          },
-        ]
-      : []),
-  ];
-
-  const primaryLenses: Array<{ key: InboxLens; label: string }> = [
-    { key: 'all', label: 'Hamısı' },
-    ...(isDoctor ? [{ key: 'urgent' as const, label: 'Təcili diqqət' }] : []),
-    { key: 'tomorrow', label: 'Sabahkı qəbullar' },
-    { key: 'recall', label: 'Nəzarət çağırışı' },
-  ];
-
   return (
-    <div className="space-y-6">
-      {/* Calm KPI Summary Tiles */}
-      <div
-        className={
-          isDoctor
-            ? 'grid grid-cols-2 gap-4 lg:grid-cols-4'
-            : 'grid grid-cols-1 gap-4 sm:grid-cols-3'
-        }
-      >
-        {kpiCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.label}
-              className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated px-5 py-4"
-            >
-              <div>
-                <p className="text-xs font-medium text-ink-muted">{card.label}</p>
-                <p
-                  className={cn(
-                    'mt-1.5 font-serif text-3xl font-medium leading-none tabular-nums',
-                    card.valueClass
-                  )}
+    <div className="space-y-3">
+      {/* ONE Ultra-Clean Compact Control Row (Reclaims Full Vertical Space for Calendar) */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1">
+        {/* Left: Month Heading + Subtle Navigation + Quiet Count */}
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {viewMode === 'calendar' ? (
+            <>
+              <h1
+                data-testid="calendar-month-heading"
+                className="font-serif text-xl font-medium tracking-tight text-ink sm:text-[1.45rem]"
+              >
+                {monthLabel}
+              </h1>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  aria-label="Əvvəlki ay"
+                  data-testid="calendar-prev-month"
+                  className="studio-control inline-flex h-8 w-8 cursor-pointer items-center justify-center border bg-surface-elevated text-ink-secondary transition-colors hover:border-border-strong hover:bg-canvas hover:text-ink"
                 >
-                  {card.value}
-                </p>
-                <p className="mt-1.5 text-xs text-ink-secondary">{card.meta}</p>
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleGoToday}
+                  data-testid="calendar-today-btn"
+                  className="studio-control inline-flex h-8 cursor-pointer items-center justify-center border bg-surface-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-primary-subtle/50 hover:text-primary"
+                >
+                  Bu gün
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  aria-label="Növbəti ay"
+                  data-testid="calendar-next-month"
+                  className="studio-control inline-flex h-8 w-8 cursor-pointer items-center justify-center border bg-surface-elevated text-ink-secondary transition-colors hover:border-border-strong hover:bg-canvas hover:text-ink"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-              <div
-                className={cn(
-                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]',
-                  card.iconTone
-                )}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </div>
-            </div>
-          );
-        })}
-      </div>
 
-      {/* Unified Filter Bar + Status Dropdown + View Toggle + Search */}
-      <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-3 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Əsas filtrlər"
-          className="inline-flex flex-wrap items-center gap-1 rounded-[var(--radius-md)] bg-canvas p-1"
-        >
-          {primaryLenses.map((item) => {
-            const isUrgentPill = item.key === 'urgent';
-            const isTomorrowPill = item.key === 'tomorrow';
-            const isRecallPill = item.key === 'recall';
-            const isActive = lensFilter === item.key;
-
-            return (
-              <button
-                key={item.key}
-                type="button"
-                data-testid={`inbox-filter-${item.key}`}
-                aria-pressed={isActive}
-                onClick={() => handleSelectLens(item.key)}
-                className={cn(
-                  'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-xs transition-colors',
-                  isUrgentPill
-                    ? isActive
-                      ? 'bg-danger-bg font-semibold text-danger-fg ring-1 ring-danger-fg/30'
-                      : 'font-medium text-danger-fg hover:bg-danger-bg/60'
-                    : isActive
-                      ? 'bg-surface-elevated font-semibold text-primary shadow-xs ring-1 ring-primary-border'
-                      : 'font-medium text-ink-secondary hover:text-ink'
-                )}
-              >
-                {isUrgentPill && <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />}
-                {isTomorrowPill && <BellRing className="h-3.5 w-3.5" aria-hidden="true" />}
-                {isRecallPill && <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span>{item.label}</span>
-                {isUrgentPill && kpis.urgentCount > 0 && (
-                  <span className="rounded-[var(--radius-sm)] bg-danger-fg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-on-primary tabular-nums">
-                    {kpis.urgentCount}
-                  </span>
-                )}
-                {isTomorrowPill && kpis.tomorrowCount > 0 && (
-                  <span className="rounded-[var(--radius-sm)] bg-primary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-on-primary tabular-nums">
-                    {kpis.tomorrowCount}
-                  </span>
-                )}
-                {isRecallPill && kpis.recallCount > 0 && (
-                  <span
-                    data-testid="recall-filter-count"
-                    className="rounded-[var(--radius-sm)] bg-primary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-on-primary tabular-nums"
-                  >
-                    {kpis.recallCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {monthAppointmentCount} qəbul
+              </span>
+            </>
+          ) : (
+            <>
+              <h1 className="font-serif text-xl font-medium tracking-tight text-ink sm:text-[1.45rem]">
+                Qəbullar
+              </h1>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {filteredAppointments.length} qəbul
+              </span>
+            </>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
-          <div className="w-36 shrink-0">
-            <NativeSelect
-              aria-label="Status filtri"
-              data-testid="inbox-status-select"
-              value={statusDropdown}
-              onChange={(e) => setStatusDropdown(e.target.value)}
-              className="min-h-[38px] py-1 text-xs"
-            >
-              <option value="all">Bütün statuslar</option>
-              <option value="pending">Gözləmədə</option>
-              <option value="confirmed">Təsdiqlənmiş</option>
-              <option value="completed">Tamamlanmış</option>
-              <option value="cancelled">Ləğv edilib</option>
-            </NativeSelect>
+        {/* Right: Compact Search + Unified Filter Popover + Təqvim | Siyahı */}
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="relative min-w-[160px] flex-1 sm:w-52 sm:flex-none lg:w-56">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Axtarış..."
+              aria-label="Qəbullar üzrə axtarış"
+              className="studio-control h-9 w-full border bg-surface-elevated pl-8 pr-2.5 text-xs text-ink placeholder:text-ink-muted transition-colors focus:border-primary focus:outline-none"
+            />
           </div>
 
+          {/* Single Clean Status & Priority Filter Popover */}
+          <div ref={filterMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              data-testid="inbox-filter-trigger"
+              aria-haspopup="menu"
+              aria-expanded={filterMenuOpen}
+              onClick={() => setFilterMenuOpen((prev) => !prev)}
+              className={cn(
+                'studio-control inline-flex h-9 cursor-pointer items-center gap-1.5 border px-3 text-xs transition-colors',
+                isFiltered
+                  ? 'border-primary-border bg-primary-subtle font-semibold text-primary'
+                  : 'bg-surface-elevated font-medium text-ink-secondary hover:border-border-strong hover:text-ink'
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{isFiltered ? activeFilterLabel : 'Filtr'}</span>
+              <ChevronDown
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0 opacity-70 transition-transform duration-150',
+                  filterMenuOpen && 'rotate-180'
+                )}
+                aria-hidden="true"
+              />
+            </button>
+
+            {filterMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Status və prioritet filtrləri"
+                data-testid="inbox-filter-menu"
+                className="studio-filter-popover absolute right-0 top-full z-30 mt-1.5 w-60 p-1.5"
+              >
+                <div className="space-y-0.5">
+                  {(
+                    [
+                      {
+                        key: 'all' as const,
+                        label: 'Hamısı',
+                        count: kpis.total,
+                        dotClass: 'studio-dot-neutral',
+                        testId: 'inbox-filter-all',
+                      },
+                      {
+                        key: 'pending' as const,
+                        label: 'Gözləmədə',
+                        count: kpis.pending,
+                        dotClass: 'studio-dot-pending',
+                        testId: 'inbox-status-tab-pending',
+                      },
+                      {
+                        key: 'confirmed' as const,
+                        label: 'Təsdiqlənmiş',
+                        count: kpis.confirmed,
+                        dotClass: 'studio-dot-confirmed',
+                        testId: 'inbox-status-tab-confirmed',
+                      },
+                      {
+                        key: 'completed' as const,
+                        label: 'Tamamlanmış',
+                        count: kpis.completed,
+                        dotClass: 'studio-dot-completed',
+                        testId: 'inbox-status-tab-completed',
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const isSelected = lensFilter === 'all' && statusFilter === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isSelected}
+                        data-testid={item.testId}
+                        onClick={() => handleSelectStatusFilter(item.key)}
+                        className={cn(
+                          'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors',
+                          isSelected
+                            ? 'bg-primary-subtle font-semibold text-primary'
+                            : 'font-medium text-ink-secondary hover:bg-canvas hover:text-ink'
+                        )}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={cn('h-2 w-2 rounded-full', item.dotClass)}
+                            aria-hidden="true"
+                          />
+                          <span>{item.label}</span>
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                            {item.count}
+                          </span>
+                          {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="my-1.5 border-t border-hairline" />
+
+                <div className="space-y-0.5">
+                  {isDoctor && (
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={lensFilter === 'urgent'}
+                      data-testid="inbox-filter-urgent"
+                      onClick={() => handleSelectLensFilter('urgent')}
+                      className={cn(
+                        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors',
+                        lensFilter === 'urgent'
+                          ? 'studio-tone-urgent font-semibold'
+                          : 'font-medium text-ink-secondary hover:bg-canvas hover:text-ink'
+                      )}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="studio-dot-urgent h-2 w-2 rounded-full"
+                          aria-hidden="true"
+                        />
+                        <span>Təcili diqqət</span>
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                          {kpis.urgentCount}
+                        </span>
+                        {lensFilter === 'urgent' && (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={lensFilter === 'tomorrow'}
+                    data-testid="inbox-filter-tomorrow"
+                    onClick={() => handleSelectLensFilter('tomorrow')}
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors',
+                      lensFilter === 'tomorrow'
+                        ? 'bg-primary-subtle font-semibold text-primary'
+                        : 'font-medium text-ink-secondary hover:bg-canvas hover:text-ink'
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <BellRing className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                      <span>Sabah</span>
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                        {kpis.tomorrowCount}
+                      </span>
+                      {lensFilter === 'tomorrow' && (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={lensFilter === 'recall'}
+                    data-testid="inbox-filter-recall"
+                    onClick={() => handleSelectLensFilter('recall')}
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors',
+                      lensFilter === 'recall'
+                        ? 'bg-primary-subtle font-semibold text-primary'
+                        : 'font-medium text-ink-secondary hover:bg-canvas hover:text-ink'
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <CalendarPlus className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                      <span>Nəzarət</span>
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        data-testid="recall-filter-count"
+                        className="font-mono text-[11px] opacity-75 tabular-nums"
+                      >
+                        {kpis.recallCount}
+                      </span>
+                      {lensFilter === 'recall' && (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Crisp Təqvim | Siyahı Segmented Toggle */}
           <div
             role="group"
             aria-label="Görünüş seçimi"
-            className="inline-flex shrink-0 rounded-[var(--radius-md)] border border-hairline bg-canvas p-0.5"
+            className="studio-segmented inline-flex shrink-0 items-center gap-0.5"
           >
-            <button
-              type="button"
-              data-testid="appointments-view-list"
-              aria-pressed={viewMode === 'list'}
-              onClick={() => setViewMode('list')}
-              className={
-                viewMode === 'list'
-                  ? 'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-surface-elevated px-2.5 text-xs font-semibold text-primary shadow-xs'
-                  : 'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-xs font-medium text-ink-secondary hover:text-ink'
-              }
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Siyahı</span>
-            </button>
             <button
               type="button"
               data-testid="appointments-view-calendar"
               aria-pressed={viewMode === 'calendar'}
               onClick={() => setViewMode('calendar')}
-              className={
-                viewMode === 'calendar'
-                  ? 'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-surface-elevated px-2.5 text-xs font-semibold text-primary shadow-xs'
-                  : 'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-xs font-medium text-ink-secondary hover:text-ink'
-              }
+              className={cn(
+                'studio-segmented-btn inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 px-2.5 text-xs whitespace-nowrap',
+                viewMode === 'calendar' ? 'font-semibold' : 'font-medium'
+              )}
             >
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Təqvim</span>
             </button>
-          </div>
-
-          <div className="min-w-[180px] flex-1 sm:w-52 sm:flex-none xl:w-60">
-            <Input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Kod, ad, telefon və ya şəhər..."
-              aria-label="Qəbullar üzrə axtarış"
-              className="min-h-[38px] text-xs"
-            />
+            <button
+              type="button"
+              data-testid="appointments-view-list"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={cn(
+                'studio-segmented-btn inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 px-2.5 text-xs whitespace-nowrap',
+                viewMode === 'list' ? 'font-semibold' : 'font-medium'
+              )}
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Siyahı</span>
+            </button>
           </div>
         </div>
       </div>
@@ -711,57 +892,49 @@ export function AppointmentsInboxTab({
       {errorBanner && (
         <div
           role="alert"
-          className="rounded-[var(--radius-md)] border border-danger-fg/30 bg-danger-bg px-4 py-3 text-sm font-medium text-danger-fg"
+          className="studio-tone-urgent rounded-2xl border px-4 py-3 text-sm font-medium"
         >
           {errorBanner}
         </div>
       )}
 
+      {/* Main Content: Default Spacious Təqvim OR Minimalist Single-Line Siyahı */}
       {viewMode === 'calendar' ? (
         <AppointmentsCalendarView
           appointments={filteredAppointments}
           regionalVisits={regionalSchedules}
           blockedDates={blockedDates}
-          onSelectAppointment={(appt) => {
-            setViewMode('list');
-            setLensFilter('all');
-            setStatusDropdown('all');
-            setSearchQuery('');
-            setExpandedId(appt.id);
-            setDossierTabById((prev) => ({
-              ...prev,
-              [appt.id]: isDoctor && Boolean(appt.intake) ? 'ai' : 'notes',
-            }));
+          isDoctor={isDoctor}
+          todayIso={todayIso}
+          viewYear={viewYear}
+          viewMonth={viewMonth}
+          activeAppointmentId={activeAppointmentId}
+          onNavigateMonth={(nextY, nextM) => {
+            setViewYear(nextY);
+            setViewMonth(nextM);
           }}
+          onSelectAppointment={handleOpenAppointmentDrawer}
         />
       ) : (
-        /* Clean, Uncluttered Appointments Queue List */
-        <div className="rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
+        <div
+          data-testid="appointments-list-view"
+          className="studio-view-enter studio-surface overflow-hidden"
+        >
           {filteredAppointments.length === 0 ? (
-            <div className="p-12 text-center text-sm text-ink-secondary">
+            <div className="px-6 py-14 text-center text-sm text-ink-secondary">
               Seçilmiş filtr üzrə qəbul müraciəti tapılmadı.
             </div>
           ) : (
-            <div className="divide-y divide-hairline">
-              {filteredAppointments.map((appt, rowIdx) => {
-                const statusMeta = STATUS_META[appt.status] ?? {
+            <ul className="divide-y divide-hairline">
+              {filteredAppointments.map((appt) => {
+                const statusInfo = STATUS_DOT_AND_LABEL[appt.status] ?? {
                   label: appt.status,
-                  variant: 'neutral' as const,
+                  dotClass: 'studio-dot-neutral',
                 };
-                const isExpanded = expandedId === appt.id;
-                const isMenuOpen = openMenuApptId === appt.id;
                 const relatedVisits = appt.phoneHash
                   ? (visitsByPhoneHash.get(appt.phoneHash) ?? [])
                   : [];
                 const isReturning = relatedVisits.length >= 2;
-                const hasIntake = isDoctor && Boolean(appt.intake);
-                const activeDossierTab: DossierTab = hasIntake
-                  ? (dossierTabById[appt.id] ?? 'ai')
-                  : 'notes';
-                const isTomorrow =
-                  (appt.status === 'pending' || appt.status === 'confirmed') &&
-                  isTomorrowInBaku(appt.preferredDate);
-                const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
                 const allAttachments = isDoctor ? (appt.intake?.attachments ?? []) : [];
                 const photoCount = allAttachments.filter(
                   (a) => a.mimeType !== 'application/pdf'
@@ -769,1017 +942,289 @@ export function AppointmentsInboxTab({
                 const pdfCount = allAttachments.filter(
                   (a) => a.mimeType === 'application/pdf'
                 ).length;
-                const noteDraft = noteDrafts[appt.id] ?? appt.clinicianNote ?? '';
-                const recallDraft = getRecallDraft(appt);
-
-                const googleCalendarUrl = buildGoogleCalendarTemplateUrl({
-                  referenceCode: appt.referenceCode,
-                  preferredDate: appt.preferredDate,
-                  preferredTimeWindow: appt.preferredTimeWindow as
-                    'morning' | 'midday' | 'afternoon' | 'any',
-                  consultationType: appt.consultationType as 'in_clinic' | 'regional' | 'online',
-                  locationName: appt.locationName,
-                  city: appt.city,
-                  specialtyTitle: appt.specialtyTitle,
-                  patientName: appt.patientName,
-                  locale: 'az',
-                });
-
-                const isFirstRow = rowIdx === 0;
-                const isLastRow = rowIdx === filteredAppointments.length - 1;
+                const hasAi = isDoctor && Boolean(appt.intake?.aiAssessment);
+                const redFlags = isDoctor ? (appt.intake?.aiAssessment?.redFlagCount ?? 0) : 0;
+                const isActive = activeAppointmentId === appt.id;
 
                 return (
-                  <div
-                    key={appt.id}
-                    data-testid={`appointment-row-${appt.referenceCode}`}
-                    className={cn(
-                      isFirstRow && 'rounded-t-[var(--radius-lg)]',
-                      isLastRow && 'rounded-b-[var(--radius-lg)]'
-                    )}
-                  >
-                    {/* Clean 2-Line Left (row-click -> full dossier) + 3-Control Right Row */}
-                    <div
+                  <li key={appt.id} data-testid={`appointment-row-${appt.referenceCode}`}>
+                    <button
+                      type="button"
                       data-testid={`appointment-row-trigger-${appt.referenceCode}`}
-                      onClick={() => router.push(`/clinician/appointments/${appt.id}`)}
+                      onClick={() => handleOpenAppointmentDrawer(appt)}
                       className={cn(
-                        'group flex cursor-pointer flex-col justify-between gap-4 px-5 py-4 transition-colors sm:px-6 lg:flex-row lg:items-center',
-                        isFirstRow && 'rounded-t-[var(--radius-lg)]',
-                        isLastRow && !isExpanded && 'rounded-b-[var(--radius-lg)]',
-                        isExpanded ? 'bg-canvas' : 'hover:bg-primary-subtle/35'
+                        'group flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors sm:px-6',
+                        isActive ? 'bg-primary-subtle/40' : 'hover:bg-canvas'
                       )}
                     >
-                      {/* Left: Calm 2-Line Hierarchy */}
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        {/* Line 1: Patient Name + Reference Badge + Status Pill (+ critical alerts only) */}
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link
-                            href={`/clinician/appointments/${appt.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[15px] font-semibold text-ink transition-colors group-hover:text-primary"
-                          >
+                      {/* Left: Organic Status Dot + Patient Name + Subtle Code */}
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span
+                          title={statusInfo.label}
+                          className={cn('h-2.5 w-2.5 shrink-0 rounded-full', statusInfo.dotClass)}
+                          aria-hidden="true"
+                        />
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                          <span className="truncate text-sm font-semibold text-ink transition-colors group-hover:text-primary">
                             {appt.patientName}
-                          </Link>
-                          <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                          </span>
+                          <span className="hidden shrink-0 font-mono text-[11px] text-ink-muted md:inline">
                             {appt.referenceCode}
                           </span>
-                          <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                          <span className="text-xs text-ink-secondary sm:hidden">
+                            {formatHumanDate(appt.preferredDate, 'az')} ·{' '}
+                            {appt.consultationType === 'online' ? 'Onlayn' : appt.city}
+                          </span>
+                        </div>
+                      </div>
 
-                          {appt.patientConfirmedAt && (
-                            <Badge
-                              variant="success"
-                              data-testid={`attendance-confirmed-badge-${appt.referenceCode}`}
-                            >
-                              İştirak təsdiqləndi
-                            </Badge>
-                          )}
-                          {redFlags > 0 && <Badge variant="danger">AI · {redFlags} diqqət</Badge>}
-                          {hasIntake && redFlags === 0 && (
-                            <Badge variant="primary">AI xülasə</Badge>
-                          )}
-                          {isReturning && (
-                            <Badge
-                              variant="neutral"
-                              data-testid={`returning-patient-badge-${appt.referenceCode}`}
-                            >
-                              Təkrar pasiyent
-                            </Badge>
-                          )}
+                      {/* Middle: Date & Time + City (Desktop Single Line) */}
+                      <div className="hidden shrink-0 items-center gap-5 text-xs text-ink-secondary sm:flex">
+                        <span className="w-[170px] tabular-nums">
+                          {formatHumanDate(appt.preferredDate, 'az', { includeYear: false })} ·{' '}
+                          {TIME_WINDOW_SHORT[appt.preferredTimeWindow] ?? appt.preferredTimeWindow}
+                        </span>
+                        <span className="inline-flex w-[112px] items-center gap-1.5 truncate text-ink">
                           {appt.consultationType === 'online' && (
-                            <Badge
-                              variant="primary"
-                              data-testid={`online-badge-${appt.referenceCode}`}
-                            >
-                              <Video className="mr-1 h-3 w-3" aria-hidden="true" />
-                              Onlayn
-                            </Badge>
+                            <Video
+                              className="h-3.5 w-3.5 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
                           )}
-                          {appt.followUpDate && appt.followUpStatus === 'pending' && (
-                            <Badge
-                              variant="neutral"
-                              data-testid={`recall-badge-${appt.referenceCode}`}
-                            >
-                              Nəzarət · {formatHumanDate(appt.followUpDate, 'az')}
-                            </Badge>
-                          )}
-                          {appt.patientRequestType === 'reschedule' && (
-                            <Badge
-                              variant="warning"
-                              data-testid={`change-request-badge-${appt.referenceCode}`}
-                            >
-                              <CalendarClock className="mr-1 h-3 w-3" aria-hidden="true" />
-                              Tarix dəyişikliyi istəyi
-                              {appt.patientRequestedDate
-                                ? ` · ${formatHumanDate(appt.patientRequestedDate, 'az')}`
-                                : ''}
-                            </Badge>
-                          )}
-                          {appt.patientRequestType === 'cancel' && (
-                            <Badge
-                              variant="danger"
-                              data-testid={`change-request-badge-${appt.referenceCode}`}
-                            >
-                              Ləğv etmə istəyi
-                            </Badge>
-                          )}
-                          {photoCount > 0 && (
-                            <Badge
-                              variant="neutral"
-                              data-testid={`photo-badge-${appt.referenceCode}`}
-                            >
-                              <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                              {photoCount} foto
-                            </Badge>
-                          )}
-                          {pdfCount > 0 && (
-                            <Badge
-                              variant="neutral"
-                              data-testid={`pdf-badge-${appt.referenceCode}`}
-                            >
-                              <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                              {pdfCount} PDF
-                            </Badge>
-                          )}
-                        </div>
+                          <span className="truncate">
+                            {appt.consultationType === 'online' ? 'Onlayn' : appt.city}
+                          </span>
+                        </span>
+                        <span className="hidden w-[96px] text-right text-[11px] text-ink-muted xl:inline">
+                          {statusInfo.label}
+                        </span>
+                      </div>
 
-                        {/* Line 2: City · Date · Time · Phone */}
-                        <p className="text-sm text-ink-secondary">
-                          <span className="font-medium text-ink">
-                            {appt.consultationType === 'online' ? 'Onlayn konsultasiya' : appt.city}
+                      {/* Right: At Most 1-2 Tiny Quiet Monochrome Icons + Chevron */}
+                      <div className="flex shrink-0 items-center gap-2 text-ink-muted">
+                        {redFlags > 0 && (
+                          <span
+                            title={`Təcili diqqət (${redFlags})`}
+                            className="inline-flex items-center"
+                          >
+                            <ShieldAlert
+                              className="h-3.5 w-3.5 text-ink"
+                              aria-label="Təcili diqqət"
+                            />
+                            <span
+                              className="studio-dot-urgent -ml-0.5 -mt-2 h-1.5 w-1.5 rounded-full"
+                              aria-hidden="true"
+                            />
                           </span>
-                          {' · '}
-                          <span className="tabular-nums">
-                            {formatHumanDate(appt.preferredDate, 'az', { includeYear: true })}
-                          </span>
-                          {' · '}
-                          <span className="tabular-nums">
-                            {TIME_WINDOW_SHORT[appt.preferredTimeWindow] ??
-                              appt.preferredTimeWindow}
-                          </span>
-                          {' · '}
-                          <span className="font-mono text-xs text-ink-muted tabular-nums">
-                            {appt.patientPhone}
-                          </span>
-                        </p>
-
-                        {appt.patientRequestNote && (
-                          <p className="text-xs text-ink-secondary">
-                            <span className="font-medium text-ink">Pasiyent qeydi:</span>{' '}
-                            {appt.patientRequestNote}
-                          </p>
                         )}
+                        {photoCount > 0 ? (
+                          <Camera className="h-3.5 w-3.5" aria-label={`${photoCount} foto`} />
+                        ) : pdfCount > 0 ? (
+                          <FileText className="h-3.5 w-3.5" aria-label={`${pdfCount} PDF`} />
+                        ) : null}
+                        {hasAi && redFlags === 0 && (
+                          <Sparkles className="h-3.5 w-3.5" aria-label="AI xülasə" />
+                        )}
+                        {isReturning && !hasAi && photoCount === 0 && (
+                          <History className="h-3.5 w-3.5" aria-label="Təkrar pasiyent" />
+                        )}
+                        <ChevronRight
+                          className="h-4 w-4 opacity-50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary group-hover:opacity-100"
+                          aria-hidden="true"
+                        />
                       </div>
-
-                      {/* Right: 3 Clean Controls — Status Select + ⋯ Quick-Actions Menu + ChevronDown Inline Expand */}
-                      <div
-                        className="flex shrink-0 items-center gap-2"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="w-36 shrink-0">
-                          <NativeSelect
-                            aria-label={`${appt.referenceCode} statusu`}
-                            value={appt.status}
-                            disabled={updatingId === appt.id}
-                            onChange={(e) => handleStatusChange(appt.id, e.target.value)}
-                            className="min-h-[38px] py-1 text-xs"
-                          >
-                            <option value="pending">Gözləmədə</option>
-                            <option value="confirmed">Təsdiqlənmiş</option>
-                            <option value="completed">Tamamlanmış</option>
-                            <option value="cancelled">Ləğv edilib</option>
-                          </NativeSelect>
-                        </div>
-
-                        {/* Compact ⋯ Quick-Actions Popover Menu */}
-                        <div ref={isMenuOpen ? openMenuRef : undefined} className="relative">
-                          <button
-                            type="button"
-                            data-testid={`row-actions-trigger-${appt.referenceCode}`}
-                            aria-label="Sürətli əməliyyatlar"
-                            aria-haspopup="menu"
-                            aria-expanded={isMenuOpen}
-                            onClick={() =>
-                              setOpenMenuApptId((cur) => (cur === appt.id ? null : appt.id))
-                            }
-                            className={cn(
-                              'inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors',
-                              isMenuOpen
-                                ? 'border-primary bg-primary-subtle text-primary'
-                                : 'border-hairline bg-surface-elevated text-ink-secondary hover:border-border-strong hover:text-ink'
-                            )}
-                          >
-                            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                          </button>
-
-                          {isMenuOpen && (
-                            <div
-                              role="menu"
-                              data-testid={`row-actions-menu-${appt.referenceCode}`}
-                              className="clinical-popover-enter absolute right-0 top-full z-30 mt-1.5 min-w-[220px] rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated p-1.5 shadow-[0_18px_42px_-16px_rgba(9,34,53,0.22)]"
-                            >
-                              <a
-                                role="menuitem"
-                                href={buildWhatsappConfirmationUrl(appt)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setOpenMenuApptId(null)}
-                                className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary"
-                              >
-                                <MessageCircle
-                                  className="h-3.5 w-3.5 text-primary"
-                                  aria-hidden="true"
-                                />
-                                <span>WhatsApp təsdiq</span>
-                              </a>
-
-                              {isTomorrow && (
-                                <a
-                                  role="menuitem"
-                                  href={buildWhatsappTomorrowReminderUrl(appt)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  data-testid={`whatsapp-tomorrow-reminder-${appt.referenceCode}`}
-                                  onClick={() => setOpenMenuApptId(null)}
-                                  className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary-subtle"
-                                >
-                                  <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Sabah xatırlatma</span>
-                                </a>
-                              )}
-
-                              {appt.status === 'confirmed' && (
-                                <a
-                                  role="menuitem"
-                                  href={googleCalendarUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  data-testid={`google-calendar-btn-${appt.referenceCode}`}
-                                  onClick={() => setOpenMenuApptId(null)}
-                                  className="flex min-h-[38px] items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary"
-                                >
-                                  <CalendarPlus
-                                    className="h-3.5 w-3.5 text-ink-secondary"
-                                    aria-hidden="true"
-                                  />
-                                  <span>Google Təqvimə əlavə et</span>
-                                </a>
-                              )}
-
-                              {(appt.status === 'confirmed' || appt.status === 'completed') && (
-                                <button
-                                  role="menuitem"
-                                  type="button"
-                                  data-testid={`review-invite-btn-${appt.referenceCode}`}
-                                  disabled={reviewInviteLoadingId === appt.id}
-                                  onClick={() => {
-                                    void handleGenerateReviewInvite(appt);
-                                  }}
-                                  className="flex min-h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-left text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-primary disabled:opacity-50"
-                                >
-                                  <Star
-                                    className="h-3.5 w-3.5 text-accent-warm-ink"
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    {reviewInviteLoadingId === appt.id
-                                      ? 'Hazırlanır...'
-                                      : 'Rəy dəvəti'}
-                                  </span>
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Far-Right ChevronDown Inline Summary Toggle */}
-                        <button
-                          type="button"
-                          data-testid={`expand-appointment-${appt.referenceCode}`}
-                          aria-label={isExpanded ? 'Xülasəni bağla' : 'Xülasəni aç'}
-                          title={isExpanded ? 'Xülasəni bağla' : 'Xülasəni aç'}
-                          aria-expanded={isExpanded}
-                          onClick={() => handleToggleExpand(appt)}
-                          className={cn(
-                            'inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border transition-colors',
-                            isExpanded
-                              ? 'border-primary bg-primary-subtle text-primary'
-                              : 'border-hairline bg-surface-elevated text-ink-secondary hover:border-primary/40 hover:bg-primary-subtle/50 hover:text-primary'
-                          )}
-                        >
-                          <ChevronDown
-                            className={cn(
-                              'h-4 w-4 transition-transform duration-200 ease-out',
-                              isExpanded && 'rotate-180'
-                            )}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Calm, Spacious 3-Tab Patient Dossier */}
-                    {isExpanded && (
-                      <div
-                        data-testid={`patient-dossier-${appt.referenceCode}`}
-                        className="clinical-popover-enter border-t border-hairline bg-surface-elevated"
-                      >
-                        {/* Clean Horizontal Underline Tab Bar */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas/70 px-6">
-                          <div className="flex flex-wrap items-center gap-6">
-                            <div
-                              role="tablist"
-                              aria-label="Pasiyent dosyesi bölmələri"
-                              className="flex items-center gap-5"
-                            >
-                              {hasIntake && (
-                                <>
-                                  <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={activeDossierTab === 'ai'}
-                                    data-testid={`dossier-tab-ai-${appt.referenceCode}`}
-                                    onClick={() =>
-                                      setDossierTabById((prev) => ({ ...prev, [appt.id]: 'ai' }))
-                                    }
-                                    className={cn(
-                                      '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
-                                      activeDossierTab === 'ai'
-                                        ? 'border-primary font-semibold text-primary'
-                                        : 'border-transparent font-medium text-ink-secondary hover:text-ink'
-                                    )}
-                                  >
-                                    AI Xülasə
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={activeDossierTab === 'intake'}
-                                    data-testid={`dossier-tab-intake-${appt.referenceCode}`}
-                                    onClick={() =>
-                                      setDossierTabById((prev) => ({
-                                        ...prev,
-                                        [appt.id]: 'intake',
-                                      }))
-                                    }
-                                    className={cn(
-                                      '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
-                                      activeDossierTab === 'intake'
-                                        ? 'border-primary font-semibold text-primary'
-                                        : 'border-transparent font-medium text-ink-secondary hover:text-ink'
-                                    )}
-                                  >
-                                    Ön Anamnez
-                                  </button>
-                                </>
-                              )}
-                              <button
-                                type="button"
-                                role="tab"
-                                aria-selected={activeDossierTab === 'notes'}
-                                data-testid={`dossier-tab-notes-${appt.referenceCode}`}
-                                onClick={() =>
-                                  setDossierTabById((prev) => ({ ...prev, [appt.id]: 'notes' }))
-                                }
-                                className={cn(
-                                  '-mb-px inline-flex min-h-[46px] cursor-pointer items-center gap-2 border-b-2 text-sm transition-colors',
-                                  activeDossierTab === 'notes'
-                                    ? 'border-primary font-semibold text-primary'
-                                    : 'border-transparent font-medium text-ink-secondary hover:text-ink'
-                                )}
-                              >
-                                <span>Qeyd və nəzarət</span>
-                                {noteTransferredNoticeId === appt.id && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="h-2 w-2 rounded-full bg-success-fg"
-                                  />
-                                )}
-                              </button>
-                            </div>
-
-                            {noteTransferredNoticeId === appt.id &&
-                              activeDossierTab !== 'notes' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setDossierTabById((prev) => ({ ...prev, [appt.id]: 'notes' }))
-                                  }
-                                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-success-bg px-2.5 py-1 text-xs font-medium text-success-fg transition-opacity hover:opacity-90"
-                                >
-                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Qeydə köçürüldü — Bax</span>
-                                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                                </button>
-                              )}
-                          </div>
-
-                          <button
-                            type="button"
-                            aria-label="Dosyeni bağla"
-                            onClick={() => setExpandedId(null)}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
-                          >
-                            <X className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
-
-                        {/* Spacious Dossier Body */}
-                        <div className="space-y-6 p-6">
-                          {/* Review Invite Ready Banner */}
-                          {reviewInvitesByAppt[appt.id] && (
-                            <div
-                              data-testid={`review-invite-ready-${appt.referenceCode}`}
-                              data-public-path={reviewInvitesByAppt[appt.id]!.publicPath}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-primary-border bg-primary-subtle/50 px-4 py-3.5"
-                            >
-                              <div className="space-y-0.5">
-                                <p className="text-sm font-semibold text-primary">
-                                  Rəy dəvəti hazırdır
-                                </p>
-                                <p className="text-xs text-ink-secondary">
-                                  Pasiyentə WhatsApp vasitəsilə göndərin və ya keçidi paylaşın.
-                                </p>
-                              </div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <a
-                                  href={reviewInvitesByAppt[appt.id]!.whatsappUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  data-testid={`review-invite-whatsapp-${appt.referenceCode}`}
-                                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-md)] bg-primary px-3.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
-                                >
-                                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>WhatsApp ilə göndər</span>
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={async () => {
-                                    try {
-                                      await navigator.clipboard.writeText(
-                                        reviewInvitesByAppt[appt.id]!.publicUrl
-                                      );
-                                      setCopiedInviteId(appt.id);
-                                      setTimeout(
-                                        () => setCopiedInviteId((c) => (c === appt.id ? null : c)),
-                                        2000
-                                      );
-                                    } catch {
-                                      // Ignore clipboard errors
-                                    }
-                                  }}
-                                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-surface-elevated px-3 text-xs font-medium text-ink transition-colors hover:border-primary"
-                                >
-                                  {copiedInviteId === appt.id ? (
-                                    <>
-                                      <Check
-                                        className="h-3.5 w-3.5 text-success-fg"
-                                        aria-hidden="true"
-                                      />
-                                      <span>Kopyalandı</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Keçidi kopyala</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* TAB 1: AI Xülasə */}
-                          {hasIntake && appt.intake && activeDossierTab === 'ai' && (
-                            <IntakeDetailPanel
-                              intake={appt.intake}
-                              schema={intakeSchema}
-                              clinicianDisclaimer={clinicianDisclaimer}
-                              view="ai"
-                              onAssessmentUpdated={onAssessmentUpdated}
-                              onAppendToClinicianNote={(snippet) =>
-                                handleAppendNoteFromAi(appt, snippet)
-                              }
-                            />
-                          )}
-
-                          {/* TAB 2: Ön Anamnez */}
-                          {hasIntake && appt.intake && activeDossierTab === 'intake' && (
-                            <IntakeDetailPanel
-                              intake={appt.intake}
-                              schema={intakeSchema}
-                              clinicianDisclaimer={clinicianDisclaimer}
-                              view="intake"
-                              onAssessmentUpdated={onAssessmentUpdated}
-                            />
-                          )}
-
-                          {/* TAB 3: Qeyd və nəzarət */}
-                          {activeDossierTab === 'notes' && (
-                            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-                              {/* Left: Private Note + Visit History */}
-                              <div className="space-y-6 lg:col-span-7">
-                                {isDoctor && (
-                                  <div
-                                    data-testid={`clinician-note-panel-${appt.referenceCode}`}
-                                    className="space-y-3 border-b border-hairline pb-6"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <label
-                                        htmlFor={`clinician-note-${appt.id}`}
-                                        className="flex items-center gap-2 text-sm font-semibold text-ink"
-                                      >
-                                        <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
-                                        <span>Şəxsi həkim qeydi</span>
-                                      </label>
-                                      <span className="text-xs text-ink-muted">
-                                        Yalnız həkim üçün məxfi
-                                      </span>
-                                    </div>
-                                    <Textarea
-                                      id={`clinician-note-${appt.id}`}
-                                      data-testid={`clinician-note-input-${appt.referenceCode}`}
-                                      rows={4}
-                                      value={noteDraft}
-                                      onChange={(e) => {
-                                        setNoteDrafts((prev) => ({
-                                          ...prev,
-                                          [appt.id]: e.target.value,
-                                        }));
-                                        if (savedNoteId === appt.id) setSavedNoteId(null);
-                                      }}
-                                      placeholder="Müayinə sonrası müşahidə, müalicə planı və ya nəzarət tarixi qeydi..."
-                                      className="text-sm"
-                                    />
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <span className="text-xs text-success-fg">
-                                        {savedNoteId === appt.id
-                                          ? 'Həkim qeydi yadda saxlanıldı.'
-                                          : ''}
-                                      </span>
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        data-testid={`clinician-note-save-${appt.referenceCode}`}
-                                        disabled={savingNoteId === appt.id}
-                                        onClick={() => handleSaveClinicianNote(appt)}
-                                      >
-                                        {savingNoteId === appt.id
-                                          ? 'Yadda saxlanılır...'
-                                          : 'Qeydi yadda saxla'}
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-
-                                {isReturning && (
-                                  <div
-                                    data-testid={`visit-history-${appt.referenceCode}`}
-                                    className="space-y-3"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                                        <History
-                                          className="h-4 w-4 text-primary"
-                                          aria-hidden="true"
-                                        />
-                                        <span>Müraciət tarixçəsi</span>
-                                      </h4>
-                                      <span className="font-mono text-xs text-ink-muted tabular-nums">
-                                        {relatedVisits.length} qəbul
-                                      </span>
-                                    </div>
-                                    <ol className="space-y-2.5 border-l border-primary-border pl-4">
-                                      {relatedVisits.map((visit) => {
-                                        const visitStatus = STATUS_META[visit.status] ?? {
-                                          label: visit.status,
-                                          variant: 'neutral' as const,
-                                        };
-                                        const isCurrent = visit.id === appt.id;
-                                        return (
-                                          <li
-                                            key={visit.id}
-                                            className="flex flex-wrap items-center justify-between gap-2 text-sm"
-                                          >
-                                            <div className="flex flex-wrap items-center gap-2">
-                                              <span className="font-mono text-xs font-medium text-ink tabular-nums">
-                                                {formatHumanDate(visit.preferredDate, 'az', {
-                                                  includeYear: true,
-                                                })}
-                                              </span>
-                                              <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink-secondary">
-                                                {visit.referenceCode}
-                                              </span>
-                                              <span className="text-xs text-ink-secondary">
-                                                {visit.consultationType === 'online'
-                                                  ? 'Onlayn konsultasiya'
-                                                  : visit.city}
-                                              </span>
-                                              {isCurrent && (
-                                                <span className="text-xs font-semibold text-primary">
-                                                  Cari
-                                                </span>
-                                              )}
-                                            </div>
-                                            <Badge variant={visitStatus.variant}>
-                                              {visitStatus.label}
-                                            </Badge>
-                                          </li>
-                                        );
-                                      })}
-                                    </ol>
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Right: Recall + Aftercare + Quick Actions */}
-                              <div className="space-y-6 lg:col-span-5">
-                                <div
-                                  data-testid={`recall-panel-${appt.referenceCode}`}
-                                  className="space-y-4 border-b border-hairline pb-6"
-                                >
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                                      <CalendarPlus
-                                        className="h-4 w-4 text-primary"
-                                        aria-hidden="true"
-                                      />
-                                      <span>Nəzarət çağırışı</span>
-                                    </h4>
-                                    {appt.followUpStatus && (
-                                      <Badge
-                                        variant={FOLLOW_UP_STATUS_META[appt.followUpStatus].variant}
-                                      >
-                                        {FOLLOW_UP_STATUS_META[appt.followUpStatus].label}
-                                      </Badge>
-                                    )}
-                                  </div>
-
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {(
-                                      [
-                                        { months: 1 as const, label: '1 ay sonra' },
-                                        { months: 3 as const, label: '3 ay sonra' },
-                                        { months: 6 as const, label: '6 ay sonra' },
-                                      ] as const
-                                    ).map((preset) => (
-                                      <button
-                                        key={preset.months}
-                                        type="button"
-                                        data-testid={`recall-preset-${preset.months}m-${appt.referenceCode}`}
-                                        onClick={() =>
-                                          updateRecallDraft(appt, {
-                                            followUpDate: computeFollowUpPresetDate(preset.months),
-                                            followUpStatus: 'pending',
-                                          })
-                                        }
-                                        className="min-h-[34px] cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
-                                      >
-                                        {preset.label}
-                                      </button>
-                                    ))}
-                                  </div>
-
-                                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                    <div className="space-y-1">
-                                      <label
-                                        htmlFor={`recall-date-${appt.id}`}
-                                        className="block text-xs font-medium text-ink-muted"
-                                      >
-                                        Nəzarət tarixi
-                                      </label>
-                                      <Input
-                                        id={`recall-date-${appt.id}`}
-                                        type="date"
-                                        data-testid={`recall-date-input-${appt.referenceCode}`}
-                                        value={recallDraft.followUpDate}
-                                        onChange={(e) =>
-                                          updateRecallDraft(appt, {
-                                            followUpDate: e.target.value,
-                                          })
-                                        }
-                                        className="min-h-[40px] font-mono text-xs tabular-nums"
-                                      />
-                                    </div>
-
-                                    <div className="space-y-1">
-                                      <label
-                                        htmlFor={`recall-reason-${appt.id}`}
-                                        className="block text-xs font-medium text-ink-muted"
-                                      >
-                                        Çağırış səbəbi
-                                      </label>
-                                      <NativeSelect
-                                        id={`recall-reason-${appt.id}`}
-                                        data-testid={`recall-reason-select-${appt.referenceCode}`}
-                                        value={recallDraft.followUpReason}
-                                        onChange={(e) =>
-                                          updateRecallDraft(appt, {
-                                            followUpReason: e.target.value,
-                                          })
-                                        }
-                                        className="min-h-[40px] py-1 text-xs"
-                                      >
-                                        {FOLLOW_UP_REASONS.map((reason) => (
-                                          <option key={reason} value={reason}>
-                                            {reason}
-                                          </option>
-                                        ))}
-                                      </NativeSelect>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {(['pending', 'contacted', 'booked'] as const).map((st) => {
-                                      const active = recallDraft.followUpStatus === st;
-                                      return (
-                                        <button
-                                          key={st}
-                                          type="button"
-                                          aria-pressed={active}
-                                          data-testid={`recall-status-${st}-${appt.referenceCode}`}
-                                          onClick={() =>
-                                            updateRecallDraft(appt, { followUpStatus: st })
-                                          }
-                                          className={
-                                            active
-                                              ? 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-primary bg-primary-subtle px-2 text-xs font-semibold text-primary'
-                                              : 'min-h-[34px] flex-1 cursor-pointer rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 text-xs font-medium text-ink-secondary hover:border-border-strong'
-                                          }
-                                        >
-                                          {FOLLOW_UP_STATUS_META[st].label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="text-xs text-success-fg">
-                                      {savedRecallId === appt.id
-                                        ? 'Nəzarət çağırışı yadda saxlanıldı.'
-                                        : ''}
-                                    </span>
-
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <a
-                                        href={buildWhatsappRecallUrl(
-                                          appt,
-                                          recallDraft.followUpDate,
-                                          recallDraft.followUpReason
-                                        )}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        data-testid={`whatsapp-recall-${appt.referenceCode}`}
-                                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                                      >
-                                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                        <span>WhatsApp dəvət</span>
-                                      </a>
-
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        data-testid={`recall-save-${appt.referenceCode}`}
-                                        disabled={savingRecallId === appt.id}
-                                        onClick={() => handleSaveFollowUp(appt)}
-                                      >
-                                        {savingRecallId === appt.id
-                                          ? 'Yadda saxlanılır...'
-                                          : 'Yadda saxla'}
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Care Instructions */}
-                                {isDoctor && (
-                                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-6">
-                                    <div className="space-y-0.5">
-                                      <p className="text-sm font-semibold text-ink">
-                                        Baxım təlimatı
-                                      </p>
-                                      <p className="text-xs text-ink-secondary">
-                                        Müayinə sonrası qulluq planı hazırlayın və ya paylaşın.
-                                      </p>
-                                    </div>
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant="secondary"
-                                      data-testid={`open-aftercare-${appt.referenceCode}`}
-                                      onClick={() => setAftercareTarget(appt)}
-                                    >
-                                      <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Baxım təlimatı</span>
-                                    </Button>
-                                  </div>
-                                )}
-
-                                {/* Quick Communication & Calendar Actions */}
-                                <div className="space-y-2.5">
-                                  <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                                    Sürətli əlaqə və təqvim
-                                  </p>
-                                  <div className="flex flex-wrap gap-2">
-                                    <a
-                                      href={buildWhatsappConfirmationUrl(appt)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary-subtle"
-                                    >
-                                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>WhatsApp təsdiq</span>
-                                    </a>
-
-                                    {appt.status === 'confirmed' && (
-                                      <a
-                                        href={googleCalendarUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-primary hover:text-primary"
-                                      >
-                                        <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                                        <span>Google Təqvimə əlavə et</span>
-                                      </a>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
       )}
 
-      {/* Standalone Intakes Section */}
+      {/* Standalone Intakes Section (Neatly Below Calendar / List — Opens Full-Screen Dossier) */}
       {isDoctor && filteredStandaloneIntakes.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="font-serif text-xl font-medium text-ink">
-            Müstəqil ön anamnez müraciətləri ·{' '}
-            <span className="font-mono text-base text-ink-secondary tabular-nums">
+        <section className="space-y-2.5 pt-2">
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="font-serif text-lg font-medium text-ink">
+              Müstəqil ön anamnez müraciətləri
+            </h2>
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
               {filteredStandaloneIntakes.length}
             </span>
-          </h3>
-          <div className="divide-y divide-hairline overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface-elevated">
-            {filteredStandaloneIntakes.map((intake) => {
-              const isExpanded = expandedId === intake.id;
-              const activeStandaloneTab: StandaloneTab = standaloneTabById[intake.id] ?? 'ai';
-              const redFlags = intake.aiAssessment?.redFlagCount ?? 0;
-              const allAtts = intake.attachments ?? [];
-              const photoCount = allAtts.filter((a) => a.mimeType !== 'application/pdf').length;
-              const pdfCount = allAtts.filter((a) => a.mimeType === 'application/pdf').length;
-              const specialtyLabel = resolveSpecialtyLabelAz(intake.specialtySlug);
+          </div>
 
-              return (
-                <div key={intake.id} data-testid={`standalone-intake-row-${intake.id}`}>
-                  <div
-                    onClick={() => setExpandedId(isExpanded ? null : intake.id)}
-                    className={cn(
-                      'flex cursor-pointer flex-col justify-between gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:px-6',
-                      isExpanded ? 'bg-canvas' : 'hover:bg-canvas/70'
-                    )}
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-semibold text-ink">
-                          {intake.patientName ?? 'Adsız qeyd'}
-                        </span>
-                        {intake.referenceCodeProvided && (
-                          <span className="rounded-[var(--radius-sm)] border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary">
-                            {intake.referenceCodeProvided}
-                          </span>
-                        )}
-                        {photoCount > 0 && (
-                          <Badge
-                            variant="neutral"
-                            data-testid={`standalone-photo-badge-${intake.id}`}
-                          >
-                            <Camera className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                            {photoCount} foto
-                          </Badge>
-                        )}
-                        {pdfCount > 0 && (
-                          <Badge
-                            variant="neutral"
-                            data-testid={`standalone-pdf-badge-${intake.id}`}
-                          >
-                            <FileText className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-                            {pdfCount} PDF
-                          </Badge>
-                        )}
-                        {redFlags > 0 && <Badge variant="danger">{redFlags} diqqət</Badge>}
-                      </div>
-                      <p className="text-sm text-ink-secondary">
-                        <span>{specialtyLabel}</span>
-                        {' · '}
-                        <span>
-                          {formatHumanDate(intake.createdAt, 'az', { includeYear: true })}
-                        </span>
-                        {intake.patientPhone && (
-                          <>
-                            {' · '}
-                            <span className="font-mono text-xs text-ink-muted tabular-nums">
-                              {intake.patientPhone}
-                            </span>
-                          </>
-                        )}
-                      </p>
-                    </div>
+          <div className="studio-surface overflow-hidden">
+            <ul className="divide-y divide-hairline">
+              {filteredStandaloneIntakes.map((intake) => {
+                const redFlags = intake.aiAssessment?.redFlagCount ?? 0;
+                const allAtts = intake.attachments ?? [];
+                const photoCount = allAtts.filter((a) => a.mimeType !== 'application/pdf').length;
+                const pdfCount = allAtts.filter((a) => a.mimeType === 'application/pdf').length;
+                const specialtyLabel = resolveSpecialtyLabelAz(intake.specialtySlug);
 
+                return (
+                  <li key={intake.id} data-testid={`standalone-intake-row-${intake.id}`}>
                     <button
                       type="button"
                       data-testid={`expand-standalone-${intake.id}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setExpandedId(isExpanded ? null : intake.id);
-                      }}
-                      aria-expanded={isExpanded}
-                      className={cn(
-                        'inline-flex min-h-[38px] min-w-[74px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border px-3.5 text-xs font-semibold transition-colors',
-                        isExpanded
-                          ? 'border-primary bg-primary text-on-primary'
-                          : 'border-primary/40 bg-primary-subtle text-primary hover:border-primary hover:bg-primary-border/40'
-                      )}
+                      onClick={() => handleOpenStandaloneDrawer(intake)}
+                      className="group flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors hover:bg-canvas sm:px-6"
                     >
-                      {isExpanded ? 'Bağla' : 'Bax'}
-                    </button>
-                  </div>
-
-                  {isExpanded && (
-                    <div className="clinical-popover-enter border-t border-hairline bg-surface-elevated">
-                      <div className="flex items-center justify-between gap-3 border-b border-hairline bg-canvas/70 px-6">
-                        <div
-                          role="tablist"
-                          aria-label="Anamnez bölmələri"
-                          className="flex items-center gap-5"
-                        >
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={activeStandaloneTab === 'ai'}
-                            data-testid={`standalone-tab-ai-${intake.id}`}
-                            onClick={() =>
-                              setStandaloneTabById((prev) => ({ ...prev, [intake.id]: 'ai' }))
-                            }
-                            className={cn(
-                              '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
-                              activeStandaloneTab === 'ai'
-                                ? 'border-primary font-semibold text-primary'
-                                : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span
+                          className={cn(
+                            'h-2.5 w-2.5 shrink-0 rounded-full',
+                            redFlags > 0 ? 'studio-dot-urgent' : 'studio-dot-confirmed'
+                          )}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-sm font-semibold text-ink group-hover:text-primary">
+                              {intake.patientName || 'Anonim pasiyent'}
+                            </span>
+                            {intake.referenceCodeProvided && (
+                              <span className="font-mono text-[11px] text-ink-muted">
+                                {intake.referenceCodeProvided}
+                              </span>
                             )}
-                          >
-                            AI Xülasə
-                          </button>
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={activeStandaloneTab === 'intake'}
-                            data-testid={`standalone-tab-intake-${intake.id}`}
-                            onClick={() =>
-                              setStandaloneTabById((prev) => ({ ...prev, [intake.id]: 'intake' }))
-                            }
-                            className={cn(
-                              '-mb-px inline-flex min-h-[46px] cursor-pointer items-center border-b-2 text-sm transition-colors',
-                              activeStandaloneTab === 'intake'
-                                ? 'border-primary font-semibold text-primary'
-                                : 'border-transparent font-medium text-ink-secondary hover:text-ink'
+                          </div>
+                          <p className="truncate text-xs text-ink-secondary">
+                            <span>{specialtyLabel}</span>
+                            {' · '}
+                            <span>
+                              {formatHumanDate(intake.createdAt, 'az', { includeYear: true })}
+                            </span>
+                            {intake.patientPhone && (
+                              <>
+                                {' · '}
+                                <span className="font-mono tabular-nums">
+                                  {intake.patientPhone}
+                                </span>
+                              </>
                             )}
-                          >
-                            Ön Anamnez
-                          </button>
+                          </p>
                         </div>
-
-                        <button
-                          type="button"
-                          aria-label="Bağla"
-                          onClick={() => setExpandedId(null)}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
                       </div>
 
-                      <div className="p-6">
-                        <IntakeDetailPanel
-                          intake={intake}
-                          schema={intakeSchema}
-                          clinicianDisclaimer={clinicianDisclaimer}
-                          view={activeStandaloneTab}
-                          onAssessmentUpdated={onAssessmentUpdated}
+                      <div className="flex shrink-0 items-center gap-2.5 text-ink-muted">
+                        {photoCount > 0 && (
+                          <span
+                            data-testid={`standalone-photo-badge-${intake.id}`}
+                            className="inline-flex items-center gap-1 text-xs"
+                          >
+                            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span className="font-mono text-[11px] tabular-nums">{photoCount}</span>
+                          </span>
+                        )}
+                        {pdfCount > 0 && (
+                          <span
+                            data-testid={`standalone-pdf-badge-${intake.id}`}
+                            className="inline-flex items-center gap-1 text-xs"
+                          >
+                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span className="font-mono text-[11px] tabular-nums">
+                              {pdfCount} PDF
+                            </span>
+                          </span>
+                        )}
+                        <ChevronRight
+                          className="h-4 w-4 opacity-50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary group-hover:opacity-100"
+                          aria-hidden="true"
                         />
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
+        </section>
+      )}
+
+      {/* Full-Screen Patient Dossier */}
+      {activeAppointment && (
+        <PatientDossierDrawer
+          appointment={activeAppointment}
+          isDoctor={isDoctor}
+          relatedVisits={
+            activeAppointment.phoneHash
+              ? (visitsByPhoneHash.get(activeAppointment.phoneHash) ?? [])
+              : []
+          }
+          intakeSchema={intakeSchema}
+          clinicianDisclaimer={clinicianDisclaimer}
+          activeTab={
+            isDoctor && activeAppointment.intake
+              ? (dossierTabById[activeAppointment.id] ?? 'ai')
+              : 'notes'
+          }
+          onChangeTab={(tab) =>
+            setDossierTabById((prev) => ({ ...prev, [activeAppointment.id]: tab }))
+          }
+          updatingStatus={updatingId === activeAppointment.id}
+          onStatusChange={handleStatusChange}
+          noteDraft={noteDrafts[activeAppointment.id] ?? activeAppointment.clinicianNote ?? ''}
+          onNoteDraftChange={(val) => {
+            setNoteDrafts((prev) => ({ ...prev, [activeAppointment.id]: val }));
+            if (savedNoteId === activeAppointment.id) setSavedNoteId(null);
+          }}
+          savingNote={savingNoteId === activeAppointment.id}
+          savedNote={savedNoteId === activeAppointment.id}
+          noteTransferredNotice={noteTransferredNoticeId === activeAppointment.id}
+          onSaveNote={() => void handleSaveClinicianNote(activeAppointment)}
+          onAppendNoteFromAi={(snippet) => handleAppendNoteFromAi(activeAppointment, snippet)}
+          recallDraft={getRecallDraft(activeAppointment)}
+          onRecallDraftChange={(patch) => updateRecallDraft(activeAppointment, patch)}
+          savingRecall={savingRecallId === activeAppointment.id}
+          savedRecall={savedRecallId === activeAppointment.id}
+          onSaveRecall={() => void handleSaveFollowUp(activeAppointment)}
+          reviewInvite={reviewInvitesByAppt[activeAppointment.id] ?? null}
+          reviewInviteLoading={reviewInviteLoadingId === activeAppointment.id}
+          copiedInvite={copiedInviteId === activeAppointment.id}
+          onGenerateReviewInvite={() => void handleGenerateReviewInvite(activeAppointment)}
+          onCopyReviewInvite={() => {
+            const invite = reviewInvitesByAppt[activeAppointment.id];
+            if (!invite) return;
+            void navigator.clipboard
+              .writeText(invite.publicUrl)
+              .then(() => {
+                setCopiedInviteId(activeAppointment.id);
+                setTimeout(
+                  () => setCopiedInviteId((c) => (c === activeAppointment.id ? null : c)),
+                  2000
+                );
+              })
+              .catch(() => {});
+          }}
+          onOpenAftercare={() => setAftercareTarget(activeAppointment)}
+          onAssessmentUpdated={onAssessmentUpdated}
+          whatsappConfirmationUrl={buildWhatsappConfirmationUrl(activeAppointment)}
+          whatsappTomorrowReminderUrl={buildWhatsappTomorrowReminderUrl(activeAppointment)}
+          whatsappRecallUrl={buildWhatsappRecallUrl(
+            activeAppointment,
+            getRecallDraft(activeAppointment).followUpDate,
+            getRecallDraft(activeAppointment).followUpReason
+          )}
+          suspendEscapeClose={Boolean(aftercareTarget)}
+          onClose={() => setActiveAppointmentId(null)}
+        />
+      )}
+
+      {/* Full-Screen Standalone Intake Dossier */}
+      {activeStandaloneIntake && (
+        <StandaloneIntakeDrawer
+          intake={activeStandaloneIntake}
+          intakeSchema={intakeSchema}
+          clinicianDisclaimer={clinicianDisclaimer}
+          activeTab={standaloneTabById[activeStandaloneIntake.id] ?? 'ai'}
+          onChangeTab={(tab) =>
+            setStandaloneTabById((prev) => ({ ...prev, [activeStandaloneIntake.id]: tab }))
+          }
+          onAssessmentUpdated={onAssessmentUpdated}
+          onClose={() => setActiveStandaloneId(null)}
+        />
       )}
 
       {aftercareTarget && (

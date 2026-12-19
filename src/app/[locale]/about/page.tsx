@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowRight, Award, MapPin, ScanLine, ShieldCheck, UploadCloud } from 'lucide-react';
+import { ArrowRight, Award, MapPin } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -12,7 +12,6 @@ import { ClinicalScopeTabs } from '@/components/showcase/clinical-scope-tabs';
 import { CredentialLightbox } from '@/components/showcase/credential-lightbox';
 import { Button } from '@/components/ui/button';
 import { routing } from '@/i18n/routing';
-import type { Locale } from '@/lib/db/types';
 import { resolveLocalized } from '@/lib/i18n/localize';
 import { resolveVerifiedPublicAsset } from '@/lib/media/resolve-asset';
 import { getAboutProfileData } from '@/modules/clinical-cms';
@@ -28,87 +27,6 @@ const COUNTRY_LABELS: Record<string, { az: string; ru: string; en: string }> = {
   Azerbaijan: { az: 'Azərbaycan', ru: 'Азербайджан', en: 'Azerbaijan' },
   Turkey: { az: 'Türkiyə', ru: 'Турция', en: 'Türkiye' },
   Türkiye: { az: 'Türkiyə', ru: 'Турция', en: 'Türkiye' },
-};
-
-interface AiWorkflowCopy {
-  title: (years: number) => string;
-  body: string;
-  primaryCta: string;
-  secondaryCta: string;
-  previewHeading: string;
-  previewBadge: string;
-  previewImageAlt: string;
-  steps: {
-    uploadTitle: string;
-    uploadDesc: string;
-    reviewTitle: string;
-    reviewDesc: string;
-    visitTitle: string;
-    visitDesc: string;
-  };
-  confidentialNote: string;
-}
-
-const AI_WORKFLOW_COPY: Record<Locale, AiWorkflowCopy> = {
-  az: {
-    title: (years) =>
-      `${years}+ illik dermatoskopiya təcrübəsi və qəbuldan əvvəl ağıllı dəri hazırlığı`,
-    body: 'Qəbula gəlməzdən əvvəl göndərdiyiniz dəri fotoları və laborator nəticələri sistemli şəkildə qruplaşdırılır. Dr. Pərviz Dadaşov müayinəyə artıq ilkin mənzərə ilə hazır daxil olur — nəticədə konsultasiya daha dəqiq və məqsədyönlü keçir.',
-    primaryCta: 'İlkin qiymətləndirməyə başla',
-    secondaryCta: 'Necə işlədiyinə bax',
-    previewHeading: 'Qəbuldan əvvəl klinik xülasə',
-    previewBadge: 'Məxfi',
-    previewImageAlt: 'Dəri müayinəsi üçün ilkin foto nümunəsi',
-    steps: {
-      uploadTitle: 'Foto və analizlərin yüklənməsi',
-      uploadDesc: 'Dəri görüntüsü və qan analizləri 2 dəqiqədə məxfi şəkildə əlavə olunur.',
-      reviewTitle: 'ABCDE və göstəricilərin ön yoxlanışı',
-      reviewDesc: 'Əsas vizual əlamətlər və Vitamin D, Ferritin kimi dəyərlər önə çıxarılır.',
-      visitTitle: 'Həkim baxışı üçün hazır qəbul planı',
-      visitDesc: 'Bütün qərarlar canlı dermatoskopiya zamanı Dr. Pərviz tərəfindən verilir.',
-    },
-    confidentialNote: 'Yalnız Dr. Pərviz Dadaşovun qəbuluna hazırlıq məqsədilə istifadə olunur.',
-  },
-  ru: {
-    title: (years) => `${years}+ лет опыта в дерматоскопии и умная подготовка кожи до приёма`,
-    body: 'Фотографии кожи и результаты анализов, отправленные заранее, структурируются в краткое клиническое резюме. Д-р Парвиз Дадашов начинает очный приём уже с ясной картиной — консультация проходит точнее и спокойнее.',
-    primaryCta: 'Начать предоценку',
-    secondaryCta: 'Посмотреть, как это работает',
-    previewHeading: 'Клиническая сводка до визита',
-    previewBadge: 'Конфиденциально',
-    previewImageAlt: 'Пример фото кожи для предварительной оценки',
-    steps: {
-      uploadTitle: 'Загрузка фото и анализов',
-      uploadDesc: 'Снимки кожи и результаты крови передаются защищённо за 2 минуты.',
-      reviewTitle: 'Предварительный разбор ABCDE и анализов',
-      reviewDesc:
-        'Выделяются ключевые визуальные признаки и показатели вроде витамина D и ферритина.',
-      visitTitle: 'Готовый план к очному осмотру',
-      visitDesc: 'Диагноз и лечение всегда определяет лично д-р Парвиз после дерматоскопии.',
-    },
-    confidentialNote:
-      'Используется исключительно для подготовки к очному приёму д-ра Парвиза Дадашова.',
-  },
-  en: {
-    title: (years) =>
-      `${years}+ years of dermoscopy paired with pre-visit AI skin & lab preparation`,
-    body: 'Before you arrive, your skin photographs and lab results are organized into a clear clinical brief. Dr. Parviz Dadashov enters your appointment already oriented to key visual cues and blood markers — making every minute of your visit more focused.',
-    primaryCta: 'Start pre-visit check',
-    secondaryCta: 'See how it works',
-    previewHeading: 'Pre-visit clinical brief',
-    previewBadge: 'Private',
-    previewImageAlt: 'Sample clinical skin photograph for pre-visit review',
-    steps: {
-      uploadTitle: 'Share skin photos & lab results',
-      uploadDesc: 'Upload clear photos and blood panels securely in under two minutes.',
-      reviewTitle: 'Structured ABCDE & biomarker check',
-      reviewDesc: 'Highlights visual patterns alongside markers such as Vitamin D and Ferritin.',
-      visitTitle: 'Doctor-reviewed consultation plan',
-      visitDesc: 'Every diagnosis is made in person by Dr. Parviz during dermoscopy.',
-    },
-    confidentialNote:
-      'Prepared privately for your in-person consultation with Dr. Parviz Dadashov.',
-  },
 };
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -132,7 +50,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const clinicName = resolveLocalized(config.primaryClinic.name, locale);
   const clinicCity = resolveLocalized(config.primaryClinic.city, locale);
   const portraitSrc = resolveVerifiedPublicAsset(config.doctor.portraitUrl);
-  const aiCopy = AI_WORKFLOW_COPY[locale];
+  const preVisitSteps = [
+    { num: '01', title: tAbout('preVisit.step1') },
+    { num: '02', title: tAbout('preVisit.step2') },
+    { num: '03', title: tAbout('preVisit.step3') },
+  ];
 
   const credentialsWithAssets = about.credentials.items.map((item) => {
     const localizedCountry =
@@ -275,110 +197,46 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       content: (
         <div
           data-testid="about-ai-workflow"
-          className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
+          className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
         >
           <EditorialReveal direction="fromLeft" className="space-y-5 lg:col-span-6">
-            <h2 className="font-serif text-[clamp(1.55rem,2.35vw,2.15rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor">
-              {aiCopy.title(config.doctor.experienceYears)}
+            <h2 className="font-serif text-[clamp(1.6rem,2.4vw,2.2rem)] font-medium leading-[1.16] tracking-[-0.015em] text-on-anchor">
+              {tAbout('preVisit.title')}
             </h2>
-            <p className="max-w-[54ch] text-sm leading-relaxed text-on-anchor-muted sm:text-base">
-              {aiCopy.body}
+            <p className="max-w-[44ch] text-sm leading-relaxed text-on-anchor-muted sm:text-base">
+              {tAbout('preVisit.body')}
             </p>
-            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+            <div className="pt-1">
               <Button
                 asChild
                 size="lg"
                 variant="inverse"
                 className="group w-full border border-accent-warm-border/75 bg-canvas text-cinema shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] transition-[transform,background-color,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm hover:bg-accent-warm-subtle active:translate-y-0 sm:w-auto"
               >
-                <Link href="/intake">
-                  {aiCopy.primaryCta}
+                <Link href="/book">
+                  {tAbout('preVisit.cta')}
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="inverse-outline"
-                className="group w-full border-on-anchor/35 bg-on-anchor/6 text-on-anchor transition-[transform,background-color,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/75 hover:bg-on-anchor/14 active:translate-y-0 sm:w-auto"
-              >
-                <Link href="/#ai-showcase">
-                  <ScanLine className="h-4 w-4 text-accent-warm" aria-hidden="true" />
-                  {aiCopy.secondaryCta}
-                </Link>
-              </Button>
             </div>
           </EditorialReveal>
 
           <EditorialReveal direction="fromRight" delay={0.08} className="lg:col-span-6">
-            <div className="rounded-tl-[2rem] rounded-br-[2rem] rounded-tr-xl rounded-bl-xl border border-accent-warm/30 bg-cinema/75 p-5 text-on-anchor shadow-[0_24px_56px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md sm:p-6">
-              <div className="flex items-center justify-between gap-3 border-b border-on-anchor/12 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm border border-accent-warm/45 bg-cinema">
-                    <Image
-                      src="/images/showcase/skin-scan-portrait.jpg"
-                      alt={aiCopy.previewImageAlt}
-                      fill
-                      loading="eager"
-                      sizes="48px"
-                      className="object-cover object-center"
-                    />
-                  </div>
-                  <p className="font-serif text-base font-medium text-on-anchor sm:text-lg">
-                    {aiCopy.previewHeading}
+            <ol className="divide-y divide-on-anchor/15 border-y border-on-anchor/15">
+              {preVisitSteps.map((step) => (
+                <li key={step.num} className="flex items-baseline gap-5 py-5 sm:gap-6 sm:py-6">
+                  <span className="font-mono text-xs font-medium tracking-[0.12em] text-accent-warm-border tabular-nums">
+                    {step.num}
+                  </span>
+                  <p className="font-serif text-lg font-medium leading-snug text-on-anchor sm:text-xl">
+                    {step.title}
                   </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-warm/40 bg-accent-warm/15 px-3 py-1 font-mono text-[11px] font-medium text-accent-warm-border">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {aiCopy.previewBadge}
-                </span>
-              </div>
-
-              <ol className="mt-4 space-y-2.5">
-                <li className="flex items-start gap-3 rounded-xl border border-on-anchor/12 bg-on-anchor/[0.04] p-3 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/45">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-warm/30 bg-accent-warm/12 text-accent-warm-border">
-                    <UploadCloud className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-medium text-on-anchor">{aiCopy.steps.uploadTitle}</p>
-                    <p className="text-xs leading-relaxed text-on-anchor-muted">
-                      {aiCopy.steps.uploadDesc}
-                    </p>
-                  </div>
                 </li>
-
-                <li className="flex items-start gap-3 rounded-xl border border-on-anchor/12 bg-on-anchor/[0.04] p-3 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/45">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-warm/30 bg-accent-warm/12 text-accent-warm-border">
-                    <ScanLine className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-medium text-on-anchor">{aiCopy.steps.reviewTitle}</p>
-                    <p className="text-xs leading-relaxed text-on-anchor-muted">
-                      {aiCopy.steps.reviewDesc}
-                    </p>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3 rounded-xl border border-on-anchor/12 bg-on-anchor/[0.04] p-3 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-warm/45">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-warm/30 bg-accent-warm/12 text-accent-warm-border">
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-medium text-on-anchor">{aiCopy.steps.visitTitle}</p>
-                    <p className="text-xs leading-relaxed text-on-anchor-muted">
-                      {aiCopy.steps.visitDesc}
-                    </p>
-                  </div>
-                </li>
-              </ol>
-
-              <p className="mt-4 border-t border-on-anchor/12 pt-3 text-xs leading-relaxed text-on-anchor-muted">
-                {aiCopy.confidentialNote}
-              </p>
-            </div>
+              ))}
+            </ol>
           </EditorialReveal>
         </div>
       ),
@@ -396,14 +254,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </p>
           </EditorialReveal>
           <EditorialReveal direction="fromBottom" delay={0.08}>
-            <ClinicalScopeTabs
-              items={about.directory}
-              labels={{
-                tabConditions: tAbout('scopeTabs.conditions'),
-                tabCosmetology: tAbout('scopeTabs.cosmetology'),
-                tabLaserSurgical: tAbout('scopeTabs.laserSurgical'),
-              }}
-            />
+            <ClinicalScopeTabs items={about.directory} />
           </EditorialReveal>
         </div>
       ),

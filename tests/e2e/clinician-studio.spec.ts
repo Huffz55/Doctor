@@ -146,42 +146,41 @@ test.describe('Phase 2 Clinician Studio, Auth Hardening & 2x2 Regional Cards', (
       page.locator('form button[type="submit"]').click(),
     ]);
 
-    // Tab 1: decrypted appointment appears with WhatsApp confirmation link & live status update
+    // Default view is Təqvim (Calendar); privacy mode toggle is removed; switch to Siyahı (List) to verify rows & full-screen dossier
+    await expect(page.getByTestId('privacy-mode-toggle')).toHaveCount(0);
+    await expect(page.getByTestId('appointments-calendar-view')).toBeVisible();
+    await page.getByTestId('appointments-view-list').click();
+
     const apptRow = page.getByTestId(`appointment-row-${refCode}`);
     await expect(apptRow).toBeVisible();
     await expect(apptRow).toContainText('E2E Clinician Patient');
-    await expect(apptRow).toContainText('+994504445566');
 
-    await apptRow.getByTestId(`row-actions-trigger-${refCode}`).click();
-    const actionsMenu = apptRow.getByTestId(`row-actions-menu-${refCode}`);
-    await expect(actionsMenu).toBeVisible();
-    const waLink = actionsMenu.getByRole('menuitem', { name: 'WhatsApp təsdiq' });
+    // Clicking the list row opens the full-screen patient dossier dialog
+    await apptRow.getByTestId(`appointment-row-trigger-${refCode}`).click();
+    await expect(page.getByTestId('patient-dossier-drawer')).toBeVisible();
+    await expect(page.getByTestId('patient-dossier-back')).toBeVisible();
+    const drawer = page.getByTestId(`patient-dossier-${refCode}`);
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('E2E Clinician Patient');
+    await expect(drawer).toContainText('+994504445566');
+
+    const waLink = drawer.getByTestId(`drawer-whatsapp-confirm-${refCode}`);
     await expect(waLink).toBeVisible();
     const waHref = await waLink.getAttribute('href');
     expect(decodeURIComponent(waHref ?? '')).toContain(refCode);
-    await page.keyboard.press('Escape');
-    await expect(actionsMenu).toBeHidden();
 
     const [statusPatchRes] = await Promise.all([
       page.waitForResponse(
         (res) =>
           res.url().includes('/api/clinician/appointments/') && res.request().method() === 'PATCH'
       ),
-      apptRow.getByLabel(`${refCode} statusu`).selectOption('confirmed'),
+      drawer.getByTestId(`drawer-status-confirmed-${refCode}`).click(),
     ]);
     expect(statusPatchRes.status()).toBe(200);
-    await expect(apptRow).toContainText('Təsdiqlənmiş');
+    await expect(drawer).toContainText('Təsdiqlənmiş');
 
-    // ChevronDown expands inline summary without navigating away
-    const expandBtn = apptRow.getByTestId(`expand-appointment-${refCode}`);
-    await expandBtn.click();
-    await expect(expandBtn).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByTestId(`patient-dossier-${refCode}`)).toBeVisible();
-    await expandBtn.click();
-    await expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
-
-    // Clicking the row opens dedicated single-patient full-page focus mode (-> ← Qəbullara qayıt)
-    await apptRow.getByTestId(`appointment-row-trigger-${refCode}`).click();
+    // Full-page focus dossier link inside drawer opens dedicated single-patient page (-> ← Qəbullara qayıt)
+    await drawer.getByTestId(`drawer-fullpage-link-${refCode}`).click();
     await page.waitForURL(/\/clinician\/appointments\/.+/);
     await expect(page.getByTestId('patient-focus-dossier')).toBeVisible();
     await expect(page.getByTestId('patient-focus-dossier')).toContainText('E2E Clinician Patient');

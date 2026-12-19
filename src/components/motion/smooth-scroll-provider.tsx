@@ -29,11 +29,10 @@ export function SmoothScrollProvider() {
       if (lenisRef.current) return;
 
       lenisRef.current = new Lenis({
-        lerp: 0.085,
-        duration: 1.15,
+        lerp: 0.14,
         smoothWheel: true,
         touchMultiplier: 1.5,
-        wheelMultiplier: 0.95,
+        wheelMultiplier: 1.1,
         autoRaf: true,
         anchors: { offset: HEADER_SCROLL_OFFSET },
         stopInertiaOnNavigate: true,
@@ -76,7 +75,7 @@ export function SmoothScrollProvider() {
         if (!target) return;
 
         if (lenis) {
-          lenis.scrollTo(target, { offset: HEADER_SCROLL_OFFSET });
+          lenis.scrollTo(target, { offset: HEADER_SCROLL_OFFSET, duration: 0.65 });
         } else {
           target.scrollIntoView();
         }

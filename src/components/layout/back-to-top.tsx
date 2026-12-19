@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -8,15 +8,37 @@ import { cn } from '@/lib/utils';
 
 export function BackToTop() {
   const t = useTranslations('footer');
+  const scrollYRef = useRef(0);
+  const visibleRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 420);
+    const syncScroll = () => {
+      rafIdRef.current = null;
+      const currentY = Math.max(window.scrollY, 0);
+      scrollYRef.current = currentY;
+      const nextVisible = currentY > 420;
+      if (nextVisible !== visibleRef.current) {
+        visibleRef.current = nextVisible;
+        setVisible(nextVisible);
+      }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (rafIdRef.current !== null) return;
+      rafIdRef.current = window.requestAnimationFrame(syncScroll);
+    };
+
+    syncScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   if (!visible) return null;
